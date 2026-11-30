@@ -3568,7 +3568,7 @@
                 title: '📥 ជ្រើសរើសគម្រូវិញ្ញាសាភាសាអង់គ្លេសស្តង់ដា (MoEYS / NIE)',
                 html: `<div style="text-align: left; font-size: 0.94rem; line-height: 1.55;">
                     <p style="margin-top: 0; color: #475569;">សូមជ្រើសរើសកម្រិតថ្នាក់សម្រាប់គម្រូវិញ្ញាសាស្តង់ដា (លោកគ្រូ-អ្នកគ្រូអាចកែប្រែពិន្ទុ ឬសំណួរតាមក្រោយបាន)៖</p>
-                    <div style="display: flex; flex-direction: column; gap: 9px;">
+                    <div style="display: flex; flex-direction: column; gap: 9px; max-height: 62vh; overflow-y: auto; padding-right: 4px;">
                         <button type="button" onclick="Swal.close(); loadMoeyseGrade10NovSample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #2563eb; background: #eff6ff; color: #1e3a8a; cursor: pointer; font-family: inherit;">
                             <div style="font-weight: 700; font-size: 0.98rem;">📘 គំរូទី ១៖ ថ្នាក់ទី ១០ — ប្រឡងប្រចាំខែតុលា (១០០ ពិន្ទុ)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Conversation 20pt + II. Verb To-Be 20pt + III. Countries/Nationalities &amp; Reading "My House" 40pt + IV. Writing "My House" 20pt)</div>
@@ -3597,8 +3597,12 @@
                             <div style="font-weight: 700; font-size: 0.98rem;">🏆 គំរូទី ៧៖ ថ្នាក់ទី ១០ — ប្រឡងឆមាសទី ១ (១០០ ពិន្ទុ)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Leisure/Sports Reading Gaps 20pt + II. Comparatives &amp; -ing/-ed Grammar 40pt + III. Vocabulary 20pt + IV. Writing Daily Routine 20pt)</div>
                         </button>
+                        <button type="button" onclick="Swal.close(); loadMoeyseGrade10MaySample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #db2777; background: #fdf2f8; color: #831843; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.98rem;">🌸 គំរូទី ៨៖ ថ្នាក់ទី ១០ — ប្រឡងប្រចាំខែឧសភា (១០០ ពិន្ទុ)</div>
+                            <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Vocabulary Blanks 20pt + II. Suggestions &amp; Adjective Order 49pt + III. Reading "Tom's Day" T/F 20pt + IV. Writing Favorite Things 11pt)</div>
+                        </button>
                         <button type="button" onclick="Swal.close(); loadMoeyseGrade11Sample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 0.98rem;">📗 គំរូទី ៨៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
+                            <div style="font-weight: 700; font-size: 0.98rem;">📗 គំរូទី ៩៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុសរុប ៦៥ ពិន្ទុ (I. Gaps Filling 20pt + II. Grammar 15pt + III. Vocabulary 15pt + IV. Writing 15pt)</div>
                         </button>
                     </div>
@@ -4376,6 +4380,127 @@
                 text: "បានជ្រើសរើសថ្នាក់ទី ១០ • ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Reading Gaps 20 + II. Comparatives & -ing/-ed 40 + III. Vocabulary 20 + IV. Writing 100+ words 20)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!",
                 confirmButtonText: 'យល់ព្រម',
                 confirmButtonColor: '#b45309'
+            });
+        }
+
+        function loadMoeyseGrade10MaySample() {
+            document.getElementById('currentExamId').value = '';
+            document.getElementById('subjectSelect').value = 'ភាសាអង់គ្លេស';
+
+            // Auto-select May month matching current academic year
+            const mSel = document.getElementById('monthSelect');
+            if (mSel) {
+                const mayOpt = Array.from(mSel.options).find(o => o.value.includes('ឧសភា'));
+                if (mayOpt) mSel.value = mayOpt.value;
+            }
+            onSubjectChanged();
+
+            // Auto-select all Grade 10 classes (supports both Khmer and Arabic numerals)
+            const normCls = (s) => (s || '').trim()
+                .replace(/[០-៩]/g, ch => String(ch.charCodeAt(0) - 0x17E0))
+                .replace(/ថ្នាក់ទី|ថ្នាក់|\s+/g, '')
+                .toUpperCase();
+            let matchedAny = false;
+            document.querySelectorAll('.exam-class-checkbox').forEach(cb => {
+                const hit = normCls(cb.value).startsWith('10');
+                cb.checked = hit;
+                if (hit) matchedAny = true;
+            });
+            if (!matchedAny) toggleAllExamClasses(true);
+
+            // Section I: Vocabulary Fill in the Blanks (20 marks — 10 gaps x 2 marks)
+            document.getElementById('enSec1Title').value = 'I. VOCABULARY — FILL IN THE BLANKS:';
+            document.getElementById('enSec1Instruction').value = 'Fill in the 10 blanks with the correct word from the list below: (20 marks)';
+            document.getElementById('enSec1MaxPoints').value = 20;
+            document.getElementById('enWordBank').value = 'suggestion, perfect, respond, refuse, restaurant, middle-aged, straight, shoulder-length, beard, curly';
+            document.getElementById('enReadingPassage').value =
+                "1. The waiter at the [1] took our order quickly.\n" +
+                "2. She has beautiful [2] hair that falls over her shoulders.\n" +
+                "3. My uncle is [3] and has a few grey hairs.\n" +
+                "4. He made a great [4] for our weekend trip.\n" +
+                "5. I asked him a question, but he didn't [5] right away.\n" +
+                "6. John has a long, thick [6] that makes him look older.\n" +
+                "7. Lisa's hair is not wavy or curly; it's completely [7].\n" +
+                "8. His hair is [8], and it reaches just below his shoulders.\n" +
+                "9. This dress is [9] for the party tonight!\n" +
+                "10. If they offer you the job, don't [10] it. It's a great opportunity!";
+
+            const gapsContainer = document.getElementById('enGapsContainer');
+            gapsContainer.innerHTML = '';
+            enGapCounter = 0;
+            ['restaurant', 'curly', 'middle-aged', 'suggestion', 'respond', 'beard', 'straight', 'shoulder-length', 'perfect', 'refuse'].forEach(ans => addEnGap(ans));
+
+            // Section II: Grammar — Part A Making Sentences (15) + Part B Making Suggestions (14) + Part C Adjective Order (20) = 49 marks (22 MCQs)
+            document.getElementById('enSec2Title').value = "II. GRAMMAR — MAKING SUGGESTIONS (LET'S / WHY DON'T WE) & ADJECTIVE ORDER:";
+            document.getElementById('enSec2Instruction').value = "Part A (1-5): Make sentences using Let's / Why don't we (15 marks). Part B (6-12): Choose Let's or Why don't we (14 marks). Part C (13-22): Are the adjectives in the correct order? Yes or No (20 marks).";
+            document.getElementById('enSec2MaxPoints').value = 49;
+            const gramContainer = document.getElementById('enGrammarContainer');
+            gramContainer.innerHTML = '';
+            const g10MayGrammar = [
+                { questionText: "1. [Part A — Make a sentence] visit / Angkor Wat Temple", optionA: "Let's visit Angkor Wat Temple.", optionB: "Let's visiting Angkor Wat Temple.", optionC: "Why don't we visiting Angkor Wat Temple?", optionD: "Why don't we to visit Angkor Wat Temple?", correctOption: 'A' },
+                { questionText: "2. [Part A — Make a sentence] jogging / in / park", optionA: "Let's jogging in park.", optionB: "Let's go jogging in the park.", optionC: "Why don't we jogging in the park.", optionD: "Let's to go jogging in the park.", correctOption: 'B' },
+                { questionText: "3. [Part A — Make a sentence] buy / bread / bakery", optionA: "Why don't we buying bread at the bakery?", optionB: "Let's to buy bread at the bakery.", optionC: "Why don't we buy bread at the bakery?", optionD: "Let's buys bread in bakery.", correctOption: 'C' },
+                { questionText: "4. [Part A — Make a sentence] hiking / mountain", optionA: "Let's hiking mountain.", optionB: "Why don't we to go hiking in the mountain?", optionC: "Let's going hiking in the mountain.", optionD: "Let's go hiking in the mountain.", correctOption: 'D' },
+                { questionText: "5. [Part A — Make a sentence] shopping / supermarket", optionA: "Why don't we go shopping at the supermarket?", optionB: "Why don't we shopping supermarket?", optionC: "Let's to go shopping at the supermarket.", optionD: "Let's goes shopping at the supermarket.", correctOption: 'A' },
+                { questionText: "6. [Part B — Suggestions] ______ play football after school today.", optionA: "Let's", optionB: "Why don't we", optionC: "Let's to", optionD: "Why don't we to", correctOption: 'A' },
+                { questionText: "7. [Part B — Suggestions] ______ open the window?", optionA: "Let's", optionB: "Why don't we", optionC: "Let's to", optionD: "Why we don't", correctOption: 'B' },
+                { questionText: "8. [Part B — Suggestions] ______ go for a picnic.", optionA: "Let's", optionB: "Why don't we", optionC: "Why we don't", optionD: "Let's to", correctOption: 'A' },
+                { questionText: "9. [Part B — Suggestions] ______ go to the cinema at the weekend?", optionA: "Let's", optionB: "Why don't we", optionC: "Let's to", optionD: "Why don't we to", correctOption: 'B' },
+                { questionText: "10. [Part B — Suggestions] ______ study English now.", optionA: "Let's", optionB: "Why don't we", optionC: "Why don't we to", optionD: "Let's to", correctOption: 'A' },
+                { questionText: "11. [Part B — Suggestions] ______ buy some coffee.", optionA: "Let's", optionB: "Why don't we", optionC: "Why we don't", optionD: "Let's to", correctOption: 'A' },
+                { questionText: "12. [Part B — Suggestions] ______ go home now?", optionA: "Let's", optionB: "Why don't we", optionC: "Let's to", optionD: "Why we don't", correctOption: 'B' },
+                { questionText: '13. [Part C — Adjective Order: Yes or No?] "My father has a BIG BLACK cat."', optionA: 'Yes (Correct order)', optionB: 'No (Should be: black big)', optionC: 'No (Missing verb)', optionD: 'No (Wrong plural)', correctOption: 'A' },
+                { questionText: '14. [Part C — Adjective Order: Yes or No?] "Your uncle is a MEAN SILLY OLD fool."', optionA: 'Yes (Correct order)', optionB: 'No (Should be: old silly mean)', optionC: 'No (Should be: old mean silly)', optionD: 'No (Wrong article)', correctOption: 'A' },
+                { questionText: '15. [Part C — Adjective Order: Yes or No?] "The Highlands of Scotland is a MOUNTAINOUS BEAUTIFUL area."', optionA: 'Yes (Correct order)', optionB: 'No (Incorrect — should be: beautiful mountainous)', optionC: 'Yes (Shape comes before opinion)', optionD: 'No (Wrong tense)', correctOption: 'B' },
+                { questionText: '16. [Part C — Adjective Order: Yes or No?] "She was wearing a SILK RED WONDERFUL dress at the party."', optionA: 'Yes (Correct order)', optionB: 'No (Incorrect — should be: wonderful red silk)', optionC: 'Yes (Material comes first)', optionD: 'No (Wrong preposition)', correctOption: 'B' },
+                { questionText: '17. [Part C — Adjective Order: Yes or No?] "Bring that BLACK ART pen over to me please."', optionA: 'Yes (Correct order)', optionB: 'No (Should be: art black)', optionC: 'No (Wrong pronoun)', optionD: 'No (Missing article)', correctOption: 'A' },
+                { questionText: '18. [Part C — Adjective Order: Yes or No?] "He used to play a RED BLUES ELECTRIC guitar."', optionA: 'Yes (Correct order)', optionB: 'No (Incorrect — should be: red electric blues)', optionC: 'Yes (Purpose precedes color)', optionD: 'No (Wrong auxiliary)', correctOption: 'B' },
+                { questionText: '19. [Part C — Adjective Order: Yes or No?] "The Spaniel is an INTELLIGENT HUNTING dog."', optionA: 'Yes (Correct order)', optionB: 'No (Should be: hunting intelligent)', optionC: 'No (Wrong article)', optionD: 'No (Missing plural)', correctOption: 'A' },
+                { questionText: '20. [Part C — Adjective Order: Yes or No?] "Rimini is an EXPENSIVE UGLY tourist town in Italy."', optionA: 'Yes (Correct order)', optionB: 'No (Incorrect — should be: ugly, expensive)', optionC: 'Yes (Price precedes general opinion)', optionD: 'No (Wrong country name)', correctOption: 'B' },
+                { questionText: '21. [Part C — Adjective Order: Yes or No?] "He still drives that STRANGE BLUE WOODEN car around."', optionA: 'Yes (Correct order)', optionB: 'No (Should be: wooden blue strange)', optionC: 'No (Should be: blue strange wooden)', optionD: 'No (Wrong adverb)', correctOption: 'A' },
+                { questionText: '22. [Part C — Adjective Order: Yes or No?] "How many of those SWISS OLD banknotes do you have?"', optionA: 'Yes (Correct order)', optionB: 'No (Incorrect — should be: old Swiss)', optionC: 'Yes (Origin precedes age)', optionD: 'No (Wrong question word)', correctOption: 'B' }
+            ];
+            g10MayGrammar.forEach(q => addEnGrammarQuestion(q));
+
+            // Section III: Reading "Tom's Day" — True / False (20 marks — 10 MCQs x 2 marks)
+            document.getElementById('enSec3Title').value = 'III. READING — "TOM\'S DAY" (TRUE / FALSE):';
+            document.getElementById('enSec3Instruction').value = "Read the text 'Tom's Day' carefully and choose True or False for each statement (1-10): (20 marks)";
+            document.getElementById('enSec3MaxPoints').value = 20;
+            const vocContainer = document.getElementById('enVocabContainer');
+            vocContainer.innerHTML = '';
+            const tomsDayPassage = "[PASSAGE — Tom's Day] On Sunday, Tom gets up at 10 o'clock. Then he reads his newspaper in the kitchen. He has breakfast at 11.30 and then he telephones his mother in Scotland. In the afternoon, at 1.00, Tom plays tennis with his sister and after that, they eat dinner in a restaurant. At 6.00, Tom swims for one hour and then he goes by bike to his brother's house. They talk and listen to music. Tom watches television in the evening and drinks a glass of warm milk. He goes to bed at 11.30. — ";
+            const g10MayReading = [
+                { questionText: tomsDayPassage + "1. Tom gets up at 10am on Sundays.", optionA: 'True', optionB: 'False', optionC: 'Not mentioned', optionD: 'Both True and False', correctOption: 'A' },
+                { questionText: "2. [Tom's Day] Tom reads the newspaper in the lounge.", optionA: 'True', optionB: 'False', optionC: 'Not mentioned', optionD: 'Both True and False', correctOption: 'B' },
+                { questionText: "3. [Tom's Day] His father lives in Scotland.", optionA: 'True', optionB: 'False', optionC: 'Not mentioned', optionD: 'Both True and False', correctOption: 'B' },
+                { questionText: "4. [Tom's Day] Tom plays tennis with his sister.", optionA: 'True', optionB: 'False', optionC: 'Not mentioned', optionD: 'Both True and False', correctOption: 'A' },
+                { questionText: "5. [Tom's Day] Tom and his sister eat before playing tennis.", optionA: 'True', optionB: 'False', optionC: 'Not mentioned', optionD: 'Both True and False', correctOption: 'B' },
+                { questionText: "6. [Tom's Day] Tom goes swimming at five o'clock.", optionA: 'True', optionB: 'False', optionC: 'Not mentioned', optionD: 'Both True and False', correctOption: 'B' },
+                { questionText: "7. [Tom's Day] Tom drives to his brother's house.", optionA: 'True', optionB: 'False', optionC: 'Not mentioned', optionD: 'Both True and False', correctOption: 'B' },
+                { questionText: "8. [Tom's Day] Tom and his brother listen to music.", optionA: 'True', optionB: 'False', optionC: 'Not mentioned', optionD: 'Both True and False', correctOption: 'A' },
+                { questionText: "9. [Tom's Day] Tom drinks a glass of wine in the evening.", optionA: 'True', optionB: 'False', optionC: 'Not mentioned', optionD: 'Both True and False', correctOption: 'B' },
+                { questionText: "10. [Tom's Day] Tom goes to bed at 11.30pm.", optionA: 'True', optionB: 'False', optionC: 'Not mentioned', optionD: 'Both True and False', correctOption: 'A' }
+            ];
+            g10MayReading.forEach(q => addEnVocabQuestion(q));
+
+            // Section IV: Writing (11 marks — "Write a paragraph about your favorite things", at least 100 words)
+            document.getElementById('enWritingEnabled').checked = true;
+            document.getElementById('enWritingContent').style.display = 'block';
+            document.getElementById('enSec4Title').value = 'IV. WRITING SECTION:';
+            document.getElementById('enSec4Instruction').value = 'Write a paragraph about your favorite things (at least 100 words): (11 marks)';
+            document.getElementById('enWritingPrompt').value = 'Write a paragraph about your favorite things (at least 100 words). Describe two or three things you love the most, what they look like using correct adjective order, why you like them, and when you use them.';
+            document.getElementById('enWritingMaxPoints').value = 11;
+
+            updateEnSummaryBadges();
+            enableEditMode();
+            document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
+
+            Swal.fire({
+                icon: 'success',
+                title: 'បានផ្ទុកវិញ្ញាសាអង់គ្លេសថ្នាក់ទី១០ (ប្រចាំខែឧសភា — ១០០ ពិន្ទុ)!',
+                text: "បានជ្រើសរើសថ្នាក់ទី ១០ • ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Vocabulary Blanks 20 + II. Suggestions & Adjective Order 49 + III. Reading Tom's Day T/F 20 + IV. Writing Favorite Things 11)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!",
+                confirmButtonText: 'យល់ព្រម',
+                confirmButtonColor: '#db2777'
             });
         }
 
