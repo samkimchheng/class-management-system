@@ -388,8 +388,8 @@
                         <button type="button" class="btn" id="btnPrintStdExam" onclick="printStdExamSheet()" style="display: none; background: #334155; color: white; border: none; padding: 10px 16px; border-radius: 6px; font-family: inherit; font-size: 0.92rem; cursor: pointer; font-weight: bold; align-items: center; gap: 6px;">
                             <span>🖨️ បោះពុម្ពក្រដាសវិញ្ញាសា</span>
                         </button>
-                        <button type="button" class="btn" id="btnLoadEnglishSample" onclick="loadMoeyseGrade11Sample()" style="background: #047857; color: white; border: none; padding: 10px 16px; border-radius: 6px; font-family: inherit; font-size: 0.92rem; cursor: pointer; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
-                            <span>📥 ផ្ទុកគំរូវិញ្ញាសាអង់គ្លេសថ្នាក់ទី១១</span>
+                        <button type="button" class="btn" id="btnLoadEnglishSample" onclick="loadEnglishSampleChooser()" style="background: #047857; color: white; border: none; padding: 10px 16px; border-radius: 6px; font-family: inherit; font-size: 0.92rem; cursor: pointer; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                            <span>📥 ផ្ទុកគំរូវិញ្ញាសាអង់គ្លេសស្តង់ដា</span>
                         </button>
                         <button type="button" class="btn" id="btnPrintEnglishExam" onclick="printEnglishExamSheet()" style="display: none; background: #334155; color: white; border: none; padding: 10px 16px; border-radius: 6px; font-family: inherit; font-size: 0.92rem; cursor: pointer; font-weight: bold; align-items: center; gap: 6px;">
                             <span>🖨️ បោះពុម្ពក្រដាសវិញ្ញាសា</span>
@@ -1974,7 +1974,7 @@
 
             const renderPrintQs = (arr) => arr.map((q, idx) =>
                 '<div class="kh-print-q" style="margin-bottom: 8px;">' +
-                    '<div><b>' + escapeHtml(q.questionText || ((idx + 1) + '.')) + '</b></div>' +
+                    '<div style="white-space: pre-wrap; line-height: 1.55;"><b>' + escapeHtml(q.questionText || ((idx + 1) + '.')) + '</b></div>' +
                     '<div class="kh-print-opts" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 3px; font-size: 0.95rem;">' +
                         '<div>A. ' + escapeHtml(q.optionA) + '</div>' +
                         '<div>B. ' + escapeHtml(q.optionB) + '</div>' +
@@ -2018,7 +2018,8 @@
                 (wOpen && document.getElementById('enWritingPrompt').value.trim() ?
                     '<div class="kh-print-section-title" style="margin-top: 10px;">' + escapeHtml(document.getElementById('enSec4Title').value) + ' (' + (document.getElementById('enWritingMaxPoints').value || 15) + ' pts)</div>' +
                     '<div><i>' + escapeHtml(document.getElementById('enSec4Instruction').value) + '</i></div>' +
-                    '<div style="margin-top:4px; font-weight:bold; border: 1px dashed #94a3b8; padding: 10px; border-radius: 6px; background: #fafafa;">' + escapeHtml(document.getElementById('enWritingPrompt').value) + '</div>'
+                    '<div style="margin-top:4px; font-weight:bold; border: 1px dashed #94a3b8; padding: 10px; border-radius: 6px; background: #fafafa; white-space: pre-wrap;">' + escapeHtml(document.getElementById('enWritingPrompt').value) + '</div>' +
+                    '<div style="margin-top: 8px;">' + Array(8).fill('<div style="border-bottom: 1px dotted #475569; height: 22px;"></div>').join('') + '</div>'
                     : '') +
                 '<div style="display:flex; justify-content:space-between; margin-top:22px; page-break-inside:avoid;">' +
                     '<div style="text-align:center;"><div>បានឃើញ និងឯកភាព</div><div><b>នាយកសាលា</b></div></div>' +
@@ -3560,6 +3561,148 @@
             window.print();
         }
 
+        function loadEnglishSampleChooser() {
+            Swal.fire({
+                title: '📥 ជ្រើសរើសគម្រូវិញ្ញាសាភាសាអង់គ្លេសស្តង់ដា (MoEYS / NIE)',
+                html: `<div style="text-align: left; font-size: 0.95rem; line-height: 1.6;">
+                    <p style="margin-top: 0; color: #475569;">សូមជ្រើសរើសកម្រិតថ្នាក់សម្រាប់គម្រូវិញ្ញាសាស្តង់ដា (លោកគ្រូ-អ្នកគ្រូអាចកែប្រែពិន្ទុ ឬសំណួរតាមក្រោយបាន)៖</p>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <button type="button" onclick="Swal.close(); loadMoeyseGrade10NovSample();" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #2563eb; background: #eff6ff; color: #1e3a8a; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 1rem;">📘 គំរូទី ១៖ ថ្នាក់ទី ១០ (១០E, ១០F, ១០G) — ប្រឡងប្រចាំខែវិច្ឆិកា</div>
+                            <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុសរុប ៥០ ពិន្ទុ (I. Conversation 10pt + II. Verb To-Be 10pt + III. Countries/Nationalities & Reading "My House" 15pt + IV. Writing "My House" 15pt)</div>
+                        </button>
+                        <button type="button" onclick="Swal.close(); loadMoeyseGrade11Sample();" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 1rem;">📗 គំរូទី ២៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
+                            <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុសរុប ៦៥ ពិន្ទុ (I. Gaps Filling 20pt + II. Grammar 15pt + III. Vocabulary 15pt + IV. Writing 15pt)</div>
+                        </button>
+                    </div>
+                </div>`,
+                showConfirmButton: false,
+                showCancelButton: true,
+                cancelButtonText: 'បោះបង់',
+                width: '600px'
+            });
+        }
+
+        function loadMoeyseGrade10NovSample() {
+            document.getElementById('currentExamId').value = '';
+            document.getElementById('subjectSelect').value = 'ភាសាអង់គ្លេស';
+
+            // Auto-select November month matching current academic year
+            const mSel = document.getElementById('monthSelect');
+            if (mSel) {
+                const novOpt = Array.from(mSel.options).find(o => o.value.includes('វិច្ឆិកា'));
+                if (novOpt) mSel.value = novOpt.value;
+            }
+            onSubjectChanged();
+
+            // Auto-select Grade 10E, 10F, 10G classes (supports both Khmer and Arabic numerals)
+            const normCls = (s) => (s || '').trim()
+                .replace(/[០-៩]/g, ch => String(ch.charCodeAt(0) - 0x17E0))
+                .replace(/ថ្នាក់ទី|ថ្នាក់|\s+/g, '')
+                .toUpperCase();
+            const targetSet = new Set(['10E', '10F', '10G']);
+            let matchedAny = false;
+            document.querySelectorAll('.exam-class-checkbox').forEach(cb => {
+                const hit = targetSet.has(normCls(cb.value));
+                cb.checked = hit;
+                if (hit) matchedAny = true;
+            });
+            if (!matchedAny) toggleAllExamClasses(true);
+
+            // Section I: Conversation Gaps Filling (10 pts — 5 gaps x 2 pts)
+            document.getElementById('enSec1Title').value = 'I. CONVERSATION — GAPS FILLING:';
+            document.getElementById('enSec1Instruction').value = 'Complete the conversation below using words/phrases from the box: (10pts)';
+            document.getElementById('enSec1MaxPoints').value = 10;
+            document.getElementById('enWordBank').value = "What's your name?, How are you today?, 16, Cambodia, see you!";
+            document.getElementById('enReadingPassage').value =
+                "Tim   : Hi, I'm Tim. 1..................\n" +
+                "Kosal : Hello, I'm Kosal. Nice to see you!\n" +
+                "Tim   : Nice to meet you, too. How old are you, Kosal?\n" +
+                "Kosal : I'm 2.................. years old. How about you?\n" +
+                "Tim   : I'm 18. 3..................\n" +
+                "Kosal : I'm not feeling good today because of the weather.\n" +
+                "Tim   : But I like the weather and people in 4.................. as well. Now it's time to take my brother. Goodbye, Kosal!\n" +
+                "Kosal : 5..................";
+
+            const gapsContainer = document.getElementById('enGapsContainer');
+            gapsContainer.innerHTML = '';
+            enGapCounter = 0;
+            const g10Gaps = ["What's your name?", "16", "How are you today?", "Cambodia", "see you!"];
+            g10Gaps.forEach(ans => addEnGap(ans));
+
+            // Section II: Grammar — Verb To-Be (10 pts — 10 MCQ x 1 pt)
+            document.getElementById('enSec2Title').value = 'II. GRAMMAR — VERB TO-BE:';
+            document.getElementById('enSec2Instruction').value = 'Complete the gaps with the correct form of the verb To-Be (am, is, are): (10pts)';
+            document.getElementById('enSec2MaxPoints').value = 10;
+            const gramContainer = document.getElementById('enGrammarContainer');
+            gramContainer.innerHTML = '';
+            const g10Grammar = [
+                { questionText: '1. I ____ happy to see you today.', optionA: 'am', optionB: 'is', optionC: 'are', optionD: 'be', correctOption: 'A' },
+                { questionText: '2. She ____ a student at the university.', optionA: 'am', optionB: 'is', optionC: 'are', optionD: 'be', correctOption: 'B' },
+                { questionText: '3. They ____ from Canada.', optionA: 'am', optionB: 'is', optionC: 'are', optionD: 'be', correctOption: 'C' },
+                { questionText: '4. The book ____ on the table.', optionA: 'am', optionB: 'is', optionC: 'are', optionD: 'be', correctOption: 'B' },
+                { questionText: '5. We ____ going to the park later.', optionA: 'am', optionB: 'is', optionC: 'are', optionD: 'be', correctOption: 'C' },
+                { questionText: '6. He ____ my best friend.', optionA: 'am', optionB: 'is', optionC: 'are', optionD: 'be', correctOption: 'B' },
+                { questionText: '7. The weather ____ very cold this morning.', optionA: 'am', optionB: 'is', optionC: 'are', optionD: 'be', correctOption: 'B' },
+                { questionText: '8. You ____ always welcome here.', optionA: 'am', optionB: 'is', optionC: 'are', optionD: 'be', correctOption: 'C' },
+                { questionText: '9. It ____ a beautiful day outside.', optionA: 'am', optionB: 'is', optionC: 'are', optionD: 'be', correctOption: 'B' },
+                { questionText: '10. My parents ____ at home now.', optionA: 'am', optionB: 'is', optionC: 'are', optionD: 'be', correctOption: 'C' }
+            ];
+            g10Grammar.forEach(q => addEnGrammarQuestion(q));
+
+            // Section III: Vocabulary (Countries & Nationalities) & Reading "My House" (15 pts — 15 MCQ x 1 pt)
+            document.getElementById('enSec3Title').value = 'III. VOCABULARY (COUNTRIES & NATIONALITIES) & READING "MY HOUSE":';
+            document.getElementById('enSec3Instruction').value = 'Part A (1-10): Choose the correct Country or Nationality. Part B (11-15): Read "My House" and choose the best answer: (15pts)';
+            document.getElementById('enSec3MaxPoints').value = 15;
+            const vocContainer = document.getElementById('enVocabContainer');
+            vocContainer.innerHTML = '';
+            const myHousePassage =
+                '📖 READING TEXT — "My House"\n' +
+                "I live in a small, cozy house in the suburbs. It has two bedrooms, a living room, a kitchen, and a bathroom. My favorite room is the living room because it's where my family spends most of our time together. We have a big couch and a television, and there's a window that lets in a lot of natural light. Outside, we have a small garden with some flowers and a few trees. In the backyard, there's a swing set where I like to relax in the evenings. The house is painted in light blue, and I think it looks very peaceful. I feel very comfortable and happy in my house.\n\n" +
+                '11. [Reading: My House] How many bedrooms are in the house?';
+
+            const g10VocabAndReading = [
+                { questionText: '1. [Countries & Nationalities] A person from ______ is Cambodian.', optionA: 'Cambodia', optionB: 'Thailand', optionC: 'Vietnam', optionD: 'China', correctOption: 'A' },
+                { questionText: '2. [Countries & Nationalities] A person from Japan is ______.', optionA: 'Chinese', optionB: 'Japanese', optionC: 'Korean', optionD: 'Canadian', correctOption: 'B' },
+                { questionText: '3. [Countries & Nationalities] A person from Canada is ______.', optionA: 'American', optionB: 'British', optionC: 'Canadian', optionD: 'French', correctOption: 'C' },
+                { questionText: '4. [Countries & Nationalities] A person from Britain is ______.', optionA: 'British', optionB: 'American', optionC: 'Spanish', optionD: 'French', correctOption: 'A' },
+                { questionText: '5. [Countries & Nationalities] A person from ______ is American.', optionA: 'Britain', optionB: 'Canada', optionC: 'America (The USA)', optionD: 'France', correctOption: 'C' },
+                { questionText: '6. [Countries & Nationalities] A person from ______ is Thai.', optionA: 'Vietnam', optionB: 'Cambodia', optionC: 'China', optionD: 'Thailand', correctOption: 'D' },
+                { questionText: '7. [Countries & Nationalities] A person from ______ is Vietnamese.', optionA: 'Thailand', optionB: 'Vietnam', optionC: 'Japan', optionD: 'Cambodia', correctOption: 'B' },
+                { questionText: '8. [Countries & Nationalities] A person from France is ______.', optionA: 'French', optionB: 'British', optionC: 'Spanish', optionD: 'German', correctOption: 'A' },
+                { questionText: '9. [Countries & Nationalities] A person from China is ______.', optionA: 'Japanese', optionB: 'Thai', optionC: 'Chinese', optionD: 'Vietnamese', correctOption: 'C' },
+                { questionText: '10. [Countries & Nationalities] A person from Spain is ______.', optionA: 'French', optionB: 'British', optionC: 'American', optionD: 'Spanish', correctOption: 'D' },
+                { questionText: myHousePassage, optionA: 'One bedroom', optionB: 'Two bedrooms', optionC: 'Three bedrooms', optionD: 'Four bedrooms', correctOption: 'B' },
+                { questionText: '12. [Reading: My House] Which room is the writer\'s favorite?', optionA: 'The bedroom', optionB: 'The kitchen', optionC: 'The living room', optionD: 'The bathroom', correctOption: 'C' },
+                { questionText: '13. [Reading: My House] What can be found in the backyard?', optionA: 'A big couch', optionB: 'A swimming pool', optionC: 'A television', optionD: 'A swing set', correctOption: 'D' },
+                { questionText: '14. [Reading: My House] What color is the house painted?', optionA: 'Light blue', optionB: 'Light green', optionC: 'White', optionD: 'Yellow', correctOption: 'A' },
+                { questionText: '15. [Reading: My House] What does the writer enjoy doing in the evenings?', optionA: 'Cooking in the kitchen', optionB: 'Watching TV alone', optionC: 'Relaxing on the swing set in the backyard', optionD: 'Planting flowers', correctOption: 'C' }
+            ];
+            g10VocabAndReading.forEach(q => addEnVocabQuestion(q));
+
+            // Section IV: Writing (15 pts — "My House" paragraph, at least 80 words)
+            document.getElementById('enWritingEnabled').checked = true;
+            document.getElementById('enWritingContent').style.display = 'block';
+            document.getElementById('enSec4Title').value = 'IV. WRITING SECTION:';
+            document.getElementById('enSec4Instruction').value = 'Write a paragraph about your house (at least 80 words): (15pts)';
+            document.getElementById('enWritingPrompt').value = 'Write a paragraph about your house at least 80 words. You may describe where your house is located, how many rooms it has, what color it is painted, your favorite room, and why you feel comfortable and happy living there.';
+            document.getElementById('enWritingMaxPoints').value = 15;
+
+            updateEnSummaryBadges();
+            enableEditMode();
+            document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
+
+            Swal.fire({
+                icon: 'success',
+                title: 'បានផ្ទុកវិញ្ញាសាអង់គ្លេសថ្នាក់ទី១០ (ខែវិច្ឆិកា)!',
+                text: 'បានជ្រើសរើសថ្នាក់ ១០E, ១០F, ១០G • ពិន្ទុសរុប ៥០ ពិន្ទុស្តង់ដា MoEYS (I. Conversation 10 + II. Verb To-Be 10 + III. Vocab & Reading 15 + IV. Writing 15)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!',
+                confirmButtonText: 'យល់ព្រម',
+                confirmButtonColor: '#2563eb'
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function loadMoeyseGrade11Sample() {
             initEnglishContainers();
             document.getElementById('currentExamId').value = '';
@@ -3577,14 +3720,14 @@
             document.getElementById('enWordBank').value = 'enormous, reading, been able to, acknowledge, mentioned, delighted, particularly, keeping well, ashamed, postcard';
             document.getElementById('enReadingPassage').value = "I hope you're 1..................and that your wedding ceremony in Phnom Penh went well. I'm sorry I haven't written to you since May, but I just haven't 2.................. find the time, because of my end of year exams. They're our final exams and I did an 3.................. amount of work for them, but now they're finished and you'll be 4.................. to know that I passed them all. As well as exams, I've been very busy playing football and other sports for school over the past months. I'm sure you understand.\nThanks for your letter, which took only ten days to arrive here. I really enjoyed 5.................. it. It was lovely to read all the news from Cambodia, 6.................. the bits about Dany's wedding in Samrong and your own plans to get married. I also received a letter from Kim Seng in which he 7.................. Dany's and your wedding. I'm sending a 8.................. to him with my letter to you. I hope you don't mind sending it on to him. In addition, could you please give a message to Pisey? I feel really 9.................., because I haven't been able to 10.................. her letter yet.";
 
+            const g11GapsContainer = document.getElementById('enGapsContainer');
+            g11GapsContainer.innerHTML = '';
+            enGapCounter = 0;
             const gapAnswers = [
                 'keeping well', 'been able to', 'enormous', 'delighted', 'reading',
                 'particularly', 'mentioned', 'postcard', 'ashamed', 'acknowledge'
             ];
-            for (let i = 1; i <= 10; i++) {
-                const el = document.getElementById(`en_gap_${i}`);
-                if (el) el.value = gapAnswers[i - 1];
-            }
+            gapAnswers.forEach(ans => addEnGap(ans));
 
             // Populate Section II: Grammar
             const gramData = [
@@ -3594,19 +3737,11 @@
                 { q: "4. Monica......the strange scandal to Thy yet.", a: "didn't tell", b: "told", c: "has told", d: "hasn't told", correct: "D" },
                 { q: "5. Thy.... the news from Monica about her wedding day.", a: "has already received", b: "hasn't already received", c: "have already received", d: "has received", correct: "A" }
             ];
-            const gramCards = document.querySelectorAll('#enGrammarContainer .question-card');
-            gramCards.forEach((card, idx) => {
-                if (gramData[idx]) {
-                    const d = gramData[idx];
-                    card.querySelector('.q-text').value = d.q;
-                    card.querySelector('.q-optA').value = d.a;
-                    card.querySelector('.q-optB').value = d.b;
-                    card.querySelector('.q-optC').value = d.c;
-                    card.querySelector('.q-optD').value = d.d;
-                    const r = card.querySelector(`input[value="${d.correct}"]`);
-                    if (r) r.checked = true;
-                }
-            });
+            const g11GramCont = document.getElementById('enGrammarContainer');
+            g11GramCont.innerHTML = '';
+            gramData.forEach(d => addEnGrammarQuestion({
+                questionText: d.q, optionA: d.a, optionB: d.b, optionC: d.c, optionD: d.d, correctOption: d.correct
+            }));
 
             // Populate Section IV: Writing
             document.getElementById('enWritingEnabled').checked = true;
@@ -3624,19 +3759,11 @@
                 { q: "4. Monica's letter took... to arrive to Thy.", a: "ten days", b: "since May", c: "final exams", d: "months", correct: "A" },
                 { q: "5. Thy feels ashamed because he hasn't...", a: "written to Monica", b: "sent Kim Seng a postcard", c: "acknowledged Pisey's letter yet", d: "played sports", correct: "C" }
             ];
-            const vocCards = document.querySelectorAll('#enVocabContainer .question-card');
-            vocCards.forEach((card, idx) => {
-                if (vocData[idx]) {
-                    const d = vocData[idx];
-                    card.querySelector('.q-text').value = d.q;
-                    card.querySelector('.q-optA').value = d.a;
-                    card.querySelector('.q-optB').value = d.b;
-                    card.querySelector('.q-optC').value = d.c;
-                    card.querySelector('.q-optD').value = d.d;
-                    const r = card.querySelector(`input[value="${d.correct}"]`);
-                    if (r) r.checked = true;
-                }
-            });
+            const g11VocCont = document.getElementById('enVocabContainer');
+            g11VocCont.innerHTML = '';
+            vocData.forEach(d => addEnVocabQuestion({
+                questionText: d.q, optionA: d.a, optionB: d.b, optionC: d.c, optionD: d.d, correctOption: d.correct
+            }));
 
             updateEnSummaryBadges();
             enableEditMode();

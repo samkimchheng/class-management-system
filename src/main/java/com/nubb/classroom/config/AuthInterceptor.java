@@ -51,6 +51,12 @@ public class AuthInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         HttpSession session = request.getSession();
         String path = request.getRequestURI();
+        if (path != null) {
+            int semiIdx = path.indexOf(';');
+            if (semiIdx >= 0) {
+                path = path.substring(0, semiIdx);
+            }
+        }
 
         // 0. Disallow access to H2 Console from public requests
         if (path.startsWith("/h2-console")) {

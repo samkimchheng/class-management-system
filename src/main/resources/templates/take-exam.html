@@ -816,6 +816,8 @@
 
             // Separate questions into sections
             const gapQuestions = questions.filter(q => q.skillType === 'gaps_filling');
+            const gapCount = gapQuestions.length > 0 ? gapQuestions.length : 10;
+            window.__CURRENT_GAP_COUNT__ = gapCount;
             const grammarQuestions = questions.filter(q => q.skillType === 'grammar');
             const vocabQuestions = questions.filter(q => q.skillType === 'vocabulary');
             const fallbackMCQ = questions.filter(q => !q.skillType || q.skillType === 'general');
@@ -835,7 +837,7 @@
                 <div class="moeys-header-grid">
                     <div>
                         <div class="moeys-title-kh">ក្រសួងអប់រំ យុវជន និងកីឡា</div>
-                        <div class="moeys-subtitle">ប្រឡងឆមាសលើកទី២ (ថ្នាក់ទី ១១)</div>
+                        <div class="moeys-subtitle">វិញ្ញាសាប្រឡងស្តង់ដា មុខវិជ្ជាភាសាអង់គ្លេស</div>
                         <div class="moeys-meta">
                             សម័យប្រឡង៖ <strong>${escapeHtml(exam ? exam.month : 'ឆមាសទី២')}</strong><br>
                             ថ្នាក់រៀន៖ <strong>${escapeHtml(studentClass || 'ថ្នាក់ទី ១១')}</strong>
@@ -861,7 +863,7 @@
 
             // 2. Section I: GAPS FILLING (20 pts)
             const passage = (exam && exam.readingPassage) ? exam.readingPassage : getDefaultPassage();
-            const formattedPassage = formatReadingPassage(passage, wordBankList);
+            const formattedPassage = formatReadingPassage(passage, wordBankList, gapCount);
 
             html += `
             <div class="exam-section-card" id="section-1-card">
@@ -881,7 +883,7 @@
                         </div>
                         <div class="word-bank-chips" id="wordBankChips">
                             ${wordBankList.map(w => `
-                                <div class="word-chip" id="chip_${cleanId(w)}" onclick="highlightWord('${escapeHtml(w)}')">
+                                <div class="word-chip" id="chip_${cleanId(w)}" data-word="${escapeAttr(w)}" onclick="highlightWord(this.dataset.word)">
                                     <span class="chip-status">( )</span>
                                     <span>${escapeHtml(w)}</span>
                                 </div>
@@ -894,18 +896,18 @@
                         ${formattedPassage}
                     </div>
 
-                    <!-- Quick Answer Grid for Gaps 1-10 -->
+                    <!-- Quick Answer Grid for Gaps 1..N -->
                     <div class="gaps-grid-box">
                         <div class="gaps-grid-title">
-                            <span>📋 បញ្ជីចម្លើយសម្រាប់ចន្លោះទី ១ ដល់ទី ១០ (Answer Grid):</span>
+                            <span>📋 បញ្ជីចម្លើយសម្រាប់ចន្លោះទី ១ ដល់ទី ${gapCount} (Answer Grid):</span>
                         </div>
                         <div class="gaps-grid">
-                            ${[1,2,3,4,5,6,7,8,9,10].map(num => `
+                            ${Array.from({ length: gapCount }, (_, idx) => idx + 1).map(num => `
                                 <div class="gap-grid-item">
                                     <span class="gap-grid-num">Gap ${num}:</span>
                                     <select id="grid_gap_${num}" onchange="syncGapChoice(${num}, this.value)">
                                         <option value="">-- ជ្រើសរើស --</option>
-                                        ${wordBankList.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('')}
+                                        ${wordBankList.map(w => `<option value="${escapeAttr(w)}">${escapeHtml(w)}</option>`).join('')}
                                     </select>
                                 </div>
                             `).join('')}
@@ -960,7 +962,7 @@
                     </div>
                     <div class="section-body">
                         <div class="section-instruction">
-                            ${escapeHtml(exam.section4Instruction || 'Write a composition on the topic given below: (${writingPts}pts)')}
+                            ${escapeHtml(exam.section4Instruction || `Write a composition on the topic given below: (${writingPts}pts)`)}
                         </div>
 
                         <div style="background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 8px; padding: 16px; margin-bottom: 18px;">
@@ -1561,7 +1563,7 @@
             const qId = q.id || idx;
             return `
             <div class="question-card ${extraClass}" data-qid="${qId}">
-                <div class="question-text">${escapeHtml(q.questionText || '')}</div>
+                <div class="question-text" style="white-space: pre-wrap; line-height: 1.65;">${escapeHtml(q.questionText || '')}</div>
                 ${q.imageData ? `<div style="margin:8px 0 12px;"><img src="${q.imageData}" onclick="zoomExamImage(this.src)" style="max-width:100%; max-height:240px; border-radius:8px; border:1px solid #cbd5e1; cursor:zoom-in;" alt="Question figure"></div>` : ''}
                 <div class="options-grid two-cols">
                     <label class="option-label" onclick="selectRadioOption(this)">
@@ -1592,12 +1594,13 @@
             radio.checked = true;
         }
 
-        function formatReadingPassage(text, words) {
+        function formatReadingPassage(text, words, gapCount = 10) {
             // Replace occurrences like 1.................. or [1] with interactive inline select
             let processed = escapeHtml(text);
+            const totalGaps = Math.max(1, gapCount || 10);
 
-            for (let i = 1; i <= 10; i++) {
-                const optionsHtml = `<option value="">(${i}) ...</option>` + words.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
+            for (let i = 1; i <= totalGaps; i++) {
+                const optionsHtml = `<option value="">(${i}) ...</option>` + words.map(w => `<option value="${escapeAttr(w)}">${escapeHtml(w)}</option>`).join('');
                 const selectHtml = `<select class="gap-inline-select" id="inline_gap_${i}" onchange="syncGapChoice(${i}, this.value)">${optionsHtml}</select>`;
                 
                 // Match patterns like "1.................." or "1....." or "[1]"
@@ -1669,7 +1672,8 @@
 
         function highlightWord(word) {
             // Find next empty gap and set it or focus
-            for (let i = 1; i <= 10; i++) {
+            const maxGaps = window.__CURRENT_GAP_COUNT__ || 10;
+            for (let i = 1; i <= maxGaps; i++) {
                 if (!gapSelections[i]) {
                     syncGapChoice(i, word);
                     break;
@@ -1679,6 +1683,15 @@
 
         function cleanId(text) {
             return (text || '').replace(/[^a-zA-Z0-9]/g, '_');
+        }
+
+        function escapeAttr(text) {
+            return String(text == null ? '' : text)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
         }
 
         function escapeHtml(text) {
@@ -1854,8 +1867,8 @@
             const month = document.getElementById('monthSelect').value;
             const subjectName = document.getElementById('subjectSelect').value;
             
+            const studentWritingText = document.getElementById('studentWritingTextarea') ? document.getElementById('studentWritingTextarea').value.trim() : '';
             try {
-                const studentWritingText = document.getElementById('studentWritingTextarea') ? document.getElementById('studentWritingTextarea').value.trim() : '';
                 const subRes = await fetch('/api/student-portal/submit', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
