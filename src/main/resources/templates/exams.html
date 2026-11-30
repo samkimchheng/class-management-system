@@ -3609,8 +3609,12 @@
                             <div style="font-weight: 700; font-size: 0.98rem;">🌊 គំរូទី ១០៖ ថ្នាក់ទី ១០ — ប្រឡងប្រចាំខែកក្កដា (១០០ ពិន្ទុ)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ (វិញ្ញាសាទី ៣៖ I. Vocabulary Blanks 20pt + II. Suggestions, Adjective Order &amp; Sentences 49pt + III. Reading "Tom's Day" T/F 20pt + IV. Writing 11pt)</div>
                         </button>
+                        <button type="button" onclick="Swal.close(); loadMoeyseGrade10AugSample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #16a34a; background: #f0fdf4; color: #14532d; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.98rem;">🌿 គំរូទី ១១៖ ថ្នាក់ទី ១០ — ប្រឡងប្រចាំខែសីហា (១០០ ពិន្ទុ)</div>
+                            <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Rainforests Verb Gaps 15pt + II. Adjective Order, Tenses &amp; Reading 40pt + III. Unscramble &amp; Pos/Neg Adjectives 30pt + IV. Writing Climate Change 15pt)</div>
+                        </button>
                         <button type="button" onclick="Swal.close(); loadMoeyseGrade11Sample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 0.98rem;">📗 គំរូទី ១១៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
+                            <div style="font-weight: 700; font-size: 0.98rem;">📗 គំរូទី ១២៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុសរុប ៦៥ ពិន្ទុ (I. Gaps Filling 20pt + II. Grammar 15pt + III. Vocabulary 15pt + IV. Writing 15pt)</div>
                         </button>
                     </div>
@@ -4751,6 +4755,117 @@
                 text: "បានជ្រើសរើសថ្នាក់ទី ១០ • ពិន្ទុពេញ ១០០ ពិន្ទុ (វិញ្ញាសាទី ៣៖ I. Vocabulary Blanks 20 + II. Suggestions, Adjective Order & Sentences 49 + III. Reading Tom's Day T/F 20 + IV. Writing 11)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!",
                 confirmButtonText: 'យល់ព្រម',
                 confirmButtonColor: '#4f46e5'
+            });
+        }
+
+        function loadMoeyseGrade10AugSample() {
+            document.getElementById('currentExamId').value = '';
+            document.getElementById('subjectSelect').value = 'ភាសាអង់គ្លេស';
+
+            // Auto-select August month matching current academic year
+            const mSel = document.getElementById('monthSelect');
+            if (mSel) {
+                const augOpt = Array.from(mSel.options).find(o => o.value.includes('សីហា'));
+                if (augOpt) mSel.value = augOpt.value;
+            }
+            onSubjectChanged();
+
+            // Auto-select all Grade 10 classes (supports both Khmer and Arabic numerals)
+            const normCls = (s) => (s || '').trim()
+                .replace(/[០-៩]/g, ch => String(ch.charCodeAt(0) - 0x17E0))
+                .replace(/ថ្នាក់ទី|ថ្នាក់|\s+/g, '')
+                .toUpperCase();
+            let matchedAny = false;
+            document.querySelectorAll('.exam-class-checkbox').forEach(cb => {
+                const hit = normCls(cb.value).startsWith('10');
+                cb.checked = hit;
+                if (hit) matchedAny = true;
+            });
+            if (!matchedAny) toggleAllExamClasses(true);
+
+            // Section I: Reading Verb Gaps — Rainforests (15 marks — 5 gaps x 3 marks)
+            document.getElementById('enSec1Title').value = 'I. READING & TENSES — RAINFORESTS (PRESENT SIMPLE / CONTINUOUS):';
+            document.getElementById('enSec1Instruction').value = 'Read the passage "Rainforests" and fill in the 5 gaps with the correct verb form (Present Simple or Present Continuous): (15 marks)';
+            document.getElementById('enSec1MaxPoints').value = 15;
+            document.getElementById('enWordBank').value = 'destroy, are destroying, produce, are the forests disappearing, is changing';
+            document.getElementById('enReadingPassage').value =
+                "Rainforests 0) are disappearing (disappear), and we all know that humans are the main cause of this destruction. Every year we cut down an area of rainforest the size of New Jersey. Every hour we [1] (destroy) 6000 acres of rainforest (that's 4000 football fields). What we don't realize is that we [2] (destroy) the planet where our children and grandchildren have to live. We need the rainforests; they [3] (produce) oxygen and eliminate carbon dioxide (CO2), cleaning the atmosphere.\n\n" +
+                "But why [4] (disappear) so quickly? Well, experts agree that there are two main reasons. The most important is human activity. Big companies cut down more and more trees every day and this is causing damage to the land. The way of life in the rainforests [5] (change) because of climate change. Now there is less rain and this is causing more and more trees to die. As a consequence of the droughts, the risk of fires is increasing dramatically.\n\n" +
+                "Fortunately, it seems that now some governments are beginning to understand the problem, and they are trying to control these activities. Some of them really want to put an end to this problem, although a few big companies with a lot of power are in their way.";
+
+            const gapsContainer = document.getElementById('enGapsContainer');
+            gapsContainer.innerHTML = '';
+            enGapCounter = 0;
+            ['destroy', 'are destroying', 'produce', 'are the forests disappearing', 'is changing'].forEach(ans => addEnGap(ans));
+
+            // Section II: Grammar & Reading Comprehension (40 marks — 15 MCQs: Part A Adj Order 10 + Part B Tenses T/F 10 + Part C Reading MCQs 20)
+            document.getElementById('enSec2Title').value = 'II. GRAMMAR & READING COMPREHENSION — ADJECTIVE ORDER, TENSES & RAINFORESTS:';
+            document.getElementById('enSec2Instruction').value = 'Part A (1-5): Put adjectives in the right order (10 marks). Part B (6-10): Present Simple vs Continuous True/False (10 marks). Part C (11-15): Reading comprehension on "Rainforests" (20 marks).';
+            document.getElementById('enSec2MaxPoints').value = 40;
+            const gramContainer = document.getElementById('enGrammarContainer');
+            gramContainer.innerHTML = '';
+            const g10AugGrammar = [
+                { questionText: '1. [Part A — Adjective Order] She went home and sat on her ______ bed. (wooden / comfortable / old)', optionA: 'comfortable, old, wooden', optionB: 'wooden, old, comfortable', optionC: 'old, wooden, comfortable', optionD: 'comfortable, wooden, old', correctOption: 'A' },
+                { questionText: '2. [Part A — Adjective Order] He has a ______ ring. (silver / beautiful / old)', optionA: 'silver, old, beautiful', optionB: 'beautiful, old, silver', optionC: 'old, beautiful, silver', optionD: 'beautiful, silver, old', correctOption: 'B' },
+                { questionText: '3. [Part A — Adjective Order] He needs a ______ desk. (rectangular / wooden / comfortable)', optionA: 'wooden, rectangular, comfortable', optionB: 'rectangular, comfortable, wooden', optionC: 'comfortable, rectangular, wooden', optionD: 'comfortable, wooden, rectangular', correctOption: 'C' },
+                { questionText: '4. [Part A — Adjective Order] They bought a ______ sellotape. (white / small / circular)', optionA: 'white, circular, small', optionB: 'circular, small, white', optionC: 'small, white, circular', optionD: 'small, circular, white', correctOption: 'D' },
+                { questionText: '5. [Part A — Adjective Order] Mary has lost her ______ ruler. (triangular / new / plastic)', optionA: 'new, triangular, plastic', optionB: 'plastic, new, triangular', optionC: 'triangular, plastic, new', optionD: 'new, plastic, triangular', correctOption: 'A' },
+                { questionText: '6. [Part B — True or False] Present Simple can also be used to express what is happening now.', optionA: 'True', optionB: 'False', optionC: 'Only in negative', optionD: 'Only in past tense', correctOption: 'B' },
+                { questionText: '7. [Part B — True or False] We use do/does to form negatives and questions for present simple tense.', optionA: 'True', optionB: 'False', optionC: 'Only with adjectives', optionD: 'Never used', correctOption: 'A' },
+                { questionText: '8. [Part B — True or False] In positive for present simple, we add nothing to the verbs to all subjects.', optionA: 'True', optionB: 'False', optionC: 'Always add -ing', optionD: 'Always add -ed', correctOption: 'B' },
+                { questionText: '9. [Part B — True or False] Present Continuous is used to describe something that is in progress.', optionA: 'True', optionB: 'False', optionC: 'Only for past habits', optionD: 'Only for facts', correctOption: 'A' },
+                { questionText: '10. [Part B — True or False] We don\'t need "am, is, are" to form present continuous tense.', optionA: 'True', optionB: 'False', optionC: 'Only need do/does', optionD: 'Only need did', correctOption: 'B' },
+                { questionText: '11. [Part C — Rainforests Reading] The main cause of rainforests destruction is ______.', optionA: 'animals', optionB: 'humans', optionC: 'natural disaster', optionD: 'none of these', correctOption: 'B' },
+                { questionText: '12. [Part C — Rainforests Reading] The rainforests are significant for these reasons EXCEPT:', optionA: 'producing oxygen', optionB: 'increasing economic growth', optionC: 'eliminating CO2', optionD: 'cleaning the atmosphere', correctOption: 'B' },
+                { questionText: '13. [Part C — Rainforests Reading] The main purpose of this reading passage is ______.', optionA: 'to persuade people to cut more trees', optionB: 'to sell wooden products to people around the world', optionC: 'to show the main factors of losing rainforests', optionD: 'none of these', correctOption: 'C' },
+                { questionText: '14. [Part C — Rainforests Reading] The word "destruction" in paragraph one, line two closely means ______.', optionA: 'the act of planting more trees', optionB: 'the act of destroying', optionC: 'the act of producing oxygen', optionD: 'the act of promoting products', correctOption: 'B' },
+                { questionText: '15. [Part C — Rainforests Reading] The phrase "put an end" in paragraph 3, line 2 means ______.', optionA: 'to stop', optionB: 'to continue', optionC: 'to delay', optionD: 'to reject', correctOption: 'A' }
+            ];
+            g10AugGrammar.forEach(q => addEnGrammarQuestion(q));
+
+            // Section III: Vocabulary — Unscramble (10) + Positive/Negative Adjectives (20) = 30 marks (15 MCQs x 2 marks)
+            document.getElementById('enSec3Title').value = 'III. VOCABULARY — UNSCRAMBLE WORDS & POSITIVE / NEGATIVE ADJECTIVES:';
+            document.getElementById('enSec3Instruction').value = 'Part A (1-5): Read the definitions and choose the correctly unscrambled word (10 marks). Part B (6-15): Classify each personality adjective as Positive or Negative (20 marks).';
+            document.getElementById('enSec3MaxPoints').value = 30;
+            const vocContainer = document.getElementById('enVocabContainer');
+            vocContainer.innerHTML = '';
+            const g10AugVocab = [
+                { questionText: '1. [Unscramble] (ietnpat) : (adj) being able to wait, or to continue doing something despite difficulties without complaining', optionA: 'patient', optionB: 'paintet', optionC: 'pattern', optionD: 'parent', correctOption: 'A' },
+                { questionText: '2. [Unscramble] (neshotly) : (adv) used to emphasize that you are telling the truth', optionA: 'hostely', optionB: 'honestly', optionC: 'hotness', optionD: 'nosely', correctOption: 'B' },
+                { questionText: '3. [Unscramble] (caerte) : (v) to make something new, or invent something', optionA: 'react', optionB: 'cater', optionC: 'create', optionD: 'center', correctOption: 'C' },
+                { questionText: '4. [Unscramble] (tionsolu) : (n) a way to solve a problem or deal with a difficult situation', optionA: 'lotions', optionB: 'tuition', optionC: 'station', optionD: 'solution', correctOption: 'D' },
+                { questionText: '5. [Unscramble] (orlafsmu) : (n) a mathematical rule expressed in a set of numbers and letters', optionA: 'formulas', optionB: 'formals', optionC: 'morals', optionD: 'florals', correctOption: 'A' },
+                { questionText: '6. [Positive or Negative Adjective?] "polite"', optionA: 'Positive', optionB: 'Negative', optionC: 'Neither', optionD: 'Noun only', correctOption: 'A' },
+                { questionText: '7. [Positive or Negative Adjective?] "rude"', optionA: 'Positive', optionB: 'Negative', optionC: 'Neither', optionD: 'Verb only', correctOption: 'B' },
+                { questionText: '8. [Positive or Negative Adjective?] "lazy"', optionA: 'Positive', optionB: 'Negative', optionC: 'Neither', optionD: 'Adverb only', correctOption: 'B' },
+                { questionText: '9. [Positive or Negative Adjective?] "unfriendly"', optionA: 'Positive', optionB: 'Negative', optionC: 'Neither', optionD: 'Noun only', correctOption: 'B' },
+                { questionText: '10. [Positive or Negative Adjective?] "easygoing"', optionA: 'Positive', optionB: 'Negative', optionC: 'Neither', optionD: 'Verb only', correctOption: 'A' },
+                { questionText: '11. [Positive or Negative Adjective?] "friendly"', optionA: 'Positive', optionB: 'Negative', optionC: 'Neither', optionD: 'Noun only', correctOption: 'A' },
+                { questionText: '12. [Positive or Negative Adjective?] "difficult"', optionA: 'Positive', optionB: 'Negative', optionC: 'Neither', optionD: 'Verb only', correctOption: 'B' },
+                { questionText: '13. [Positive or Negative Adjective?] "hardworking"', optionA: 'Positive', optionB: 'Negative', optionC: 'Neither', optionD: 'Noun only', correctOption: 'A' },
+                { questionText: '14. [Positive or Negative Adjective?] "outgoing"', optionA: 'Positive', optionB: 'Negative', optionC: 'Neither', optionD: 'Adverb only', correctOption: 'A' },
+                { questionText: '15. [Positive or Negative Adjective?] "impatient"', optionA: 'Positive', optionB: 'Negative', optionC: 'Neither', optionD: 'Noun only', correctOption: 'B' }
+            ];
+            g10AugVocab.forEach(q => addEnVocabQuestion(q));
+
+            // Section IV: Writing (15 marks — "What should people do to help slow down climate change? around 100 words")
+            document.getElementById('enWritingEnabled').checked = true;
+            document.getElementById('enWritingContent').style.display = 'block';
+            document.getElementById('enSec4Title').value = 'IV. WRITING SECTION:';
+            document.getElementById('enSec4Instruction').value = 'What should people do to help slow down climate change? Write it as a paragraph around 100 words: (15 marks)';
+            document.getElementById('enWritingPrompt').value = 'What should people do to help slow down climate change? Write it as a paragraph around 100 words. Include practical actions such as planting trees, protecting rainforests, saving electricity, reducing plastic waste, and using eco-friendly transport.';
+            document.getElementById('enWritingMaxPoints').value = 15;
+
+            updateEnSummaryBadges();
+            enableEditMode();
+            document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
+
+            Swal.fire({
+                icon: 'success',
+                title: 'បានផ្ទុកវិញ្ញាសាអង់គ្លេសថ្នាក់ទី១០ (ប្រចាំខែសីហា — ១០០ ពិន្ទុ)!',
+                text: 'បានជ្រើសរើសថ្នាក់ទី ១០ • ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Rainforests Verb Gaps 15 + II. Adjective Order, Tenses & Reading 40 + III. Unscramble & Pos/Neg Adjectives 30 + IV. Writing Climate Change 15)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!',
+                confirmButtonText: 'យល់ព្រម',
+                confirmButtonColor: '#16a34a'
             });
         }
 
