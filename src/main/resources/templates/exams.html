@@ -1975,6 +1975,7 @@
             const renderPrintQs = (arr) => arr.map((q, idx) =>
                 '<div class="kh-print-q" style="margin-bottom: 8px;">' +
                     '<div style="white-space: pre-wrap; line-height: 1.55;"><b>' + escapeHtml(q.questionText || ((idx + 1) + '.')) + '</b></div>' +
+                    (q.imageData ? '<div style="margin:4px 0;"><img src="' + q.imageData + '" style="max-height:110px; max-width:200px; border:1px solid #cbd5e1; border-radius:4px;" alt="Figure"></div>' : '') +
                     '<div class="kh-print-opts" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 3px; font-size: 0.95rem;">' +
                         '<div>A. ' + escapeHtml(q.optionA) + '</div>' +
                         '<div>B. ' + escapeHtml(q.optionB) + '</div>' +
@@ -3571,8 +3572,12 @@
                             <div style="font-weight: 700; font-size: 1rem;">📘 គំរូទី ១៖ ថ្នាក់ទី ១០ (១០E, ១០F, ១០G) — ប្រឡងប្រចាំខែវិច្ឆិកា</div>
                             <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុសរុប ៥០ ពិន្ទុ (I. Conversation 10pt + II. Verb To-Be 10pt + III. Countries/Nationalities & Reading "My House" 15pt + IV. Writing "My House" 15pt)</div>
                         </button>
+                        <button type="button" onclick="Swal.close(); loadMoeyseGrade10DecSample();" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #7c3aed; background: #f5f3ff; color: #4c1d95; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 1rem;">📙 គំរូទី ២៖ ថ្នាក់ទី ១០ (១០E, ១០F, ១០G) — ប្រឡងប្រចាំខែធ្នូ (១០០ ពិន្ទុ)</div>
+                            <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ + រូបភាពគ្រឿងសង្ហារិមទាំង ១០ (I. Prepositions 15pt + II. Numbers &amp; Festivals 30pt + III. Furniture Images &amp; Reading "Thailand" 40pt + IV. Writing "Your Country" 15pt)</div>
+                        </button>
                         <button type="button" onclick="Swal.close(); loadMoeyseGrade11Sample();" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 1rem;">📗 គំរូទី ២៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
+                            <div style="font-weight: 700; font-size: 1rem;">📗 គំរូទី ៣៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
                             <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុសរុប ៦៥ ពិន្ទុ (I. Gaps Filling 20pt + II. Grammar 15pt + III. Vocabulary 15pt + IV. Writing 15pt)</div>
                         </button>
                     </div>
@@ -3701,6 +3706,142 @@
                 confirmButtonColor: '#2563eb'
             });
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+
+        function loadMoeyseGrade10DecSample() {
+            document.getElementById('currentExamId').value = '';
+            document.getElementById('subjectSelect').value = 'ភាសាអង់គ្លេស';
+
+            // Auto-select December month matching current academic year
+            const mSel = document.getElementById('monthSelect');
+            if (mSel) {
+                const decOpt = Array.from(mSel.options).find(o => o.value.includes('ធ្នូ'));
+                if (decOpt) mSel.value = decOpt.value;
+            }
+            onSubjectChanged();
+
+            // Auto-select Grade 10E, 10F, 10G classes (supports both Khmer and Arabic numerals)
+            const normCls = (s) => (s || '').trim()
+                .replace(/[០-៩]/g, ch => String(ch.charCodeAt(0) - 0x17E0))
+                .replace(/ថ្នាក់ទី|ថ្នាក់|\s+/g, '')
+                .toUpperCase();
+            const targetSet = new Set(['10E', '10F', '10G']);
+            let matchedAny = false;
+            document.querySelectorAll('.exam-class-checkbox').forEach(cb => {
+                const hit = targetSet.has(normCls(cb.value));
+                cb.checked = hit;
+                if (hit) matchedAny = true;
+            });
+            if (!matchedAny) toggleAllExamClasses(true);
+
+            // Section I: Prepositions of Place — Gaps Filling (15 pts — 10 gaps x 1.5 pts)
+            document.getElementById('enSec1Title').value = 'I. PREPOSITIONS OF PLACE — GAPS FILLING:';
+            document.getElementById('enSec1Instruction').value = 'Fill in each blank with the correct preposition of place: on (x4), in (x2), next to, between, under, behind (15pts)';
+            document.getElementById('enSec1MaxPoints').value = 15;
+            document.getElementById('enWordBank').value = 'on, in, next to, between, under, behind';
+            document.getElementById('enReadingPassage').value =
+                '1. The cat is sitting [1] the table.\n' +
+                '2. My books are [2] the shelf.\n' +
+                '3. There is a chair [3] the desk.\n' +
+                '4. The dog is hiding [4] the couch.\n' +
+                '5. The picture is hanging [5] the wall.\n' +
+                '6. The bakery is [6] the supermarket and the bank.\n' +
+                '7. The keys are [7] the box.\n' +
+                '8. There is a park [8] my house.\n' +
+                '9. The car is parked [9] the garage.\n' +
+                '10. The lamp is [10] the desk, near the computer.';
+
+            const gapsContainer = document.getElementById('enGapsContainer');
+            gapsContainer.innerHTML = '';
+            enGapCounter = 0;
+            const g10DecGaps = ['on', 'on', 'next to', 'under', 'on', 'between', 'in', 'behind', 'in', 'on'];
+            g10DecGaps.forEach(ans => addEnGap(ans));
+
+            // Section II: Numbers in Words (15 pts) & Cambodian Festivals (15 pts) = 30 pts (22 MCQs)
+            document.getElementById('enSec2Title').value = 'II. NUMBERS IN WORDS & CAMBODIAN FESTIVALS:';
+            document.getElementById('enSec2Instruction').value = 'Part A (1-12): Choose the correct words for each number (15pts). Part B (13-22): Match each Cambodian festival with its month (15pts).';
+            document.getElementById('enSec2MaxPoints').value = 30;
+            const gramContainer = document.getElementById('enGrammarContainer');
+            gramContainer.innerHTML = '';
+            const g10DecGrammar = [
+                { questionText: '1. [Numbers] Write "1st" in words:', optionA: 'First', optionB: 'One', optionC: 'Oneth', optionD: 'Firstly', correctOption: 'A' },
+                { questionText: '2. [Numbers] Write "5" in words:', optionA: 'Fifth', optionB: 'Five', optionC: 'Fifteen', optionD: 'Fifty', correctOption: 'B' },
+                { questionText: '3. [Numbers] Write "12th" in words:', optionA: 'Twelve', optionB: 'Twelveth', optionC: 'Twelfth', optionD: 'Twentieth', correctOption: 'C' },
+                { questionText: '4. [Numbers] Write "20th" in words:', optionA: 'Twenty', optionB: 'Twelfth', optionC: 'Twentieth', optionD: 'Twenty-first', correctOption: 'C' },
+                { questionText: '5. [Numbers] Write "42" in words:', optionA: 'Forty-two', optionB: 'Fourty-two', optionC: 'Forty-second', optionD: 'Twenty-four', correctOption: 'A' },
+                { questionText: '6. [Numbers] Write "99th" in words:', optionA: 'Ninety-nine', optionB: 'Nineteen', optionC: 'Ninety-nineth', optionD: 'Ninety-ninth', correctOption: 'D' },
+                { questionText: '7. [Numbers] Write "68" in words:', optionA: 'Sixty-eighth', optionB: 'Sixty-eight', optionC: 'Eighty-six', optionD: 'Sixteen-eight', correctOption: 'B' },
+                { questionText: '8. [Numbers] Write "72nd" in words:', optionA: 'Seventy-two', optionB: 'Seventeenth', optionC: 'Seventy-second', optionD: 'Seventy-twoth', correctOption: 'C' },
+                { questionText: '9. [Numbers] Write "85th" in words:', optionA: 'Eighty-fifth', optionB: 'Eighty-five', optionC: 'Eighteen-five', optionD: 'Fifty-eighth', correctOption: 'A' },
+                { questionText: '10. [Numbers] Write "11" in words:', optionA: 'Eleventh', optionB: 'Eleven', optionC: 'Twelve', optionD: 'First', correctOption: 'B' },
+                { questionText: '11. [Numbers] Write "33rd" in words:', optionA: 'Thirty-three', optionB: 'Thirteenth', optionC: 'Thirty-threeth', optionD: 'Thirty-third', correctOption: 'D' },
+                { questionText: '12. [Numbers] Write "19th" in words:', optionA: 'Nineteen', optionB: 'Ninetieth', optionC: 'Nineteenth', optionD: 'Ninety', correctOption: 'C' },
+                { questionText: '13. [Festivals] In which month is International Children\'s Day celebrated?', optionA: 'January', optionB: 'April', optionC: 'June', optionD: 'December', correctOption: 'C' },
+                { questionText: '14. [Festivals] In which month is Meak Bochea Day usually celebrated?', optionA: 'February', optionB: 'July', optionC: 'August', optionD: 'December', correctOption: 'A' },
+                { questionText: '15. [Festivals] In which month is Khmer New Year celebrated?', optionA: 'March', optionB: 'April', optionC: 'May', optionD: 'June', correctOption: 'B' },
+                { questionText: '16. [Festivals] In which month is Pchum Ben celebrated?', optionA: 'January', optionB: 'March', optionC: 'July', optionD: 'September / October', correctOption: 'D' },
+                { questionText: '17. [Festivals] In which month is The King\'s Birthday celebrated?', optionA: 'May', optionB: 'August', optionC: 'October', optionD: 'December', correctOption: 'A' },
+                { questionText: '18. [Festivals] In which month is Independence Day celebrated in Cambodia?', optionA: 'April', optionB: 'July', optionC: 'November', optionD: 'December', correctOption: 'C' },
+                { questionText: '19. [Festivals] In which month is International New Year celebrated?', optionA: 'January', optionB: 'February', optionC: 'March', optionD: 'December', correctOption: 'A' },
+                { questionText: '20. [Festivals] In which month is Visaka Bochea celebrated?', optionA: 'January', optionB: 'May', optionC: 'August', optionD: 'November', correctOption: 'B' },
+                { questionText: '21. [Festivals] In which month is International Women\'s Day celebrated?', optionA: 'February', optionB: 'March', optionC: 'June', optionD: 'October', correctOption: 'B' },
+                { questionText: '22. [Festivals] In which month is the Water Festival (Bon Om Touk) usually celebrated?', optionA: 'March', optionB: 'June', optionC: 'August', optionD: 'November', correctOption: 'D' }
+            ];
+            g10DecGrammar.forEach(q => addEnGrammarQuestion(q));
+
+            // Section III: Furniture Vocabulary with Real Images (20 pts) & Reading "Thailand" (20 pts) = 40 pts (15 MCQs)
+            document.getElementById('enSec3Title').value = 'III. FURNITURE VOCABULARY (IMAGES) & READING "THAILAND":';
+            document.getElementById('enSec3Instruction').value = 'Part A (1-10): Look at each picture and choose the correct furniture name (20pts). Part B (11-15): Read "Thailand" and choose the best answer (20pts).';
+            document.getElementById('enSec3MaxPoints').value = 40;
+            const vocContainer = document.getElementById('enVocabContainer');
+            vocContainer.innerHTML = '';
+
+            const thailandPassage =
+                '📖 READING TEXT — "Thailand"\n' +
+                'Thailand is a beautiful country located in Southeast Asia. It is famous for its stunning beaches, vibrant cities, and rich culture. The capital city, Bangkok, is known for its busy streets, colorful markets, and impressive temples. One of the most popular tourist destinations in Thailand is the island of Phuket, where visitors can relax on the beach or enjoy water activities like snorkeling and diving.\n\n' +
+                'In addition to its natural beauty, Thailand has a long history of tradition and culture. The country is home to many ancient temples, palaces, and festivals. Thai food is also well-known for its delicious flavors, with dishes like pad Thai, green curry, and mango sticky rice being favorites among locals and tourists alike.\n\n' +
+                'Thailand is a great place to visit if you want to experience both modern city life and peaceful natural surroundings. The friendly people and warm climate make it a popular destination for travelers from all over the world.\n\n' +
+                '11. [Reading: Thailand] Where is Thailand located?';
+
+            const g10DecVocabAndReading = [
+                { questionText: '1. [Furniture] Look at the picture. What piece of furniture is this?', imageData: '/images/exams/g10-dec/furn_01.jpg', optionA: 'Bed', optionB: 'Sofa', optionC: 'Desk', optionD: 'Table', correctOption: 'A' },
+                { questionText: '2. [Furniture] Look at the picture. What piece of furniture is this?', imageData: '/images/exams/g10-dec/furn_02.jpg', optionA: 'Mirror', optionB: 'Wardrobe', optionC: 'Fridge', optionD: 'Bookcase', correctOption: 'B' },
+                { questionText: '3. [Furniture] Look at the picture. What piece of furniture is this?', imageData: '/images/exams/g10-dec/furn_03.jpg', optionA: 'Bed', optionB: 'Armchair', optionC: 'Sofa', optionD: 'Desk', correctOption: 'C' },
+                { questionText: '4. [Furniture] Look at the picture. What piece of furniture is this?', imageData: '/images/exams/g10-dec/furn_04.jpg', optionA: 'Wardrobe', optionB: 'Bookcase', optionC: 'Desk', optionD: 'Chest of drawers', correctOption: 'D' },
+                { questionText: '5. [Furniture] Look at the picture. What piece of furniture is this?', imageData: '/images/exams/g10-dec/furn_05.jpg', optionA: 'Desk', optionB: 'Bed', optionC: 'Mirror', optionD: 'Sofa', correctOption: 'A' },
+                { questionText: '6. [Furniture] Look at the picture. What household appliance is this?', imageData: '/images/exams/g10-dec/furn_06.jpg', optionA: 'Wardrobe', optionB: 'Fridge (Refrigerator)', optionC: 'Bookcase', optionD: 'Fan', correctOption: 'B' },
+                { questionText: '7. [Furniture] Look at the picture. What item is this?', imageData: '/images/exams/g10-dec/furn_07.jpg', optionA: 'Window', optionB: 'Picture', optionC: 'Mirror', optionD: 'Door', correctOption: 'C' },
+                { questionText: '8. [Furniture] Look at the picture. What piece of furniture is this?', imageData: '/images/exams/g10-dec/furn_08.jpg', optionA: 'Sofa', optionB: 'Desk', optionC: 'Bed', optionD: 'Armchair', correctOption: 'D' },
+                { questionText: '9. [Furniture] Look at the picture. What household item is this?', imageData: '/images/exams/g10-dec/furn_09.jpg', optionA: 'Fan', optionB: 'Lamp', optionC: 'Mirror', optionD: 'Clock', correctOption: 'A' },
+                { questionText: '10. [Furniture] Look at the picture. What piece of furniture is this?', imageData: '/images/exams/g10-dec/furn_10.jpg', optionA: 'Wardrobe', optionB: 'Bookcase (Bookshelf)', optionC: 'Chest of drawers', optionD: 'Fridge', correctOption: 'B' },
+                { questionText: thailandPassage, optionA: 'In South Asia', optionB: 'In Southeast Asia', optionC: 'In East Asia', optionD: 'In Europe', correctOption: 'B' },
+                { questionText: '12. [Reading: Thailand] What is Bangkok famous for?', optionA: 'Snow and mountains', optionB: 'Quiet villages and farms', optionC: 'Busy streets, colorful markets, and impressive temples', optionD: 'Snorkeling and diving only', correctOption: 'C' },
+                { questionText: '13. [Reading: Thailand] Which island is one of the most popular tourist destinations in Thailand?', optionA: 'Bali', optionB: 'Phuket', optionC: 'Koh Rong', optionD: 'Penang', correctOption: 'B' },
+                { questionText: '14. [Reading: Thailand] Which of the following is a well-known Thai dish mentioned in the text?', optionA: 'Fish amok', optionB: 'Sushi', optionC: 'Pad Thai', optionD: 'Pho', correctOption: 'C' },
+                { questionText: '15. [Reading: Thailand] Why is Thailand a popular destination for travelers from all over the world?', optionA: 'Because of its cold climate', optionB: 'Because of its friendly people and warm climate', optionC: 'Because it has no cities', optionD: 'Because it only has beaches', correctOption: 'B' }
+            ];
+            g10DecVocabAndReading.forEach(q => addEnVocabQuestion(q));
+
+            // Section IV: Writing (15 pts — "Your Country" paragraph, at least 80 words)
+            document.getElementById('enWritingEnabled').checked = true;
+            document.getElementById('enWritingContent').style.display = 'block';
+            document.getElementById('enSec4Title').value = 'IV. WRITING SECTION:';
+            document.getElementById('enSec4Instruction').value = 'Write a paragraph about "Your Country" (at least 80 words): (15pts)';
+            document.getElementById('enWritingPrompt').value = 'Write a paragraph about "Your Country" at least 80 words. You may describe where your country is located, its capital city, famous tourist places or temples, traditional food and festivals, and why you love your country.';
+            document.getElementById('enWritingMaxPoints').value = 15;
+
+            updateEnSummaryBadges();
+            enableEditMode();
+            document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
+
+            Swal.fire({
+                icon: 'success',
+                title: 'បានផ្ទុកវិញ្ញាសាអង់គ្លេសថ្នាក់ទី១០ (ខែធ្នូ — ១០០ ពិន្ទុ)!',
+                text: 'បានជ្រើសរើសថ្នាក់ ១០E, ១០F, ១០G • ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Prepositions 15 + II. Numbers & Festivals 30 + III. Furniture Images & Reading 40 + IV. Writing 15)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!',
+                confirmButtonText: 'យល់ព្រម',
+                confirmButtonColor: '#7c3aed'
+            });
         }
 
         function loadMoeyseGrade11Sample() {
@@ -4018,6 +4159,7 @@
                     questions.push({
                         skillType: 'grammar',
                         questionText: qText,
+                        imageData: card.dataset.imageData || null,
                         optionA: optA,
                         optionB: optB,
                         optionC: optC,
@@ -4041,6 +4183,7 @@
                     questions.push({
                         skillType: 'vocabulary',
                         questionText: qText,
+                        imageData: card.dataset.imageData || null,
                         optionA: optA,
                         optionB: optB,
                         optionC: optC,
