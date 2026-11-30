@@ -3576,8 +3576,12 @@
                             <div style="font-weight: 700; font-size: 1rem;">📙 គំរូទី ២៖ ថ្នាក់ទី ១០ (១០E, ១០F, ១០G) — ប្រឡងប្រចាំខែធ្នូ (១០០ ពិន្ទុ)</div>
                             <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ + រូបភាពគ្រឿងសង្ហារិមទាំង ១០ (I. Prepositions 15pt + II. Numbers &amp; Festivals 30pt + III. Furniture Images &amp; Reading "Thailand" 40pt + IV. Writing "Your Country" 15pt)</div>
                         </button>
+                        <button type="button" onclick="Swal.close(); loadMoeyseGrade10JanSample();" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #dc2626; background: #fef2f2; color: #991b1b; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 1rem;">📕 គំរូទី ៣៖ ថ្នាក់ទី ១០ (១០E, ១០F, ១០G) — ប្រឡងប្រចាំខែមករា (១០០ ពិន្ទុ)</div>
+                            <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Language Use Times 25pt + II. Demonstratives Grammar 25pt + III. Family Vocabulary 20pt + IV. Writing "Favorite Family Member" 30pt)</div>
+                        </button>
                         <button type="button" onclick="Swal.close(); loadMoeyseGrade11Sample();" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 1rem;">📗 គំរូទី ៣៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
+                            <div style="font-weight: 700; font-size: 1rem;">📗 គំរូទី ៤៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
                             <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុសរុប ៦៥ ពិន្ទុ (I. Gaps Filling 20pt + II. Grammar 15pt + III. Vocabulary 15pt + IV. Writing 15pt)</div>
                         </button>
                     </div>
@@ -3841,6 +3845,108 @@
                 text: 'បានជ្រើសរើសថ្នាក់ ១០E, ១០F, ១០G • ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Prepositions 15 + II. Numbers & Festivals 30 + III. Furniture Images & Reading 40 + IV. Writing 15)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!',
                 confirmButtonText: 'យល់ព្រម',
                 confirmButtonColor: '#7c3aed'
+            });
+        }
+
+
+        function loadMoeyseGrade10JanSample() {
+            document.getElementById('currentExamId').value = '';
+            document.getElementById('subjectSelect').value = 'ភាសាអង់គ្លេស';
+
+            // Auto-select January month matching current academic year
+            const mSel = document.getElementById('monthSelect');
+            if (mSel) {
+                const janOpt = Array.from(mSel.options).find(o => o.value.includes('មករា'));
+                if (janOpt) mSel.value = janOpt.value;
+            }
+            onSubjectChanged();
+
+            // Auto-select Grade 10E, 10F, 10G classes (supports both Khmer and Arabic numerals)
+            const normCls = (s) => (s || '').trim()
+                .replace(/[០-៩]/g, ch => String(ch.charCodeAt(0) - 0x17E0))
+                .replace(/ថ្នាក់ទី|ថ្នាក់|\s+/g, '')
+                .toUpperCase();
+            const targetSet = new Set(['10E', '10F', '10G']);
+            let matchedAny = false;
+            document.querySelectorAll('.exam-class-checkbox').forEach(cb => {
+                const hit = targetSet.has(normCls(cb.value));
+                cb.checked = hit;
+                if (hit) matchedAny = true;
+            });
+            if (!matchedAny) toggleAllExamClasses(true);
+
+            // Section I: Language Use — Daily Routine Times (25 pts — 5 gaps x 5 pts)
+            document.getElementById('enSec1Title').value = 'I. LANGUAGE USE — MATCH QUESTIONS WITH TIMES:';
+            document.getElementById('enSec1Instruction').value = 'Match each daily routine question with the most suitable time from the box (Example: 1. get up -> 5 am): (25pts)';
+            document.getElementById('enSec1MaxPoints').value = 25;
+            document.getElementById('enWordBank').value = '11 am, 5 pm, 12 pm, 5 am, 10 pm, 7 am';
+            document.getElementById('enReadingPassage').value =
+                'Example: 1. What time do you get up?  →  5 am\n' +
+                '2. What time do you have breakfast?  →  [1]\n' +
+                '3. What time do you leave school?  →  [2]\n' +
+                '4. What time do you have lunch?  →  [3]\n' +
+                '5. What time do you have dinner?  →  [4]\n' +
+                '6. What time do you go to bed?  →  [5]';
+
+            const gapsContainer = document.getElementById('enGapsContainer');
+            gapsContainer.innerHTML = '';
+            enGapCounter = 0;
+            const g10JanGaps = ['7 am', '11 am', '12 pm', '5 pm', '10 pm'];
+            g10JanGaps.forEach(ans => addEnGap(ans));
+
+            // Section II: Grammar — Demonstratives this/that/these/those (25 pts — 5 MCQs x 5 pts)
+            document.getElementById('enSec2Title').value = 'II. GRAMMAR — DEMONSTRATIVES (THIS / THAT / THESE / THOSE):';
+            document.getElementById('enSec2Instruction').value = 'Choose the best answer (A, B, C, or D) for each statement: (25pts)';
+            document.getElementById('enSec2MaxPoints').value = 25;
+            const gramContainer = document.getElementById('enGrammarContainer');
+            gramContainer.innerHTML = '';
+            const g10JanGrammar = [
+                { questionText: '1. Look at ______ beautiful birds flying up in the sky!', optionA: 'this', optionB: 'that', optionC: 'these', optionD: 'those', correctOption: 'D' },
+                { questionText: '2. ______ man here is my brother-in-law.', optionA: 'This', optionB: 'That', optionC: 'These', optionD: 'Those', correctOption: 'A' },
+                { questionText: '3. ______ house over there is my grandmother\'s house.', optionA: 'This', optionB: 'That', optionC: 'These', optionD: 'Those', correctOption: 'B' },
+                { questionText: '4. Come over here Lynn. Look at my new shoes. ______ are the shoes dad bought me.', optionA: 'This', optionB: 'That', optionC: 'These', optionD: 'Those', correctOption: 'C' },
+                { questionText: '5. Why is ______ man running from the police? He looks like a criminal.', optionA: 'this', optionB: 'that', optionC: 'these', optionD: 'those', correctOption: 'B' }
+            ];
+            g10JanGrammar.forEach(q => addEnGrammarQuestion(q));
+
+            // Section III: Family Vocabulary Definitions (20 pts — 10 MCQs x 2 pts)
+            document.getElementById('enSec3Title').value = 'III. VOCABULARY — FAMILY MEMBERS & DEFINITIONS:';
+            document.getElementById('enSec3Instruction').value = 'Match each family member word with its correct definition: (20pts)';
+            document.getElementById('enSec3MaxPoints').value = 20;
+            const vocContainer = document.getElementById('enVocabContainer');
+            vocContainer.innerHTML = '';
+            const g10JanVocab = [
+                { questionText: '1. [Family] Which definition matches "mother"?', optionA: 'the sister of your father or mother', optionB: 'a woman who has given birth to a child', optionC: 'the mother of your father or mother', optionD: 'a daughter of your brother or sister', correctOption: 'B' },
+                { questionText: '2. [Family] Which definition matches "father"?', optionA: 'the father of your father or mother', optionB: 'the brother of your father or mother', optionC: 'a male parent; the founder of a family', optionD: 'a son of your brother or sister', correctOption: 'C' },
+                { questionText: '3. [Family] Which definition matches "uncle"?', optionA: 'the brother of your father or mother', optionB: 'the father of your father or mother', optionC: 'the child of your aunt or uncle', optionD: 'a son of your brother or sister', correctOption: 'A' },
+                { questionText: '4. [Family] Which definition matches "aunt"?', optionA: 'the mother of your father or mother', optionB: 'a female person who has the same parents as another person', optionC: 'a daughter of your brother or sister', optionD: 'the sister of your father or mother', correctOption: 'D' },
+                { questionText: '5. [Family] Which definition matches "cousin"?', optionA: 'a son of your brother or sister', optionB: 'the child of your aunt or uncle', optionC: 'a daughter of your brother or sister', optionD: 'the sister of your father or mother', correctOption: 'B' },
+                { questionText: '6. [Family] Which definition matches "sister"?', optionA: 'a female person who has the same parents as another person', optionB: 'the sister of your father or mother', optionC: 'a daughter of your brother or sister', optionD: 'a woman who has given birth to a child', correctOption: 'A' },
+                { questionText: '7. [Family] Which definition matches "grandma"?', optionA: 'a woman who has given birth to a child', optionB: 'the sister of your father or mother', optionC: 'the mother of your father or mother', optionD: 'the child of your aunt or uncle', correctOption: 'C' },
+                { questionText: '8. [Family] Which definition matches "grandpa"?', optionA: 'a male parent; the founder of a family', optionB: 'the brother of your father or mother', optionC: 'a son of your brother or sister', optionD: 'the father of your father or mother', correctOption: 'D' },
+                { questionText: '9. [Family] Which definition matches "niece"?', optionA: 'a daughter of your brother or sister', optionB: 'a son of your brother or sister', optionC: 'the child of your aunt or uncle', optionD: 'a female person who has the same parents as another person', correctOption: 'A' },
+                { questionText: '10. [Family] Which definition matches "nephew"?', optionA: 'the brother of your father or mother', optionB: 'the child of your aunt or uncle', optionC: 'a son of your brother or sister', optionD: 'a daughter of your brother or sister', correctOption: 'C' }
+            ];
+            g10JanVocab.forEach(q => addEnVocabQuestion(q));
+
+            // Section IV: Writing (30 pts — "A person in your family you like the most", at least 80 words)
+            document.getElementById('enWritingEnabled').checked = true;
+            document.getElementById('enWritingContent').style.display = 'block';
+            document.getElementById('enSec4Title').value = 'IV. WRITING SECTION:';
+            document.getElementById('enSec4Instruction').value = 'Write a paragraph about "A person in your family you like the most" (at least 80 words): (30pts)';
+            document.getElementById('enWritingPrompt').value = 'Write a paragraph about "A person in your family you like the most". (At least 80 words) You may describe who this person is, their age and personality, what they do every day, how they help you, and why you love and admire them.';
+            document.getElementById('enWritingMaxPoints').value = 30;
+
+            updateEnSummaryBadges();
+            enableEditMode();
+            document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
+
+            Swal.fire({
+                icon: 'success',
+                title: 'បានផ្ទុកវិញ្ញាសាអង់គ្លេសថ្នាក់ទី១០ (ខែមករា — ១០០ ពិន្ទុ)!',
+                text: 'បានជ្រើសរើសថ្នាក់ ១០E, ១០F, ១០G • ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Times 25 + II. Grammar 25 + III. Family Vocab 20 + IV. Writing 30)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!',
+                confirmButtonText: 'យល់ព្រម',
+                confirmButtonColor: '#dc2626'
             });
         }
 
