@@ -3593,8 +3593,12 @@
                             <div style="font-weight: 700; font-size: 0.98rem;">📔 គំរូទី ៦៖ ថ្នាក់ទី ១០ — ប្រឡងប្រចាំខែមីនា (១០០ ពិន្ទុ)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ (I. -ing/-ed Adjectives 20pt + II. Comparatives/Superlatives 20pt + III. Activities &amp; Cambodia Reading 40pt + IV. Writing 100+ words 20pt)</div>
                         </button>
+                        <button type="button" onclick="Swal.close(); loadMoeyseGrade10Sem1Sample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #b45309; background: #fefce8; color: #854d0e; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.98rem;">🏆 គំរូទី ៧៖ ថ្នាក់ទី ១០ — ប្រឡងឆមាសទី ១ (១០០ ពិន្ទុ)</div>
+                            <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Leisure/Sports Reading Gaps 20pt + II. Comparatives &amp; -ing/-ed Grammar 40pt + III. Vocabulary 20pt + IV. Writing Daily Routine 20pt)</div>
+                        </button>
                         <button type="button" onclick="Swal.close(); loadMoeyseGrade11Sample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 0.98rem;">📗 គំរូទី ៧៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
+                            <div style="font-weight: 700; font-size: 0.98rem;">📗 គំរូទី ៨៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុសរុប ៦៥ ពិន្ទុ (I. Gaps Filling 20pt + II. Grammar 15pt + III. Vocabulary 15pt + IV. Writing 15pt)</div>
                         </button>
                     </div>
@@ -4267,6 +4271,111 @@
                 text: "បានជ្រើសរើសថ្នាក់ទី ១០ • ពិន្ទុពេញ ១០០ ពិន្ទុ (I. -ing/-ed Adjectives 20 + II. Comparatives/Superlatives 20 + III. Activities & Reading 40 + IV. Writing 100+ words 20)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!",
                 confirmButtonText: 'យល់ព្រម',
                 confirmButtonColor: '#0d9488'
+            });
+        }
+
+
+        function loadMoeyseGrade10Sem1Sample() {
+            document.getElementById('currentExamId').value = '';
+            document.getElementById('subjectSelect').value = 'ភាសាអង់គ្លេស';
+
+            // Auto-select Semester 1 (ឆមាសទី១)
+            const mSel = document.getElementById('monthSelect');
+            if (mSel) {
+                const semOpt = Array.from(mSel.options).find(o => o.value === 'ឆមាសទី១' || o.value.includes('ឆមាសទី១'));
+                if (semOpt) mSel.value = semOpt.value;
+            }
+            onSubjectChanged();
+
+            // Auto-select all Grade 10 classes (supports both Khmer and Arabic numerals)
+            const normCls = (s) => (s || '').trim()
+                .replace(/[០-៩]/g, ch => String(ch.charCodeAt(0) - 0x17E0))
+                .replace(/ថ្នាក់ទី|ថ្នាក់|\s+/g, '')
+                .toUpperCase();
+            let matchedAny = false;
+            document.querySelectorAll('.exam-class-checkbox').forEach(cb => {
+                const hit = normCls(cb.value).startsWith('10');
+                cb.checked = hit;
+                if (hit) matchedAny = true;
+            });
+            if (!matchedAny) toggleAllExamClasses(true);
+
+            // Section I: Reading — Leisure & Sports Gaps Filling (20 pts — 10 gaps x 2 pts)
+            document.getElementById('enSec1Title').value = 'I. READING — LEISURE & SPORTS (GAPS FILLING):';
+            document.getElementById('enSec1Instruction').value = 'Read the text and fill in the 10 gaps with the words in the box (Example: (a) leisure): (20pts)';
+            document.getElementById('enSec1MaxPoints').value = 20;
+            document.getElementById('enWordBank').value = 'move, homework, weak, prefer, relax, sports, film, rules, referee, weight';
+            document.getElementById('enReadingPassage').value =
+                'After school, many children enjoy their (a) leisure time. Some [1] to play [2], while others like to watch a [3] or read a book. Playing sports is fun and helps people stay active. Every sport has [4], and a [5] makes sure players follow them. Sports help people [6] and stay strong. At first, some may feel [7], but with practice, they get better. Lifting [8], running, or swimming can help build strength. After playing, it is important to [9]. Watching a film, listening to music, or talking with friends can help people feel happy. But before relaxing, students need to finish their [10]. Doing homework is important because it helps students learn. A healthy life includes work, exercise, and leisure activities.';
+
+            const gapsContainer = document.getElementById('enGapsContainer');
+            gapsContainer.innerHTML = '';
+            enGapCounter = 0;
+            ['prefer', 'sports', 'film', 'rules', 'referee', 'move', 'weak', 'weight', 'relax', 'homework'].forEach(ans => addEnGap(ans));
+
+            // Section II: Grammar — Part A Comparatives/Superlatives (20 pts) + Part B -ing/-ed Adjectives (20 pts) = 40 pts (20 MCQs x 2 pts)
+            document.getElementById('enSec2Title').value = 'II. GRAMMAR — COMPARATIVES, SUPERLATIVES & -ING/-ED ADJECTIVES:';
+            document.getElementById('enSec2Instruction').value = 'Part A (1-10): Choose the correct comparative or superlative form (20pts). Part B (11-20): Choose the correct -ing or -ed adjective (20pts).';
+            document.getElementById('enSec2MaxPoints').value = 40;
+            const gramContainer = document.getElementById('enGrammarContainer');
+            gramContainer.innerHTML = '';
+            const g10Sem1Grammar = [
+                { questionText: '1. [Part A] This restaurant is ______ (cheap) than the one we went to last week.', optionA: 'cheaper', optionB: 'cheapest', optionC: 'more cheap', optionD: 'cheap', correctOption: 'A' },
+                { questionText: '2. [Part A] Of all the students in the class, Jake is the ______ (tall).', optionA: 'tall', optionB: 'taller', optionC: 'tallest', optionD: 'most tall', correctOption: 'C' },
+                { questionText: '3. [Part A] Today is ______ (cold) than yesterday.', optionA: 'cold', optionB: 'colder', optionC: 'coldest', optionD: 'more cold', correctOption: 'B' },
+                { questionText: "4. [Part A] That was the ______ (exciting) movie I've ever seen!", optionA: 'exciting', optionB: 'more exciting', optionC: 'excitingest', optionD: 'most exciting', correctOption: 'D' },
+                { questionText: "5. [Part A] My car is ______ (fast) than my brother's.", optionA: 'faster', optionB: 'fastest', optionC: 'more fast', optionD: 'fast', correctOption: 'A' },
+                { questionText: '6. [Part A] She is the ______ (kind) person I know.', optionA: 'kind', optionB: 'kinder', optionC: 'kindest', optionD: 'most kind', correctOption: 'C' },
+                { questionText: '7. [Part A] This test is ______ (difficult) than the last one.', optionA: 'difficult', optionB: 'more difficult', optionC: 'most difficult', optionD: 'difficulter', correctOption: 'B' },
+                { questionText: '8. [Part A] Our house is ______ (big) than their house.', optionA: 'big', optionB: 'biger', optionC: 'biggest', optionD: 'bigger', correctOption: 'D' },
+                { questionText: '9. [Part A] This is the ______ (good) book I have ever read.', optionA: 'best', optionB: 'better', optionC: 'goodest', optionD: 'most good', correctOption: 'A' },
+                { questionText: '10. [Part A] The blue dress is ______ (pretty) than the red one.', optionA: 'pretty', optionB: 'prettier', optionC: 'prettiest', optionD: 'more pretty', correctOption: 'B' },
+                { questionText: '11. [Part B] The movie was really ______. I almost fell asleep!', optionA: 'boring', optionB: 'bored', optionC: 'bore', optionD: 'bores', correctOption: 'A' },
+                { questionText: '12. [Part B] She felt ______ when she won the competition.', optionA: 'exciting', optionB: 'excited', optionC: 'excite', optionD: 'excites', correctOption: 'B' },
+                { questionText: '13. [Part B] I was so ______ when I tripped in front of everyone.', optionA: 'embarrassing', optionB: 'embarrass', optionC: 'embarrassed', optionD: 'embarrasses', correctOption: 'C' },
+                { questionText: "14. [Part B] This book is so ______! I can't stop reading it.", optionA: 'interested', optionB: 'interest', optionC: 'interests', optionD: 'interesting', correctOption: 'D' },
+                { questionText: '15. [Part B] He looked ______ when I explained the instructions too fast.', optionA: 'confused', optionB: 'confusing', optionC: 'confuse', optionD: 'confuses', correctOption: 'A' },
+                { questionText: '16. [Part B] We had a ______ day after hiking for five hours.', optionA: 'tired', optionB: 'tiring', optionC: 'tire', optionD: 'tires', correctOption: 'B' },
+                { questionText: '17. [Part B] That joke was really ______, and we all laughed a lot.', optionA: 'amused', optionB: 'amuse', optionC: 'amusing', optionD: 'amuses', correctOption: 'C' },
+                { questionText: '18. [Part B] They were ______ by the unexpected news.', optionA: 'shocking', optionB: 'shock', optionC: 'shocks', optionD: 'shocked', correctOption: 'D' },
+                { questionText: '19. [Part B] The rollercoaster ride was so ______!', optionA: 'thrilling', optionB: 'thrilled', optionC: 'thrill', optionD: 'thrills', correctOption: 'A' },
+                { questionText: '20. [Part B] She gave me a ______ look when I forgot her birthday.', optionA: 'disappointing', optionB: 'disappointed', optionC: 'disappoint', optionD: 'disappoints', correctOption: 'B' }
+            ];
+            g10Sem1Grammar.forEach(q => addEnGrammarQuestion(q));
+
+            // Section III: Vocabulary (20 pts — 5 MCQs x 4 pts)
+            document.getElementById('enSec3Title').value = 'III. VOCABULARY SECTION:';
+            document.getElementById('enSec3Instruction').value = 'Choose the best word to complete each sentence: (20pts)';
+            document.getElementById('enSec3MaxPoints').value = 20;
+            const vocContainer = document.getElementById('enVocabContainer');
+            vocContainer.innerHTML = '';
+            const g10Sem1Vocab = [
+                { questionText: "1. Pisey doesn't like ______ hiking.", optionA: 'doing', optionB: 'playing', optionC: 'going', optionD: 'making', correctOption: 'C' },
+                { questionText: '2. We both love going ______.', optionA: 'swimming', optionB: 'walk', optionC: 'music', optionD: 'book', correctOption: 'A' },
+                { questionText: '3. I ______ cooking. I never do it.', optionA: 'love', optionB: 'hate', optionC: "don't mind", optionD: 'enjoy', correctOption: 'B' },
+                { questionText: '4. She is really weak. She ______ even lift a chair.', optionA: 'can', optionB: "can't", optionC: "cann't", optionD: 'could', correctOption: 'B' },
+                { questionText: '5. Tim usually has ______ as soon as he gets up.', optionA: 'breakfast', optionB: 'lunch', optionC: 'dinner', optionD: 'supper', correctOption: 'A' }
+            ];
+            g10Sem1Vocab.forEach(q => addEnVocabQuestion(q));
+
+            // Section IV: Writing (20 pts — "Describe your daily routine", at least 100 words)
+            document.getElementById('enWritingEnabled').checked = true;
+            document.getElementById('enWritingContent').style.display = 'block';
+            document.getElementById('enSec4Title').value = 'IV. WRITING SECTION:';
+            document.getElementById('enSec4Instruction').value = 'Describe your daily routine for at least 100 words: (20pts)';
+            document.getElementById('enWritingPrompt').value = 'Describe your daily routine for at least 100 words. Write about what time you wake up, your morning activities, your school schedule, your afternoon homework and sports or leisure activities, and your evening routine before bedtime.';
+            document.getElementById('enWritingMaxPoints').value = 20;
+
+            updateEnSummaryBadges();
+            enableEditMode();
+            document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
+
+            Swal.fire({
+                icon: 'success',
+                title: 'បានផ្ទុកវិញ្ញាសាអង់គ្លេសថ្នាក់ទី១០ (ឆមាសទី ១ — ១០០ ពិន្ទុ)!',
+                text: "បានជ្រើសរើសថ្នាក់ទី ១០ • ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Reading Gaps 20 + II. Comparatives & -ing/-ed 40 + III. Vocabulary 20 + IV. Writing 100+ words 20)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!",
+                confirmButtonText: 'យល់ព្រម',
+                confirmButtonColor: '#b45309'
             });
         }
 
