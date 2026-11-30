@@ -3585,8 +3585,12 @@
                             <div style="font-weight: 700; font-size: 0.98rem;">📒 គំរូទី ៤៖ ថ្នាក់ទី ១០ — ប្រឡងប្រចាំខែមករា (១០០ ពិន្ទុ)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Ordinal Months 25pt + II. Singular/Plural Nouns 25pt + III. Everyday Objects Vocabulary 20pt + IV. Writing "Your daily routines" 30pt)</div>
                         </button>
+                        <button type="button" onclick="Swal.close(); loadMoeyseGrade10FebNewSample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #0284c7; background: #f0f9ff; color: #075985; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.98rem;">📓 គំរូទី ៥៖ ថ្នាក់ទី ១០ — ប្រឡងប្រចាំខែកុម្ភៈ (១០០ ពិន្ទុ)</div>
+                            <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Reading "Maya" 25pt + II. Possessive 's Grammar 25pt + III. Vocabulary A &amp; B 20pt + IV. Writing "Things in your room" 30pt)</div>
+                        </button>
                         <button type="button" onclick="Swal.close(); loadMoeyseGrade11Sample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 0.98rem;">📗 គំរូទី ៥៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
+                            <div style="font-weight: 700; font-size: 0.98rem;">📗 គំរូទី ៦៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុសរុប ៦៥ ពិន្ទុ (I. Gaps Filling 20pt + II. Grammar 15pt + III. Vocabulary 15pt + IV. Writing 15pt)</div>
                         </button>
                     </div>
@@ -4050,6 +4054,105 @@
                 text: 'បានជ្រើសរើសថ្នាក់ទី ១០ • ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Ordinal Months 25 + II. Singular/Plural Nouns 25 + III. Vocabulary 20 + IV. Writing 30)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!',
                 confirmButtonText: 'យល់ព្រម',
                 confirmButtonColor: '#d97706'
+            });
+        }
+
+
+        function loadMoeyseGrade10FebNewSample() {
+            document.getElementById('currentExamId').value = '';
+            document.getElementById('subjectSelect').value = 'ភាសាអង់គ្លេស';
+
+            // Auto-select February month matching current academic year
+            const mSel = document.getElementById('monthSelect');
+            if (mSel) {
+                const febOpt = Array.from(mSel.options).find(o => o.value.includes('កុម្ភៈ'));
+                if (febOpt) mSel.value = febOpt.value;
+            }
+            onSubjectChanged();
+
+            // Auto-select all Grade 10 classes (supports both Khmer and Arabic numerals)
+            const normCls = (s) => (s || '').trim()
+                .replace(/[០-៩]/g, ch => String(ch.charCodeAt(0) - 0x17E0))
+                .replace(/ថ្នាក់ទី|ថ្នាក់|\s+/g, '')
+                .toUpperCase();
+            let matchedAny = false;
+            document.querySelectorAll('.exam-class-checkbox').forEach(cb => {
+                const hit = normCls(cb.value).startsWith('10');
+                cb.checked = hit;
+                if (hit) matchedAny = true;
+            });
+            if (!matchedAny) toggleAllExamClasses(true);
+
+            // Section I: Reading — "A Day in the Life of Maya" Gaps Filling (25 pts — 5 gaps x 5 pts)
+            document.getElementById('enSec1Title').value = 'I. READING — "A DAY IN THE LIFE OF MAYA" (GAPS FILLING):';
+            document.getElementById('enSec1Instruction').value = 'Read the text "A Day in the Life of Maya" and fill in the 5 gaps with the appropriate words from the box: (25pts)';
+            document.getElementById('enSec1MaxPoints').value = 25;
+            document.getElementById('enWordBank').value = 'brushes, goes, leaves, reads, takes';
+            document.getElementById('enReadingPassage').value =
+                'A Day in the Life of Maya\n' +
+                'Maya is a student, and her daily routine is quite busy. She usually wakes up at 6:30 AM. First, she [1] a quick shower to wake herself up. After that, she goes to the kitchen and has breakfast. Her favorite breakfast is toast with avocado and a cup of tea.\n' +
+                'At 7:30 AM, she [2] for school. She often takes the bus. But sometimes if the weather is nice, she walks. School starts at 8:00 AM, and she usually has classes until 3:00 PM.\n' +
+                'After school, Maya [3] home and does her homework. Sometimes, she also does a part-time job at a local library for a few hours.\n' +
+                'In the evening, she eats dinner with her family. After dinner, she often [4] a book or watches a movie. Before going to bed, she [5] her teeth and sets her alarm for the next day. She usually goes to sleep around 10:30 PM.';
+
+            const gapsContainer = document.getElementById('enGapsContainer');
+            gapsContainer.innerHTML = '';
+            enGapCounter = 0;
+            ['takes', 'leaves', 'goes', 'reads', 'brushes'].forEach(ans => addEnGap(ans));
+
+            // Section II: Grammar — Possessive 's / s' (25 pts — 5 MCQs x 5 pts)
+            document.getElementById('enSec2Title').value = "II. GRAMMAR — POSSESSIVE NOUNS ('S / S'):";
+            document.getElementById('enSec2Instruction').value = "Choose the correct possessive form ('s or s') to complete each sentence: (25pts)";
+            document.getElementById('enSec2MaxPoints').value = 25;
+            const gramContainer = document.getElementById('enGrammarContainer');
+            gramContainer.innerHTML = '';
+            const g10Feb2Grammar = [
+                { questionText: '1. These are the ______ (children) toys.', optionA: "children's", optionB: "childrens'", optionC: 'children', optionD: "child's", correctOption: 'A' },
+                { questionText: '2. ______ (James) house is very big.', optionA: 'Jame', optionB: "James's", optionC: 'Jameses', optionD: "Jame's", correctOption: 'B' },
+                { questionText: '3. The ______ (players) uniforms were dirty.', optionA: "player's", optionB: 'players', optionC: "players'", optionD: "players's", correctOption: 'C' },
+                { questionText: '4. The ______ (bird) nest fell from the tree.', optionA: 'birds', optionB: "birds'", optionC: 'bird', optionD: "bird's", correctOption: 'D' },
+                { questionText: '5. He fixed the ______ (car) engine.', optionA: "car's", optionB: 'cars', optionC: "cars'", optionD: 'car', correctOption: 'A' }
+            ];
+            g10Feb2Grammar.forEach(q => addEnGrammarQuestion(q));
+
+            // Section III: Vocabulary Part A (Definitions 1-5) & Part B (Sentences 6-10) (20 pts — 10 MCQs x 2 pts)
+            document.getElementById('enSec3Title').value = 'III. VOCABULARY — DEFINITIONS & SENTENCE COMPLETION:';
+            document.getElementById('enSec3Instruction').value = 'Part A (1-5): Match each word with its definition (10pts). Part B (6-10): Complete each sentence with the right word (10pts).';
+            document.getElementById('enSec3MaxPoints').value = 20;
+            const vocContainer = document.getElementById('enVocabContainer');
+            vocContainer.innerHTML = '';
+            const g10Feb2Vocab = [
+                { questionText: '1. [Part A — Definition] Which definition matches "television (n)"?', optionA: 'a small room or cabinet used for storage space', optionB: 'a seat for one person, with a support for the back', optionC: 'a flexible container with a single opening', optionD: 'broadcasting visual images of stationary or moving objects', correctOption: 'D' },
+                { questionText: '2. [Part A — Definition] Which definition matches "cupboard (n)"?', optionA: 'a small room or cabinet used for storage space', optionB: 'a pocket-size case for holding papers and paper money', optionC: 'a flexible container with a single opening', optionD: 'a seat for one person, with a support for the back', correctOption: 'A' },
+                { questionText: '3. [Part A — Definition] Which definition matches "wallet (n)"?', optionA: 'a flexible container with a single opening', optionB: 'broadcasting visual images of stationary or moving objects', optionC: 'a pocket-size case for holding papers and paper money', optionD: 'a small room or cabinet used for storage space', correctOption: 'C' },
+                { questionText: '4. [Part A — Definition] Which definition matches "bag (n)"?', optionA: 'a seat for one person, with a support for the back', optionB: 'a flexible container with a single opening', optionC: 'a pocket-size case for holding papers and paper money', optionD: 'a small room or cabinet used for storage space', correctOption: 'B' },
+                { questionText: '5. [Part A — Definition] Which definition matches "chair (n)"?', optionA: 'a flexible container with a single opening', optionB: 'a small room or cabinet used for storage space', optionC: 'broadcasting visual images of stationary or moving objects', optionD: 'a seat for one person, with a support for the back', correctOption: 'D' },
+                { questionText: '6. [Part B — Sentence] I keep my clothes neatly folded inside the wooden ______.', optionA: 'cupboard', optionB: 'wallet', optionC: 'chair', optionD: 'television', correctOption: 'A' },
+                { questionText: '7. [Part B — Sentence] He sat down on the comfortable ______ to watch the news.', optionA: 'bag', optionB: 'chair', optionC: 'wallet', optionD: 'cupboard', correctOption: 'B' },
+                { questionText: '8. [Part B — Sentence] She always carries her ______ with her when she goes shopping.', optionA: 'television', optionB: 'cupboard', optionC: 'bag', optionD: 'chair', correctOption: 'C' },
+                { questionText: '9. [Part B — Sentence] The remote control for the ______ is missing again.', optionA: 'wallet', optionB: 'chair', optionC: 'bag', optionD: 'television', correctOption: 'D' },
+                { questionText: '10. [Part B — Sentence] He pulled his ______ out of his pocket to pay for the coffee.', optionA: 'cupboard', optionB: 'wallet', optionC: 'television', optionD: 'chair', correctOption: 'B' }
+            ];
+            g10Feb2Vocab.forEach(q => addEnVocabQuestion(q));
+
+            // Section IV: Writing (30 pts — "Describe things in your room", at least 80 words)
+            document.getElementById('enWritingEnabled').checked = true;
+            document.getElementById('enWritingContent').style.display = 'block';
+            document.getElementById('enSec4Title').value = 'IV. WRITING SECTION:';
+            document.getElementById('enSec4Instruction').value = 'Write a paragraph to describe things in your room. Write at least 80 words: (30pts)';
+            document.getElementById('enWritingPrompt').value = 'Write a paragraph to describe things in your room. Write at least 80 words. You may describe the furniture and objects in your room (bed, desk, chair, cupboard, books, lamp, fan), where they are placed, and why you like your room.';
+            document.getElementById('enWritingMaxPoints').value = 30;
+
+            updateEnSummaryBadges();
+            enableEditMode();
+            document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
+
+            Swal.fire({
+                icon: 'success',
+                title: 'បានផ្ទុកវិញ្ញាសាអង់គ្លេសថ្នាក់ទី១០ (ខែកុម្ភៈ — ១០០ ពិន្ទុ)!',
+                text: "បានជ្រើសរើសថ្នាក់ទី ១០ • ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Reading Maya 25 + II. Possessive 's 25 + III. Vocabulary A & B 20 + IV. Writing 30)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!",
+                confirmButtonText: 'យល់ព្រម',
+                confirmButtonColor: '#0284c7'
             });
         }
 
