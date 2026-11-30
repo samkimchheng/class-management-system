@@ -3589,8 +3589,12 @@
                             <div style="font-weight: 700; font-size: 0.98rem;">📓 គំរូទី ៥៖ ថ្នាក់ទី ១០ — ប្រឡងប្រចាំខែកុម្ភៈ (១០០ ពិន្ទុ)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Reading "Maya" 25pt + II. Possessive 's Grammar 25pt + III. Vocabulary A &amp; B 20pt + IV. Writing "Things in your room" 30pt)</div>
                         </button>
+                        <button type="button" onclick="Swal.close(); loadMoeyseGrade10MarSample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #0d9488; background: #f0fdfa; color: #115e59; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.98rem;">📔 គំរូទី ៦៖ ថ្នាក់ទី ១០ — ប្រឡងប្រចាំខែមីនា (១០០ ពិន្ទុ)</div>
+                            <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ (I. -ing/-ed Adjectives 20pt + II. Comparatives/Superlatives 20pt + III. Activities &amp; Cambodia Reading 40pt + IV. Writing 100+ words 20pt)</div>
+                        </button>
                         <button type="button" onclick="Swal.close(); loadMoeyseGrade11Sample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 0.98rem;">📗 គំរូទី ៦៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
+                            <div style="font-weight: 700; font-size: 0.98rem;">📗 គំរូទី ៧៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុសរុប ៦៥ ពិន្ទុ (I. Gaps Filling 20pt + II. Grammar 15pt + III. Vocabulary 15pt + IV. Writing 15pt)</div>
                         </button>
                     </div>
@@ -4153,6 +4157,116 @@
                 text: "បានជ្រើសរើសថ្នាក់ទី ១០ • ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Reading Maya 25 + II. Possessive 's 25 + III. Vocabulary A & B 20 + IV. Writing 30)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!",
                 confirmButtonText: 'យល់ព្រម',
                 confirmButtonColor: '#0284c7'
+            });
+        }
+
+
+        function loadMoeyseGrade10MarSample() {
+            document.getElementById('currentExamId').value = '';
+            document.getElementById('subjectSelect').value = 'ភាសាអង់គ្លេស';
+
+            // Auto-select March month matching current academic year
+            const mSel = document.getElementById('monthSelect');
+            if (mSel) {
+                const marOpt = Array.from(mSel.options).find(o => o.value.includes('មីនា'));
+                if (marOpt) mSel.value = marOpt.value;
+            }
+            onSubjectChanged();
+
+            // Auto-select all Grade 10 classes (supports both Khmer and Arabic numerals)
+            const normCls = (s) => (s || '').trim()
+                .replace(/[០-៩]/g, ch => String(ch.charCodeAt(0) - 0x17E0))
+                .replace(/ថ្នាក់ទី|ថ្នាក់|\s+/g, '')
+                .toUpperCase();
+            let matchedAny = false;
+            document.querySelectorAll('.exam-class-checkbox').forEach(cb => {
+                const hit = normCls(cb.value).startsWith('10');
+                cb.checked = hit;
+                if (hit) matchedAny = true;
+            });
+            if (!matchedAny) toggleAllExamClasses(true);
+
+            // Section I: Grammar Part B — -ing / -ed Adjectives Gaps Filling (20 pts — 10 gaps x 2 pts)
+            document.getElementById('enSec1Title').value = 'I. GRAMMAR (PART B) — -ING / -ED ADJECTIVES:';
+            document.getElementById('enSec1Instruction').value = 'Complete each sentence by filling in the correct -ing or -ed adjective from the box: (20pts)';
+            document.getElementById('enSec1MaxPoints').value = 20;
+            document.getElementById('enWordBank').value = 'surprising, surprised, disappointing, disappointed, confusing, confused, relaxing, relaxed, annoying, annoyed';
+            document.getElementById('enReadingPassage').value =
+                '1. (Surprise) The gift was [1], so she felt really [2].\n' +
+                '2. (Disappoint) The test result was [3]. He looked so [4].\n' +
+                '3. (Confuse) The instructions were [5]. I felt [6] when I read them.\n' +
+                '4. (Relax) The massage was [7], and I felt [8] afterward.\n' +
+                '5. (Annoy) The loud music was [9]. Everyone was [10] by the noise.';
+
+            const gapsContainer = document.getElementById('enGapsContainer');
+            gapsContainer.innerHTML = '';
+            enGapCounter = 0;
+            ['surprising', 'surprised', 'disappointing', 'disappointed', 'confusing', 'confused', 'relaxing', 'relaxed', 'annoying', 'annoyed'].forEach(ans => addEnGap(ans));
+
+            // Section II: Grammar Part A — Comparatives & Superlatives (20 pts — 10 MCQs x 2 pts)
+            document.getElementById('enSec2Title').value = 'II. GRAMMAR (PART A) — COMPARATIVE & SUPERLATIVE ADJECTIVES:';
+            document.getElementById('enSec2Instruction').value = 'Choose the correct comparative or superlative form of the adjective in parentheses: (20pts)';
+            document.getElementById('enSec2MaxPoints').value = 20;
+            const gramContainer = document.getElementById('enGrammarContainer');
+            gramContainer.innerHTML = '';
+            const g10MarGrammar = [
+                { questionText: '1. The weather in the morning is ______ than in the afternoon. (cool)', optionA: 'cooler', optionB: 'coolest', optionC: 'more cool', optionD: 'most cool', correctOption: 'A' },
+                { questionText: '2. Phnom Penh is ______ than most other cities in Cambodia. (busy)', optionA: 'busy', optionB: 'busier', optionC: 'busiest', optionD: 'more busy', correctOption: 'B' },
+                { questionText: '3. The Mekong River is the ______ river in Cambodia. (long)', optionA: 'long', optionB: 'longer', optionC: 'longest', optionD: 'most long', correctOption: 'C' },
+                { questionText: '4. Rice is ______ than noodles in Cambodian meals. (common)', optionA: 'most common', optionB: 'commonest', optionC: 'common', optionD: 'more common', correctOption: 'D' },
+                { questionText: '5. Angkor Wat is one of the ______ temples in the world. (famous)', optionA: 'most famous', optionB: 'more famous', optionC: 'famouser', optionD: 'famousest', correctOption: 'A' },
+                { questionText: '6. Waking up early is ______ than waking up late. (healthy)', optionA: 'healthy', optionB: 'healthier', optionC: 'healthiest', optionD: 'more healthy', correctOption: 'B' },
+                { questionText: '7. Among all the meals, dinner is the ______ for family time. (important)', optionA: 'important', optionB: 'more important', optionC: 'most important', optionD: 'importantest', correctOption: 'C' },
+                { questionText: '8. The markets in the morning are usually ______ than in the evening. (crowded)', optionA: 'crowdeder', optionB: 'most crowded', optionC: 'crowded', optionD: 'more crowded', correctOption: 'D' },
+                { questionText: '9. Taking a shower before bed makes you feel ______ than not taking it. (fresh)', optionA: 'fresher', optionB: 'freshest', optionC: 'more fresh', optionD: 'most fresh', correctOption: 'A' },
+                { questionText: '10. Of all the subjects in school, mathematics is the ______ for many students. (difficult)', optionA: 'difficult', optionB: 'more difficult', optionC: 'difficulter', optionD: 'most difficult', correctOption: 'D' }
+            ];
+            g10MarGrammar.forEach(q => addEnGrammarQuestion(q));
+
+            // Section III: Activities Matching (20 pts) & Reading "Daily Routines in Cambodia" (20 pts) = 40 pts (10 MCQs x 4 pts)
+            document.getElementById('enSec3Title').value = 'III. ACTIVITIES VOCABULARY & READING "DAILY ROUTINES IN CAMBODIA":';
+            document.getElementById('enSec3Instruction').value = 'Part A (1-5): Match each activity with its description (20pts). Part B (6-10): Read the text about Cambodia and choose the best answer (20pts).';
+            document.getElementById('enSec3MaxPoints').value = 40;
+            const vocContainer = document.getElementById('enVocabContainer');
+            vocContainer.innerHTML = '';
+
+            const cambodiaRoutinePassage =
+                '📖 READING TEXT — "Daily Routines in Cambodia"\n' +
+                'In Cambodia, people follow simple daily routines. Many people wake up early, around 5 or 6 a.m. The weather is cooler in the morning, so families start their day early. They often clean their houses, sweep the yard, or water the plants. Some people go to the market to buy fresh vegetables, meat, and rice for the day. Children get ready for school and wear their uniforms. Schools usually start at 7 a.m. and finish by noon. Some students go to school in the afternoon instead. After school, they do homework or help their parents with chores. Many adults work in offices, shops, or farms. Farmers go to the fields early to avoid the hot sun. Office workers take a break at noon for lunch and a short rest. People often eat rice with fish, vegetables, or soup. In the evening, families gather for dinner around 6 or 7 p.m. They talk and watch TV together. Before bed, children and adults take a shower because the weather is warm. Most people go to sleep by 9 or 10 p.m.\n\n' +
+                '6. [Reading] What time do most people in Cambodia wake up?';
+
+            const g10MarVocabAndReading = [
+                { questionText: '1. [Activities] Which description matches "hiking"?', optionA: 'You run slowly from one place to another.', optionB: 'You sit and move your legs, arms and body to improve your health.', optionC: 'You hit a small hard ball with a club into small holes in the ground.', optionD: 'You go for long walks, especially from one place to another.', correctOption: 'D' },
+                { questionText: '2. [Activities] Which description matches "golf"?', optionA: 'You hit a small hard ball with a club into small holes in the ground.', optionB: 'You try to make the other person fall or pin them to the ground.', optionC: 'You run slowly from one place to another.', optionD: 'You go for long walks, especially from one place to another.', correctOption: 'A' },
+                { questionText: '3. [Activities] Which description matches "jogging"?', optionA: 'You try to make the other person fall or pin them to the ground.', optionB: 'You run slowly from one place to another.', optionC: 'You sit and move your legs, arms and body to improve your health.', optionD: 'You hit a small hard ball with a club into small holes in the ground.', correctOption: 'B' },
+                { questionText: '4. [Activities] Which description matches "yoga"?', optionA: 'You go for long walks, especially from one place to another.', optionB: 'You hit a small hard ball with a club into small holes in the ground.', optionC: 'You sit and move your legs, arms and body to improve your health.', optionD: 'You run slowly from one place to another.', correctOption: 'C' },
+                { questionText: '5. [Activities] Which description matches "judo"?', optionA: 'You run slowly from one place to another.', optionB: 'You go for long walks, especially from one place to another.', optionC: 'You sit and move your legs, arms and body to improve your health.', optionD: 'You try to make the other person fall or pin them to the ground.', correctOption: 'D' },
+                { questionText: cambodiaRoutinePassage, optionA: 'Around 5 or 6 a.m.', optionB: 'Around 7 or 8 a.m.', optionC: 'Around 9 or 10 a.m.', optionD: 'At noon', correctOption: 'A' },
+                { questionText: '7. [Reading] Where do people buy fresh vegetables, meat, and rice?', optionA: 'At school', optionB: 'At the market', optionC: 'In offices', optionD: 'On farms only', correctOption: 'B' },
+                { questionText: '8. [Reading] Why do farmers start working early in the morning?', optionA: 'Because markets close early', optionB: 'Because they want to watch TV', optionC: 'To avoid the hot sun', optionD: 'Because offices open at 5 a.m.', correctOption: 'C' },
+                { questionText: '9. [Reading] If a student studies in the morning, what might they do in the afternoon?', optionA: 'Go to sleep at noon', optionB: 'Go to the market for dinner', optionC: 'Work in an office', optionD: 'Do homework or help their parents with chores', correctOption: 'D' },
+                { questionText: "10. [Reading] How is an office worker's routine different from a farmer's routine?", optionA: 'Farmers go to the fields early to avoid the hot sun, while office workers take a noon break for lunch and a short rest.', optionB: 'Farmers never eat rice or fish.', optionC: 'Office workers only work in the evening.', optionD: 'Farmers go to school in the afternoon.', correctOption: 'A' }
+            ];
+            g10MarVocabAndReading.forEach(q => addEnVocabQuestion(q));
+
+            // Section IV: Writing (20 pts — at least 100 words)
+            document.getElementById('enWritingEnabled').checked = true;
+            document.getElementById('enWritingContent').style.display = 'block';
+            document.getElementById('enSec4Title').value = 'IV. WRITING SECTION:';
+            document.getElementById('enSec4Instruction').value = 'Describe leisure activities that can improve your study results (Write at least 100 words): (20pts)';
+            document.getElementById('enWritingPrompt').value = 'Describe leisure activities that can improve your study results. Write at least 100 words. You may talk about reading, jogging, yoga, listening to calm music, or educational games and explain how they help you relax, stay healthy, and focus better on your studies.';
+            document.getElementById('enWritingMaxPoints').value = 20;
+
+            updateEnSummaryBadges();
+            enableEditMode();
+            document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
+
+            Swal.fire({
+                icon: 'success',
+                title: 'បានផ្ទុកវិញ្ញាសាអង់គ្លេសថ្នាក់ទី១០ (ខែមីនា — ១០០ ពិន្ទុ)!',
+                text: "បានជ្រើសរើសថ្នាក់ទី ១០ • ពិន្ទុពេញ ១០០ ពិន្ទុ (I. -ing/-ed Adjectives 20 + II. Comparatives/Superlatives 20 + III. Activities & Reading 40 + IV. Writing 100+ words 20)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!",
+                confirmButtonText: 'យល់ព្រម',
+                confirmButtonColor: '#0d9488'
             });
         }
 
