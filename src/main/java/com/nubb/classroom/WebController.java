@@ -625,48 +625,7 @@ public class WebController {
             List<com.nubb.classroom.model.Attendance> recentAbsents = new java.util.ArrayList<>();
 
             String currentYear = getCurrentAcademicYear();
-            List<Student> students = null;
-            if (className != null && !className.isEmpty() && !className.equals("ថ្នាក់រៀនទាំងអស់")) {
-                if (accountId != null) {
-                    students = studentRepository.findByClassNameAndAccountIdAndAcademicYear(className, accountId, currentYear);
-                    if (students == null || students.isEmpty()) {
-                        students = studentRepository.findByClassNameAndAccountId(className, accountId);
-                    }
-                }
-                if (students == null || students.isEmpty()) {
-                    students = studentRepository.findByClassName(className);
-                }
-                if (students == null || students.isEmpty()) {
-                    List<Student> allTeacherStudents = (accountId != null)
-                            ? studentRepository.findByAccountId(accountId)
-                            : Collections.emptyList();
-                    String targetNorm = com.nubb.classroom.controller.LessonController.normalizeClass(className);
-                    if (allTeacherStudents != null && !allTeacherStudents.isEmpty() && !targetNorm.isEmpty()) {
-                        students = allTeacherStudents.stream()
-                                .filter(s -> s != null && s.getClassName() != null && com.nubb.classroom.controller.LessonController.normalizeClass(s.getClassName()).equals(targetNorm))
-                                .collect(Collectors.toList());
-                    }
-                    if (students == null || students.isEmpty()) {
-                        students = studentRepository.findAll().stream()
-                                .filter(s -> s != null && s.getClassName() != null && !targetNorm.isEmpty() &&
-                                        com.nubb.classroom.controller.LessonController.normalizeClass(s.getClassName()).equals(targetNorm))
-                                .collect(Collectors.toList());
-                    }
-                }
-            } else {
-                if (accountId != null) {
-                    students = studentRepository.findByAccountIdAndAcademicYear(accountId, currentYear);
-                    if (students == null || students.isEmpty()) {
-                        students = studentRepository.findByAccountId(accountId);
-                    }
-                }
-                if (students == null || students.isEmpty()) {
-                    students = studentRepository.findAll();
-                }
-            }
-            if (students == null) {
-                students = new java.util.ArrayList<>();
-            }
+            List<Student> students = findStudentsForTeacher(accountId, className, currentYear);
 
             List<com.nubb.classroom.model.LeaveRequest> allLeaveReqs = getLeaveRequestsForTeacher(accountId, className);
             List<com.nubb.classroom.model.Attendance> dayAtts = new java.util.ArrayList<>();
@@ -679,25 +638,19 @@ public class WebController {
                         .map(Student::getId)
                         .collect(Collectors.toSet());
 
-                if (!students.isEmpty()) {
+                if (!studentIds.isEmpty()) {
                     try {
                         dayAtts = attendanceRepository.findByStudentInAndDateBetween(students, targetDate, targetDate);
                     } catch (Exception ignored) {}
-                }
 
-                // Fallback / complement: check all attendance on targetDate matching these students or normalized class
-                try {
-                    List<com.nubb.classroom.model.Attendance> allAttOnDate = attendanceRepository.findByDate(targetDate);
-                    if (allAttOnDate != null) {
-                        for (com.nubb.classroom.model.Attendance a : allAttOnDate) {
-                            if (a != null && a.getStudent() != null) {
-                                boolean matches = studentIds.contains(a.getStudent().getId());
-                                if (!matches && className != null && !className.equals("ថ្នាក់រៀនទាំងអស់")) {
-                                    String aClass = a.getStudent().getClassName();
-                                    matches = com.nubb.classroom.controller.LessonController.normalizeClass(aClass)
-                                            .equals(com.nubb.classroom.controller.LessonController.normalizeClass(className));
-                                }
-                                if (matches) {
+                    // Complement: strictly match ONLY attendance belonging to this teacher's resolved studentIds
+                    try {
+                        List<com.nubb.classroom.model.Attendance> allAttOnDate = attendanceRepository.findByDate(targetDate);
+                        if (allAttOnDate != null) {
+                            for (com.nubb.classroom.model.Attendance a : allAttOnDate) {
+                                if (a != null && a.getStudent() != null && a.getStudent().getId() != null
+                                        && studentIds.contains(a.getStudent().getId())
+                                        && Objects.equals(a.getStudent().getAccountId(), accountId)) {
                                     if (dayAtts == null) dayAtts = new java.util.ArrayList<>();
                                     if (!dayAtts.contains(a)) {
                                         dayAtts.add(a);
@@ -705,44 +658,41 @@ public class WebController {
                                 }
                             }
                         }
-                    }
-                } catch (Exception ignored) {}
+                    } catch (Exception ignored) {}
+                }
 
                 Map<Long, com.nubb.classroom.model.Attendance> absentByStudentId = new java.util.LinkedHashMap<>();
                 if (dayAtts != null) {
                     for (com.nubb.classroom.model.Attendance a : dayAtts) {
-                        if (a != null && !a.isPresent() && a.getStudent() != null && a.getStudent().getId() != null) {
+                        if (a != null && !a.isPresent() && a.getStudent() != null && a.getStudent().getId() != null
+                                && studentIds.contains(a.getStudent().getId())) {
                             absentByStudentId.putIfAbsent(a.getStudent().getId(), a);
                         }
                     }
                 }
 
-                // Extra safety: query all unexcused/permission absences on targetDate
-                try {
-                    List<com.nubb.classroom.model.Attendance> allAbsentOnDate = attendanceRepository.findByDateAndPresentFalse(targetDate);
-                    if (allAbsentOnDate != null) {
-                        for (com.nubb.classroom.model.Attendance a : allAbsentOnDate) {
-                            if (a != null && a.getStudent() != null && a.getStudent().getId() != null) {
-                                boolean matches = studentIds.isEmpty() || studentIds.contains(a.getStudent().getId());
-                                if (!matches && className != null && !className.equals("ថ្នាក់រៀនទាំងអស់")) {
-                                    String aClass = a.getStudent().getClassName();
-                                    matches = com.nubb.classroom.controller.LessonController.normalizeClass(aClass)
-                                            .equals(com.nubb.classroom.controller.LessonController.normalizeClass(className));
-                                }
-                                if (matches) {
+                // Extra safety: strictly scoped to this teacher's own studentIds on targetDate
+                if (!studentIds.isEmpty()) {
+                    try {
+                        List<com.nubb.classroom.model.Attendance> allAbsentOnDate = attendanceRepository.findByDateAndPresentFalse(targetDate);
+                        if (allAbsentOnDate != null) {
+                            for (com.nubb.classroom.model.Attendance a : allAbsentOnDate) {
+                                if (a != null && a.getStudent() != null && a.getStudent().getId() != null
+                                        && studentIds.contains(a.getStudent().getId())
+                                        && Objects.equals(a.getStudent().getAccountId(), accountId)) {
                                     absentByStudentId.putIfAbsent(a.getStudent().getId(), a);
                                 }
                             }
                         }
-                    }
-                } catch (Exception ignored) {}
+                    } catch (Exception ignored) {}
+                }
 
-                if (allLeaveReqs != null) {
+                if (allLeaveReqs != null && !studentIds.isEmpty()) {
                     final java.time.LocalDate checkDate = targetDate;
                     for (com.nubb.classroom.model.LeaveRequest lr : allLeaveReqs) {
                         if (lr != null && !lr.isRejected()
                                 && lr.getStudent() != null && lr.getStudent().getId() != null
-                                && (studentIds.isEmpty() || studentIds.contains(lr.getStudent().getId()))
+                                && studentIds.contains(lr.getStudent().getId())
                                 && lr.getStartDate() != null && lr.getEndDate() != null
                                 && !checkDate.isBefore(lr.getStartDate()) && !checkDate.isAfter(lr.getEndDate())) {
                             absentByStudentId.computeIfAbsent(lr.getStudent().getId(),
@@ -1689,6 +1639,11 @@ public class WebController {
             return ResponseEntity.status(404).body(Map.of("success", false, "message", "រកមិនឃើញសំណើសុំច្បាប់នេះទេ"));
         }
         com.nubb.classroom.model.LeaveRequest lr = lrOpt.get();
+        String role = (String) session.getAttribute("ACCOUNT_ROLE");
+        Long reqAccId = lr.getAccountId() != null ? lr.getAccountId() : (lr.getStudent() != null ? lr.getStudent().getAccountId() : null);
+        if (!"ADMIN".equalsIgnoreCase(role) && accountId != 1L && !Objects.equals(accountId, reqAccId)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "អ្នកមិនមានសិទ្ធិអនុម័តសំណើរបស់គ្រូផ្សេងទេ"));
+        }
         lr.setStatus("APPROVED");
         lr.setReviewedAt(java.time.LocalDateTime.now());
         leaveRequestRepository.save(lr);
@@ -1712,6 +1667,11 @@ public class WebController {
             return ResponseEntity.status(404).body(Map.of("success", false, "message", "រកមិនឃើញសំណើសុំច្បាប់នេះទេ"));
         }
         com.nubb.classroom.model.LeaveRequest lr = lrOpt.get();
+        String role = (String) session.getAttribute("ACCOUNT_ROLE");
+        Long reqAccId = lr.getAccountId() != null ? lr.getAccountId() : (lr.getStudent() != null ? lr.getStudent().getAccountId() : null);
+        if (!"ADMIN".equalsIgnoreCase(role) && accountId != 1L && !Objects.equals(accountId, reqAccId)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "អ្នកមិនមានសិទ្ធិបដិសេធសំណើរបស់គ្រូផ្សេងទេ"));
+        }
         lr.setStatus("REJECTED");
         lr.setReviewedAt(java.time.LocalDateTime.now());
         leaveRequestRepository.save(lr);
@@ -1752,48 +1712,7 @@ public class WebController {
         LocalDate end = start.with(TemporalAdjusters.lastDayOfMonth());
 
         String currentYear = getCurrentAcademicYear();
-        List<Student> students = null;
-        if (!safeClass.equals("ថ្នាក់រៀនទាំងអស់")) {
-            if (accountId != null) {
-                students = studentRepository.findByClassNameAndAccountIdAndAcademicYear(safeClass, accountId, currentYear);
-                if (students == null || students.isEmpty()) {
-                    students = studentRepository.findByClassNameAndAccountId(safeClass, accountId);
-                }
-            }
-            if (students == null || students.isEmpty()) {
-                students = studentRepository.findByClassName(safeClass);
-            }
-            if (students == null || students.isEmpty()) {
-                List<Student> allTeacherStudents = (accountId != null)
-                        ? studentRepository.findByAccountId(accountId)
-                        : studentRepository.findAll();
-                String targetNorm = com.nubb.classroom.controller.LessonController.normalizeClass(safeClass);
-                if (allTeacherStudents != null && !targetNorm.isEmpty()) {
-                    students = allTeacherStudents.stream()
-                            .filter(s -> s != null && s.getClassName() != null && com.nubb.classroom.controller.LessonController.normalizeClass(s.getClassName()).equals(targetNorm))
-                            .collect(Collectors.toList());
-                }
-                if (students == null || students.isEmpty()) {
-                    students = studentRepository.findAll().stream()
-                            .filter(s -> s != null && s.getClassName() != null && !targetNorm.isEmpty() &&
-                                    com.nubb.classroom.controller.LessonController.normalizeClass(s.getClassName()).equals(targetNorm))
-                            .collect(Collectors.toList());
-                }
-            }
-        } else {
-            if (accountId != null) {
-                students = studentRepository.findByAccountIdAndAcademicYear(accountId, currentYear);
-                if (students == null || students.isEmpty()) {
-                    students = studentRepository.findByAccountId(accountId);
-                }
-            }
-            if (students == null || students.isEmpty()) {
-                students = studentRepository.findAll();
-            }
-        }
-        if (students == null) {
-            students = new ArrayList<>();
-        }
+        List<Student> students = findStudentsForTeacher(accountId, safeClass, currentYear);
 
         if (students != null && !students.isEmpty()) {
             try {
@@ -1817,7 +1736,10 @@ public class WebController {
                         }
                         Student st = studentMap.get(sId);
                         if (st == null) {
-                            st = studentRepository.findById(sId).orElse(null);
+                            Student candidate = studentRepository.findById(sId).orElse(null);
+                            if (candidate != null && Objects.equals(candidate.getAccountId(), accountId)) {
+                                st = candidate;
+                            }
                         }
                         if (st != null && day >= 1 && day <= end.getDayOfMonth()) {
                             LocalDate attDate = LocalDate.of(year, monthNum, day);
@@ -1969,36 +1891,35 @@ public class WebController {
         return ACCOUNT_KHMER_SORT_PREF.getOrDefault(effId, true);
     }
 
-    public List<Student> getOrderedStudentsForTeacher(Long accountId, String className, String currentYear, boolean sortKhmer) {
-        if (accountId == null) return new ArrayList<>();
-        Long effId = accountId;
-        List<Student> students = null;
-        if (className != null && !className.isEmpty() && !className.equals("ថ្នាក់រៀនទាំងអស់")) {
-            students = studentRepository.findByClassNameAndAccountIdAndAcademicYear(className, effId, currentYear);
+    private List<Student> findStudentsForTeacher(Long accountId, String className, String currentYear) {
+        if (accountId == null) {
+            return new ArrayList<>();
+        }
+        List<Student> students;
+        if (className != null && !className.trim().isEmpty() && !"ថ្នាក់រៀនទាំងអស់".equals(className.trim())) {
+            String cleanClass = className.trim();
+            students = studentRepository.findByClassNameAndAccountIdAndAcademicYear(cleanClass, accountId, currentYear);
             if (students == null || students.isEmpty()) {
-                students = studentRepository.findByClassNameAndAccountId(className, effId);
-            }
-            if (students == null || students.isEmpty()) {
-                students = studentRepository.findByClassName(className);
-            }
-            if (students == null || students.isEmpty()) {
-                String targetNorm = com.nubb.classroom.controller.LessonController.normalizeClass(className);
-                if (!targetNorm.isEmpty()) {
-                    students = studentRepository.findAll().stream()
-                            .filter(s -> s != null && s.getClassName() != null &&
-                                    com.nubb.classroom.controller.LessonController.normalizeClass(s.getClassName()).equals(targetNorm))
+                // Normalized class match ONLY within this teacher's own students for the active academic year
+                // (never fall back to other teachers' students via findByClassName or findAll)
+                String targetNorm = com.nubb.classroom.controller.LessonController.normalizeClass(cleanClass);
+                List<Student> myYearStudents = studentRepository.findByAccountIdAndAcademicYear(accountId, currentYear);
+                if (myYearStudents != null && !myYearStudents.isEmpty() && !targetNorm.isEmpty()) {
+                    students = myYearStudents.stream()
+                            .filter(s -> s != null && s.getClassName() != null
+                                    && com.nubb.classroom.controller.LessonController.normalizeClass(s.getClassName()).equals(targetNorm))
                             .collect(Collectors.toList());
                 }
             }
         } else {
-            students = studentRepository.findByAccountIdAndAcademicYear(effId, currentYear);
-            if (students == null || students.isEmpty()) {
-                students = studentRepository.findByAccountId(effId);
-            }
-            if (students == null || students.isEmpty()) {
-                students = studentRepository.findAll();
-            }
+            students = studentRepository.findByAccountIdAndAcademicYear(accountId, currentYear);
         }
+        return students != null ? new ArrayList<>(students) : new ArrayList<>();
+    }
+
+    public List<Student> getOrderedStudentsForTeacher(Long accountId, String className, String currentYear, boolean sortKhmer) {
+        if (accountId == null) return new ArrayList<>();
+        List<Student> students = findStudentsForTeacher(accountId, className, currentYear);
         if (sortKhmer && students != null) {
             students = sortStudentsByClassAndKhmerAlphabet(students);
         }
@@ -2034,30 +1955,12 @@ public class WebController {
         String rawNorm = com.nubb.classroom.controller.LessonController.normalizeClass(targetClass);
         final String normClass = rawNorm.isEmpty() ? "10F" : rawNorm;
 
-        List<Student> classStudents = null;
-        if (accountId != null) {
-            classStudents = studentRepository.findByClassNameAndAccountIdAndAcademicYear(targetClass, accountId, academicYear);
-            if (classStudents == null || classStudents.isEmpty()) {
-                classStudents = studentRepository.findByClassNameAndAccountId(targetClass, accountId);
-            }
-        }
-        if (classStudents == null || classStudents.isEmpty()) {
-            classStudents = studentRepository.findByClassName(targetClass);
-        }
-        if (classStudents == null || classStudents.isEmpty()) {
-            List<Student> all = (accountId != null) ? studentRepository.findByAccountId(accountId) : Collections.emptyList();
-            if (all.isEmpty()) {
-                all = studentRepository.findAll();
-            }
-            classStudents = all.stream()
-                    .filter(s -> s != null && s.getClassName() != null &&
-                            com.nubb.classroom.controller.LessonController.normalizeClass(s.getClassName()).equals(normClass))
-                    .collect(Collectors.toList());
-        }
-        if (classStudents == null || classStudents.isEmpty()) {
-            classStudents = studentRepository.findAll().stream()
-                    .filter(s -> s != null && s.getStudentCode() != null &&
-                            s.getStudentCode().toUpperCase().startsWith(normClass.toUpperCase()))
+        // Strictly scope student code generation to this teacher's own students
+        List<Student> classStudents = findStudentsForTeacher(accountId, targetClass, academicYear);
+        if (classStudents.isEmpty() && accountId != null) {
+            classStudents = studentRepository.findByAccountIdAndAcademicYear(accountId, academicYear).stream()
+                    .filter(s -> s != null && s.getStudentCode() != null
+                            && s.getStudentCode().toUpperCase().startsWith(normClass.toUpperCase()))
                     .collect(Collectors.toList());
         }
 
@@ -2271,15 +2174,22 @@ public class WebController {
 
     @GetMapping("/student/edit/{id}")
     public String editStudentForm(@org.springframework.web.bind.annotation.PathVariable Long id, Model model) {
-        Student student = studentRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Invalid student Id:" + id));
+        Long accId = (Long) session.getAttribute("ACCOUNT_ID");
+        if (accId == null) return "redirect:/login";
+        Student student = studentRepository.findById(id).orElse(null);
+        if (student == null || !Objects.equals(student.getAccountId(), accId)) {
+            return "redirect:/students";
+        }
         model.addAttribute("student", student);
         return "edit-student";
     }
 
     @PostMapping("/student/edit/{id}")
     public String editStudentSubmit(@org.springframework.web.bind.annotation.PathVariable Long id, Student student) {
+        Long accId = (Long) session.getAttribute("ACCOUNT_ID");
+        if (accId == null) return "redirect:/login";
         Student existing = studentRepository.findById(id).orElse(null);
-        if (existing != null) {
+        if (existing != null && Objects.equals(existing.getAccountId(), accId)) {
             existing.setName(student.getName());
             existing.setGender(student.getGender());
             existing.setClassName(student.getClassName());
@@ -2297,10 +2207,6 @@ public class WebController {
                 existing.setAcademicYear(student.getAcademicYear().trim());
             } else if (existing.getAcademicYear() == null || existing.getAcademicYear().trim().isEmpty()) {
                 existing.setAcademicYear(getCurrentAcademicYear());
-            }
-            Long accId = (Long) session.getAttribute("ACCOUNT_ID");
-            if (accId != null) {
-                existing.setAccountId(accId);
             }
             studentRepository.save(existing);
         }
@@ -4870,8 +4776,8 @@ return "scores";
         }
 
         Student student = studentRepository.findById(studentId).orElse(null);
-        if (student == null) {
-            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "រកមិនឃើញសិស្សនេះទេ!"));
+        if (student == null || !Objects.equals(student.getAccountId(), accountId)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "រកមិនឃើញសិស្សនេះក្នុងគណនីរបស់អ្នកទេ!"));
         }
 
         String currentYear = getCurrentAcademicYear();

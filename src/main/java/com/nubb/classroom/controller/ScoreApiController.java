@@ -74,15 +74,16 @@ public class ScoreApiController {
         Long accountId = (Long) session.getAttribute("ACCOUNT_ID");
         if (accountId == null) { return ResponseEntity.status(401).build(); }
         for (Score s : payload.getScores()) {
+            Optional<Student> ownerCheck = (s.getStudentId() != null) ? studentRepository.findById(s.getStudentId()) : Optional.empty();
+            if (ownerCheck.isPresent() && ownerCheck.get().getAccountId() != null && !java.util.Objects.equals(ownerCheck.get().getAccountId(), accountId)) {
+                continue;
+            }
             String actualClassName = payload.getClassName();
             if (actualClassName == null || actualClassName.isEmpty() || "ថ្នាក់រៀនទាំងអស់".equals(actualClassName)) {
                 if (s.getClassName() != null && !s.getClassName().isEmpty() && !"ថ្នាក់រៀនទាំងអស់".equals(s.getClassName())) {
                     actualClassName = s.getClassName();
-                } else {
-                    Optional<Student> stOpt = studentRepository.findById(s.getStudentId());
-                    if (stOpt.isPresent() && stOpt.get().getClassName() != null) {
-                        actualClassName = stOpt.get().getClassName();
-                    }
+                } else if (ownerCheck.isPresent() && ownerCheck.get().getClassName() != null) {
+                    actualClassName = ownerCheck.get().getClassName();
                 }
             }
 

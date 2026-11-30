@@ -680,6 +680,9 @@ public class CertificateController {
             Optional<Student> stOpt = (studentId != null) ? studentRepository.findById(studentId) : Optional.empty();
             if (stOpt.isPresent()) {
                 Student student = stOpt.get();
+                if (accId != null && student.getAccountId() != null && !java.util.Objects.equals(student.getAccountId(), accId)) {
+                    return ResponseEntity.status(403).body(Map.of("success", false, "message", "អ្នកមិនមានសិទ្ធិកែប្រែទិន្នន័យសិស្សរបស់គណនីផ្សេងទេ!"));
+                }
                 if (className != null && !className.trim().isEmpty()) {
                     student.setClassName(className.trim());
                 }

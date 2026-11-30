@@ -223,8 +223,8 @@ public class PhonicsController {
             allStudents = studentRepository.findAll();
         } else {
             allStudents = studentRepository.findByAccountId(accountId);
-            if (allStudents.isEmpty()) {
-                allStudents = studentRepository.findAll();
+            if (allStudents == null) {
+                allStudents = new ArrayList<>();
             }
         }
 

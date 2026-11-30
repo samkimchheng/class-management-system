@@ -2440,4 +2440,156 @@ class ClassroomApplicationTests {
         assertEquals(scoresBefore, scoreRepository.count(), "Existing scores count must not change");
         assertEquals(lessonsBefore, lessonRepository.count(), "Existing lessons count must not change");
     }
+
+    @Test
+    void testNewTeacherStrictStudentIsolation() throws Exception {
+        // Ensure existing teachers DO have students in ១០E and ៨D so any cross-tenant leak would be exposed
+        Student samStudent = studentRepository.findByStudentCode("10E-01").orElse(null);
+        assertNotNull(samStudent, "Expected existing teacher student 10E-01 in DB");
+        Long samOriginalAccountId = samStudent.getAccountId();
+        String samOriginalName = samStudent.getName();
+
+        // Create a brand-new teacher account (e.g., តឹម កុសល) with 0 students
+        Account newTeacher = new Account();
+        newTeacher.setUsername("timkosal_iso_test");
+        newTeacher.setPassword("Pass@2027");
+        newTeacher.setFullName("តឹម កុសល (តេស្ត)");
+        newTeacher.setRole("TEACHER");
+        newTeacher.setActive(true);
+        newTeacher.setVocabularyPermission(true);
+        newTeacher.setCurrentAcademicYear("២០២៦-២០២៧");
+        newTeacher = accountRepository.save(newTeacher);
+
+        // New teacher creates classrooms with the EXACT SAME names as existing teachers (១០E, ៨D)
+        Classroom cls10E = new Classroom();
+        cls10E.setAccountId(newTeacher.getId());
+        cls10E.setClassName("១០E");
+        cls10E.setAcademicYear("២០២៦-២០២៧");
+        cls10E = classroomRepository.save(cls10E);
+
+        Classroom cls8D = new Classroom();
+        cls8D.setAccountId(newTeacher.getId());
+        cls8D.setClassName("៨D");
+        cls8D.setAcademicYear("២០២៦-២០២៧");
+        cls8D = classroomRepository.save(cls8D);
+
+        // Also create an absence record today for Sam's student so dashboard absence leak is tested too
+        LocalDate testAbsenceDate = LocalDate.of(2027, 5, 19);
+        Attendance samAtt = new Attendance(samStudent, testAbsenceDate, false, "UNEXCUSED");
+        samAtt.setAccountId(samOriginalAccountId);
+        samAtt = attendanceRepository.save(samAtt);
+
+        try {
+            // 1. Dashboard (/): 0 students, 0 female, 0 absent, 0 present (for all classes, ១០E, and ៨D)
+            for (String cls : new String[]{"ថ្នាក់រៀនទាំងអស់", "១០E", "៨D"}) {
+                mockMvc.perform(get("/")
+                        .param("className", cls)
+                        .param("date", testAbsenceDate.toString())
+                        .sessionAttr("ACCOUNT_ID", newTeacher.getId())
+                        .sessionAttr("ACCOUNT_ROLE", "TEACHER")
+                        .sessionAttr("ACCOUNT_NAME", newTeacher.getFullName())
+                        .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                        .andExpect(status().isOk())
+                        .andExpect(model().attribute("totalStudents", 0L))
+                        .andExpect(model().attribute("totalFemale", 0L))
+                        .andExpect(model().attribute("presentToday", 0L))
+                        .andExpect(model().attribute("absentToday", 0L));
+            }
+
+            // 2. Students page (/students): 0 students (for default class, ១០E, ៨D, and all classes)
+            for (String cls : new String[]{"", "ថ្នាក់រៀនទាំងអស់", "១០E", "៨D"}) {
+                var req = get("/students")
+                        .sessionAttr("ACCOUNT_ID", newTeacher.getId())
+                        .sessionAttr("ACCOUNT_ROLE", "TEACHER")
+                        .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧");
+                if (!cls.isEmpty()) req.param("className", cls);
+                mockMvc.perform(req)
+                        .andExpect(status().isOk())
+                        .andExpect(model().attribute("students", org.hamcrest.Matchers.empty()));
+            }
+
+            // 3. Attendance page (/attendance): 0 students
+            mockMvc.perform(get("/attendance")
+                    .param("className", "១០E")
+                    .sessionAttr("ACCOUNT_ID", newTeacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER")
+                    .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("students", org.hamcrest.Matchers.empty()))
+                    .andExpect(model().attribute("totalStudentCount", 0L));
+
+            // 4. Saving attendance on new teacher's empty ១០E must NOT delete Sam's attendance!
+            mockMvc.perform(post("/attendance/save")
+                    .param("month", "ខែឧសភា ២០២៧")
+                    .param("className", "១០E")
+                    .sessionAttr("ACCOUNT_ID", newTeacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER")
+                    .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                    .andExpect(status().is3xxRedirection());
+            assertTrue(attendanceRepository.findById(samAtt.getId()).isPresent(),
+                    "New teacher saving empty attendance MUST NOT wipe another teacher's attendance!");
+
+            // 5. Scores page (/scores) & Wheel (/wheel): 0 students
+            mockMvc.perform(get("/scores")
+                    .param("className", "១០E")
+                    .sessionAttr("ACCOUNT_ID", newTeacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER")
+                    .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("students", org.hamcrest.Matchers.empty()));
+
+            mockMvc.perform(get("/wheel")
+                    .param("className", "១០E")
+                    .sessionAttr("ACCOUNT_ID", newTeacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER")
+                    .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("allStudents", org.hamcrest.Matchers.empty()));
+
+            // 6. Next student code for new teacher's ១០E starts cleanly at 10E-01
+            assertEquals("10E-01", webController.generateNextStudentCode("១០E", newTeacher.getId(), "២០២៦-២០២៧"));
+
+            // 7. IDOR Protection: new teacher cannot edit or hijack another teacher's student
+            mockMvc.perform(get("/student/edit/" + samStudent.getId())
+                    .sessionAttr("ACCOUNT_ID", newTeacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/students"));
+
+            mockMvc.perform(post("/student/edit/" + samStudent.getId())
+                    .param("name", "HACKED")
+                    .param("gender", "ប្រុស")
+                    .param("className", "១០E")
+                    .param("studentCode", "10E-01")
+                    .sessionAttr("ACCOUNT_ID", newTeacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER"))
+                    .andExpect(status().is3xxRedirection());
+
+            Student samReloaded = studentRepository.findById(samStudent.getId()).orElseThrow();
+            assertEquals(samOriginalAccountId, samReloaded.getAccountId());
+            assertEquals(samOriginalName, samReloaded.getName());
+
+            // 8. Phonics & Vocabulary pages: 0 students for new teacher (no fallback to findAll())
+            mockMvc.perform(get("/vocabulary")
+                    .sessionAttr("ACCOUNT_ID", newTeacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER")
+                    .sessionAttr("VOCABULARY_PERMISSION", true)
+                    .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("studentProgressList", org.hamcrest.Matchers.empty()));
+
+            mockMvc.perform(get("/phonics")
+                    .sessionAttr("ACCOUNT_ID", newTeacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER")
+                    .sessionAttr("VOCABULARY_PERMISSION", true)
+                    .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("studentProgressList", org.hamcrest.Matchers.empty()));
+        } finally {
+            try { attendanceRepository.deleteById(samAtt.getId()); } catch (Exception ignored) {}
+            try { classroomRepository.deleteById(cls10E.getId()); } catch (Exception ignored) {}
+            try { classroomRepository.deleteById(cls8D.getId()); } catch (Exception ignored) {}
+            try { accountRepository.deleteById(newTeacher.getId()); } catch (Exception ignored) {}
+        }
+    }
 }
