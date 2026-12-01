@@ -5849,18 +5849,23 @@
                 let scoreText = `<span style="color: #94a3b8;">--</span>`;
                 if (s.monthlyScore !== null && s.monthlyScore !== undefined) {
                     scoreText = `<strong style="color: #2563eb; font-size: 1rem;">${s.monthlyScore}</strong>`;
-                    if (s.writingScore !== null && s.writingScore !== undefined) {
+                    if (s.writingPendingManualReview) {
+                        const attCnt = s.writingAttachmentCount || 1;
+                        scoreText += `<div style="margin-top: 3px;"><span style="display: inline-block; background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 1px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap;" title="សិស្សបាន Upload រូបក្រដាសចម្លើយ — ចុចមើលក្រដាសដើម្បីដាក់ពិន្ទុ ឬប្រើ Vision AI">📸 ក្រដាស (${attCnt}) • រង់ចាំពិន្ទុ</span></div>`;
+                    } else if (s.writingScore !== null && s.writingScore !== undefined) {
                         const wMaxStr = (s.writingMaxPoints !== null && s.writingMaxPoints !== undefined && s.writingMaxPoints > 0) ? `/${s.writingMaxPoints}` : '';
-                        scoreText += `<div style="margin-top: 3px;"><span style="display: inline-block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 1px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap;" title="ពិន្ទុសំណេរកែដោយ AI (បានបូកបញ្ចូលរួចរាល់)">🤖 សំណេរ: ${s.writingScore}${wMaxStr}</span></div>`;
+                        const attBadge = s.hasAttachments ? ` • 📷${s.writingAttachmentCount}` : '';
+                        scoreText += `<div style="margin-top: 3px;"><span style="display: inline-block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 1px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap;" title="ពិន្ទុសំណេរកែដោយ AI (បានបូកបញ្ចូលរួចរាល់)">🤖 សំណេរ: ${s.writingScore}${wMaxStr}${attBadge}</span></div>`;
                     }
                 }
 
                 let actionBtn = '';
-                const hasWritingInfo = (s.studentWriting && s.studentWriting.trim().length > 0) || (s.writingScore !== null && s.writingScore !== undefined);
+                const hasWritingInfo = (s.studentWriting && s.studentWriting.trim().length > 0) || !!s.hasAttachments || (s.writingScore !== null && s.writingScore !== undefined);
                 if (hasWritingInfo) {
+                    const viewBtnLabel = s.hasAttachments ? `📸 មើលក្រដាស &amp; AI (${s.writingAttachmentCount})` : '🤖 អានសំណេរ &amp; AI';
                     actionBtn += `
-                        <button type="button" onclick="viewStudentWriting(${Number(s.studentId)})" style="background: #7c3aed; color: white; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 700; margin-right: 4px; margin-bottom: 3px;" title="អានតែងសេចក្តី និងលទ្ធផលកែដោយ AI">
-                            🤖 អានសំណេរ &amp; AI
+                        <button type="button" onclick="viewStudentWriting(${Number(s.studentId)})" style="background: #7c3aed; color: white; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 700; margin-right: 4px; margin-bottom: 3px;" title="អានសំណេរ មើលរូបក្រដាស និងលទ្ធផលកែដោយ AI">
+                            ${viewBtnLabel}
                         </button>
                     `;
                 }
@@ -5943,49 +5948,151 @@
             }
         }
 
-        function viewStudentWriting(studentIdOrName, maybeStudentId) {
+        function openFullScreenPaperZoom(dataUrl, caption) {
+            const old = document.getElementById('studentPaperZoomOverlay');
+            if (old) old.remove();
+            const overlay = document.createElement('div');
+            overlay.id = 'studentPaperZoomOverlay';
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:300000;background:rgba(15,23,42,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;cursor:zoom-out;';
+            overlay.onclick = () => overlay.remove();
+            overlay.innerHTML = `
+                <div style="color:#fff;font-weight:700;margin-bottom:10px;font-size:0.98rem;">📷 ${escapeHtml(caption || 'រូបក្រដាសចម្លើយសិស្ស')} (ចុចកន្លែងណាក៏បានដើម្បីបិទ)</div>
+                <img src="${dataUrl}" style="max-width:96vw;max-height:86vh;object-fit:contain;border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,0.5);background:#fff;">
+            `;
+            document.body.appendChild(overlay);
+        }
+
+        async function viewStudentWriting(studentIdOrName, maybeStudentId) {
             const targetId = (maybeStudentId !== undefined && maybeStudentId !== null) ? maybeStudentId : studentIdOrName;
             const stu = (currentSubmissionsData || []).find(x => String(x.studentId) === String(targetId));
             if (!stu) return;
             const studentName = stu.studentName || (typeof studentIdOrName === 'string' ? studentIdOrName : '');
-            const hasAi = (stu.writingScore !== null && stu.writingScore !== undefined);
-            const wMax = (stu.writingMaxPoints && stu.writingMaxPoints > 0) ? stu.writingMaxPoints : 30;
-            const essayText = (stu.studentWriting && stu.studentWriting.trim().length > 0)
-                ? escapeHtml(stu.studentWriting)
-                : '<em style="color: #94a3b8;">(សិស្សមិនបានសរសេរអត្ថបទតែងសេចក្តីទេ)</em>';
 
-            const aiBoxHtml = hasAi ? `
-                <div style="text-align: left; background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 10px; padding: 12px 14px; margin-top: 12px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
-                        <strong style="color: #047857; font-size: 0.98rem;">🤖 ពិន្ទុ AI ផ្នែកសំណេរ៖ ${stu.writingScore} / ${wMax} ពិន្ទុ</strong>
-                        <span style="background: #d1fae5; color: #065f46; padding: 2px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;">⚡ ${escapeHtml(stu.writingAiEngine || 'CMS Smart AI')}</span>
+            let detail = {
+                scoreId: stu.scoreId,
+                monthlyScore: stu.monthlyScore,
+                studentWriting: stu.studentWriting || '',
+                writingScore: stu.writingScore,
+                writingMaxPoints: stu.writingMaxPoints,
+                writingAiFeedback: stu.writingAiFeedback || '',
+                writingAiEngine: stu.writingAiEngine || '',
+                writingAiTranscript: stu.writingAiTranscript || '',
+                attachments: [],
+                visionAiConfigured: false
+            };
+
+            if (stu.scoreId) {
+                try {
+                    const url = `/api/exams/writing-submission?scoreId=${stu.scoreId}` + (currentSubmissionsExamId ? `&examId=${currentSubmissionsExamId}` : '');
+                    const res = await fetch(url);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.success) detail = data;
+                    }
+                } catch (e) { console.error(e); }
+            }
+
+            const hasAi = (detail.writingScore !== null && detail.writingScore !== undefined);
+            const wMax = (detail.writingMaxPoints && detail.writingMaxPoints > 0) ? detail.writingMaxPoints : 30;
+            const atts = Array.isArray(detail.attachments) ? detail.attachments : [];
+            const isPendingPaper = (detail.writingAiEngine || '').toLowerCase() === 'paper upload';
+            const cleanEssay = (detail.studentWriting || '').trim();
+
+            const attachmentsHtml = atts.length > 0 ? `
+                <div style="text-align: left; background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px;">
+                    <div style="font-weight: 800; color: #1e40af; font-size: 0.94rem; margin-bottom: 8px;">📷 ក្រដាសចម្លើយ / ឯកសារដែលសិស្សបាន Upload (${atts.length} ឯកសារ) — ចុចលើរូបដើម្បីពង្រីកធំ៖</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px;">
+                        ${atts.map((att, idx) => {
+                            if (att.mimeType === 'application/pdf') {
+                                return `<div style="background: #ffffff; border: 1px solid #fca5a5; border-radius: 8px; padding: 12px; text-align: center;">
+                                    <div style="font-size: 2rem;">📄</div>
+                                    <div style="font-size: 0.8rem; font-weight: 700; color: #991b1b; word-break: break-all; margin: 4px 0 8px;">${escapeHtml(att.name)}</div>
+                                    <a href="${att.dataUrl}" download="${escapeHtml(att.name || ('paper_' + (idx+1) + '.pdf'))}" style="display:inline-block; background:#dc2626; color:white; text-decoration:none; padding:4px 10px; border-radius:6px; font-size:0.78rem; font-weight:700;">⬇️ ទាញយក / បើក PDF</a>
+                                </div>`;
+                            }
+                            return `<div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px; text-align: center;">
+                                <img src="${att.dataUrl}" data-caption="${escapeHtml((studentName || 'សិស្ស') + ' - ទំព័រទី ' + (idx + 1))}" onclick="openFullScreenPaperZoom(this.src, this.dataset.caption)" style="width: 100%; max-height: 210px; object-fit: contain; border-radius: 6px; cursor: zoom-in; background: #f8fafc;" alt="Student Paper ${idx + 1}">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px;">
+                                    <span style="font-size: 0.76rem; color: #475569; font-weight: 700;">ទំព័រទី ${idx + 1}</span>
+                                    <a href="${att.dataUrl}" download="${escapeHtml(att.name || ('paper_' + (idx+1) + '.jpg'))}" style="font-size: 0.74rem; color: #2563eb; font-weight: 700; text-decoration: none;">⬇️ ទាញយក</a>
+                                </div>
+                            </div>`;
+                        }).join('')}
                     </div>
-                    ${stu.writingAiFeedback ? `<div style="font-size: 0.9rem; line-height: 1.65; color: #064e3b;"><strong>💬 មតិយោបល់ AI៖</strong> ${escapeHtml(stu.writingAiFeedback)}</div>` : ''}
-                    <div style="margin-top: 6px; font-size: 0.82rem; color: #047857; font-weight: 700;">✓ ពិន្ទុនេះត្រូវបានបូកបញ្ចូលក្នុងពិន្ទុសរុប (${stu.monthlyScore}) រួចរាល់ដោយស្វ័យប្រវត្តិ!</div>
                 </div>
             ` : '';
 
-            const overrideBoxHtml = stu.scoreId ? `
+            const essayBoxHtml = (cleanEssay || atts.length === 0) ? `
+                <div style="text-align: left; max-height: 28vh; overflow-y: auto; white-space: pre-wrap; line-height: 1.7; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 8px; padding: 12px 14px; font-size: 0.94rem; color: #1e293b;">${cleanEssay ? escapeHtml(cleanEssay) : '<em style="color: #94a3b8;">(សិស្សមិនបានវាយអក្សរផ្ទាល់ទេ)</em>'}</div>
+            ` : '';
+
+            const transcriptBoxHtml = (detail.writingAiTranscript && detail.writingAiTranscript.trim()) ? `
+                <div style="text-align: left; background: #ffffff; border: 1px solid #a7f3d0; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 0.86rem; color: #1e293b; line-height: 1.6;">
+                    <strong style="color: #047857;">🔍 អត្ថបទដែល AI អានបានពីរូបក្រដាស៖</strong><br>${escapeHtml(detail.writingAiTranscript)}
+                </div>
+            ` : '';
+
+            const aiBoxHtml = (hasAi || detail.writingAiFeedback) ? `
+                <div style="text-align: left; background: ${isPendingPaper ? '#eff6ff' : '#ecfdf5'}; border: 1.5px solid ${isPendingPaper ? '#93c5fd' : '#6ee7b7'}; border-radius: 10px; padding: 12px 14px; margin-top: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
+                        <strong style="color: ${isPendingPaper ? '#1d4ed8' : '#047857'}; font-size: 0.96rem;">${isPendingPaper ? `📸 រូបក្រដាសចម្លើយរង់ចាំដាក់ពិន្ទុ (${detail.writingScore} / ${wMax} ពិន្ទុ)` : `🤖 ពិន្ទុ AI ផ្នែកសំណេរ៖ ${detail.writingScore} / ${wMax} ពិន្ទុ`}</strong>
+                        <span style="background: ${isPendingPaper ? '#dbeafe' : '#d1fae5'}; color: ${isPendingPaper ? '#1e40af' : '#065f46'}; padding: 2px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;">⚡ ${escapeHtml(detail.writingAiEngine || 'CMS Smart AI')}</span>
+                    </div>
+                    ${transcriptBoxHtml}
+                    ${detail.writingAiFeedback ? `<div style="font-size: 0.9rem; line-height: 1.65; color: ${isPendingPaper ? '#1e3a8a' : '#064e3b'}; margin-top: 6px;"><strong>💬 មតិយោបល់ AI៖</strong> ${escapeHtml(detail.writingAiFeedback)}</div>` : ''}
+                    ${!isPendingPaper ? `<div style="margin-top: 6px; font-size: 0.82rem; color: #047857; font-weight: 700;">✓ ពិន្ទុនេះត្រូវបានបូកបញ្ចូលក្នុងពិន្ទុសរុប (${detail.monthlyScore}) រួចរាល់ដោយស្វ័យប្រវត្តិ!</div>` : ''}
+                </div>
+            ` : '';
+
+            const overrideBoxHtml = detail.scoreId ? `
                 <div style="text-align: left; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 10px 14px; margin-top: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-                    <div style="font-size: 0.84rem; color: #475569; font-weight: 600;">✏️ កែសម្រួលពិន្ទុសំណេរដោយផ្ទាល់ (ស្រេចចិត្ត ប្រសិនបើគ្រូចង់ប្តូរពិន្ទុ AI)៖</div>
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <input type="number" id="teacherWritingOverrideInput" step="0.5" min="0" max="${wMax}" value="${hasAi ? stu.writingScore : 0}" style="width: 78px; padding: 5px 8px; border: 1.5px solid #94a3b8; border-radius: 6px; font-weight: 800; text-align: center; color: #0f172a;">
+                    <div style="font-size: 0.84rem; color: #475569; font-weight: 600;">✏️ ដាក់ ឬកែសម្រួលពិន្ទុផ្នែក IV៖</div>
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                        <input type="number" id="teacherWritingOverrideInput" step="0.5" min="0" max="${wMax}" value="${hasAi ? detail.writingScore : 0}" style="width: 78px; padding: 5px 8px; border: 1.5px solid #94a3b8; border-radius: 6px; font-weight: 800; text-align: center; color: #0f172a;">
                         <span style="font-size: 0.85rem; color: #64748b; font-weight: 700;">/ ${wMax}</span>
-                        <button type="button" onclick="saveTeacherWritingOverride(${stu.scoreId}, ${currentSubmissionsExamId || 'null'})" style="background: #2563eb; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer;">💾 រក្សាទុកពិន្ទុថ្មី</button>
+                        <button type="button" onclick="saveTeacherWritingOverride(${detail.scoreId}, ${currentSubmissionsExamId || 'null'})" style="background: #2563eb; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer;">💾 រក្សាទុកពិន្ទុ</button>
+                        ${currentSubmissionsExamId ? `<button type="button" onclick="regradeStudentWritingAi(${detail.scoreId}, ${currentSubmissionsExamId}, ${Number(stu.studentId)})" style="background: #059669; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer;" title="ឱ្យប្រព័ន្ធ AI កែសំណេរ/រូបក្រដាសម្តងទៀត">🤖 ឱ្យ AI កែម្តងទៀត</button>` : ''}
                     </div>
                 </div>
             ` : '';
 
             Swal.fire({
-                title: `📝 ចម្លើយសំណេរ & AI របស់ ${escapeHtml(studentName)}`,
+                title: `📝 ចម្លើយផ្នែក IV & AI របស់ ${escapeHtml(studentName)}`,
                 html: `
-                    <div style="text-align: left; max-height: 38vh; overflow-y: auto; white-space: pre-wrap; line-height: 1.7; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 8px; padding: 14px; font-size: 0.96rem; color: #1e293b;">${essayText}</div>
-                    ${aiBoxHtml}
-                    ${overrideBoxHtml}
+                    <div style="max-height: 68vh; overflow-y: auto; padding-right: 4px;">
+                        ${attachmentsHtml}
+                        ${essayBoxHtml}
+                        ${aiBoxHtml}
+                        ${overrideBoxHtml}
+                    </div>
                 `,
-                width: '720px',
+                width: '780px',
                 confirmButtonText: 'បិទ'
             });
+        }
+
+        async function regradeStudentWritingAi(scoreId, examId, studentId) {
+            try {
+                Swal.showLoading();
+                const res = await fetch(`/api/exams/regrade-writing-ai?scoreId=${scoreId}&examId=${examId}`, { method: 'POST' });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
+                    if (currentSubmissionsExamId) {
+                        await openSubmissionsModal(currentSubmissionsExamId);
+                    }
+                    Swal.fire({
+                        icon: data.pendingManualReview ? 'info' : 'success',
+                        title: data.pendingManualReview ? 'រង់ចាំភ្ជាប់ Vision AI' : '🤖 AI បានកែឡើងវិញរួចរាល់!',
+                        text: data.message,
+                        confirmButtonText: 'យល់ព្រម'
+                    });
+                } else {
+                    Swal.fire({ icon: 'error', title: 'បរាជ័យ', text: data.message || 'មិនអាចកែដោយ AI បានឡើយ' });
+                }
+            } catch (e) {
+                console.error(e);
+                Swal.fire({ icon: 'error', title: 'កំហុសបណ្តាញ', text: 'មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេបានឡើយ' });
+            }
         }
 
         async function saveTeacherWritingOverride(scoreId, examId) {

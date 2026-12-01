@@ -305,7 +305,10 @@ public class StudentPortalApiController {
             score.setStudentWriting(null);
         }
 
-        // Automatic AI Grading for Section IV (Writing / Essay / Solution)
+        String cleanAttachmentsJson = writingAiGradingService.sanitizeAttachmentsJson(payload.getStudentWritingAttachmentsJson());
+        score.setStudentWritingAttachmentsJson(cleanAttachmentsJson);
+
+        // Automatic AI Grading for Section IV (Writing / Essay / Paper Photo / PDF Solution)
         Map<String, Object> responseMap = new LinkedHashMap<>();
         responseMap.put("success", true);
 
@@ -315,13 +318,14 @@ public class StudentPortalApiController {
                 || (matchedExam.getWritingPrompt() != null && !matchedExam.getWritingPrompt().trim().isEmpty()));
 
         double finalStoredScore = payload.getTotalScore();
-        if (examHasWriting && (payload.getObjectivePoints() != null || !cleanWriting.isEmpty())) {
+        if (examHasWriting && (payload.getObjectivePoints() != null || !cleanWriting.isEmpty() || cleanAttachmentsJson != null)) {
             com.nubb.classroom.service.WritingAiGradingService.GradeResult aiRes =
-                    writingAiGradingService.grade(matchedExam, cleanWriting);
+                    writingAiGradingService.grade(matchedExam, cleanWriting, cleanAttachmentsJson);
 
             score.setWritingScore(aiRes.getScore());
             score.setWritingAiFeedback(aiRes.getFeedbackKhmer());
             score.setWritingAiEngine(aiRes.getEngine());
+            score.setWritingAiTranscript(aiRes.getTranscript());
 
             double finalRawPoints;
             double maxPossible;
@@ -352,6 +356,10 @@ public class StudentPortalApiController {
             responseMap.put("writingGradeLabel", aiRes.getGradeLabel());
             responseMap.put("writingAiEngine", aiRes.getEngine());
             responseMap.put("writingAiFeedback", aiRes.getFeedbackKhmer());
+            responseMap.put("writingAiTranscript", aiRes.getTranscript() != null ? aiRes.getTranscript() : "");
+            responseMap.put("writingPendingManualReview", aiRes.isPendingManualReview());
+            responseMap.put("writingAttachmentCount", aiRes.getAttachmentCount());
+            responseMap.put("visionAiConfigured", writingAiGradingService.isVisionAiConfigured());
             responseMap.put("breakdown", aiRes.toMap().get("breakdown"));
             responseMap.put("finalRawPoints", finalRawPoints);
             responseMap.put("finalPercent", finalPercent);
@@ -629,12 +637,15 @@ public class StudentPortalApiController {
         public void setTotalScore(double totalScore) { this.totalScore = totalScore; }
 
         private String studentWriting;
+        private String studentWritingAttachmentsJson;
         private Double objectivePoints;
         private Double maxPossiblePoints;
         private Double writingMaxPoints;
 
         public String getStudentWriting() { return studentWriting; }
         public void setStudentWriting(String studentWriting) { this.studentWriting = studentWriting; }
+        public String getStudentWritingAttachmentsJson() { return studentWritingAttachmentsJson; }
+        public void setStudentWritingAttachmentsJson(String studentWritingAttachmentsJson) { this.studentWritingAttachmentsJson = studentWritingAttachmentsJson; }
         public Double getObjectivePoints() { return objectivePoints; }
         public void setObjectivePoints(Double objectivePoints) { this.objectivePoints = objectivePoints; }
         public Double getMaxPossiblePoints() { return maxPossiblePoints; }

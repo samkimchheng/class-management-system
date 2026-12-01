@@ -2873,4 +2873,154 @@ class ClassroomApplicationTests {
             try { accountRepository.deleteById(dupTeacher2.getId()); } catch (Exception ignored) {}
         }
     }
+
+    @Test
+    void testSection4PaperPhotoUploadAndAiGradingZeroDataLoss() throws Exception {
+        long accountsBefore = accountRepository.count();
+        long studentsBefore = studentRepository.count();
+        long lessonsBefore = lessonRepository.count();
+
+        // 1. Attachment sanitization accepts JPEG/PNG/PDF up to 3 items and rejects dangerous MIME types
+        String tinyPngB64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+        String rawAttJson = "["
+                + "{\"name\":\"page1.png\",\"mimeType\":\"image/png\",\"dataUrl\":\"data:image/png;base64," + tinyPngB64 + "\"},"
+                + "{\"name\":\"evil.html\",\"mimeType\":\"text/html\",\"dataUrl\":\"data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==\"},"
+                + "{\"name\":\"page2.pdf\",\"mimeType\":\"application/pdf\",\"dataUrl\":\"data:application/pdf;base64,JVBERi0xLjQK\"},"
+                + "{\"name\":\"page3.jpg\",\"mimeType\":\"image/jpeg\",\"dataUrl\":\"data:image/jpeg;base64," + tinyPngB64 + "\"},"
+                + "{\"name\":\"page4_extra.jpg\",\"mimeType\":\"image/jpeg\",\"dataUrl\":\"data:image/jpeg;base64," + tinyPngB64 + "\"}"
+                + "]";
+        String sanitized = writingAiGradingService.sanitizeAttachmentsJson(rawAttJson);
+        assertNotNull(sanitized);
+        assertEquals(3, writingAiGradingService.countAttachments(sanitized), "Must keep at most 3 valid image/PDF attachments and drop text/html");
+        assertFalse(sanitized.contains("text/html"));
+
+        // 2. End-to-end paper upload submit across subjects (e.g., Mathematics Section IV handwritten paper!)
+        Account teacher = accountRepository.findByUsername("samkimchheng").orElseThrow();
+        Account otherTeacher = new Account();
+        otherTeacher.setUsername("paper_idor_other_teacher");
+        otherTeacher.setPassword("Pass@2027");
+        otherTeacher.setFullName("គ្រូផ្សេង តេស្តក្រដាស");
+        otherTeacher.setRole("TEACHER");
+        otherTeacher.setActive(true);
+        otherTeacher = accountRepository.save(otherTeacher);
+
+        com.nubb.classroom.model.Exam mathExam = new com.nubb.classroom.model.Exam();
+        mathExam.setAccountId(teacher.getId());
+        mathExam.setMonth("ខែតេស្តក្រដាស ២០២៧");
+        mathExam.setSubjectName("គណិតវិទ្យា");
+        mathExam.setClassName("១០PAPER");
+        mathExam.setOpenClasses("១០PAPER");
+        mathExam.setSection1MaxPoints(15);
+        mathExam.setSection2MaxPoints(15);
+        mathExam.setSection3MaxPoints(15);
+        mathExam.setWritingMaxPoints(25);
+        mathExam.setWritingPrompt("១. ដោះស្រាយសមីការ 3(2x - 4) + 5 = 2x + 9");
+        mathExam = examRepository.save(mathExam);
+
+        Student stu = new Student();
+        stu.setName("សិស្សតេស្ត ក្រដាស");
+        stu.setGender("ស្រី");
+        stu.setClassName("១០PAPER");
+        stu.setStudentCode("10PP-01");
+        stu.setAccountId(teacher.getId());
+        stu.setAcademicYear("២០២៦-២០២៧");
+        stu = studentRepository.save(stu);
+
+        Long createdScoreId = null;
+        try {
+            com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+            String singlePaperJson = "[{\"name\":\"math_paper_1.png\",\"mimeType\":\"image/png\",\"dataUrl\":\"data:image/png;base64," + tinyPngB64 + "\"}]";
+
+            java.util.Map<String, Object> payload = new java.util.LinkedHashMap<>();
+            payload.put("month", mathExam.getMonth());
+            payload.put("subjectName", mathExam.getSubjectName());
+            payload.put("totalScore", 45.0);
+            payload.put("objectivePoints", 45.0);
+            payload.put("maxPossiblePoints", 70.0);
+            payload.put("writingMaxPoints", 25.0);
+            payload.put("studentWriting", "");
+            payload.put("studentWritingAttachmentsJson", singlePaperJson);
+
+            mockMvc.perform(post("/api/student-portal/submit")
+                    .sessionAttr("loggedInStudent", stu)
+                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(payload)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.aiGraded").value(true))
+                    .andExpect(jsonPath("$.writingAttachmentCount").value(1));
+
+            Score dbScore = scoreRepository.findByStudentIdAndMonthAndClassNameAndSubjectNameAndAccountId(
+                    stu.getId(), mathExam.getMonth(), "១០PAPER", mathExam.getSubjectName(), teacher.getId()).orElseThrow();
+            createdScoreId = dbScore.getId();
+            assertNotNull(dbScore.getStudentWritingAttachmentsJson());
+            assertEquals(1, writingAiGradingService.countAttachments(dbScore.getStudentWritingAttachmentsJson()));
+
+            // 3. Submissions list exposes lightweight hasAttachments & writingAttachmentCount
+            mockMvc.perform(get("/api/exams/submissions")
+                    .param("examId", mathExam.getId().toString())
+                    .sessionAttr("ACCOUNT_ID", teacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.students[0].hasAttachments").value(true))
+                    .andExpect(jsonPath("$.students[0].writingAttachmentCount").value(1));
+
+            // 4. Teacher lazy detail endpoint loads full paper photos; other teacher gets 403 IDOR block
+            mockMvc.perform(get("/api/exams/writing-submission")
+                    .param("scoreId", createdScoreId.toString())
+                    .param("examId", mathExam.getId().toString())
+                    .sessionAttr("ACCOUNT_ID", teacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.attachments.length()").value(1))
+                    .andExpect(jsonPath("$.attachments[0].name").value("math_paper_1.png"));
+
+            mockMvc.perform(get("/api/exams/writing-submission")
+                    .param("scoreId", createdScoreId.toString())
+                    .param("examId", mathExam.getId().toString())
+                    .sessionAttr("ACCOUNT_ID", otherTeacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER"))
+                    .andExpect(status().isForbidden());
+
+            // 5. Re-grade AI endpoint works for owner and blocks other teacher (403)
+            mockMvc.perform(post("/api/exams/regrade-writing-ai")
+                    .param("scoreId", createdScoreId.toString())
+                    .param("examId", mathExam.getId().toString())
+                    .sessionAttr("ACCOUNT_ID", teacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            mockMvc.perform(post("/api/exams/regrade-writing-ai")
+                    .param("scoreId", createdScoreId.toString())
+                    .param("examId", mathExam.getId().toString())
+                    .sessionAttr("ACCOUNT_ID", otherTeacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER"))
+                    .andExpect(status().isForbidden());
+
+            // 6. Teacher enters score for handwritten paper (22.5 / 25) -> auto-recalculates monthlyScore = 67.5
+            mockMvc.perform(post("/api/exams/update-writing-score")
+                    .param("scoreId", createdScoreId.toString())
+                    .param("writingScore", "22.5")
+                    .param("examId", mathExam.getId().toString())
+                    .sessionAttr("ACCOUNT_ID", teacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.writingScore").value(22.5))
+                    .andExpect(jsonPath("$.monthlyScore").value(67.5));
+        } finally {
+            if (createdScoreId != null) {
+                try { scoreRepository.deleteById(createdScoreId); } catch (Exception ignored) {}
+            }
+            try { studentRepository.deleteById(stu.getId()); } catch (Exception ignored) {}
+            try { examRepository.deleteById(mathExam.getId()); } catch (Exception ignored) {}
+            try { accountRepository.deleteById(otherTeacher.getId()); } catch (Exception ignored) {}
+        }
+
+        // 7. 100% Zero Data Loss check for Admin & all existing teachers
+        assertEquals(accountsBefore, accountRepository.count(), "Existing accounts count must remain untouched");
+        assertEquals(studentsBefore, studentRepository.count(), "Existing students count must remain untouched");
+        assertEquals(lessonsBefore, lessonRepository.count(), "Existing lessons count must remain untouched");
+    }
 }

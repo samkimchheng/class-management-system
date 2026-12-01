@@ -90,6 +90,14 @@ public class DataInitializer {
         try { stmt.execute("ALTER TABLE IF EXISTS \"SCORE\" ADD COLUMN IF NOT EXISTS \"STUDENT_WRITING\" TEXT"); } catch (Exception ignored) {}
         try { stmt.execute("ALTER TABLE IF EXISTS score ADD COLUMN IF NOT EXISTS writing_score DOUBLE PRECISION"); } catch (Exception ignored) {}
         try { stmt.execute("ALTER TABLE IF EXISTS \"SCORE\" ADD COLUMN IF NOT EXISTS \"WRITING_SCORE\" DOUBLE PRECISION"); } catch (Exception ignored) {}
+        try { stmt.execute("ALTER TABLE IF EXISTS score ADD COLUMN IF NOT EXISTS writing_ai_feedback TEXT"); } catch (Exception ignored) {}
+        try { stmt.execute("ALTER TABLE IF EXISTS \"SCORE\" ADD COLUMN IF NOT EXISTS \"WRITING_AI_FEEDBACK\" TEXT"); } catch (Exception ignored) {}
+        try { stmt.execute("ALTER TABLE IF EXISTS score ADD COLUMN IF NOT EXISTS writing_ai_engine VARCHAR(60)"); } catch (Exception ignored) {}
+        try { stmt.execute("ALTER TABLE IF EXISTS \"SCORE\" ADD COLUMN IF NOT EXISTS \"WRITING_AI_ENGINE\" VARCHAR(60)"); } catch (Exception ignored) {}
+        try { stmt.execute("ALTER TABLE IF EXISTS score ADD COLUMN IF NOT EXISTS student_writing_attachments_json TEXT"); } catch (Exception ignored) {}
+        try { stmt.execute("ALTER TABLE IF EXISTS \"SCORE\" ADD COLUMN IF NOT EXISTS \"STUDENT_WRITING_ATTACHMENTS_JSON\" TEXT"); } catch (Exception ignored) {}
+        try { stmt.execute("ALTER TABLE IF EXISTS score ADD COLUMN IF NOT EXISTS writing_ai_transcript TEXT"); } catch (Exception ignored) {}
+        try { stmt.execute("ALTER TABLE IF EXISTS \"SCORE\" ADD COLUMN IF NOT EXISTS \"WRITING_AI_TRANSCRIPT\" TEXT"); } catch (Exception ignored) {}
         try { stmt.execute("ALTER TABLE IF EXISTS exam ADD COLUMN IF NOT EXISTS open_classes VARCHAR(2000)"); } catch (Exception ignored) {}
         try { stmt.execute("ALTER TABLE IF EXISTS \"EXAM\" ADD COLUMN IF NOT EXISTS \"OPEN_CLASSES\" VARCHAR(2000)"); } catch (Exception ignored) {}
         try { stmt.execute("ALTER TABLE IF EXISTS score ADD COLUMN IF NOT EXISTS exam_submitted BOOLEAN DEFAULT FALSE"); } catch (Exception ignored) {}

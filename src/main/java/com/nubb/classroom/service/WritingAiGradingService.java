@@ -87,6 +87,9 @@ public class WritingAiGradingService {
         private String gradeLabel;
         private String engine;
         private String feedbackKhmer;
+        private String transcript;
+        private boolean pendingManualReview;
+        private int attachmentCount;
 
         public double getScore() { return score; }
         public void setScore(double score) { this.score = score; }
@@ -118,6 +121,12 @@ public class WritingAiGradingService {
         public void setEngine(String engine) { this.engine = engine; }
         public String getFeedbackKhmer() { return feedbackKhmer; }
         public void setFeedbackKhmer(String feedbackKhmer) { this.feedbackKhmer = feedbackKhmer; }
+        public String getTranscript() { return transcript; }
+        public void setTranscript(String transcript) { this.transcript = transcript; }
+        public boolean isPendingManualReview() { return pendingManualReview; }
+        public void setPendingManualReview(boolean pendingManualReview) { this.pendingManualReview = pendingManualReview; }
+        public int getAttachmentCount() { return attachmentCount; }
+        public void setAttachmentCount(int attachmentCount) { this.attachmentCount = attachmentCount; }
 
         public Map<String, Object> toMap() {
             Map<String, Object> m = new LinkedHashMap<>();
@@ -128,6 +137,9 @@ public class WritingAiGradingService {
             m.put("gradeLabel", gradeLabel);
             m.put("engine", engine);
             m.put("feedbackKhmer", feedbackKhmer);
+            m.put("transcript", transcript);
+            m.put("pendingManualReview", pendingManualReview);
+            m.put("attachmentCount", attachmentCount);
             Map<String, Object> bd = new LinkedHashMap<>();
             bd.put("content", contentScore);
             bd.put("contentMax", contentMax);
@@ -142,19 +154,111 @@ public class WritingAiGradingService {
         }
     }
 
+    public static class AttachmentItem {
+        public final String name;
+        public final String mimeType;
+        public final String base64Data;
+        public final String dataUrl;
+
+        public AttachmentItem(String name, String mimeType, String base64Data, String dataUrl) {
+            this.name = name;
+            this.mimeType = mimeType;
+            this.base64Data = base64Data;
+            this.dataUrl = dataUrl;
+        }
+    }
+
+    private static final Set<String> ALLOWED_MIME_TYPES = Set.of(
+            "image/jpeg", "image/jpg", "image/png", "image/webp", "application/pdf"
+    );
+    private static final int MAX_ATTACHMENTS = 3;
+    private static final int MAX_BASE64_CHARS_PER_FILE = 4_500_000; // ~3.2 MB binary
+
+    public boolean isVisionAiConfigured() {
+        String key = System.getenv("GEMINI_API_KEY");
+        return key != null && !key.trim().isEmpty();
+    }
+
+    public List<AttachmentItem> parseAttachments(String attachmentsJson) {
+        List<AttachmentItem> items = new ArrayList<>();
+        if (attachmentsJson == null || attachmentsJson.trim().isEmpty()) {
+            return items;
+        }
+        try {
+            JsonNode arr = objectMapper.readTree(attachmentsJson);
+            if (!arr.isArray()) return items;
+            for (JsonNode n : arr) {
+                if (items.size() >= MAX_ATTACHMENTS) break;
+                String dataUrl = n.path("dataUrl").asText("").trim();
+                if (dataUrl.isEmpty()) continue;
+                String mime = n.path("mimeType").asText("").trim().toLowerCase();
+                String b64 = dataUrl;
+                if (dataUrl.startsWith("data:") && dataUrl.contains(";base64,")) {
+                    int commaIdx = dataUrl.indexOf(";base64,");
+                    String headerMime = dataUrl.substring(5, commaIdx).trim().toLowerCase();
+                    if (!headerMime.isEmpty()) mime = headerMime;
+                    b64 = dataUrl.substring(commaIdx + 8).replaceAll("\\s+", "");
+                } else {
+                    b64 = dataUrl.replaceAll("\\s+", "");
+                }
+                if ("image/jpg".equals(mime)) mime = "image/jpeg";
+                if (!ALLOWED_MIME_TYPES.contains(mime)) continue;
+                if (b64.isEmpty() || b64.length() > MAX_BASE64_CHARS_PER_FILE) continue;
+                String name = n.path("name").asText("paper_" + (items.size() + 1)).trim();
+                if (name.length() > 120) name = name.substring(0, 120);
+                String normalizedDataUrl = "data:" + mime + ";base64," + b64;
+                items.add(new AttachmentItem(name, mime, b64, normalizedDataUrl));
+            }
+        } catch (Exception ignored) {}
+        return items;
+    }
+
+    public String sanitizeAttachmentsJson(String rawJson) {
+        List<AttachmentItem> items = parseAttachments(rawJson);
+        if (items.isEmpty()) return null;
+        try {
+            List<Map<String, String>> out = new ArrayList<>();
+            for (AttachmentItem it : items) {
+                Map<String, String> m = new LinkedHashMap<>();
+                m.put("name", it.name);
+                m.put("mimeType", it.mimeType);
+                m.put("dataUrl", it.dataUrl);
+                out.add(m);
+            }
+            return objectMapper.writeValueAsString(out);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public int countAttachments(String attachmentsJson) {
+        return parseAttachments(attachmentsJson).size();
+    }
+
     public GradeResult grade(Exam exam, String studentWriting) {
+        return grade(exam, studentWriting, null);
+    }
+
+    public GradeResult grade(Exam exam, String studentWriting, String attachmentsJson) {
         double maxPts = (exam != null && exam.getWritingMaxPoints() != null && exam.getWritingMaxPoints() > 0)
                 ? exam.getWritingMaxPoints().doubleValue()
                 : 15.0;
         String subject = (exam != null && exam.getSubjectName() != null) ? exam.getSubjectName() : "ភាសាអង់គ្លេស";
         String prompt = (exam != null && exam.getWritingPrompt() != null) ? exam.getWritingPrompt() : "";
         String instruction = (exam != null && exam.getSection4Instruction() != null) ? exam.getSection4Instruction() : "";
-        return grade(subject, prompt, instruction, maxPts, studentWriting);
+        return grade(subject, prompt, instruction, maxPts, studentWriting, attachmentsJson);
     }
 
     public GradeResult grade(String subjectName, String writingPrompt, String section4Instruction, double maxPoints, String studentWriting) {
+        return grade(subjectName, writingPrompt, section4Instruction, maxPoints, studentWriting, null);
+    }
+
+    public GradeResult grade(String subjectName, String writingPrompt, String section4Instruction, double maxPoints, String studentWriting, String attachmentsJson) {
         double safeMax = Math.max(1.0, maxPoints);
         String cleanText = studentWriting != null ? studentWriting.trim() : "";
+        List<AttachmentItem> attachments = parseAttachments(attachmentsJson);
+        boolean hasAttachments = !attachments.isEmpty();
+
         boolean isKhmerSubject = isKhmerText(cleanText) || (subjectName != null && !subjectName.contains("អង់គ្លេស") && !subjectName.toLowerCase().contains("english"));
         int targetWords = extractTargetWords(writingPrompt + " " + section4Instruction, isKhmerSubject);
 
@@ -163,9 +267,9 @@ public class WritingAiGradingService {
         double grammarMax = round1(safeMax * 0.25);
         double vocabMax = round1(safeMax - contentMax - lengthMax - grammarMax);
 
-        // 0. Empty / Not written
+        // 0. Empty / Not written AND no paper attachment uploaded
         int wordCount = countWordsSmart(cleanText);
-        if (cleanText.isEmpty() || wordCount < 4) {
+        if (!hasAttachments && (cleanText.isEmpty() || wordCount < 4)) {
             GradeResult empty = new GradeResult();
             empty.setScore(0.0);
             empty.setMaxPoints(safeMax);
@@ -177,30 +281,58 @@ public class WritingAiGradingService {
             empty.setVocabularyScore(0.0); empty.setVocabularyMax(vocabMax);
             empty.setGradeLabel("មិនទាន់សរសេរ");
             empty.setEngine("CMS Smart AI");
-            empty.setFeedbackKhmer("សិស្សមិនទាន់បានសរសេរអត្ថបទតែងសេចក្តីគ្រប់គ្រាន់ទេ (" + wordCount + " ពាក្យ) — ពិន្ទុផ្នែកសំណេរ 0 / " + fmt(safeMax) + " ពិន្ទុ។");
+            empty.setFeedbackKhmer("សិស្សមិនទាន់បានសរសេរអត្ថបទ ឬផ្ញើរូបក្រដាសចម្លើយទេ — ពិន្ទុផ្នែកសំណេរ 0 / " + fmt(safeMax) + " ពិន្ទុ។");
             return empty;
         }
 
-        // 1. Try Cloud Gemini AI if GEMINI_API_KEY is configured in environment
+        // 1. Try Cloud Gemini AI (supports BOTH text AND multimodal handwritten paper photos/PDFs!) if GEMINI_API_KEY is configured
         String geminiKey = System.getenv("GEMINI_API_KEY");
         if (geminiKey != null && !geminiKey.trim().isEmpty()) {
             try {
-                GradeResult llmResult = gradeWithGeminiApi(geminiKey.trim(), subjectName, writingPrompt, section4Instruction, safeMax, targetWords, wordCount, cleanText, contentMax, lengthMax, grammarMax, vocabMax);
+                GradeResult llmResult = gradeWithGeminiApi(geminiKey.trim(), subjectName, writingPrompt, section4Instruction, safeMax, targetWords, wordCount, cleanText, attachments, contentMax, lengthMax, grammarMax, vocabMax);
                 if (llmResult != null) {
+                    llmResult.setAttachmentCount(attachments.size());
                     return llmResult;
                 }
             } catch (Exception e) {
-                System.err.println(">>> [WritingAiGradingService] Gemini API fallback to Smart Rubric AI: " + e.getMessage());
+                System.err.println(">>> [WritingAiGradingService] Gemini API fallback: " + e.getMessage());
             }
         }
 
-        // 2. Built-in CMS Smart Rubric AI (always-on deterministic grader)
-        return gradeWithSmartRubric(subjectName, writingPrompt, section4Instruction, safeMax, targetWords, wordCount, cleanText, contentMax, lengthMax, grammarMax, vocabMax);
+        // 2. If student uploaded handwritten paper photo(s)/PDF(s) WITHOUT Gemini Vision key configured:
+        if (hasAttachments && wordCount < 4) {
+            GradeResult paperPending = new GradeResult();
+            paperPending.setScore(0.0);
+            paperPending.setMaxPoints(safeMax);
+            paperPending.setWordCount(0);
+            paperPending.setTargetWords(targetWords);
+            paperPending.setContentScore(0.0); paperPending.setContentMax(contentMax);
+            paperPending.setLengthScore(0.0); paperPending.setLengthMax(lengthMax);
+            paperPending.setGrammarScore(0.0); paperPending.setGrammarMax(grammarMax);
+            paperPending.setVocabularyScore(0.0); paperPending.setVocabularyMax(vocabMax);
+            paperPending.setGradeLabel("បានផ្ញើក្រដាស (" + attachments.size() + " ឯកសារ)");
+            paperPending.setEngine("Paper Upload");
+            paperPending.setPendingManualReview(true);
+            paperPending.setAttachmentCount(attachments.size());
+            paperPending.setFeedbackKhmer("📸 ប្រព័ន្ធបានរក្សាទុករូបក្រដាស/ឯកសារចម្លើយរបស់សិស្សចំនួន " + attachments.size()
+                    + " សន្លឹកដោយសុវត្ថិភាពរួចរាល់! ដើម្បីឱ្យ AI អានអក្សរសរសេរដៃលើក្រដាស និងដាក់ពិន្ទុស្វ័យប្រវត្តិ សូមភ្ជាប់ GEMINI_API_KEY លើ Render (ឬលោកគ្រូអាចបើកមើលរូបក្រដាស និងដាក់ពិន្ទុផ្ទាល់ក្នុង «🤖 អានសំណេរ & AI»)។");
+            return paperPending;
+        }
+
+        // 3. Built-in CMS Smart Rubric AI (always-on deterministic grader for typed text)
+        GradeResult smartRes = gradeWithSmartRubric(subjectName, writingPrompt, section4Instruction, safeMax, targetWords, wordCount, cleanText, contentMax, lengthMax, grammarMax, vocabMax);
+        smartRes.setAttachmentCount(attachments.size());
+        if (hasAttachments) {
+            smartRes.setFeedbackKhmer(smartRes.getFeedbackKhmer()
+                    + " (📸 រូបក្រដាស/ឯកសារចំនួន " + attachments.size() + " សន្លឹកក៏ត្រូវបានរក្សាទុកក្នុងប្រព័ន្ធជូនលោកគ្រូពិនិត្យផងដែរ។)");
+        }
+        return smartRes;
     }
 
     private GradeResult gradeWithGeminiApi(
             String apiKey, String subjectName, String prompt, String instruction,
             double maxPoints, int targetWords, int wordCount, String studentWriting,
+            List<AttachmentItem> attachments,
             double contentMax, double lengthMax, double grammarMax, double vocabMax) throws Exception {
 
         String model = System.getenv("GEMINI_MODEL");
@@ -209,27 +341,58 @@ public class WritingAiGradingService {
         }
         String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + model.trim() + ":generateContent?key=" + apiKey;
 
-        String systemPrompt = "You are a fair, accurate Cambodian high-school MoEYS teacher grading Section IV (Writing/Solution). " +
-                "Subject: " + subjectName + ". " +
-                "Task Prompt: " + (prompt.isEmpty() ? instruction : prompt) + ". " +
-                "Maximum Points: " + fmt(maxPoints) + " (Content " + fmt(contentMax) + ", Length " + fmt(lengthMax) + ", Grammar " + fmt(grammarMax) + ", Vocabulary " + fmt(vocabMax) + "). " +
-                "Target length: ~" + targetWords + " words. Student wrote " + wordCount + " words. " +
-                "Detect gibberish, off-topic writing, or copied prompts and score strictly (0-20% if gibberish/off-topic/copied). " +
-                "For good relevant high-school student writing meeting length and grammar criteria, award fair high marks (75%-95%). " +
-                "Return ONLY valid JSON with keys: score (number 0 to " + fmt(maxPoints) + " rounded to 0.5), " +
-                "contentScore (0 to " + fmt(contentMax) + "), lengthScore (0 to " + fmt(lengthMax) + "), " +
-                "grammarScore (0 to " + fmt(grammarMax) + "), vocabularyScore (0 to " + fmt(vocabMax) + "), " +
-                "feedbackKhmer (2-3 clear encouraging & specific sentences in Khmer explaining strengths and 1-2 concrete improvements).\n\n" +
-                "Student Submission:\n" + studentWriting;
+        boolean hasAttachments = attachments != null && !attachments.isEmpty();
+        StringBuilder promptBuilder = new StringBuilder();
+        promptBuilder.append("You are a fair, accurate Cambodian high-school MoEYS teacher grading Section IV (Writing / Essay / Problem Solving / Handwritten Paper Solution). ");
+        promptBuilder.append("Subject: ").append(subjectName).append(". ");
+        promptBuilder.append("Task Prompt: ").append(prompt.isEmpty() ? instruction : prompt).append(". ");
+        promptBuilder.append("Maximum Points: ").append(fmt(maxPoints))
+                .append(" (Content/Accuracy ").append(fmt(contentMax))
+                .append(", Completeness/Length ").append(fmt(lengthMax))
+                .append(", Grammar/Steps/Method ").append(fmt(grammarMax))
+                .append(", Vocabulary/Presentation ").append(fmt(vocabMax)).append("). ");
+        if (hasAttachments) {
+            promptBuilder.append("The student wrote their answer on paper and uploaded ").append(attachments.size())
+                    .append(" image/PDF page(s). Carefully read ALL handwritten text, Khmer or English paragraphs, mathematical equations, formulas, diagrams, and final answers across all attached page(s). ")
+                    .append("If the image is blank, unreadable, unrelated to the exam question, or clearly not an exam answer, score strictly (0-20%) and explain why in Khmer. ")
+                    .append("For valid relevant student work (essay or step-by-step math/science solution), grade fairly according to MoEYS high-school standards. ");
+        } else {
+            promptBuilder.append("Target length: ~").append(targetWords).append(" words. Student wrote ").append(wordCount).append(" words. ")
+                    .append("Detect gibberish, off-topic writing, or copied prompts and score strictly (0-20% if gibberish/off-topic/copied). ")
+                    .append("For good relevant high-school student writing meeting length and grammar criteria, award fair high marks (75%-95%). ");
+        }
+        promptBuilder.append("Return ONLY valid JSON with keys: ")
+                .append("score (number 0 to ").append(fmt(maxPoints)).append(" rounded to 0.5), ")
+                .append("contentScore (0 to ").append(fmt(contentMax)).append("), ")
+                .append("lengthScore (0 to ").append(fmt(lengthMax)).append("), ")
+                .append("grammarScore (0 to ").append(fmt(grammarMax)).append("), ")
+                .append("vocabularyScore (0 to ").append(fmt(vocabMax)).append("), ")
+                .append("transcript (concise transcription/summary of what the student wrote on paper, max 600 chars; empty string if typed-only), ")
+                .append("feedbackKhmer (2-3 clear encouraging & specific sentences in Khmer explaining strengths, mistakes if any, and how to improve).");
+
+        if (studentWriting != null && !studentWriting.isEmpty()) {
+            promptBuilder.append("\n\nTyped Student Answer / Notes:\n").append(studentWriting);
+        }
+
+        List<Map<String, Object>> parts = new ArrayList<>();
+        parts.add(Map.of("text", promptBuilder.toString()));
+        if (hasAttachments) {
+            for (AttachmentItem att : attachments) {
+                Map<String, Object> inlineData = new LinkedHashMap<>();
+                inlineData.put("mime_type", att.mimeType);
+                inlineData.put("data", att.base64Data);
+                parts.add(Map.of("inline_data", inlineData));
+            }
+        }
 
         Map<String, Object> body = Map.of(
-                "contents", List.of(Map.of("parts", List.of(Map.of("text", systemPrompt)))),
+                "contents", List.of(Map.of("parts", parts)),
                 "generationConfig", Map.of("temperature", 0.2, "responseMimeType", "application/json")
         );
 
         HttpRequest req = HttpRequest.newBuilder()
                 .uri(URI.create(endpoint))
-                .timeout(Duration.ofSeconds(12))
+                .timeout(Duration.ofSeconds(hasAttachments ? 28 : 12))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
                 .build();
@@ -257,23 +420,31 @@ public class WritingAiGradingService {
         double lScore = clampOneDecimal(parsed.path("lengthScore").asDouble(total * 0.25 / maxPoints * maxPoints), 0.0, lengthMax);
         double gScore = clampOneDecimal(parsed.path("grammarScore").asDouble(total * 0.25 / maxPoints * maxPoints), 0.0, grammarMax);
         double vScore = clampOneDecimal(parsed.path("vocabularyScore").asDouble(total * 0.20 / maxPoints * maxPoints), 0.0, vocabMax);
+        String transcript = parsed.path("transcript").asText("").trim();
         String fb = parsed.path("feedbackKhmer").asText("").trim();
         if (fb.isEmpty()) {
-            fb = "AI បានវាយតម្លៃអត្ថបទ (" + wordCount + " ពាក្យ) ទទួលបាន " + fmt(total) + " / " + fmt(maxPoints) + " ពិន្ទុ។";
+            fb = "AI បានវាយតម្លៃចម្លើយផ្នែក IV ទទួលបាន " + fmt(total) + " / " + fmt(maxPoints) + " ពិន្ទុ។";
+        }
+
+        int finalWordCount = wordCount;
+        if (finalWordCount == 0 && !transcript.isEmpty()) {
+            finalWordCount = countWordsSmart(transcript);
         }
 
         GradeResult res = new GradeResult();
         res.setScore(total);
         res.setMaxPoints(maxPoints);
-        res.setWordCount(wordCount);
+        res.setWordCount(finalWordCount);
         res.setTargetWords(targetWords);
         res.setContentScore(cScore); res.setContentMax(contentMax);
         res.setLengthScore(lScore); res.setLengthMax(lengthMax);
         res.setGrammarScore(gScore); res.setGrammarMax(grammarMax);
         res.setVocabularyScore(vScore); res.setVocabularyMax(vocabMax);
         res.setGradeLabel(labelForRatio(total / maxPoints));
-        res.setEngine("Gemini AI");
+        res.setEngine(hasAttachments ? "Gemini Vision AI" : "Gemini AI");
+        res.setTranscript(transcript.isEmpty() ? null : transcript);
         res.setFeedbackKhmer(fb);
+        res.setAttachmentCount(hasAttachments ? attachments.size() : 0);
         return res;
     }
 

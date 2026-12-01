@@ -72,6 +72,12 @@ private Long studentId;
     @Column(name = "writing_ai_engine", length = 60)
     private String writingAiEngine;
 
+    @Column(name = "student_writing_attachments_json", columnDefinition = "TEXT")
+    private String studentWritingAttachmentsJson;
+
+    @Column(name = "writing_ai_transcript", columnDefinition = "TEXT")
+    private String writingAiTranscript;
+
     public String getStudentWriting() { return studentWriting; }
     public void setStudentWriting(String studentWriting) { this.studentWriting = studentWriting; }
 
@@ -83,6 +89,12 @@ private Long studentId;
 
     public String getWritingAiEngine() { return writingAiEngine; }
     public void setWritingAiEngine(String writingAiEngine) { this.writingAiEngine = writingAiEngine; }
+
+    public String getStudentWritingAttachmentsJson() { return studentWritingAttachmentsJson; }
+    public void setStudentWritingAttachmentsJson(String studentWritingAttachmentsJson) { this.studentWritingAttachmentsJson = studentWritingAttachmentsJson; }
+
+    public String getWritingAiTranscript() { return writingAiTranscript; }
+    public void setWritingAiTranscript(String writingAiTranscript) { this.writingAiTranscript = writingAiTranscript; }
 
     @Column(name = "exam_submitted")
     private Boolean examSubmitted = false;

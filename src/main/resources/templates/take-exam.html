@@ -631,6 +631,7 @@
             
             stopTimer();
             gapSelections = {};
+            window.__STUDENT_WRITING_ATTACHMENTS__ = [];
             
             if (!subjectName) {
                 container.innerHTML = '<h3 style="text-align: center; color: #64748b; margin-top: 50px;">សូមជ្រើសរើសមុខវិជ្ជា...</h3>';
@@ -759,6 +760,141 @@
             } else {
                 renderStandardExam(questions);
             }
+        }
+
+        window.__STUDENT_WRITING_ATTACHMENTS__ = [];
+
+        function renderStudentPaperUploadWidget() {
+            return `
+            <div id="studentPaperUploadBox" style="background: linear-gradient(135deg, #eff6ff, #f5f3ff); border: 2px dashed #6366f1; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+                    <div>
+                        <div style="font-weight: 800; color: #312e81; font-size: 1rem;">📷 សរសេរលើក្រដាស រួចថតរូប ឬ Upload ឯកសារចម្លើយ (អតិបរមា ៣ សន្លឹក)</div>
+                        <div style="font-size: 0.85rem; color: #475569; margin-top: 3px; line-height: 1.5;">
+                            ប្អូនអាចសរសេរចម្លើយលើក្រដាសឱ្យស្អាត រួចចុចថតរូបផ្ទាល់ ឬ Upload រូបភាព/PDF (JPG, PNG, WEBP, PDF) — ប្រព័ន្ធ AI នឹងអាន និងកែដាក់ពិន្ទុ ព្រមទាំងផ្ញើរូបក្រដាសជូនគ្រូ!
+                        </div>
+                    </div>
+                    <span id="studentPaperCountBadge" style="background: #e0e7ff; color: #3730a3; padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; white-space: nowrap;">📎 បានភ្ជាប់៖ 0 / 3</span>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                    <input type="file" id="studentPaperCameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handleStudentPaperFiles(this.files); this.value='';">
+                    <input type="file" id="studentPaperFileInput" accept="image/jpeg,image/png,image/webp,application/pdf" multiple style="display: none;" onchange="handleStudentPaperFiles(this.files); this.value='';">
+                    <button type="button" onclick="document.getElementById('studentPaperCameraInput').click()" style="background: linear-gradient(135deg, #2563eb, #4f46e5); color: white; border: none; padding: 9px 16px; border-radius: 8px; font-family: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(37,99,235,0.25);">
+                        <span>📸</span> <span>ថតរូបក្រដាសផ្ទាល់</span>
+                    </button>
+                    <button type="button" onclick="document.getElementById('studentPaperFileInput').click()" style="background: #ffffff; color: #3730a3; border: 1.5px solid #818cf8; padding: 8px 16px; border-radius: 8px; font-family: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                        <span>📁</span> <span>Upload រូបភាព / PDF</span>
+                    </button>
+                    <span id="studentPaperStatusMsg" style="font-size: 0.82rem; color: #047857; font-weight: 700;"></span>
+                </div>
+                <div id="studentPaperPreviewGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 12px;"></div>
+            </div>`;
+        }
+
+        function compressStudentPaperImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Cannot read image'));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Invalid image'));
+                    img.onload = () => {
+                        const maxDim = 1500;
+                        let w = img.width, h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            const scale = maxDim / Math.max(w, h);
+                            w = Math.round(w * scale);
+                            h = Math.round(h * scale);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+                        resolve({ name: file.name || 'paper.jpg', mimeType: 'image/jpeg', dataUrl });
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleStudentPaperFiles(fileList) {
+            if (!fileList || fileList.length === 0) return;
+            if (!Array.isArray(window.__STUDENT_WRITING_ATTACHMENTS__)) window.__STUDENT_WRITING_ATTACHMENTS__ = [];
+            const statusEl = document.getElementById('studentPaperStatusMsg');
+            if (statusEl) statusEl.textContent = '⏳ កំពុងបង្ហោះ និងបង្រួមទំហំឯកសារ...';
+
+            const files = Array.from(fileList);
+            for (const file of files) {
+                if (window.__STUDENT_WRITING_ATTACHMENTS__.length >= 3) {
+                    alert('⚠️ អាច Upload បានអតិបរមា ៣ សន្លឹក/ឯកសារប៉ុណ្ណោះ!');
+                    break;
+                }
+                const mime = (file.type || '').toLowerCase();
+                if (mime === 'application/pdf' || (file.name && file.name.toLowerCase().endsWith('.pdf'))) {
+                    if (file.size > 3 * 1024 * 1024) {
+                        alert('⚠️ ឯកសារ PDF «' + file.name + '» ធំជាង 3 MB! សូមប្រើឯកសារតូចជាង 3 MB ឬថតជារូបភាព។');
+                        continue;
+                    }
+                    try {
+                        const dataUrl = await new Promise((res, rej) => {
+                            const fr = new FileReader();
+                            fr.onload = () => res(fr.result);
+                            fr.onerror = rej;
+                            fr.readAsDataURL(file);
+                        });
+                        window.__STUDENT_WRITING_ATTACHMENTS__.push({ name: file.name || 'paper.pdf', mimeType: 'application/pdf', dataUrl });
+                    } catch (e) { console.error(e); }
+                } else if (mime.startsWith('image/')) {
+                    try {
+                        const compressed = await compressStudentPaperImage(file);
+                        window.__STUDENT_WRITING_ATTACHMENTS__.push(compressed);
+                    } catch (e) {
+                        console.error(e);
+                        alert('⚠️ មិនអាចអានរូបភាព «' + file.name + '» បានទេ!');
+                    }
+                } else {
+                    alert('⚠️ សូមជ្រើសរើសតែរូបភាព (JPG, PNG, WEBP) ឬឯកសារ PDF ប៉ុណ្ណោះ!');
+                }
+            }
+            if (statusEl) statusEl.textContent = window.__STUDENT_WRITING_ATTACHMENTS__.length > 0 ? '✅ បានភ្ជាប់ឯកសាររួចរាល់!' : '';
+            renderStudentPaperPreviewGrid();
+        }
+
+        function removeStudentPaperAttachment(idx) {
+            if (!Array.isArray(window.__STUDENT_WRITING_ATTACHMENTS__)) return;
+            window.__STUDENT_WRITING_ATTACHMENTS__.splice(idx, 1);
+            renderStudentPaperPreviewGrid();
+        }
+
+        function renderStudentPaperPreviewGrid() {
+            const list = window.__STUDENT_WRITING_ATTACHMENTS__ || [];
+            const grid = document.getElementById('studentPaperPreviewGrid');
+            const badge = document.getElementById('studentPaperCountBadge');
+            if (badge) badge.textContent = '📎 បានភ្ជាប់៖ ' + list.length + ' / 3';
+            if (!grid) return;
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                return;
+            }
+            grid.innerHTML = list.map((att, idx) => {
+                const isPdf = att.mimeType === 'application/pdf';
+                const preview = isPdf
+                    ? `<div style="height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fee2e2; color: #991b1b; border-radius: 6px; font-weight: 800; font-size: 0.9rem; padding: 8px; text-align: center;"><div style="font-size: 2rem;">📄</div><div style="word-break: break-all; font-size: 0.76rem; margin-top: 4px;">${escapeHtml(att.name)}</div></div>`
+                    : `<img src="${att.dataUrl}" onclick="zoomExamImage(this.src, '${escapeHtml(att.name)}')" style="width: 100%; height: 110px; object-fit: cover; border-radius: 6px; cursor: zoom-in; border: 1px solid #cbd5e1;" alt="Paper ${idx + 1}">`;
+                return `
+                <div style="background: #ffffff; border: 1.5px solid #c7d2fe; border-radius: 8px; padding: 8px; position: relative; text-align: center;">
+                    ${preview}
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 4px;">
+                        <span style="font-size: 0.76rem; color: #334155; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">ទំព័រទី ${idx + 1}</span>
+                        <button type="button" onclick="removeStudentPaperAttachment(${idx})" style="background: #ef4444; color: white; border: none; padding: 2px 8px; border-radius: 5px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">✕ លុប</button>
+                    </div>
+                </div>`;
+            }).join('');
         }
 
         function zoomExamImage(src, caption) {
@@ -971,8 +1107,9 @@
                             <div style="font-size: 1.05rem; line-height: 1.6; color: #881337;">${escapeHtml(exam.writingPrompt)}</div>
                         </div>
 
+                        ${renderStudentPaperUploadWidget()}
                         <div>
-                            <label style="display:block; font-weight: bold; color: #334155; margin-bottom: 6px;">✍️ ចម្លើយសរសេររបស់អ្នក (Type your composition here):</label>
+                            <label style="display:block; font-weight: bold; color: #334155; margin-bottom: 6px;">✍️ ឬវាយចម្លើយសរសេរផ្ទាល់ (Optional if paper photo uploaded / Type here):</label>
                             <textarea id="studentWritingTextarea" class="form-control" rows="8" style="width: 100%; font-family: inherit; font-size: 1rem; line-height: 1.6; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 12px;" placeholder="Start writing your paragraph or composition here..." oninput="updateWritingWordCount(this)"></textarea>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.9rem; color: #64748b; font-weight: 600; flex-wrap: wrap; gap: 8px;">
                                 <span id="writingWordCountSpan" style="color: #2563eb; font-weight: bold;">✍️ ចំនួនពាក្យ៖ 0 ពាក្យ (Word count: 0)</span>
@@ -1098,8 +1235,9 @@
                             <div style="font-weight: bold; color: #9f1239; margin-bottom: 6px;">📝 ប្រធានបទតែងសេចក្តី៖</div>
                             <div style="font-size: 1.05rem; line-height: 1.7; color: #881337;">${escapeHtml(exam.writingPrompt)}</div>
                         </div>
+                        ${renderStudentPaperUploadWidget()}
                         <div>
-                            <label style="display:block; font-weight: bold; color: #334155; margin-bottom: 6px;">✍️ សំណេរតែងសេចក្តីរបស់ប្អូន៖</label>
+                            <label style="display:block; font-weight: bold; color: #334155; margin-bottom: 6px;">✍️ ឬវាយសំណេរតែងសេចក្តីផ្ទាល់ (ស្រេចចិត្ត បើបាន Upload ក្រដាសខាងលើរួច)៖</label>
                             <textarea id="studentWritingTextarea" class="form-control" rows="10" style="width: 100%; font-family: inherit; font-size: 1rem; line-height: 1.7; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 12px;" placeholder="សូមសរសេរសេចក្តីផ្តើម តួសេចក្តី និងសេចក្តីបញ្ចប់នៅទីនេះ..." oninput="updateWritingWordCount(this)"></textarea>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.9rem; color: #64748b; font-weight: 600; flex-wrap: wrap; gap: 8px;">
                                 <span id="writingWordCountSpan" style="color: #2563eb; font-weight: bold;">✍️ ចំនួនពាក្យ៖ 0 ពាក្យ</span>
@@ -1248,8 +1386,9 @@
                                 `<button type="button" onclick="insertStudentMathSymbol('${sym}')" style="padding:3px 9px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer; font-weight:bold;">${sym}</button>`
                             ).join('')}
                         </div>
+                        ${renderStudentPaperUploadWidget()}
                         <div>
-                            <label style="display:block; font-weight: bold; color: #334155; margin-bottom: 6px;">✍️ របៀបដោះស្រាយ និងចម្លើយរបស់ប្អូន៖</label>
+                            <label style="display:block; font-weight: bold; color: #334155; margin-bottom: 6px;">✍️ ឬវាយរបៀបដោះស្រាយផ្ទាល់ (ស្រេចចិត្ត បើបាន Upload ក្រដាសខាងលើរួច)៖</label>
                             <textarea id="studentWritingTextarea" class="form-control" rows="10" style="width: 100%; font-family: inherit; font-size: 1rem; line-height: 1.7; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 12px;" placeholder="សូមសរសេរដំណោះស្រាយជាជំហានៗ នៅទីនេះ..."></textarea>
                             <div style="margin-top: 8px; font-size: 0.9rem; color: #047857; font-weight: 700;">🤖 AI នឹងវាយតម្លៃដំណោះស្រាយ និងបូកពិន្ទុដោយស្វ័យប្រវត្តិភ្លាមៗពេលបញ្ជូន!</div>
                         </div>
@@ -1396,8 +1535,9 @@
                             <span style="font-size:0.85rem; color:#475569; font-weight:600;">🔣 និមិត្តសញ្ញាជំនួយ៖</span>
                             ${cfg.symbols.map(sym => `<button type="button" onclick="insertStudentMathSymbol('${escapeHtml(sym)}')" style="padding:3px 9px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer; font-weight:bold;">${escapeHtml(sym)}</button>`).join('')}
                         </div>` : ''}
+                        ${renderStudentPaperUploadWidget()}
                         <div>
-                            <label style="display:block; font-weight: bold; color: #334155; margin-bottom: 6px;">✍️ ចម្លើយលម្អិតរបស់ប្អូន៖</label>
+                            <label style="display:block; font-weight: bold; color: #334155; margin-bottom: 6px;">✍️ ឬវាយចម្លើយលម្អិតផ្ទាល់ (ស្រេចចិត្ត បើបាន Upload ក្រដាសខាងលើរួច)៖</label>
                             <textarea id="studentWritingTextarea" class="form-control" rows="10" style="width: 100%; font-family: inherit; font-size: 1rem; line-height: 1.7; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 12px;" placeholder="សូមសរសេរចម្លើយរបស់ប្អូននៅទីនេះ..."></textarea>
                             <div style="margin-top: 8px; font-size: 0.9rem; color: #047857; font-weight: 700;">🤖 AI នឹងកែចម្លើយ និងបូកពិន្ទុដោយស្វ័យប្រវត្តិភ្លាមៗពេលបញ្ជូន!</div>
                         </div>
@@ -1547,8 +1687,9 @@
                                 `<button type="button" onclick="insertStudentMathSymbol('${sym}')" style="padding:3px 9px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer; font-weight:bold;">${sym}</button>`
                             ).join('')}
                         </div>
+                        ${renderStudentPaperUploadWidget()}
                         <div>
-                            <label style="display:block; font-weight: bold; color: #334155; margin-bottom: 6px;">✍️ របៀបដោះស្រាយ និងចម្លើយរបស់ប្អូន៖</label>
+                            <label style="display:block; font-weight: bold; color: #334155; margin-bottom: 6px;">✍️ ឬវាយរបៀបដោះស្រាយផ្ទាល់ (ស្រេចចិត្ត បើបាន Upload ក្រដាសខាងលើរួច)៖</label>
                             <textarea id="studentWritingTextarea" class="form-control" rows="10" style="width: 100%; font-family: inherit; font-size: 1rem; line-height: 1.7; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 12px;" placeholder="សូមសរសេរប្រធានបទ សមីការ រូបមន្ត និងលទ្ធផលគណនាជាជំហានៗនៅទីនេះ..."></textarea>
                             <div style="margin-top: 8px; font-size: 0.9rem; color: #047857; font-weight: 700;">🤖 AI នឹងវាយតម្លៃដំណោះស្រាយ និងបូកពិន្ទុដោយស្វ័យប្រវត្តិភ្លាមៗពេលបញ្ជូន!</div>
                         </div>
@@ -1785,10 +1926,15 @@
         async function submitExamToServer(payloadObj) {
             setExamSubmitBusy(true);
             try {
+                const enrichedPayload = Object.assign({}, payloadObj);
+                const atts = Array.isArray(window.__STUDENT_WRITING_ATTACHMENTS__) ? window.__STUDENT_WRITING_ATTACHMENTS__ : [];
+                if (atts.length > 0 && !enrichedPayload.studentWritingAttachmentsJson) {
+                    enrichedPayload.studentWritingAttachmentsJson = JSON.stringify(atts);
+                }
                 const subRes = await fetch('/api/student-portal/submit', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payloadObj)
+                    body: JSON.stringify(enrichedPayload)
                 });
                 const subData = await subRes.json().catch(() => ({}));
                 if (!subRes.ok || subData.blocked) {
@@ -1806,20 +1952,33 @@
 
         function renderAiWritingSummaryCard(aiInfo, s4Pts, secTitle, studentText) {
             if (aiInfo && aiInfo.aiGraded) {
+                if (aiInfo.writingPendingManualReview) {
+                    const attCnt = aiInfo.writingAttachmentCount || (window.__STUDENT_WRITING_ATTACHMENTS__ || []).length || 1;
+                    return `
+                    <div class="sec-score-card" style="border-color: #93c5fd; background: linear-gradient(180deg, #eff6ff, #ffffff);">
+                        <div style="font-weight: bold; color: #1d4ed8; margin-bottom: 6px;">📸 ${escapeHtml(secTitle)}</div>
+                        <div style="font-size: 1.25rem; font-weight: 800; color: #1e40af;">បានផ្ញើក្រដាស (${attCnt} ឯកសារ)</div>
+                        <div style="font-size: 0.82rem; color: #1e3a8a; margin-top: 4px; font-weight: 600;">រង់ចាំគ្រូ ឬ Vision AI កែដាក់ពិន្ទុ / ${aiInfo.writingMaxPoints || s4Pts} pts</div>
+                    </div>`;
+                }
                 const wScore = (aiInfo.writingScore !== null && aiInfo.writingScore !== undefined) ? aiInfo.writingScore : 0;
                 const wMax = (aiInfo.writingMaxPoints !== null && aiInfo.writingMaxPoints !== undefined) ? aiInfo.writingMaxPoints : s4Pts;
                 const wWords = aiInfo.writingWordCount || 0;
+                const attCnt = aiInfo.writingAttachmentCount || 0;
                 const gradeLabel = aiInfo.writingGradeLabel || '';
                 const isZero = wScore <= 0;
                 const borderColor = isZero ? '#fecdd3' : '#6ee7b7';
                 const bgStyle = isZero ? '#fff1f2' : 'linear-gradient(180deg, #ecfdf5, #ffffff)';
                 const titleColor = isZero ? '#be123c' : '#047857';
                 const scoreColor = isZero ? '#9f1239' : '#059669';
+                const detailMeta = attCnt > 0
+                    ? `AI កែរូបក្រដាស (${attCnt} សន្លឹក) • ${escapeHtml(gradeLabel)}`
+                    : `AI កែស្វ័យប្រវត្តិ • ${escapeHtml(gradeLabel)} (${wWords} ពាក្យ)`;
                 return `
                 <div class="sec-score-card" style="border-color: ${borderColor}; background: ${bgStyle};">
                     <div style="font-weight: bold; color: ${titleColor}; margin-bottom: 6px;">🤖 ${escapeHtml(secTitle)}</div>
                     <div style="font-size: 1.6rem; font-weight: 800; color: ${scoreColor};">${wScore} / ${wMax} pts</div>
-                    <div style="font-size: 0.82rem; color: ${titleColor}; margin-top: 4px; font-weight: 600;">AI កែស្វ័យប្រវត្តិ • ${escapeHtml(gradeLabel)} (${wWords} ពាក្យ)</div>
+                    <div style="font-size: 0.82rem; color: ${titleColor}; margin-top: 4px; font-weight: 600;">${detailMeta}</div>
                 </div>`;
             }
             const words = (studentText && studentText.trim()) ? studentText.trim().split(/\s+/).length : 0;
@@ -1833,36 +1992,58 @@
 
         function renderAiWritingReviewBlock(studentText, aiInfo, headingTitle) {
             const cleanText = (studentText || '').trim();
-            if (!cleanText && !(aiInfo && aiInfo.aiGraded)) return '';
+            const uploadedAtts = Array.isArray(window.__STUDENT_WRITING_ATTACHMENTS__) ? window.__STUDENT_WRITING_ATTACHMENTS__ : [];
+            if (!cleanText && uploadedAtts.length === 0 && !(aiInfo && aiInfo.aiGraded)) return '';
             const words = cleanText ? cleanText.split(/\s+/).length : 0;
+
+            const paperGalleryHtml = uploadedAtts.length > 0 ? `
+                <div style="margin-bottom: 12px;">
+                    <div style="font-weight: bold; color: #1e40af; margin-bottom: 6px;">📷 រូបក្រដាស / ឯកសារចម្លើយដែលអ្នកបាន Upload (${uploadedAtts.length} ឯកសារ)៖</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;">
+                        ${uploadedAtts.map((att, idx) => att.mimeType === 'application/pdf'
+                            ? `<div style="background: #fee2e2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px; text-align: center; color: #991b1b; font-weight: 700; font-size: 0.84rem;">📄 ${escapeHtml(att.name)}</div>`
+                            : `<div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px; text-align: center;"><img src="${att.dataUrl}" onclick="zoomExamImage(this.src, '${escapeHtml(att.name)}')" style="width: 100%; height: 110px; object-fit: cover; border-radius: 6px; cursor: zoom-in;" alt="Paper ${idx + 1}"><div style="font-size: 0.76rem; color: #475569; margin-top: 4px; font-weight: 600;">ទំព័រទី ${idx + 1}</div></div>`
+                        ).join('')}
+                    </div>
+                </div>` : '';
+
             let aiPanel = '';
             if (aiInfo && aiInfo.aiGraded) {
-                const b = aiInfo.breakdown || null;
+                const isPending = !!aiInfo.writingPendingManualReview;
+                const b = (!isPending && aiInfo.breakdown) ? aiInfo.breakdown : null;
                 const breakdownHtml = b ? `
                     <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0;">
                         <span style="background: #ffffff; border: 1px solid #a7f3d0; color: #065f46; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;">🎯 ខ្លឹមសារ៖ ${b.content}/${b.contentMax}</span>
-                        <span style="background: #ffffff; border: 1px solid #a7f3d0; color: #065f46; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;">📏 ប្រវែង៖ ${b.length}/${b.lengthMax}</span>
-                        <span style="background: #ffffff; border: 1px solid #a7f3d0; color: #065f46; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;">📐 វេយ្យាករណ៍៖ ${b.grammar}/${b.grammarMax}</span>
-                        <span style="background: #ffffff; border: 1px solid #a7f3d0; color: #065f46; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;">📚 វាក្យសព្ទ៖ ${b.vocabulary}/${b.vocabularyMax}</span>
+                        <span style="background: #ffffff; border: 1px solid #a7f3d0; color: #065f46; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;">📏 ប្រវែង/ភាពពេញលេញ៖ ${b.length}/${b.lengthMax}</span>
+                        <span style="background: #ffffff; border: 1px solid #a7f3d0; color: #065f46; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;">📐 វេយ្យាករណ៍/វិធីដោះស្រាយ៖ ${b.grammar}/${b.grammarMax}</span>
+                        <span style="background: #ffffff; border: 1px solid #a7f3d0; color: #065f46; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;">📚 វាក្យសព្ទ/បទបង្ហាញ៖ ${b.vocabulary}/${b.vocabularyMax}</span>
                     </div>` : '';
+                const transcriptHtml = (aiInfo.writingAiTranscript && aiInfo.writingAiTranscript.trim()) ? `
+                    <div style="margin: 8px 0; background: #ffffff; border: 1px solid #a7f3d0; border-radius: 8px; padding: 10px; font-size: 0.88rem; color: #1e293b; line-height: 1.6;">
+                        <strong style="color: #047857;">🔍 អត្ថបទដែល AI អានបានពីក្រដាស៖</strong><br>${escapeHtml(aiInfo.writingAiTranscript)}
+                    </div>` : '';
+                const boxBg = isPending ? '#eff6ff' : '#ecfdf5';
+                const boxBorder = isPending ? '#93c5fd' : '#6ee7b7';
+                const titleColor = isPending ? '#1d4ed8' : '#047857';
+                const bodyColor = isPending ? '#1e3a8a' : '#064e3b';
                 aiPanel = `
-                <div style="margin-top: 12px; background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 10px; padding: 14px;">
+                <div style="margin-top: 12px; background: ${boxBg}; border: 1.5px solid ${boxBorder}; border-radius: 10px; padding: 14px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
-                        <strong style="color: #047857; font-size: 1rem;">🤖 លទ្ធផលកែដោយប្រព័ន្ធ AI៖ ${aiInfo.writingScore} / ${aiInfo.writingMaxPoints} ពិន្ទុ (${escapeHtml(aiInfo.writingGradeLabel || '')})</strong>
-                        <span style="background: #d1fae5; color: #065f46; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;">⚡ ${escapeHtml(aiInfo.writingAiEngine || 'CMS Smart AI')}</span>
+                        <strong style="color: ${titleColor}; font-size: 1rem;">${isPending ? '📸 ឯកសារក្រដាសចម្លើយត្រូវបានផ្ញើដោយជោគជ័យ!' : `🤖 លទ្ធផលកែដោយប្រព័ន្ធ AI៖ ${aiInfo.writingScore} / ${aiInfo.writingMaxPoints} ពិន្ទុ (${escapeHtml(aiInfo.writingGradeLabel || '')})`}</strong>
+                        <span style="background: ${isPending ? '#dbeafe' : '#d1fae5'}; color: ${titleColor}; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;">⚡ ${escapeHtml(aiInfo.writingAiEngine || 'CMS Smart AI')}</span>
                     </div>
                     ${breakdownHtml}
-                    <div style="font-size: 0.93rem; line-height: 1.65; color: #064e3b;"><strong>💬 មតិយោបល់ AI៖</strong> ${escapeHtml(aiInfo.writingAiFeedback || '')}</div>
-                    <div style="margin-top: 8px; font-size: 0.84rem; color: #047857; font-weight: 700;">
-                        ✓ ពិន្ទុផ្នែកសំណេរត្រូវបានបូកបញ្ចូលក្នុងពិន្ទុសរុប និងកត់ត្រាក្នុងបញ្ជីពិន្ទុដោយស្វ័យប្រវត្តិ!
-                    </div>
+                    ${transcriptHtml}
+                    <div style="font-size: 0.93rem; line-height: 1.65; color: ${bodyColor};"><strong>💬 មតិយោបល់ AI៖</strong> ${escapeHtml(aiInfo.writingAiFeedback || '')}</div>
+                    ${!isPending ? `<div style="margin-top: 8px; font-size: 0.84rem; color: #047857; font-weight: 700;">✓ ពិន្ទុផ្នែកសំណេរត្រូវបានបូកបញ្ចូលក្នុងពិន្ទុសរុប និងកត់ត្រាក្នុងបញ្ជីពិន្ទុដោយស្វ័យប្រវត្តិ!</div>` : ''}
                 </div>`;
             }
             return `
             <h4 style="color: #be123c; margin-top: 25px;">${escapeHtml(headingTitle)}</h4>
             <div class="review-item" style="border-left-color: #10b981; background: #f8fafc;">
-                <div style="font-weight: bold; color: #334155; margin-bottom: 6px;">📝 ចម្លើយសំណេររបស់អ្នក (${words} ពាក្យ)៖</div>
-                <div style="white-space: pre-wrap; line-height: 1.7; color: #1e293b; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px;">${cleanText ? escapeHtml(cleanText) : '<em style="color:#94a3b8;">(មិនបានសរសេរចម្លើយ)</em>'}</div>
+                ${paperGalleryHtml}
+                ${cleanText ? `<div style="font-weight: bold; color: #334155; margin-bottom: 6px;">📝 ចម្លើយដែលបានវាយ (${words} ពាក្យ)៖</div>
+                <div style="white-space: pre-wrap; line-height: 1.7; color: #1e293b; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px;">${escapeHtml(cleanText)}</div>` : (uploadedAtts.length === 0 ? `<div style="color:#94a3b8; font-style: italic;">(មិនបានសរសេរចម្លើយ ឬ Upload ក្រដាស)</div>` : '')}
                 ${aiPanel}
             </div>`;
         }

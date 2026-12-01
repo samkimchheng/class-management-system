@@ -39,6 +39,9 @@ public class ExamApiController {
     @Autowired
     private AttendanceRepository attendanceRepository;
 
+    @Autowired
+    private com.nubb.classroom.service.WritingAiGradingService writingAiGradingService;
+
     public static boolean classMatches(String examClassName, String targetClass) {
         return LessonController.isClassMatching(examClassName, targetClass);
     }
@@ -342,6 +345,11 @@ public class ExamApiController {
                 item.put("writingMaxPoints", exam.getWritingMaxPoints());
                 item.put("writingAiFeedback", sc.getWritingAiFeedback() != null ? sc.getWritingAiFeedback() : "");
                 item.put("writingAiEngine", sc.getWritingAiEngine() != null ? sc.getWritingAiEngine() : "");
+                item.put("writingAiTranscript", sc.getWritingAiTranscript() != null ? sc.getWritingAiTranscript() : "");
+                int attCount = writingAiGradingService.countAttachments(sc.getStudentWritingAttachmentsJson());
+                item.put("writingAttachmentCount", attCount);
+                item.put("hasAttachments", attCount > 0);
+                item.put("writingPendingManualReview", "Paper Upload".equalsIgnoreCase(sc.getWritingAiEngine()));
                 boolean hasSubmitted = Boolean.TRUE.equals(sc.getExamSubmitted()) || (sc.getMonthlyScore() > 0 && !Boolean.TRUE.equals(sc.getRetakeAllowed()));
                 item.put("submitted", hasSubmitted);
                 item.put("retakeAllowed", Boolean.TRUE.equals(sc.getRetakeAllowed()));
@@ -352,6 +360,10 @@ public class ExamApiController {
                 item.put("writingMaxPoints", exam.getWritingMaxPoints());
                 item.put("writingAiFeedback", "");
                 item.put("writingAiEngine", "");
+                item.put("writingAiTranscript", "");
+                item.put("writingAttachmentCount", 0);
+                item.put("hasAttachments", false);
+                item.put("writingPendingManualReview", false);
                 item.put("submitted", false);
                 item.put("retakeAllowed", false);
             }
@@ -406,6 +418,96 @@ public class ExamApiController {
                 "monthlyScore", updatedMonthly,
                 "message", "✅ បានកែសម្រួលពិន្ទុសំណេរជា " + clampedNew + " ពិន្ទុ (ពិន្ទុសរុបថ្មី៖ " + updatedMonthly + ")!"
         ));
+    }
+
+    @GetMapping("/writing-submission")
+    public ResponseEntity<?> getWritingSubmissionDetails(
+            @RequestParam Long scoreId,
+            @RequestParam(required = false) Long examId) {
+        Long accountId = (Long) session.getAttribute("ACCOUNT_ID");
+        if (accountId == null) return ResponseEntity.status(401).body(Map.of("success", false, "message", "Unauthorized"));
+
+        Score sc = scoreRepository.findById(scoreId).orElse(null);
+        if (sc == null || !Objects.equals(sc.getAccountId(), accountId)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "រកមិនឃើញឯកសារសិស្សក្នុងគណនីរបស់អ្នកទេ!"));
+        }
+
+        double maxW = 30.0;
+        if (examId != null) {
+            Exam ex = examRepository.findByIdAndAccountId(examId, accountId).orElse(null);
+            if (ex != null && ex.getWritingMaxPoints() != null && ex.getWritingMaxPoints() > 0) {
+                maxW = ex.getWritingMaxPoints();
+            }
+        }
+
+        List<Map<String, String>> attachments = new ArrayList<>();
+        for (var att : writingAiGradingService.parseAttachments(sc.getStudentWritingAttachmentsJson())) {
+            Map<String, String> m = new LinkedHashMap<>();
+            m.put("name", att.name);
+            m.put("mimeType", att.mimeType);
+            m.put("dataUrl", att.dataUrl);
+            attachments.add(m);
+        }
+
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("success", true);
+        res.put("scoreId", sc.getId());
+        res.put("studentId", sc.getStudentId());
+        res.put("monthlyScore", sc.getMonthlyScore());
+        res.put("studentWriting", sc.getStudentWriting() != null ? sc.getStudentWriting() : "");
+        res.put("writingScore", sc.getWritingScore());
+        res.put("writingMaxPoints", maxW);
+        res.put("writingAiFeedback", sc.getWritingAiFeedback() != null ? sc.getWritingAiFeedback() : "");
+        res.put("writingAiEngine", sc.getWritingAiEngine() != null ? sc.getWritingAiEngine() : "");
+        res.put("writingAiTranscript", sc.getWritingAiTranscript() != null ? sc.getWritingAiTranscript() : "");
+        res.put("attachments", attachments);
+        res.put("visionAiConfigured", writingAiGradingService.isVisionAiConfigured());
+        return ResponseEntity.ok(res);
+    }
+
+    @PostMapping("/regrade-writing-ai")
+    public ResponseEntity<?> regradeWritingWithAi(
+            @RequestParam Long scoreId,
+            @RequestParam Long examId) {
+        Long accountId = (Long) session.getAttribute("ACCOUNT_ID");
+        if (accountId == null) return ResponseEntity.status(401).body(Map.of("success", false, "message", "Unauthorized"));
+
+        Score sc = scoreRepository.findById(scoreId).orElse(null);
+        if (sc == null || !Objects.equals(sc.getAccountId(), accountId)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "រកមិនឃើញពិន្ទុសិស្សក្នុងគណនីរបស់អ្នកទេ!"));
+        }
+        Exam exam = examRepository.findByIdAndAccountId(examId, accountId).orElse(null);
+        if (exam == null) {
+            return ResponseEntity.status(404).body(Map.of("success", false, "message", "រកមិនឃើញវិញ្ញាសាប្រឡងឡើយ!"));
+        }
+
+        var aiRes = writingAiGradingService.grade(exam, sc.getStudentWriting(), sc.getStudentWritingAttachmentsJson());
+        double oldW = sc.getWritingScore() != null ? sc.getWritingScore() : 0.0;
+        double delta = aiRes.getScore() - oldW;
+        double updatedMonthly = Math.max(0.0, Math.round((sc.getMonthlyScore() + delta) * 10.0) / 10.0);
+
+        sc.setWritingScore(aiRes.getScore());
+        sc.setWritingAiFeedback(aiRes.getFeedbackKhmer());
+        sc.setWritingAiEngine(aiRes.getEngine());
+        sc.setWritingAiTranscript(aiRes.getTranscript());
+        sc.setMonthlyScore(updatedMonthly);
+        sc.setTotal(updatedMonthly + sc.getAttendanceScore() + sc.getAssignmentScore());
+        scoreRepository.save(sc);
+
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("success", true);
+        res.put("writingScore", aiRes.getScore());
+        res.put("writingMaxPoints", aiRes.getMaxPoints());
+        res.put("monthlyScore", updatedMonthly);
+        res.put("writingAiEngine", aiRes.getEngine());
+        res.put("writingAiFeedback", aiRes.getFeedbackKhmer());
+        res.put("writingAiTranscript", aiRes.getTranscript() != null ? aiRes.getTranscript() : "");
+        res.put("pendingManualReview", aiRes.isPendingManualReview());
+        res.put("visionAiConfigured", writingAiGradingService.isVisionAiConfigured());
+        res.put("message", aiRes.isPendingManualReview()
+                ? "📸 រូបក្រដាសត្រូវបានរក្សាទុក — សូមភ្ជាប់ GEMINI_API_KEY លើ Render ដើម្បីឱ្យ AI អានអក្សរសរសេរដៃលើក្រដាសដោយស្វ័យប្រវត្តិ!"
+                : "🤖 AI (" + aiRes.getEngine() + ") បានកែឡើងវិញ៖ " + aiRes.getScore() + " / " + aiRes.getMaxPoints() + " ពិន្ទុ (ពិន្ទុសរុបថ្មី៖ " + updatedMonthly + ")!");
+        return ResponseEntity.ok(res);
     }
 
     @DeleteMapping("/delete/{id}")
