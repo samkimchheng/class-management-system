@@ -3613,8 +3613,12 @@
                             <div style="font-weight: 700; font-size: 0.98rem;">🌿 គំរូទី ១១៖ ថ្នាក់ទី ១០ — ប្រឡងប្រចាំខែសីហា (១០០ ពិន្ទុ)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Rainforests Verb Gaps 15pt + II. Adjective Order, Tenses &amp; Reading 40pt + III. Unscramble &amp; Pos/Neg Adjectives 30pt + IV. Writing Climate Change 15pt)</div>
                         </button>
+                        <button type="button" onclick="Swal.close(); loadMoeyseGrade11NovSample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #0e7490; background: #ecfeff; color: #164e63; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.98rem;">📘 គំរូទី ១២៖ ថ្នាក់ទី ១១ — ប្រឡងប្រចាំខែវិច្ឆិកា (៥០ ពិន្ទុ)</div>
+                            <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុពេញ ៥០ ពិន្ទុ (I. Vocabulary Matching 10pt + II. Grammar 15pt + III. Language Use Matching 15pt + IV. Writing Traffic Accidents 10pt)</div>
+                        </button>
                         <button type="button" onclick="Swal.close(); loadMoeyseGrade11Sample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 0.98rem;">📗 គំរូទី ១២៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
+                            <div style="font-weight: 700; font-size: 0.98rem;">📗 គំរូទី ១៣៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុសរុប ៦៥ ពិន្ទុ (I. Gaps Filling 20pt + II. Grammar 15pt + III. Vocabulary 15pt + IV. Writing 15pt)</div>
                         </button>
                     </div>
@@ -4866,6 +4870,104 @@
                 text: 'បានជ្រើសរើសថ្នាក់ទី ១០ • ពិន្ទុពេញ ១០០ ពិន្ទុ (I. Rainforests Verb Gaps 15 + II. Adjective Order, Tenses & Reading 40 + III. Unscramble & Pos/Neg Adjectives 30 + IV. Writing Climate Change 15)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!',
                 confirmButtonText: 'យល់ព្រម',
                 confirmButtonColor: '#16a34a'
+            });
+        }
+
+        function loadMoeyseGrade11NovSample() {
+            document.getElementById('currentExamId').value = '';
+            document.getElementById('subjectSelect').value = 'ភាសាអង់គ្លេស';
+
+            // Auto-select November month matching current academic year
+            const mSel = document.getElementById('monthSelect');
+            if (mSel) {
+                const novOpt = Array.from(mSel.options).find(o => o.value.includes('វិច្ឆិកា'));
+                if (novOpt) mSel.value = novOpt.value;
+            }
+            onSubjectChanged();
+
+            // Auto-select all Grade 11 classes (supports both Khmer and Arabic numerals)
+            const normCls = (s) => (s || '').trim()
+                .replace(/[០-៩]/g, ch => String(ch.charCodeAt(0) - 0x17E0))
+                .replace(/ថ្នាក់ទី|ថ្នាក់|\s+/g, '')
+                .toUpperCase();
+            let matchedAny = false;
+            document.querySelectorAll('.exam-class-checkbox').forEach(cb => {
+                const hit = normCls(cb.value).startsWith('11');
+                cb.checked = hit;
+                if (hit) matchedAny = true;
+            });
+            if (!matchedAny) toggleAllExamClasses(true);
+
+            // Section I: Vocabulary Matching (10 marks — 10 gaps x 1 mark)
+            document.getElementById('enSec1Title').value = 'I. VOCABULARY — MATCH THE WORDS WITH THEIR DEFINITIONS:';
+            document.getElementById('enSec1Instruction').value = 'Match the 10 words in the word box with their correct definitions below: (10 marks)';
+            document.getElementById('enSec1MaxPoints').value = 10;
+            document.getElementById('enWordBank').value = 'Bookshelf, Geography, Refrigerator, Ability, Night market, Museum, Pagoda, Turn left, Chewing gum, Helmet';
+            document.getElementById('enReadingPassage').value =
+                "1. [1] : a piece of furniture used for holding books.\n" +
+                "2. [2] : the study of the countries, oceans, rivers, mountains etc.\n" +
+                "3. [3] : a piece of electrical kitchen equipment used for keeping food and drink cool.\n" +
+                "4. [4] : the state of being able to do something.\n" +
+                "5. [5] : a place where you could buy things at night.\n" +
+                "6. [6] : a building where important cultural, historical, or scientific objects are kept and shown to the public.\n" +
+                "7. [7] : a religious building, a Buddhist temple.\n" +
+                "8. [8] : turn to the left side on the road.\n" +
+                "9. [9] : a type of sweet that you chew for a long time but do not swallow.\n" +
+                "10. [10] : a strong hard hat that motorcycle riders wear to protect their heads.";
+
+            const gapsContainer = document.getElementById('enGapsContainer');
+            gapsContainer.innerHTML = '';
+            enGapCounter = 0;
+            ['Bookshelf', 'Geography', 'Refrigerator', 'Ability', 'Night market', 'Museum', 'Pagoda', 'Turn left', 'Chewing gum', 'Helmet'].forEach(ans => addEnGap(ans));
+
+            // Section II: Grammar (15 marks — 5 MCQs x 3 marks, Example: 1. The rock is IN the bottle.)
+            document.getElementById('enSec2Title').value = 'II. GRAMMAR SECTION:';
+            document.getElementById('enSec2Instruction').value = 'Choose the best answer for each statement (Example: The rock is IN the bottle): (15 marks)';
+            document.getElementById('enSec2MaxPoints').value = 15;
+            const gramContainer = document.getElementById('enGrammarContainer');
+            gramContainer.innerHTML = '';
+            const g11NovGrammar = [
+                { questionText: '1. Did you ______ your father last month?', optionA: 'visit', optionB: 'visits', optionC: 'visited', optionD: 'visiting', correctOption: 'A' },
+                { questionText: '2. Pass me the dictionary, I put it ______ the bookshelf.', optionA: 'on', optionB: 'in', optionC: 'at', optionD: 'why', correctOption: 'A' },
+                { questionText: '3. Can you ______ more slowly, please?', optionA: 'speak', optionB: 'speaks', optionC: 'spoke', optionD: 'speaking', correctOption: 'A' },
+                { questionText: '4. Look! The bus is ______.', optionA: 'come', optionB: 'coming', optionC: 'swimming', optionD: 'came', correctOption: 'B' },
+                { questionText: '5. If you want to be good at English, you ______ read English books every day that fit your level.', optionA: 'must', optionB: "mustn't", optionC: 'under', optionD: 'on', correctOption: 'A' }
+            ];
+            g11NovGrammar.forEach(q => addEnGrammarQuestion(q));
+
+            // Section III: Language Use Matching (15 marks — 5 MCQs x 3 marks, Example: Are there any chairs? -> Yes, there are.)
+            document.getElementById('enSec3Title').value = 'III. LANGUAGE USE — MATCHING CONVERSATIONS:';
+            document.getElementById('enSec3Instruction').value = 'Choose the most suitable response for each question (Example: Are there any chairs? -> Yes, there are.): (15 marks)';
+            document.getElementById('enSec3MaxPoints').value = 15;
+            const vocContainer = document.getElementById('enVocabContainer');
+            vocContainer.innerHTML = '';
+            const g11NovLangUse = [
+                { questionText: '1. Can I use my mobile phone?', optionA: 'Over there.', optionB: "No, you can't.", optionC: "There're five people.", optionD: 'I ran and rode a bicycle.', correctOption: 'B' },
+                { questionText: '2. Why do we have to wear helmets?', optionA: 'To protect our head from accident.', optionB: 'Yes, there are.', optionC: 'Over there.', optionD: "No, you can't.", correctOption: 'A' },
+                { questionText: '3. Where is the bus station?', optionA: 'I ran and rode a bicycle.', optionB: "There're five people.", optionC: 'Over there.', optionD: 'To protect our head from accident.', correctOption: 'C' },
+                { questionText: '4. How many people are there?', optionA: 'Over there.', optionB: "No, you can't.", optionC: 'I ran and rode a bicycle.', optionD: "There're five people.", correctOption: 'D' },
+                { questionText: '5. What did you do last Sunday?', optionA: 'I ran and rode a bicycle.', optionB: 'To protect our head from accident.', optionC: 'Over there.', optionD: 'Yes, there are.', correctOption: 'A' }
+            ];
+            g11NovLangUse.forEach(q => addEnVocabQuestion(q));
+
+            // Section IV: Writing (10 marks — "How to reduce traffic accidents in Cambodia." At least 80 words)
+            document.getElementById('enWritingEnabled').checked = true;
+            document.getElementById('enWritingContent').style.display = 'block';
+            document.getElementById('enSec4Title').value = 'IV. WRITING SECTION:';
+            document.getElementById('enSec4Instruction').value = 'Write a paragraph about "How to reduce traffic accidents in Cambodia." (At least 80 words): (10 marks)';
+            document.getElementById('enWritingPrompt').value = 'Write a paragraph about "How to reduce traffic accidents in Cambodia." (At least 80 words). Discuss obeying traffic laws, wearing helmets, not drinking alcohol or using mobile phones while driving, and promoting road safety education.';
+            document.getElementById('enWritingMaxPoints').value = 10;
+
+            updateEnSummaryBadges();
+            enableEditMode();
+            document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
+
+            Swal.fire({
+                icon: 'success',
+                title: 'បានផ្ទុកវិញ្ញាសាអង់គ្លេសថ្នាក់ទី១១ (ប្រចាំខែវិច្ឆិកា — ៥០ ពិន្ទុ)!',
+                text: 'បានជ្រើសរើសថ្នាក់ទី ១១ • ពិន្ទុពេញ ៥០ ពិន្ទុ (I. Vocabulary Matching 10 + II. Grammar 15 + III. Language Use 15 + IV. Writing Traffic Accidents 10)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!',
+                confirmButtonText: 'យល់ព្រម',
+                confirmButtonColor: '#0e7490'
             });
         }
 
