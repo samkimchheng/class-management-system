@@ -1585,19 +1585,27 @@ public class WebController {
             allVisible = getLeaveRequestsForTeacher(accountId, null);
         }
 
-        Map<Long, String> teacherNames = new HashMap<>();
-        try {
-            for (Account acc : accountRepository.findAll()) {
-                if (acc.getId() != null && acc.getFullName() != null) {
-                    teacherNames.put(acc.getId(), acc.getFullName());
-                }
+        List<com.nubb.classroom.model.LeaveRequest> pendingRaw = new ArrayList<>();
+        for (com.nubb.classroom.model.LeaveRequest lr : allVisible) {
+            if (lr != null && lr.isPending()) {
+                pendingRaw.add(lr);
             }
-        } catch (Exception ignored) {}
+        }
+
+        Map<Long, String> teacherNames = new HashMap<>();
+        if (!pendingRaw.isEmpty()) {
+            try {
+                for (Account acc : accountRepository.findAll()) {
+                    if (acc.getId() != null && acc.getFullName() != null) {
+                        teacherNames.put(acc.getId(), acc.getFullName());
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
 
         java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy");
         List<Map<String, Object>> pendingList = new ArrayList<>();
-        for (com.nubb.classroom.model.LeaveRequest lr : allVisible) {
-            if (lr == null || !lr.isPending()) continue;
+        for (com.nubb.classroom.model.LeaveRequest lr : pendingRaw) {
             Map<String, Object> item = new HashMap<>();
             item.put("id", lr.getId());
             item.put("studentName", lr.getStudent() != null && lr.getStudent().getName() != null ? lr.getStudent().getName() : "សិស្ស");

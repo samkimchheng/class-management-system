@@ -87,11 +87,15 @@
 <body>
     <div class="error-card">
         <div class="error-icon">⚠️</div>
-        <h2 th:text="${status == 404 ? 'រកមិនឃើញទំព័រដែលលោកអ្នកស្នើសុំ (404)' : 'មានបញ្ហាបច្ចេកទេសបន្តិចបន្តួច'}">មានបញ្ហាបច្ចេកទេសបន្តិចបន្តួច</h2>
+        <h2 th:text="${status == 404 ? 'រកមិនឃើញទំព័រដែលលោកអ្នកស្នើសុំ (404)' : (isDbQuotaExceeded == true ? 'Database Cloud (Neon) អស់កូតាប្រចាំខែបណ្តោះអាសន្ន' : 'មានបញ្ហាបច្ចេកទេសបន្តិចបន្តួច')}">មានបញ្ហាបច្ចេកទេសបន្តិចបន្តួច</h2>
         <p th:if="${status == 404}">
             ទំព័រដែលលោកអ្នកចង់បើកមិនមានក្នុងប្រព័ន្ធ ឬត្រូវបានផ្លាស់ប្តូរអាសយដ្ឋាន។ សូមចុចប៊ូតុងខាងក្រោមដើម្បីត្រឡប់ទៅផ្ទាំងដើមវិញ។
         </p>
-        <p th:unless="${status == 404}">
+        <div th:if="${isDbQuotaExceeded == true}" style="background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 10px; padding: 14px 16px; margin: 0 0 20px 0; text-align: left; color: #065f46; font-size: 0.9rem; line-height: 1.65;">
+            <div style="font-weight: 800; margin-bottom: 6px;">🛡️ សូមកុំបារម្ភ៖ ទិន្នន័យ Admin និងគ្រូៗទាំងអស់មានសុវត្ថិភាព ១០០%!</div>
+            <div>មូលដ្ឋានទិន្នន័យ <strong>Neon PostgreSQL (Free Plan)</strong> បានពេញកូតាប្រចាំខែ ហើយផ្អាកការតភ្ជាប់ជាបណ្តោះអាសន្ន (ទិន្នន័យមិនបាត់បង់ទេ)។ សូម Admin ចូល <strong>console.neon.tech → Billing/Usage</strong> ដើម្បីពិនិត្យកូតា/Upgrade ឬរង់ចាំថ្ងៃ Reset កូតាប្រចាំខែ។</div>
+        </div>
+        <p th:if="${status != 404 and isDbQuotaExceeded != true}">
             ប្រព័ន្ធកំពុងដំណើរការ ឬកំពុងធ្វើបច្ចុប្បន្នភាពទិន្នន័យ។ ប្រសិនបើមានបញ្ហាជាប់រហូត សូមព្យាយាមចូលប្រព័ន្ធម្តងទៀត ឬត្រឡប់ទៅគេហទំព័រដើម។
         </p>
         <div style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 20px;" th:if="${status}">

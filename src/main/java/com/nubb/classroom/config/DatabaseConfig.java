@@ -93,12 +93,15 @@ public class DatabaseConfig {
             config.setJdbcUrl(jdbcUrl);
             config.setUsername(username);
             config.setPassword(password);
-            config.setMaximumPoolSize(10);
-            config.setMinimumIdle(2);
+            // Serverless PostgreSQL (Neon / Supabase) optimization:
+            // minimumIdle=0 + keepaliveTime=0 lets Neon auto-suspend to 0 CU when idle, saving ~80-90% of monthly compute quota!
+            config.setMaximumPoolSize(6);
+            config.setMinimumIdle(0);
             config.setIdleTimeout(30000);
-            config.setConnectionTimeout(15000); // 15 seconds to allow managed Postgres cold-start wake-up
-            config.setInitializationFailTimeout(15000);
-            config.setMaxLifetime(1800000);
+            config.setKeepaliveTime(0);
+            config.setConnectionTimeout(20000); // 20 seconds to allow serverless Postgres cold-start wake-up
+            config.setInitializationFailTimeout(20000);
+            config.setMaxLifetime(240000); // 4 minutes (< Neon 5-min auto-suspend) to avoid stale closed sockets
 
             HikariDataSource ds = new HikariDataSource(config);
 

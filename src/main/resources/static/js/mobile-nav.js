@@ -331,10 +331,30 @@
             }
         }
 
-        function checkLeaveNotifications() {
+        var lastUserActivityAt = Date.now();
+        var lastLeavePollAt = 0;
+        var consecutivePollErrors = 0;
+        var markUserActive = function() { lastUserActivityAt = Date.now(); };
+        ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach(function(evt) {
+            document.addEventListener(evt, markUserActive, { passive: true });
+        });
+
+        function checkLeaveNotifications(force) {
+            if (!force) {
+                if (document.hidden) return;
+                if (Date.now() - lastUserActivityAt > 15 * 60 * 1000) return; // Pause polling after 15m idle so Cloud DB can sleep
+                if (consecutivePollErrors >= 3) return; // Back off if server/DB is temporarily unavailable
+            }
+            lastLeavePollAt = Date.now();
             fetch('/api/leave-requests/notifications', { headers: { 'Cache-Control': 'no-cache' } })
                 .then(function(res) {
-                    if (!res.ok) return null;
+                    if (!res.ok) {
+                        if (res.status === 401 || res.status === 403 || res.status >= 500) {
+                            consecutivePollErrors++;
+                        }
+                        return null;
+                    }
+                    consecutivePollErrors = 0;
                     return res.json();
                 })
                 .then(function(data) {
@@ -365,11 +385,19 @@
                         }
                     }
                 })
-                .catch(function() {});
+                .catch(function() { consecutivePollErrors++; });
         }
 
-        checkLeaveNotifications();
-        setInterval(checkLeaveNotifications, 8000);
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden && (Date.now() - lastLeavePollAt > 60000)) {
+                lastUserActivityAt = Date.now();
+                consecutivePollErrors = 0;
+                checkLeaveNotifications(true);
+            }
+        });
+
+        checkLeaveNotifications(true);
+        setInterval(function() { checkLeaveNotifications(false); }, 120000); // Every 2 minutes when active (saves ~93% DB queries)
     }
 
     if (document.readyState === 'loading') {

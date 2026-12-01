@@ -69,11 +69,18 @@ public class CustomErrorController implements ErrorController {
             return ResponseEntity.status(statusCode).body(errBody);
         }
 
+        boolean isDbQuotaExceeded = detailedEx != null && (
+                detailedEx.toLowerCase().contains("exceeded the quota")
+                || detailedEx.toLowerCase().contains("compute time quota")
+                || detailedEx.toLowerCase().contains("upgrade your plan to increase limits")
+        );
+
         model.addAttribute("status", statusCode);
         model.addAttribute("error", HttpStatus.valueOf(statusCode).getReasonPhrase());
         model.addAttribute("message", message);
         model.addAttribute("requestUri", requestUri);
         model.addAttribute("detailedEx", detailedEx);
+        model.addAttribute("isDbQuotaExceeded", isDbQuotaExceeded);
 
         return "error";
     }
