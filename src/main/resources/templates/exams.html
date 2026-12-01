@@ -9,6 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         .swal2-popup { font-family: 'Battambang', cursive !important; }
+        .swal2-container { z-index: 200000 !important; }
         .exam-section {
             background: white;
             border-radius: var(--radius);
@@ -5858,7 +5859,7 @@
                 const hasWritingInfo = (s.studentWriting && s.studentWriting.trim().length > 0) || (s.writingScore !== null && s.writingScore !== undefined);
                 if (hasWritingInfo) {
                     actionBtn += `
-                        <button type="button" onclick="viewStudentWriting('${escapeHtml(s.studentName || '')}', ${s.studentId})" style="background: #7c3aed; color: white; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 700; margin-right: 4px; margin-bottom: 3px;" title="អានតែងសេចក្តី និងលទ្ធផលកែដោយ AI">
+                        <button type="button" onclick="viewStudentWriting(${Number(s.studentId)})" style="background: #7c3aed; color: white; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 700; margin-right: 4px; margin-bottom: 3px;" title="អានតែងសេចក្តី និងលទ្ធផលកែដោយ AI">
                             🤖 អានសំណេរ &amp; AI
                         </button>
                     `;
@@ -5942,9 +5943,11 @@
             }
         }
 
-        function viewStudentWriting(studentName, studentId) {
-            const stu = currentSubmissionsData.find(x => x.studentId === studentId);
+        function viewStudentWriting(studentIdOrName, maybeStudentId) {
+            const targetId = (maybeStudentId !== undefined && maybeStudentId !== null) ? maybeStudentId : studentIdOrName;
+            const stu = (currentSubmissionsData || []).find(x => String(x.studentId) === String(targetId));
             if (!stu) return;
+            const studentName = stu.studentName || (typeof studentIdOrName === 'string' ? studentIdOrName : '');
             const hasAi = (stu.writingScore !== null && stu.writingScore !== undefined);
             const wMax = (stu.writingMaxPoints && stu.writingMaxPoints > 0) ? stu.writingMaxPoints : 30;
             const essayText = (stu.studentWriting && stu.studentWriting.trim().length > 0)
@@ -5974,7 +5977,7 @@
             ` : '';
 
             Swal.fire({
-                title: `📝 ចម្លើយសំណេរ & AI របស់ ${studentName}`,
+                title: `📝 ចម្លើយសំណេរ & AI របស់ ${escapeHtml(studentName)}`,
                 html: `
                     <div style="text-align: left; max-height: 38vh; overflow-y: auto; white-space: pre-wrap; line-height: 1.7; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 8px; padding: 14px; font-size: 0.96rem; color: #1e293b;">${essayText}</div>
                     ${aiBoxHtml}
@@ -6060,7 +6063,7 @@ function switchAcademicYear(year) {
 </script>
 
     <!-- Exam Submissions & Retake Modal -->
-    <div id="examSubmissionsModal" style="display: none; position: fixed; z-index: 99999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 15px;">
+    <div id="examSubmissionsModal" style="display: none; position: fixed; z-index: 9000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 15px;">
         <div style="background: white; width: 100%; max-width: 950px; max-height: 90vh; border-radius: 16px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); display: flex; flex-direction: column; overflow: hidden;">
             
             <!-- Modal Header -->
