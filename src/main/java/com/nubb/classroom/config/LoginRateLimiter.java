@@ -8,8 +8,14 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class LoginRateLimiter {
 
-    private static final int MAX_FAILED_ATTEMPTS = 20;
+    private static final int MAX_FAILED_ATTEMPTS = 12;
     private static final long LOCKOUT_DURATION_MS = 2L * 60 * 1000; // 2 minutes
+
+    public String buildKey(HttpServletRequest request, String username) {
+        String ip = getClientIp(request);
+        String userPart = (username == null) ? "" : username.trim().toLowerCase();
+        return ip + ":" + userPart;
+    }
 
     private static class AttemptInfo {
         int count;

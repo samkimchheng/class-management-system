@@ -32,12 +32,26 @@ public class AuthController {
         this.loginRateLimiter = loginRateLimiter;
     }
 
+    private static String cleanCredential(String raw) {
+        if (raw == null) return "";
+        return raw.replaceAll("[\\u200B-\\u200D\\uFEFF\\u00A0]", "").trim();
+    }
+
     @GetMapping("/login")
-    public String loginPage(HttpSession session, HttpServletRequest request) {
-        if (session.getAttribute("ACCOUNT_ROLE") != null) {
-            String role = (String) session.getAttribute("ACCOUNT_ROLE");
-            if ("ADMIN".equals(role)) return "redirect:/admin";
-            return "redirect:/";
+    public String loginPage(HttpSession session, HttpServletRequest request, HttpServletResponse response) {
+        Long accId = (Long) session.getAttribute("ACCOUNT_ID");
+        String role = (String) session.getAttribute("ACCOUNT_ROLE");
+        if (accId != null && role != null) {
+            Optional<Account> accOpt = accountRepository.findById(accId);
+            if (accOpt.isPresent() && !Boolean.FALSE.equals(accOpt.get().getActive())) {
+                if ("ADMIN".equalsIgnoreCase(role)) return "redirect:/admin";
+                return "redirect:/";
+            }
+            // Stale or disabled session: clear cleanly so teacher can log in normally
+            session.invalidate();
+            ResponseCookie clr = ResponseCookie.from("REMEMBER_ACCOUNT_ID", "")
+                    .httpOnly(true).path("/").maxAge(0).sameSite("Lax").build();
+            response.addHeader(HttpHeaders.SET_COOKIE, clr.toString());
         }
         return "login";
     }
@@ -51,52 +65,90 @@ public class AuthController {
             HttpSession session,
             Model model) {
 
-        String clientIp = loginRateLimiter.getClientIp(request);
+        String cleanUsername = cleanCredential(username);
+        String cleanPassword = cleanCredential(password);
+        String rateKey = loginRateLimiter.buildKey(request, cleanUsername);
 
-        // 1. Check if IP is currently blocked due to multiple failed attempts
-        if (loginRateLimiter.isBlocked(clientIp)) {
-            long remainingMins = loginRateLimiter.getRemainingLockoutMinutes(clientIp);
+        // 1. Check if this IP+account pair is temporarily locked due to repeated failed attempts
+        if (loginRateLimiter.isBlocked(rateKey)) {
+            long remainingMins = loginRateLimiter.getRemainingLockoutMinutes(rateKey);
             model.addAttribute("error", "អ្នកបានព្យាយាមវាយលេខសម្ងាត់ខុសច្រើនដងពេក! ដើម្បីសុវត្ថិភាព សូមរង់ចាំប្រហែល " + remainingMins + " នាទីសិន ទើបអាចព្យាយាមម្តងទៀត។");
             return "login";
         }
 
-        String cleanUsername = username != null ? username.trim() : "";
-        String cleanPassword = password != null ? password.trim() : "";
+        // 2. Collect ALL candidate accounts safely (never throws IncorrectResultSizeDataAccessException on duplicates!)
+        java.util.List<Account> allAccounts = accountRepository.findAll();
+        String strippedInput = cleanUsername.replaceAll("[\\s-]+", "");
+        java.util.List<Account> primaryMatches = new java.util.ArrayList<>();
+        java.util.List<Account> fallbackMatches = new java.util.ArrayList<>();
 
-        Optional<Account> accOpt = accountRepository.findByUsername(cleanUsername);
-        if (accOpt.isEmpty()) {
-            // 1. Case-insensitive search on username
-            accOpt = accountRepository.findAll().stream()
-                    .filter(a -> a.getUsername() != null && a.getUsername().trim().equalsIgnoreCase(cleanUsername))
-                    .findFirst();
-        }
-        if (accOpt.isEmpty()) {
-            // 2. Flexible fallback: match by email, email prefix (e.g. admincl, chhengcl, teachercl21), phone number, or full name
-            String strippedInput = cleanUsername.replaceAll("[\\s-]", "");
-            accOpt = accountRepository.findAll().stream()
-                    .filter(a -> (a.getEmail() != null && a.getEmail().trim().equalsIgnoreCase(cleanUsername))
-                              || (a.getEmail() != null && a.getEmail().split("@")[0].equalsIgnoreCase(cleanUsername))
-                              || (a.getPhone() != null && !strippedInput.isEmpty() && a.getPhone().trim().replaceAll("[\\s-]", "").equalsIgnoreCase(strippedInput))
-                              || (a.getFullName() != null && a.getFullName().trim().equalsIgnoreCase(cleanUsername)))
-                    .findFirst();
-        }
-
-        if (accOpt.isPresent() && (accOpt.get().getPassword().equals(password) || accOpt.get().getPassword().equals(cleanPassword))) {
-            Account acc = accOpt.get();
-            if (Boolean.FALSE.equals(acc.getActive())) {
-                model.addAttribute("error", "គណនីនេះត្រូវបានផ្អាក ឬបិទសិទ្ធិជាបណ្តោះអាសន្ន! សូមទាក់ទង Admin។");
-                return "login";
+        for (Account a : allAccounts) {
+            if (a == null) continue;
+            String u = cleanCredential(a.getUsername());
+            if (!cleanUsername.isEmpty() && !u.isEmpty() && (u.equalsIgnoreCase(cleanUsername)
+                    || (!strippedInput.isEmpty() && u.replaceAll("[\\s]+", "").equalsIgnoreCase(strippedInput)))) {
+                primaryMatches.add(a);
+                continue;
             }
+            String em = cleanCredential(a.getEmail());
+            String emPrefix = em.contains("@") ? em.substring(0, em.indexOf('@')) : "";
+            String ph = cleanCredential(a.getPhone()).replaceAll("[\\s-]+", "");
+            String fn = cleanCredential(a.getFullName());
+            if (!cleanUsername.isEmpty() && (
+                    (!em.isEmpty() && em.equalsIgnoreCase(cleanUsername))
+                    || (!emPrefix.isEmpty() && emPrefix.equalsIgnoreCase(cleanUsername))
+                    || (!ph.isEmpty() && !strippedInput.isEmpty() && ph.equalsIgnoreCase(strippedInput))
+                    || (!fn.isEmpty() && fn.equalsIgnoreCase(cleanUsername)))) {
+                fallbackMatches.add(a);
+            }
+        }
+
+        java.util.List<Account> candidates = new java.util.ArrayList<>(primaryMatches);
+        candidates.addAll(fallbackMatches);
+
+        // 3. Match password safely across all candidates (prefer active accounts if duplicates exist)
+        Account matchedAccount = null;
+        Account matchedInactive = null;
+        for (Account cand : candidates) {
+            String storedRaw = cand.getPassword();
+            if (storedRaw == null) continue;
+            String storedClean = cleanCredential(storedRaw);
+            boolean pwdMatches = storedRaw.equals(password)
+                    || storedRaw.equals(cleanPassword)
+                    || (!storedClean.isEmpty() && storedClean.equals(cleanPassword));
+            if (pwdMatches) {
+                if (Boolean.FALSE.equals(cand.getActive())) {
+                    if (matchedInactive == null) matchedInactive = cand;
+                } else {
+                    matchedAccount = cand;
+                    break;
+                }
+            }
+        }
+
+        if (matchedAccount == null && matchedInactive != null) {
+            model.addAttribute("error", "គណនីនេះត្រូវបានផ្អាក ឬបិទសិទ្ធិជាបណ្តោះអាសន្ន! សូមទាក់ទង Admin។");
+            return "login";
+        }
+
+        if (matchedAccount != null) {
+            Account acc = matchedAccount;
 
             // Successful login: reset rate limiter
-            loginRateLimiter.recordSuccess(clientIp);
+            loginRateLimiter.recordSuccess(rateKey);
 
-            // Clear any previous student session, impersonation state, or cookie on the same browser
+            // Clear any previous student, external learner, or impersonation state/cookies on the same browser
             session.removeAttribute("loggedInStudent");
+            session.removeAttribute("IS_EXTERNAL_LEARNER");
+            session.removeAttribute("loggedInExternalLearner");
+            session.removeAttribute("EXT_ALLOW_PHONICS");
+            session.removeAttribute("EXT_ALLOW_VOCAB");
             session.removeAttribute("IMPERSONATOR_ADMIN_ID");
             session.removeAttribute("IMPERSONATOR_ADMIN_NAME");
             session.removeAttribute("IMPERSONATOR_ADMIN_USERNAME");
             session.removeAttribute("IMPERSONATOR_RETURN_URL");
+            session.removeAttribute("LAST_SELECTED_CLASS");
+            session.removeAttribute("STUDENT_SORT_MODE");
             session.setAttribute("ACTIVE_USER_MODE", "TEACHER");
             ResponseCookie clearInspectCookie = ResponseCookie.from("CMS_ADMIN_INSPECT", "")
                     .httpOnly(false)
@@ -112,16 +164,26 @@ public class AuthController {
                     .sameSite("Lax")
                     .build();
             response.addHeader(HttpHeaders.SET_COOKIE, clearStudentCookie.toString());
+            ResponseCookie clearExtCookie = ResponseCookie.from("REMEMBER_EXTERNAL_LEARNER", "")
+                    .httpOnly(true)
+                    .path("/")
+                    .maxAge(0)
+                    .sameSite("Lax")
+                    .build();
+            response.addHeader(HttpHeaders.SET_COOKIE, clearExtCookie.toString());
+
+            String normalizedRole = (acc.getRole() != null && !acc.getRole().trim().isEmpty())
+                    ? acc.getRole().trim().toUpperCase()
+                    : "TEACHER";
 
             session.setAttribute("ACCOUNT_ID", acc.getId());
-            session.setAttribute("ACCOUNT_ROLE", acc.getRole());
-            session.setAttribute("ACCOUNT_NAME", acc.getFullName());
+            session.setAttribute("ACCOUNT_ROLE", normalizedRole);
+            session.setAttribute("ACCOUNT_NAME", acc.getFullName() != null ? acc.getFullName() : acc.getUsername());
             session.setAttribute("ACCOUNT_USERNAME", acc.getUsername());
-            boolean canAccessVocab = Boolean.TRUE.equals(acc.getVocabularyPermission())
-                    || "ADMIN".equalsIgnoreCase(acc.getRole());
+            boolean canAccessVocab = PhonicsController.isAuthorizedForPhonics(acc);
             session.setAttribute("VOCABULARY_PERMISSION", canAccessVocab);
             boolean canAccessHomeroom = Boolean.TRUE.equals(acc.getHomeroomPermission())
-                    || "ADMIN".equalsIgnoreCase(acc.getRole());
+                    || "ADMIN".equalsIgnoreCase(normalizedRole);
             session.setAttribute("HOMEROOM_PERMISSION", canAccessHomeroom);
             if (acc.getCurrentAcademicYear() != null && !acc.getCurrentAcademicYear().trim().isEmpty()) {
                 session.setAttribute("CURRENT_ACADEMIC_YEAR", acc.getCurrentAcademicYear().trim());
@@ -142,15 +204,15 @@ public class AuthController {
                     .build();
             response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
-            if ("ADMIN".equals(acc.getRole())) {
+            if ("ADMIN".equalsIgnoreCase(normalizedRole)) {
                 return "redirect:/admin";
             } else {
                 return "redirect:/";
             }
         }
 
-        // Failed login: record attempt
-        loginRateLimiter.recordFailedAttempt(clientIp);
+        // Failed login: record attempt for this IP+username pair
+        loginRateLimiter.recordFailedAttempt(rateKey);
         model.addAttribute("error", "បញ្ចូលឈ្មោះ ឬលេខសម្ងាត់មិនត្រឹមត្រូវ!");
         return "login";
     }

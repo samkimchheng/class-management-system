@@ -117,7 +117,13 @@
     <div class="main-content">
         <div class="topbar">
             <h3>គ្រប់គ្រងគណនីគ្រូបង្រៀន</h3>
-            <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <div th:if="${isCloudPostgres == true}" style="background: #dcfce7; color: #166534; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 0.84rem; border: 1px solid #86efac;" title="ទិន្នន័យត្រូវបានរក្សាទុកអចិន្ត្រៃយ៍ក្នុង Cloud PostgreSQL">
+                    🟢 DB: PostgreSQL Cloud
+                </div>
+                <div th:if="${isCloudPostgres != true}" style="background: #fef3c7; color: #92400e; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 0.84rem; border: 1px solid #fcd34d;" title="កំពុងដំណើរការលើ Local H2 Database">
+                    🟠 DB: <span th:text="${dbProductName ?: 'H2 Local'}">H2</span>
+                </div>
                 <div style="background: #eef2ff; color: #3730a3; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.92rem; border: 1px solid #c7d2fe;">
                     <span>🛡️ សិទ្ធិ៖ អ្នកគ្រប់គ្រង (Admin)</span>
                 </div>
@@ -141,19 +147,19 @@
                 <h3 style="margin-top: 0; color: var(--primary); font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px;">
                     <span>➕ បង្កើតគណនីគ្រូថ្មី</span>
                 </h3>
-                <form th:action="@{/admin/accounts/add}" method="post">
+                <form th:action="@{/admin/accounts/add}" method="post" autocomplete="off">
                     <div class="grid-4">
                         <div class="form-group">
                             <label>ឈ្មោះពេញ (Full Name) <span style="color:red;">*</span></label>
-                            <input type="text" name="fullName" class="form-control" required placeholder="ឧ. លោកគ្រូ សុខ...">
+                            <input type="text" name="fullName" class="form-control" autocomplete="off" required placeholder="ឧ. លោកគ្រូ សុខ...">
                         </div>
                         <div class="form-group">
                             <label>ឈ្មោះចូលប្រើ (Username) <span style="color:red;">*</span></label>
-                            <input type="text" name="username" class="form-control" required placeholder="ឧ. teacher101">
+                            <input type="text" name="username" class="form-control" autocomplete="off" required placeholder="ឧ. teacher101">
                         </div>
                         <div class="form-group">
                             <label>លេខសម្ងាត់ (Password) <span style="color:red;">*</span></label>
-                            <input type="text" name="password" class="form-control" required placeholder="••••••••">
+                            <input type="text" name="password" class="form-control" autocomplete="new-password" required placeholder="••••••••">
                         </div>
                         <div class="form-group">
                             <label>តួនាទី (Role) <span style="color:red;">*</span></label>
@@ -387,26 +393,26 @@
                 <span onclick="closeEditModal()" style="font-size: 1.8rem; cursor: pointer; color: #94a3b8; line-height: 1; font-weight: bold;">&times;</span>
             </div>
 
-            <form th:action="@{/admin/accounts/update}" method="post">
+            <form th:action="@{/admin/accounts/update}" method="post" autocomplete="off">
                 <input type="hidden" id="editAccountId" name="id">
 
                 <div class="grid-2">
                     <div class="form-group">
                         <label>ឈ្មោះពេញ (Full Name) <span style="color:red;">*</span></label>
-                        <input type="text" id="editFullName" name="fullName" class="form-control" required placeholder="ឧ. លោកគ្រូ សំ គឹមឆេង">
+                        <input type="text" id="editFullName" name="fullName" class="form-control" autocomplete="off" required placeholder="ឧ. លោកគ្រូ សំ គឹមឆេង">
                     </div>
 
                     <div class="form-group">
                         <label>ឈ្មោះចូលប្រើ (Username) <span style="color:red;">*</span></label>
-                        <input type="text" id="editUsername" name="username" class="form-control" required placeholder="ឧ. samkimchheng">
+                        <input type="text" id="editUsername" name="username" class="form-control" autocomplete="off" required placeholder="ឧ. samkimchheng">
                     </div>
 
                     <div class="form-group">
-                        <label>លេខសម្ងាត់ថ្មី (Password) <span style="color:red;">*</span></label>
+                        <label>លេខសម្ងាត់ (Password) <span style="color:red;">*</span></label>
                         <div style="position: relative;">
-                            <input type="password" id="editPassword" name="password" class="form-control" style="padding-right: 45px;" required>
-                            <button type="button" onclick="togglePasswordVisibility('editPassword', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.1rem; color: #64748b; padding: 0;">
-                                👁️
+                            <input type="text" id="editPassword" name="password" class="form-control" autocomplete="new-password" style="padding-right: 45px; font-family: monospace; font-weight: 700;" required>
+                            <button type="button" onclick="togglePasswordVisibility('editPassword', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.1rem; color: #64748b; padding: 0;" title="បង្ហាញ/លាក់ លេខសម្ងាត់">
+                                🙈
                             </button>
                         </div>
                     </div>
@@ -486,8 +492,8 @@
             document.getElementById('editVocabPerm').checked = (vocabPerm === 'true' || vocabPerm === true);
             document.getElementById('editHomeroomPerm').checked = (homeroomPerm === 'true' || homeroomPerm === true);
             
-            // Reset password type to password
-            document.getElementById('editPassword').type = 'password';
+            // Keep password visible as text to prevent browser password-manager autofill from silently corrupting teacher credentials!
+            document.getElementById('editPassword').type = 'text';
             
             document.getElementById('editAccountModal').style.display = 'flex';
         }

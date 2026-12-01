@@ -68,6 +68,30 @@ public class AdminController {
     @Autowired
     private BackupRestoreService backupRestoreService;
 
+    @Autowired(required = false)
+    private javax.sql.DataSource dataSource;
+
+    private static String cleanStr(String raw) {
+        if (raw == null) return "";
+        return raw.replaceAll("[\\u200B-\\u200D\\uFEFF\\u00A0]", "").trim();
+    }
+
+    private void populateDbStatus(Model model) {
+        String dbProduct = "Unknown";
+        boolean isPostgres = false;
+        if (dataSource != null) {
+            try (java.sql.Connection conn = dataSource.getConnection()) {
+                String p = conn.getMetaData().getDatabaseProductName();
+                if (p != null && !p.isEmpty()) {
+                    dbProduct = p;
+                    isPostgres = p.toLowerCase().contains("postgres");
+                }
+            } catch (Exception ignored) {}
+        }
+        model.addAttribute("dbProductName", dbProduct);
+        model.addAttribute("isCloudPostgres", isPostgres);
+    }
+
     public AdminController(AccountRepository accountRepository, 
                            StudentRepository studentRepository,
                            FeedbackRepository feedbackRepository) {
@@ -119,12 +143,21 @@ public class AdminController {
         model.addAttribute("pendingLeaveRequests", pendingLeaves);
         model.addAttribute("teacherNames", teacherNames);
         model.addAttribute("teacherAccounts", teacherAccounts);
+        populateDbStatus(model);
         return "admin/dashboard";
     }
 
     @GetMapping("/accounts")
     public String accounts(Model model) {
-        List<Account> accounts = accountRepository.findAll();
+        List<Account> accounts = new java.util.ArrayList<>(accountRepository.findAll());
+        accounts.sort((a, b) -> {
+            boolean aAdmin = "ADMIN".equalsIgnoreCase(a.getRole());
+            boolean bAdmin = "ADMIN".equalsIgnoreCase(b.getRole());
+            if (aAdmin != bAdmin) return aAdmin ? -1 : 1;
+            long ida = a.getId() != null ? a.getId() : Long.MAX_VALUE;
+            long idb = b.getId() != null ? b.getId() : Long.MAX_VALUE;
+            return Long.compare(ida, idb);
+        });
         model.addAttribute("accounts", accounts);
 
         long totalTeachers = accounts.stream()
@@ -141,22 +174,70 @@ public class AdminController {
             pendingFb = feedbackRepository.countByStatus("PENDING");
         } catch (Exception ignored) {}
         model.addAttribute("pendingFeedbacks", pendingFb);
+        populateDbStatus(model);
         return "admin/accounts";
     }
 
     @PostMapping("/accounts/add")
     public String addAccount(@ModelAttribute Account account, RedirectAttributes redirectAttributes) {
+        String cleanUser = cleanStr(account.getUsername());
+        String cleanPass = cleanStr(account.getPassword());
+        String cleanName = cleanStr(account.getFullName());
+
+        if (cleanUser.isEmpty() || cleanPass.isEmpty() || cleanName.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "សូមបំពេញ ឈ្មោះពេញ ឈ្មោះចូលប្រើ និងលេខសម្ងាត់ឱ្យបានត្រឹមត្រូវ!");
+            return "redirect:/admin/accounts";
+        }
+
+        boolean duplicateExists = accountRepository.findAll().stream()
+                .anyMatch(a -> a.getUsername() != null && cleanStr(a.getUsername()).equalsIgnoreCase(cleanUser));
+        if (duplicateExists) {
+            redirectAttributes.addFlashAttribute("error", "ឈ្មោះចូលប្រើ «" + cleanUser + "» មានរួចហើយក្នុងប្រព័ន្ធ! សូមប្រើឈ្មោះចូលប្រើផ្សេង ដើម្បីកុំឱ្យជាន់គ្នា។");
+            return "redirect:/admin/accounts";
+        }
+
+        account.setId(null);
+        account.setFullName(cleanName);
+        account.setUsername(cleanUser);
+        account.setPassword(cleanPass);
+        account.setRole((account.getRole() != null && !account.getRole().trim().isEmpty())
+                ? account.getRole().trim().toUpperCase() : "TEACHER");
+        if (account.getSubject() != null) account.setSubject(cleanStr(account.getSubject()));
+        if (account.getTeachingClasses() != null) account.setTeachingClasses(cleanStr(account.getTeachingClasses()));
+        if (account.getPhone() != null) account.setPhone(cleanStr(account.getPhone()));
+        if (account.getTelegram() != null) account.setTelegram(cleanStr(account.getTelegram()));
+        if (account.getEmail() != null) account.setEmail(cleanStr(account.getEmail()));
         if (account.getActive() == null) {
             account.setActive(true);
         }
+        if (account.getCurrentAcademicYear() == null || account.getCurrentAcademicYear().trim().isEmpty()) {
+            account.setCurrentAcademicYear("២០២៦-២០២៧");
+        }
         if (account.getProvince() == null || account.getProvince().trim().isEmpty()) {
-            account.setProvince("ខេត្តបាត់ដំបង");
+            account.setProvince("ខេត្តពោធិ៍សាត់");
         }
         if (account.getPrincipalName() == null || account.getPrincipalName().trim().isEmpty()) {
-            account.setPrincipalName("នាយក សាលា");
+            account.setPrincipalName("លី ប៊ុនថេង");
         }
-        accountRepository.save(account);
-        redirectAttributes.addFlashAttribute("successMessage", "បានបង្កើតគណនី «" + account.getFullName() + "» ដោយជោគជ័យ!");
+
+        try {
+            accountRepository.save(account);
+        } catch (Exception ex) {
+            // Auto-heal sequence mismatch if PostgreSQL/H2 sequence lagged behind MAX(id)
+            try {
+                if (dataSource != null) {
+                    try (java.sql.Connection conn = dataSource.getConnection()) {
+                        com.nubb.classroom.config.DataInitializer.alignTableSequence(conn, "account", "id");
+                    }
+                }
+                account.setId(null);
+                accountRepository.save(account);
+            } catch (Exception retryEx) {
+                redirectAttributes.addFlashAttribute("error", "មិនអាចបង្កើតគណនីបានទេ៖ " + retryEx.getMessage());
+                return "redirect:/admin/accounts";
+            }
+        }
+        redirectAttributes.addFlashAttribute("successMessage", "បានបង្កើតគណនី «" + account.getFullName() + "» (@" + cleanUser + ") ដោយជោគជ័យ!");
         return "redirect:/admin/accounts";
     }
 
@@ -178,19 +259,39 @@ public class AdminController {
 
         Optional<Account> accOpt = accountRepository.findById(id);
         if (accOpt.isPresent()) {
-            Account acc = accOpt.get();
-            acc.setFullName(fullName);
-            acc.setUsername(username);
-            acc.setPassword(password);
-            if (role != null && !role.trim().isEmpty()) {
-                acc.setRole(role);
+            String cleanName = cleanStr(fullName);
+            String cleanUser = cleanStr(username);
+            String cleanPass = cleanStr(password);
+
+            if (cleanUser.isEmpty() || cleanName.isEmpty()) {
+                redirectAttributes.addFlashAttribute("error", "ឈ្មោះពេញ និងឈ្មោះចូលប្រើ មិនអាចទទេបានទេ!");
+                return "redirect:/admin/accounts";
             }
-            if (subject != null) acc.setSubject(subject.trim());
-            if (teachingClasses != null) acc.setTeachingClasses(teachingClasses.trim());
-            if (phone != null) acc.setPhone(phone.trim());
-            if (telegram != null) acc.setTelegram(telegram.trim());
+
+            boolean duplicateOther = accountRepository.findAll().stream()
+                    .anyMatch(a -> a.getId() != null && !a.getId().equals(id)
+                            && a.getUsername() != null && cleanStr(a.getUsername()).equalsIgnoreCase(cleanUser));
+            if (duplicateOther) {
+                redirectAttributes.addFlashAttribute("error", "ឈ្មោះចូលប្រើ «" + cleanUser + "» ត្រូវបានប្រើដោយគណនីផ្សេងរួចហើយ! សូមជ្រើសរើសឈ្មោះផ្សេង។");
+                return "redirect:/admin/accounts";
+            }
+
+            Account acc = accOpt.get();
+            acc.setFullName(cleanName);
+            acc.setUsername(cleanUser);
+            if (!cleanPass.isEmpty()) {
+                acc.setPassword(cleanPass);
+            }
+            if (role != null && !role.trim().isEmpty()) {
+                acc.setRole(role.trim().toUpperCase());
+            }
+            if (subject != null) acc.setSubject(cleanStr(subject));
+            if (teachingClasses != null) acc.setTeachingClasses(cleanStr(teachingClasses));
+            if (phone != null) acc.setPhone(cleanStr(phone));
+            if (telegram != null) acc.setTelegram(cleanStr(telegram));
             acc.setVocabularyPermission(Boolean.TRUE.equals(vocabularyPermission));
             acc.setHomeroomPermission(Boolean.TRUE.equals(homeroomPermission));
+            if (acc.getActive() == null) acc.setActive(true);
             accountRepository.save(acc);
 
             // Update session name if Admin edited their own account
@@ -199,7 +300,7 @@ public class AdminController {
                 session.setAttribute("ACCOUNT_NAME", acc.getFullName());
             }
 
-            redirectAttributes.addFlashAttribute("successMessage", "បានកែប្រែព័ត៌មានគណនី «" + fullName + "» ដោយជោគជ័យ!");
+            redirectAttributes.addFlashAttribute("successMessage", "បានកែប្រែព័ត៌មានគណនី «" + cleanName + "» ដោយជោគជ័យ!");
         } else {
             redirectAttributes.addFlashAttribute("error", "រកមិនឃើញគណនីដែលត្រូវកែប្រែទេ!");
         }

@@ -2765,4 +2765,112 @@ class ClassroomApplicationTests {
             try { accountRepository.deleteById(otherTeacher.getId()); } catch (Exception ignored) {}
         }
     }
+
+    @Test
+    void testTeacherLoginResilienceAndAdminAccountProtection() throws Exception {
+        Account dirtyTeacher = new Account();
+        dirtyTeacher.setFullName("គ្រូតេស្ត ការចូលប្រើ");
+        dirtyTeacher.setUsername("  kosal_test\u200B ");
+        dirtyTeacher.setPassword(" Pass@2027\u00A0 ");
+        dirtyTeacher.setRole("teacher"); // lowercase role edge case
+        dirtyTeacher.setActive(true);
+        dirtyTeacher = accountRepository.save(dirtyTeacher);
+
+        Account dupTeacher1 = new Account();
+        dupTeacher1.setFullName("គ្រូជាន់ឈ្មោះ ១");
+        dupTeacher1.setUsername("dup_teacher_test");
+        dupTeacher1.setPassword("wrongPass1");
+        dupTeacher1.setRole("TEACHER");
+        dupTeacher1.setActive(false);
+        dupTeacher1 = accountRepository.save(dupTeacher1);
+
+        Account dupTeacher2 = new Account();
+        dupTeacher2.setFullName("គ្រូជាន់ឈ្មោះ ២");
+        dupTeacher2.setUsername("dup_teacher_test");
+        dupTeacher2.setPassword("rightPass2");
+        dupTeacher2.setRole("TEACHER");
+        dupTeacher2.setActive(true);
+        dupTeacher2 = accountRepository.save(dupTeacher2);
+
+        Long adminCreatedId = null;
+        try {
+            // 1. Teacher with stored whitespace/ZWSP/NBSP and lowercase role logs in cleanly (even with ZWSP in pasted input)
+            mockMvc.perform(post("/login")
+                    .param("username", "\u200BKOSAL_TEST ")
+                    .param("password", "Pass@2027\u200B")
+                    .sessionAttr("IS_EXTERNAL_LEARNER", true))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/"));
+
+            // 2. Duplicate username in DB does NOT throw HTTP 500; active matching teacher logs in cleanly
+            mockMvc.perform(post("/login")
+                    .param("username", "dup_teacher_test")
+                    .param("password", "rightPass2"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/"));
+
+            // 3. Per-account school Wi-Fi rate limit: 15 failed logins on one account do NOT lock out another teacher on the same IP
+            String schoolIp = "203.189.140.77";
+            for (int i = 0; i < 15; i++) {
+                mockMvc.perform(post("/login")
+                        .header("X-Forwarded-For", schoolIp)
+                        .param("username", "locked_teacher_wifi")
+                        .param("password", "badpwd" + i))
+                        .andExpect(status().isOk());
+            }
+            mockMvc.perform(post("/login")
+                    .header("X-Forwarded-For", schoolIp)
+                    .param("username", "kosal_test")
+                    .param("password", "Pass@2027"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/"));
+
+            // 4. Admin addAccount trims credentials, defaults academicYear, and rejects duplicate usernames
+            mockMvc.perform(post("/admin/accounts/add")
+                    .sessionAttr("ACCOUNT_ID", 1L)
+                    .sessionAttr("ACCOUNT_ROLE", "ADMIN")
+                    .param("fullName", " លោកគ្រូ តឹម កុសល ")
+                    .param("username", " timkosal_clean\u200B ")
+                    .param("password", " Kosal@2027 ")
+                    .param("role", "TEACHER"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/admin/accounts"));
+
+            Account created = accountRepository.findAll().stream()
+                    .filter(a -> "timkosal_clean".equals(a.getUsername()))
+                    .findFirst().orElse(null);
+            assertNotNull(created, "Admin addAccount must save trimmed username");
+            adminCreatedId = created.getId();
+            assertEquals("Kosal@2027", created.getPassword());
+            assertEquals("២០២៦-២០២៧", created.getCurrentAcademicYear());
+            assertTrue(Boolean.TRUE.equals(created.getActive()));
+
+            // Attempting to add duplicate username (case-insensitive) is rejected with flash error
+            long countBeforeDup = accountRepository.count();
+            mockMvc.perform(post("/admin/accounts/add")
+                    .sessionAttr("ACCOUNT_ID", 1L)
+                    .sessionAttr("ACCOUNT_ROLE", "ADMIN")
+                    .param("fullName", "គ្រូផ្សេង")
+                    .param("username", "TIMKOSAL_CLEAN")
+                    .param("password", "Other@2027")
+                    .param("role", "TEACHER"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash().attributeExists("error"));
+            assertEquals(countBeforeDup, accountRepository.count(), "Duplicate username must NOT create a second account");
+
+            // 5. Stale deleted ACCOUNT_ID in session redirects cleanly to /login instead of staying broken
+            mockMvc.perform(get("/")
+                    .sessionAttr("ACCOUNT_ID", 99999999L)
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/login"));
+        } finally {
+            if (adminCreatedId != null) {
+                try { accountRepository.deleteById(adminCreatedId); } catch (Exception ignored) {}
+            }
+            try { accountRepository.deleteById(dirtyTeacher.getId()); } catch (Exception ignored) {}
+            try { accountRepository.deleteById(dupTeacher1.getId()); } catch (Exception ignored) {}
+            try { accountRepository.deleteById(dupTeacher2.getId()); } catch (Exception ignored) {}
+        }
+    }
 }

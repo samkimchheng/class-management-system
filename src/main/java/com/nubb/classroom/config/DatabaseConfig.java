@@ -22,11 +22,23 @@ public class DatabaseConfig {
 
         // Check if PostgreSQL URL is provided via environment variables (e.g., on Render or Supabase)
         if (dbUrl != null && !dbUrl.trim().isEmpty() && (dbUrl.startsWith("postgres://") || dbUrl.startsWith("postgresql://") || dbUrl.startsWith("jdbc:postgresql://"))) {
-            HikariDataSource pgDs = tryConnectPostgres(dbUrl);
-            if (pgDs != null) {
-                return pgDs;
+            int maxAttempts = 5;
+            for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+                HikariDataSource pgDs = tryConnectPostgres(dbUrl);
+                if (pgDs != null) {
+                    return pgDs;
+                }
+                if (attempt < maxAttempts) {
+                    long backoffMs = attempt * 2000L;
+                    System.err.println(">>> [DatabaseConfig] PostgreSQL attempt " + attempt + "/" + maxAttempts + " failed. Retrying in " + (backoffMs / 1000) + "s...");
+                    try { Thread.sleep(backoffMs); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); break; }
+                }
             }
-            System.err.println(">>> [DatabaseConfig] WARNING: PostgreSQL connection failed or timed out. Falling back to built-in local H2 database.");
+            if (!"true".equalsIgnoreCase(System.getenv("ALLOW_H2_FALLBACK"))) {
+                throw new IllegalStateException("CRITICAL: Cloud PostgreSQL (DATABASE_URL) is configured but unreachable after " + maxAttempts
+                        + " attempts. Refusing to silently fall back to ephemeral local H2 so teacher accounts and data are NEVER lost!");
+            }
+            System.err.println(">>> [DatabaseConfig] WARNING: ALLOW_H2_FALLBACK=true set. Falling back to local H2 database.");
         }
 
         // Local development or fallback: H2 embedded file database
@@ -84,8 +96,8 @@ public class DatabaseConfig {
             config.setMaximumPoolSize(10);
             config.setMinimumIdle(2);
             config.setIdleTimeout(30000);
-            config.setConnectionTimeout(5000); // 5 seconds max for fast fail
-            config.setInitializationFailTimeout(5000);
+            config.setConnectionTimeout(15000); // 15 seconds to allow managed Postgres cold-start wake-up
+            config.setInitializationFailTimeout(15000);
             config.setMaxLifetime(1800000);
 
             HikariDataSource ds = new HikariDataSource(config);

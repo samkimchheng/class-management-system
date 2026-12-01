@@ -643,24 +643,24 @@ public class DataInitializer {
                 }
             } catch (Exception ignored) {}
 
-            // 7c. Clean up orphan scores, leftover test score, test classroom and test score rules for legacy test classes
+            // 7c. Clean up orphan scores and legacy test class 7A strictly for Seung Somuny (account_id = 33) only — NEVER touch other teachers' Grade 7 classes!
             try (Connection conn = dataSource.getConnection();
                  Statement stmt = conn.createStatement()) {
                 String[] cleanupQueries = {
                     "DELETE FROM score WHERE student_id NOT IN (SELECT id FROM students)",
                     "DELETE FROM \"SCORE\" WHERE student_id NOT IN (SELECT id FROM \"STUDENTS\")",
-                    "DELETE FROM attendance WHERE student_id IN (SELECT id FROM students WHERE class_name = '7A' OR class_name LIKE '%7%')",
-                    "DELETE FROM \"ATTENDANCE\" WHERE student_id IN (SELECT id FROM \"STUDENTS\" WHERE \"CLASS_NAME\" = '7A' OR \"CLASS_NAME\" LIKE '%7%')",
-                    "DELETE FROM score WHERE class_name = '7A' OR class_name LIKE '%7%'",
-                    "DELETE FROM \"SCORE\" WHERE class_name = '7A' OR class_name LIKE '%7%'",
-                    "DELETE FROM classroom WHERE class_name = '7A' OR class_name LIKE '%7%'",
-                    "DELETE FROM \"CLASSROOM\" WHERE class_name = '7A' OR class_name LIKE '%7%'",
-                    "DELETE FROM score_rule WHERE class_name = '7A' OR class_name LIKE '%7%'",
-                    "DELETE FROM \"SCORE_RULE\" WHERE class_name = '7A' OR class_name LIKE '%7%'",
-                    "DELETE FROM score_rules WHERE class_name = '7A' OR class_name LIKE '%7%'",
-                    "DELETE FROM \"SCORE_RULES\" WHERE class_name = '7A' OR class_name LIKE '%7%'",
-                    "DELETE FROM students WHERE class_name = '7A' OR class_name LIKE '%7%'",
-                    "DELETE FROM \"STUDENTS\" WHERE \"CLASS_NAME\" = '7A' OR \"CLASS_NAME\" LIKE '%7%'"
+                    "DELETE FROM attendance WHERE student_id IN (SELECT id FROM students WHERE account_id = 33 AND class_name = '7A')",
+                    "DELETE FROM \"ATTENDANCE\" WHERE student_id IN (SELECT id FROM \"STUDENTS\" WHERE \"ACCOUNT_ID\" = 33 AND \"CLASS_NAME\" = '7A')",
+                    "DELETE FROM score WHERE account_id = 33 AND class_name = '7A'",
+                    "DELETE FROM \"SCORE\" WHERE \"ACCOUNT_ID\" = 33 AND \"CLASS_NAME\" = '7A'",
+                    "DELETE FROM classroom WHERE account_id = 33 AND class_name = '7A'",
+                    "DELETE FROM \"CLASSROOM\" WHERE \"ACCOUNT_ID\" = 33 AND \"CLASS_NAME\" = '7A'",
+                    "DELETE FROM score_rule WHERE account_id = 33 AND class_name = '7A'",
+                    "DELETE FROM \"SCORE_RULE\" WHERE \"ACCOUNT_ID\" = 33 AND \"CLASS_NAME\" = '7A'",
+                    "DELETE FROM score_rules WHERE account_id = 33 AND class_name = '7A'",
+                    "DELETE FROM \"SCORE_RULES\" WHERE \"ACCOUNT_ID\" = 33 AND \"CLASS_NAME\" = '7A'",
+                    "DELETE FROM students WHERE account_id = 33 AND class_name = '7A'",
+                    "DELETE FROM \"STUDENTS\" WHERE \"ACCOUNT_ID\" = 33 AND \"CLASS_NAME\" = '7A'"
                 };
                 for (String q : cleanupQueries) {
                     try { stmt.executeUpdate(q); } catch (Exception ignored) {}
@@ -723,7 +723,9 @@ public class DataInitializer {
                             accountRepository.save(a);
                         }
                     });
-                    accountRepository.findByUsername("samkimchheng").ifPresent(a -> {
+                    accountRepository.findAll().stream()
+                            .filter(a -> "samkimchheng".equalsIgnoreCase(a.getUsername() != null ? a.getUsername().trim() : ""))
+                            .findFirst().ifPresent(a -> {
                         if (a.getSignature() == null || a.getSignature().isEmpty()) {
                             a.setSignature(sigToSet);
                             accountRepository.save(a);
@@ -745,21 +747,20 @@ public class DataInitializer {
             // 8c. Ensure official passwords and emails requested by user are permanently synchronized
             try {
                 // 1. Admin (admincl@mitpukae.com / admin@manulife%27)
-                accountRepository.findByUsername("admin").ifPresent(a -> {
-                    a.setPassword("admin@manulife%27");
-                    a.setEmail("admincl@mitpukae.com");
-                    a.setVocabularyPermission(true);
-                    accountRepository.save(a);
-                });
                 accountRepository.findById(1L).ifPresent(a -> {
                     a.setPassword("admin@manulife%27");
                     a.setEmail("admincl@mitpukae.com");
+                    a.setRole("ADMIN");
+                    a.setActive(true);
                     a.setVocabularyPermission(true);
                     accountRepository.save(a);
                 });
 
                 // 2. Sam Kimchheng (chhengcl@mitpukae.com / techercl@%27)
-                Account acc97 = accountRepository.findById(97L).orElse(accountRepository.findByUsername("samkimchheng").orElse(null));
+                Account acc97 = accountRepository.findById(97L).orElseGet(() ->
+                        accountRepository.findAll().stream()
+                                .filter(a -> "samkimchheng".equalsIgnoreCase(a.getUsername() != null ? a.getUsername().trim() : ""))
+                                .findFirst().orElse(null));
                 if (acc97 != null) {
                     acc97.setPassword("techercl@%27");
                     acc97.setEmail("chhengcl@mitpukae.com");
@@ -775,7 +776,10 @@ public class DataInitializer {
                 }
 
                 // 3. Seung Somuny (teachercl21@mitpukae.com / techercl@%21)
-                Account acc33 = accountRepository.findById(33L).orElse(accountRepository.findByUsername("Teacher1001").orElse(null));
+                Account acc33 = accountRepository.findById(33L).orElseGet(() ->
+                        accountRepository.findAll().stream()
+                                .filter(a -> "Teacher1001".equalsIgnoreCase(a.getUsername() != null ? a.getUsername().trim() : ""))
+                                .findFirst().orElse(null));
                 if (acc33 != null) {
                     acc33.setPassword("techercl@%21");
                     acc33.setEmail("teachercl21@mitpukae.com");
@@ -788,6 +792,39 @@ public class DataInitializer {
                     acc33.setProvince("ខេត្តពោធិ៍សាត់");
                     acc33.setCurrentAcademicYear("២០២៦-២០២៧");
                     accountRepository.save(acc33);
+                }
+
+                // 8d. Sanitize ALL teacher accounts (strip accidental spaces/invisible zero-width chars from copy-paste & repair missing role/year)
+                for (Account acc : accountRepository.findAll()) {
+                    boolean changed = false;
+                    if (acc.getUsername() != null) {
+                        String cleanedU = acc.getUsername().replaceAll("[\\u200B-\\u200D\\uFEFF\\u00A0]", "").trim();
+                        if (!cleanedU.equals(acc.getUsername())) {
+                            acc.setUsername(cleanedU);
+                            changed = true;
+                        }
+                    }
+                    if (acc.getPassword() != null) {
+                        String cleanedP = acc.getPassword().replaceAll("[\\u200B-\\u200D\\uFEFF\\u00A0]", "").trim();
+                        if (!cleanedP.equals(acc.getPassword())) {
+                            acc.setPassword(cleanedP);
+                            changed = true;
+                        }
+                    }
+                    if (acc.getRole() == null || acc.getRole().trim().isEmpty()) {
+                        acc.setRole("TEACHER");
+                        changed = true;
+                    } else if (!acc.getRole().trim().toUpperCase().equals(acc.getRole())) {
+                        acc.setRole(acc.getRole().trim().toUpperCase());
+                        changed = true;
+                    }
+                    if (acc.getCurrentAcademicYear() == null || acc.getCurrentAcademicYear().trim().isEmpty()) {
+                        acc.setCurrentAcademicYear("២០២៦-២០២៧");
+                        changed = true;
+                    }
+                    if (changed) {
+                        accountRepository.save(acc);
+                    }
                 }
             } catch (Exception e) {
                 System.err.println(">>> [DataInitializer] Notice syncing official credentials: " + e.getMessage());
@@ -890,8 +927,8 @@ public class DataInitializer {
                     pop.execute(dataSource);
                     System.out.println(">>> [DataInitializer] Official students successfully seeded!");
                     try {
-                        stmt.executeUpdate("DELETE FROM students WHERE class_name = '7A' OR class_name LIKE '%7%'");
-                        stmt.executeUpdate("DELETE FROM \"STUDENTS\" WHERE \"CLASS_NAME\" = '7A' OR \"CLASS_NAME\" LIKE '%7%'");
+                        stmt.executeUpdate("DELETE FROM students WHERE account_id = 33 AND class_name = '7A'");
+                        stmt.executeUpdate("DELETE FROM \"STUDENTS\" WHERE \"ACCOUNT_ID\" = 33 AND \"CLASS_NAME\" = '7A'");
                     } catch (Exception ignored) {}
 
                     try (Connection connAlign = dataSource.getConnection()) {

@@ -40,8 +40,18 @@ public class BackupRestoreService {
         "leave_requests",
         "leave_request",
         "feedback",
+        "feedbacks",
         "vocabulary_words",
-        "student_vocabulary_progress"
+        "student_vocabulary_progress",
+        "phonics_items",
+        "student_phonics_progress",
+        "external_learners",
+        "homeroom_scores",
+        "homeroom_class_admin",
+        "homeroom_subjects",
+        "admin_sheet_classes",
+        "admin_sheet_students",
+        "teacher_activity_logs"
     };
 
     /**
@@ -218,6 +228,19 @@ public class BackupRestoreService {
                 // Step 4: Re-enable referential integrity if H2
                 if (isH2) {
                     try { stmt.execute("SET REFERENTIAL_INTEGRITY TRUE"); } catch (Exception ignored) {}
+                }
+
+                // Safety Guard: Never commit a restore that wiped out all accounts due to SQL errors!
+                long restoredAccounts = 0;
+                try (ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM " + quoteIdentifier(dbProduct, "account"))) {
+                    if (rs.next()) restoredAccounts = rs.getLong(1);
+                } catch (Exception ignored) {
+                    try (ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM account")) {
+                        if (rs.next()) restoredAccounts = rs.getLong(1);
+                    } catch (Exception ignored2) {}
+                }
+                if (restoredAccounts == 0) {
+                    throw new IllegalStateException("ឯកសារ SQL Backup មិនអាច Restore គណនីបានទេ (0 accounts) — ប្រព័ន្ធបានបោះបង់ការ Restore ដើម្បីការពារទិន្នន័យដើមមិនឱ្យបាត់បង់! Errors: " + errors);
                 }
 
                 conn.commit();

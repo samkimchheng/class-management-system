@@ -263,14 +263,14 @@ public class AuthInterceptor implements HandlerInterceptor {
 
             // Allow impersonation switch / exit when caller is ADMIN or currently impersonating as ADMIN
             if (path.equals("/admin/impersonate/exit") || path.startsWith("/admin/accounts/impersonate/")) {
-                if ("ADMIN".equals(role) || impAdminId != null) {
+                if ("ADMIN".equalsIgnoreCase(role) || impAdminId != null) {
                     return true;
                 }
                 response.sendRedirect("/login");
                 return false;
             }
 
-            if ("ADMIN".equals(role)) {
+            if ("ADMIN".equalsIgnoreCase(role)) {
                 return true;
             }
 
@@ -400,6 +400,18 @@ public class AuthInterceptor implements HandlerInterceptor {
             }
 
             Optional<Account> currentAccOpt = accountRepository.findById(accountId);
+            if (currentAccOpt.isEmpty() && !isAdminImpersonating) {
+                session.invalidate();
+                ResponseCookie clr = ResponseCookie.from("REMEMBER_ACCOUNT_ID", "")
+                        .httpOnly(true).path("/").maxAge(0).sameSite("Lax").build();
+                response.addHeader(HttpHeaders.SET_COOKIE, clr.toString());
+                if (path.startsWith("/api/")) {
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
+                } else {
+                    response.sendRedirect("/login");
+                }
+                return false;
+            }
             if (currentAccOpt.isPresent()) {
                 Account curr = currentAccOpt.get();
                 if (!isAdminImpersonating && Boolean.FALSE.equals(curr.getActive())) {
