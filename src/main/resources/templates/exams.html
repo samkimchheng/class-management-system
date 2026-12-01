@@ -397,6 +397,8 @@
                             <span>🖨️ បោះពុម្ពក្រដាសវិញ្ញាសា</span>
                         </button>
                         <input type="hidden" id="currentExamId" value="">
+                        <button type="button" class="btn" id="btnViewSubmissionsTop" onclick="openCurrentExamSubmissions()" style="background: linear-gradient(135deg, #059669, #10b981); color: white; border: none; padding: 10px 18px; border-radius: 6px; font-family: inherit; font-size: 0.95rem; cursor: pointer; font-weight: bold; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);" title="មើលបញ្ជីសិស្សប្រឡង រូបក្រដាសផ្នែក IV និងលទ្ធផលកែដោយ AI">📋 សិស្សប្រឡង &amp; AI</button>
+                        <button type="button" class="btn" id="btnJumpToExamsList" onclick="scrollToCreatedExamsList()" style="background: #eef2ff; color: #3730a3; border: 1.5px solid #c7d2fe; padding: 9px 14px; border-radius: 6px; font-family: inherit; font-size: 0.9rem; cursor: pointer; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;" title="រមូរចុះទៅបញ្ជីវិញ្ញាសាប្រឡងទាំងអស់ដែលបានបង្កើត">📂 បញ្ជីវិញ្ញាសា (<span id="topSavedExamsCount">0</span>)</button>
                         <button type="button" class="btn" id="btnEdit" onclick="enableEditMode()" style="display:none; background: #f59e0b; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-family: inherit; font-size: 0.95rem; cursor: pointer; font-weight: bold;">✏️ កែប្រែវិញ្ញាសា</button>
                         <button type="button" class="btn btn-primary" id="btnSave" onclick="saveExam()" style="padding: 10px 20px; font-weight: bold; font-size: 0.95rem;">💾 រក្សាទុកវិញ្ញាសា</button>
                         <button type="button" class="btn" id="btnCancel" onclick="loadExam()" style="display:none; background: #94a3b8; color: white; border: none; padding: 10px 16px; border-radius: 6px; font-family: inherit; font-size: 0.95rem; cursor: pointer;">បោះបង់</button>
@@ -1191,7 +1193,7 @@
             </div>
 
             <!-- Existing Exams List / Overview -->
-            <div class="exam-section" style="border-left-color: #10b981;">
+            <div class="exam-section" id="createdExamsListSection" style="border-left-color: #10b981;">
                 <h4 class="exam-list-title" style="margin: 0 0 15px 0; color: #0f172a; display: flex; align-items: center; gap: 6px; white-space: nowrap !important; overflow: hidden; font-size: clamp(0.72rem, 2.7vw, 1.15rem); line-height: 1.4;">
                     <span style="flex-shrink: 0;">📋</span>
                     <span style="white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis;">បញ្ជីវិញ្ញាសាប្រឡងទាំងអស់ដែលបានបង្កើតរួចរាល់</span>
@@ -5611,12 +5613,119 @@
             }
         }
 
+        let cachedCreatedExamsList = [];
+
+        function updateTopSavedExamsCount(count) {
+            const badge = document.getElementById('topSavedExamsCount');
+            if (badge) badge.textContent = String(count || 0);
+        }
+
+        function scrollToCreatedExamsList() {
+            const section = document.getElementById('createdExamsListSection');
+            if (!section) return;
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            section.style.transition = 'box-shadow 0.3s ease';
+            section.style.boxShadow = '0 0 0 4px rgba(16, 185, 129, 0.45)';
+            setTimeout(() => { section.style.boxShadow = ''; }, 1600);
+        }
+
+        function selectExamForSubmissions(examId) {
+            Swal.close();
+            openSubmissionsModal(examId);
+        }
+
+        async function openCurrentExamSubmissions() {
+            const curIdVal = document.getElementById('currentExamId')?.value;
+            if (curIdVal && !Number.isNaN(Number(curIdVal))) {
+                openSubmissionsModal(Number(curIdVal));
+                return;
+            }
+
+            let list = Array.isArray(cachedCreatedExamsList) ? cachedCreatedExamsList : [];
+            if (list.length === 0) {
+                try {
+                    const res = await fetch('/api/exams/list');
+                    if (res.ok) {
+                        const fetched = await res.json();
+                        list = Array.isArray(fetched) ? fetched : [];
+                        cachedCreatedExamsList = list;
+                        updateTopSavedExamsCount(list.length);
+                    }
+                } catch (e) {
+                    console.error('Error fetching exams for submissions picker:', e);
+                }
+            }
+
+            if (list.length === 0) {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'មិនទាន់មានវិញ្ញាសាប្រឡងទេ',
+                    text: 'សូមជ្រើសរើសថ្នាក់រៀន រួចចុចប៊ូតុង «💾 រក្សាទុកវិញ្ញាសា» ជាមុនសិន ទើបអាចតាមដានសិស្សប្រឡង និងមើល AI កែសំណេរបាន។',
+                    confirmButtonText: 'យល់ព្រម'
+                });
+                return;
+            }
+
+            if (list.length === 1) {
+                openSubmissionsModal(list[0].id);
+                return;
+            }
+
+            const selMonth = document.getElementById('monthSelect')?.value || '';
+            const selSubject = document.getElementById('subjectSelect')?.value || '';
+            const sorted = [...list].sort((a, b) => {
+                const aMatch = (a.month === selMonth && a.subjectName === selSubject) ? 1 : 0;
+                const bMatch = (b.month === selMonth && b.subjectName === selSubject) ? 1 : 0;
+                return bMatch - aMatch;
+            });
+
+            const rowsHtml = sorted.map((item) => {
+                const isMatched = (item.month === selMonth && item.subjectName === selSubject);
+                const borderStyle = isMatched ? 'border: 2px solid #10b981; background: #ecfdf5;' : 'border: 1px solid #e2e8f0; background: #ffffff;';
+                const matchTag = isMatched ? '<span style="background:#059669; color:white; font-size:0.72rem; padding:2px 7px; border-radius:999px; font-weight:700; margin-left:6px;">ត្រូវនឹងខែ/មុខវិជ្ជាបច្ចុប្បន្ន</span>' : '';
+                return `
+                    <div style="${borderStyle} border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; text-align: left;">
+                        <div style="min-width: 0; flex: 1;">
+                            <div style="font-weight: 800; color: #0f172a; font-size: 0.96rem;">
+                                📘 ${escapeHtml(item.subjectName || '')} — ${escapeHtml(item.month || '')}${matchTag}
+                            </div>
+                            <div style="font-size: 0.83rem; color: #475569; margin-top: 3px;">
+                                ថ្នាក់៖ <strong>${escapeHtml(item.className || 'មិនទាន់មានថ្នាក់')}</strong> • ${Number(item.questionCount || 0)} សំណួរ
+                            </div>
+                        </div>
+                        <button type="button" onclick="selectExamForSubmissions(${Number(item.id)})" style="background: linear-gradient(135deg, #059669, #10b981); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-family: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;">
+                            📋 មើលសិស្សប្រឡង &amp; AI
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            Swal.fire({
+                title: '📋 ជ្រើសរើសវិញ្ញាសាដើម្បីមើលសិស្សប្រឡង & AI',
+                html: `
+                    <div style="display: flex; flex-direction: column; gap: 10px; max-height: 56vh; overflow-y: auto; padding: 4px 2px;">
+                        ${rowsHtml}
+                    </div>
+                    <div style="margin-top: 12px; text-align: center;">
+                        <button type="button" onclick="Swal.close(); scrollToCreatedExamsList();" style="background: none; border: none; color: #2563eb; font-family: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; text-decoration: underline;">
+                            ⬇️ ឬរមូរចុះទៅបញ្ជីវិញ្ញាសាប្រឡងពេញលេញ (បើក/បិទម៉ោងប្រឡង)
+                        </button>
+                    </div>
+                `,
+                width: 660,
+                showConfirmButton: false,
+                showCloseButton: true
+            });
+        }
+
         async function loadExamsList() {
             const tbody = document.getElementById('examListTableBody');
             try {
                 const res = await fetch('/api/exams/list');
                 if (res.ok) {
                     const list = await res.json();
+                    cachedCreatedExamsList = Array.isArray(list) ? list : [];
+                    updateTopSavedExamsCount(cachedCreatedExamsList.length);
                     if (!list || list.length === 0) {
                         tbody.innerHTML = `
                             <tr>
@@ -5669,8 +5778,8 @@
                                     </span>
                                 </td>
                                 <td style="padding: 12px 10px; text-align: center; white-space: nowrap;">
-                                    <button type="button" class="btn btn-sm" onclick="openSubmissionsModal(${item.id})" style="background: #10b981; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 0.85rem; cursor: pointer; margin-right: 5px;" title="តាមដានការប្រឡង និងអនុញ្ញាតឱ្យប្រឡងឡើងវិញ">
-                                        📋 សិស្សប្រឡង
+                                    <button type="button" class="btn btn-sm" onclick="openSubmissionsModal(${item.id})" style="background: #10b981; color: white; border: none; padding: 6px 12px; border-radius: 5px; font-size: 0.85rem; font-weight: 700; cursor: pointer; margin-right: 5px;" title="តាមដានការប្រឡង មើលរូបក្រដាសផ្នែក IV និងកែសំណេរដោយ AI">
+                                        📋 សិស្សប្រឡង &amp; AI
                                     </button>
                                     <button type="button" class="btn btn-sm" onclick="loadExamById(${item.id})" style="background: #3b82f6; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 0.85rem; cursor: pointer; margin-right: 5px;">
                                         ✏️ កែប្រែ
