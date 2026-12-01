@@ -720,29 +720,30 @@
             };
             window.__STD_CFG_MAP__ = STUDENT_STD_SUBJECT_CONFIGS;
 
+            const hasExamWritingFlag = !!(exam && ((exam.writingPrompt && exam.writingPrompt.trim().length > 0) || (exam.writingMaxPoints != null && exam.writingMaxPoints > 0)));
             const isKhmerMulti = exam && exam.subjectName === 'ភាសាខ្មែរ' && (
                 questions.some(q => q.skillType && q.skillType.startsWith('kh_')) ||
                 (exam.readingPassage && exam.readingPassage.trim().length > 0) ||
-                (exam.writingPrompt && exam.writingPrompt.trim().length > 0)
+                hasExamWritingFlag
             );
             const isMathMulti = exam && exam.subjectName === 'គណិតវិទ្យា' && (
                 questions.some(q => q.skillType && q.skillType.startsWith('math_')) ||
                 (exam.examImagesJson && exam.examImagesJson.trim().length > 2) ||
                 (exam.readingPassage && exam.readingPassage.trim().length > 0) ||
-                (exam.writingPrompt && exam.writingPrompt.trim().length > 0)
+                hasExamWritingFlag
             );
             const isPhysicsMulti = exam && exam.subjectName === 'រូបវិទ្យា' && (
                 questions.some(q => q.skillType && q.skillType.startsWith('phys_')) ||
                 (exam.examImagesJson && exam.examImagesJson.trim().length > 2) ||
                 (exam.readingPassage && exam.readingPassage.trim().length > 0) ||
-                (exam.writingPrompt && exam.writingPrompt.trim().length > 0)
+                hasExamWritingFlag
             );
             const stdCfg = exam ? STUDENT_STD_SUBJECT_CONFIGS[exam.subjectName] : null;
             const isConfigStd = !!(stdCfg && (
                 questions.some(q => q.skillType && q.skillType.startsWith(stdCfg.prefix + '_')) ||
                 (exam.examImagesJson && exam.examImagesJson.trim().length > 2) ||
                 (exam.readingPassage && exam.readingPassage.trim().length > 0) ||
-                (exam.writingPrompt && exam.writingPrompt.trim().length > 0)
+                hasExamWritingFlag
             ));
             const hasGaps = questions.some(q => q.skillType === 'gaps_filling') || (exam && exam.readingPassage && exam.subjectName !== 'ភាសាខ្មែរ' && exam.subjectName !== 'គណិតវិទ្យា' && exam.subjectName !== 'រូបវិទ្យា' && !stdCfg);
             const isEnglish = !isKhmerMulti && !isMathMulti && !isPhysicsMulti && !isConfigStd && ((exam && exam.subjectName === 'ភាសាអង់គ្លេស') || hasGaps);
@@ -758,7 +759,7 @@
             } else if (isEnglish) {
                 renderEnglishMultiSectionExam(exam, questions, studentName, studentClass);
             } else {
-                renderStandardExam(questions);
+                renderStandardExam(exam, questions);
             }
         }
 
@@ -911,7 +912,19 @@
             }
         }
 
-        function renderStandardExam(questions) {
+        function renderOptionalStudentPaperCard() {
+            return `
+            <div class="exam-section-card" id="optional-paper-upload-card">
+                <div class="section-header" style="background: linear-gradient(135deg, #4338ca, #6366f1);">
+                    <span class="section-title">📷 ផ្នែក IV / ភ្ជាប់ក្រដាសចម្លើយសរសេរផ្ទាល់ដៃ (បើគ្រូតម្រូវ)</span>
+                </div>
+                <div class="section-body">
+                    ${renderStudentPaperUploadWidget()}
+                </div>
+            </div>`;
+        }
+
+        function renderStandardExam(exam, questions) {
             const container = document.getElementById('examContent');
             let html = '';
             
@@ -938,6 +951,34 @@
                 </div>
                 `;
             });
+
+            const hasWriting = !!(exam && ((exam.writingPrompt && exam.writingPrompt.trim().length > 0) || (exam.writingMaxPoints != null && exam.writingMaxPoints > 0)));
+            if (hasWriting) {
+                const s4Pts = exam.writingMaxPoints != null ? exam.writingMaxPoints : 15;
+                html += `
+                <div class="exam-section-card" id="std-section-4-card">
+                    <div class="section-header" style="background: linear-gradient(135deg, #be123c, #e11d48);">
+                        <span class="section-title">${escapeHtml(exam.section4Title || 'IV. សំណួរសរសេរ / លំហាត់ដោះស្រាយ៖')}</span>
+                        <span class="section-points-badge">${s4Pts} ពិន្ទុ</span>
+                    </div>
+                    <div class="section-body">
+                        <div class="section-instruction">${escapeHtml(exam.section4Instruction || 'ចូរសរសេរចម្លើយលម្អិតលើក្រដាស រួចថតរូប ឬ Upload ឯកសារខាងក្រោម៖')}</div>
+                        ${(exam.writingPrompt && exam.writingPrompt.trim()) ? `
+                        <div style="background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+                            <div style="font-weight: bold; color: #9f1239; margin-bottom: 6px;">📝 ប្រធានបទ / សំណួរសរសេរ៖</div>
+                            <div style="font-size: 1.03rem; line-height: 1.75; color: #881337; white-space: pre-wrap;">${escapeHtml(exam.writingPrompt)}</div>
+                        </div>` : ''}
+                        ${renderStudentPaperUploadWidget()}
+                        <div>
+                            <label style="display:block; font-weight: bold; color: #334155; margin-bottom: 6px;">✍️ ឬវាយចម្លើយផ្ទាល់ (ស្រេចចិត្ត បើបាន Upload ក្រដាសខាងលើរួច)៖</label>
+                            <textarea id="studentWritingTextarea" class="form-control" rows="8" style="width: 100%; font-family: inherit; font-size: 1rem; line-height: 1.7; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 12px;" placeholder="សូមសរសេរចម្លើយរបស់ប្អូននៅទីនេះ..."></textarea>
+                            <div style="margin-top: 8px; font-size: 0.9rem; color: #047857; font-weight: 700;">🤖 AI នឹងកែចម្លើយ និងបូកពិន្ទុដោយស្វ័យប្រវត្តិភ្លាមៗពេលបញ្ជូន!</div>
+                        </div>
+                    </div>
+                </div>`;
+            } else {
+                html += renderOptionalStudentPaperCard();
+            }
 
             html += '<button type="button" class="btn-submit" onclick="submitExam()"><span>🚀</span> <span>បញ្ជូនចម្លើយ (Submit)</span></button>';
             container.innerHTML = html;
@@ -1088,8 +1129,8 @@
             </div>
             `;
 
-            // 5. Section IV: WRITING SECTION (if configured)
-            if (exam && exam.writingPrompt && exam.writingPrompt.trim().length > 0) {
+            // 5. Section IV: WRITING SECTION (always show paper upload even on older exams without writingPrompt)
+            if (hasWriting) {
                 const writingPts = exam.writingMaxPoints || 15;
                 html += `
                 <div class="exam-section-card" id="section-4-card">
@@ -1102,10 +1143,11 @@
                             ${escapeHtml(exam.section4Instruction || `Write a composition on the topic given below: (${writingPts}pts)`)}
                         </div>
 
+                        ${(exam.writingPrompt && exam.writingPrompt.trim()) ? `
                         <div style="background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 8px; padding: 16px; margin-bottom: 18px;">
                             <div style="font-weight: bold; color: #9f1239; margin-bottom: 6px;">📝 ប្រធានបទ (Writing Prompt / Topic):</div>
                             <div style="font-size: 1.05rem; line-height: 1.6; color: #881337;">${escapeHtml(exam.writingPrompt)}</div>
-                        </div>
+                        </div>` : ''}
 
                         ${renderStudentPaperUploadWidget()}
                         <div>
@@ -1119,6 +1161,8 @@
                     </div>
                 </div>
                 `;
+            } else {
+                html += renderOptionalStudentPaperCard();
             }
 
             // Submit Button
@@ -1231,10 +1275,11 @@
                     </div>
                     <div class="section-body">
                         <div class="section-instruction">${escapeHtml(exam.section4Instruction || 'ចូរសរសេរតែងសេចក្តីលើប្រធានបទខាងក្រោម៖')}</div>
+                        ${(exam.writingPrompt && exam.writingPrompt.trim()) ? `
                         <div style="background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 8px; padding: 16px; margin-bottom: 18px;">
                             <div style="font-weight: bold; color: #9f1239; margin-bottom: 6px;">📝 ប្រធានបទតែងសេចក្តី៖</div>
                             <div style="font-size: 1.05rem; line-height: 1.7; color: #881337;">${escapeHtml(exam.writingPrompt)}</div>
-                        </div>
+                        </div>` : ''}
                         ${renderStudentPaperUploadWidget()}
                         <div>
                             <label style="display:block; font-weight: bold; color: #334155; margin-bottom: 6px;">✍️ ឬវាយសំណេរតែងសេចក្តីផ្ទាល់ (ស្រេចចិត្ត បើបាន Upload ក្រដាសខាងលើរួច)៖</label>
@@ -1246,6 +1291,8 @@
                         </div>
                     </div>
                 </div>`;
+            } else {
+                html += renderOptionalStudentPaperCard();
             }
 
             html += `<button type="button" class="btn-submit" onclick="submitExam()"><span>🚀</span> <span>បញ្ជូនចម្លើយ (Submit Khmer Exam)</span></button>`;
@@ -1394,6 +1441,8 @@
                         </div>
                     </div>
                 </div>`;
+            } else {
+                html += renderOptionalStudentPaperCard();
             }
 
             html += `<button type="button" class="btn-submit" onclick="submitExam()"><span>🚀</span> <span>បញ្ជូនចម្លើយ (Submit Math Exam)</span></button>`;
@@ -1543,6 +1592,8 @@
                         </div>
                     </div>
                 </div>`;
+            } else {
+                html += renderOptionalStudentPaperCard();
             }
 
             html += `<button type="button" class="btn-submit" onclick="submitExam()"><span>🚀</span> <span>បញ្ជូនចម្លើយ (Submit Exam)</span></button>`;
@@ -1695,6 +1746,8 @@
                         </div>
                     </div>
                 </div>`;
+            } else {
+                html += renderOptionalStudentPaperCard();
             }
 
             html += `<button type="button" class="btn-submit" onclick="submitExam()"><span>🚀</span> <span>បញ្ជូនចម្លើយ (Submit Physics Exam)</span></button>`;
@@ -1866,29 +1919,30 @@
                 return;
             }
 
+            const hasExamWritingFlag = !!(currentExam && ((currentExam.writingPrompt && currentExam.writingPrompt.trim().length > 0) || (currentExam.writingMaxPoints != null && currentExam.writingMaxPoints > 0)));
             const isKhmerMulti = currentExam && currentExam.subjectName === 'ភាសាខ្មែរ' && (
                 currentQuestions.some(q => q.skillType && q.skillType.startsWith('kh_')) ||
                 (currentExam.readingPassage && currentExam.readingPassage.trim().length > 0) ||
-                (currentExam.writingPrompt && currentExam.writingPrompt.trim().length > 0)
+                hasExamWritingFlag
             );
             const isMathMulti = currentExam && currentExam.subjectName === 'គណិតវិទ្យា' && (
                 currentQuestions.some(q => q.skillType && q.skillType.startsWith('math_')) ||
                 (currentExam.examImagesJson && currentExam.examImagesJson.trim().length > 2) ||
                 (currentExam.readingPassage && currentExam.readingPassage.trim().length > 0) ||
-                (currentExam.writingPrompt && currentExam.writingPrompt.trim().length > 0)
+                hasExamWritingFlag
             );
             const isPhysicsMulti = currentExam && currentExam.subjectName === 'រូបវិទ្យា' && (
                 currentQuestions.some(q => q.skillType && q.skillType.startsWith('phys_')) ||
                 (currentExam.examImagesJson && currentExam.examImagesJson.trim().length > 2) ||
                 (currentExam.readingPassage && currentExam.readingPassage.trim().length > 0) ||
-                (currentExam.writingPrompt && currentExam.writingPrompt.trim().length > 0)
+                hasExamWritingFlag
             );
             const stdCfg = currentExam && window.__STD_CFG_MAP__ ? window.__STD_CFG_MAP__[currentExam.subjectName] : null;
             const isConfigStd = !!(stdCfg && (
                 currentQuestions.some(q => q.skillType && q.skillType.startsWith(stdCfg.prefix + '_')) ||
                 (currentExam.examImagesJson && currentExam.examImagesJson.trim().length > 2) ||
                 (currentExam.readingPassage && currentExam.readingPassage.trim().length > 0) ||
-                (currentExam.writingPrompt && currentExam.writingPrompt.trim().length > 0)
+                hasExamWritingFlag
             ));
             const isEnglish = !isKhmerMulti && !isMathMulti && !isPhysicsMulti && !isConfigStd && ((currentExam && currentExam.subjectName === 'ភាសាអង់គ្លេស') ||
                               currentQuestions.some(q => q.skillType === 'gaps_filling'));
@@ -2651,36 +2705,38 @@
                 }
             });
 
-            const totalScore = currentQuestions.length > 0 ? Math.round((correctCount / currentQuestions.length) * 100) : 0;
+            const hasWriting = !!(currentExam && ((currentExam.writingPrompt && currentExam.writingPrompt.trim().length > 0) || (currentExam.writingMaxPoints != null && currentExam.writingMaxPoints > 0)));
+            const s4Pts = hasWriting ? (currentExam.writingMaxPoints != null ? currentExam.writingMaxPoints : 15) : 0;
+            const objectiveMax = hasWriting ? Math.max(0, 100 - s4Pts) : 100;
+            const objectiveEarned = currentQuestions.length > 0 ? Math.round((correctCount / currentQuestions.length) * objectiveMax * 10) / 10 : 0;
+            const maxPossible = hasWriting ? (objectiveMax + s4Pts) : 100;
+            const studentWritingText = document.getElementById('studentWritingTextarea') ? document.getElementById('studentWritingTextarea').value.trim() : '';
             const month = document.getElementById('monthSelect').value;
             const subjectName = document.getElementById('subjectSelect').value;
-            
-            try {
-                const subRes = await fetch('/api/student-portal/submit', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        month: month,
-                        subjectName: subjectName,
-                        totalScore: totalScore
-                    })
-                });
-                const subData = await subRes.json().catch(() => ({}));
-                if (!subRes.ok || subData.blocked) {
-                    alert(subData.message || '⚠️ មិនអាចបញ្ជូនចម្លើយបានឡើយ!');
-                    return;
-                }
-            } catch(e) {
-                console.error("Failed to sync score to db", e);
-            }
+
+            const submitOutcome = await submitExamToServer({
+                month: month,
+                subjectName: subjectName,
+                totalScore: Math.round(objectiveEarned),
+                objectivePoints: hasWriting ? objectiveEarned : null,
+                maxPossiblePoints: hasWriting ? maxPossible : null,
+                writingMaxPoints: s4Pts,
+                studentWriting: studentWritingText
+            });
+            if (submitOutcome.blocked) return;
+
+            const aiInfo = submitOutcome.data;
+            const finalScore = (aiInfo && aiInfo.finalRawPoints != null) ? aiInfo.finalRawPoints : Math.round(objectiveEarned);
+            const attCount = Array.isArray(window.__STUDENT_WRITING_ATTACHMENTS__) ? window.__STUDENT_WRITING_ATTACHMENTS__.length : 0;
 
             document.getElementById('examContent').innerHTML = `
-                <div style="text-align: center; padding: 50px; background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                <div style="text-align: center; padding: 40px 24px; background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
                     <h1 style="color: var(--success); font-size: 3.5rem; margin: 0;">🎉</h1>
                     <h2 style="margin-top: 15px; color: #1e293b;">ប្អូនបានបញ្ចប់ការប្រឡងដោយជោគជ័យ!</h2>
-                    <p style="font-size: 1.25rem; margin-top:20px; color: #475569;">ពិន្ទុសរុបរបស់ប្អូនគឺ៖ <strong style="color: var(--primary); font-size: 1.5rem;">${totalScore} / 100</strong></p>
-                    <p style="color: #64748b;">(ឆ្លើយត្រូវ ${correctCount} លើ ${currentQuestions.length} សំណួរ)</p>
-                    <a href="/test/logout" style="display: inline-block; margin-top:30px; padding: 12px 28px; background: var(--primary); color:white; text-decoration:none; border-radius:6px; font-weight: bold;">ចាកចេញ (Logout)</a>
+                    <p style="font-size: 1.25rem; margin-top:20px; color: #475569;">ពិន្ទុសរុបរបស់ប្អូនគឺ៖ <strong style="color: var(--primary); font-size: 1.5rem;">${finalScore} / ${maxPossible}</strong></p>
+                    <p style="color: #64748b;">(ឆ្លើយត្រូវ ${correctCount} លើ ${currentQuestions.length} សំណួរ${attCount > 0 ? ` • បានភ្ជាប់ក្រដាស ${attCount} ឯកសារ` : ''})</p>
+                    ${(hasWriting || attCount > 0) ? `<div style="max-width: 780px; margin: 20px auto; text-align: left;">${renderAiWritingReviewBlock(studentWritingText, aiInfo, 'ផ្នែកទី IV៖ ចម្លើយសរសេរ / រូបក្រដាសរបស់អ្នក')}</div>` : ''}
+                    <a href="/test/logout" style="display: inline-block; margin-top:24px; padding: 12px 28px; background: var(--primary); color:white; text-decoration:none; border-radius:6px; font-weight: bold;">ចាកចេញ (Logout)</a>
                 </div>
             `;
             window.scrollTo({ top: 0, behavior: 'smooth' });
