@@ -89,6 +89,9 @@ class ClassroomApplicationTests {
     @Autowired
     private WebController webController;
 
+    @Autowired
+    private com.nubb.classroom.service.WritingAiGradingService writingAiGradingService;
+
     @Test
     void testLessonClassMatching() {
         // Universal class match
@@ -2590,6 +2593,176 @@ class ClassroomApplicationTests {
             try { classroomRepository.deleteById(cls10E.getId()); } catch (Exception ignored) {}
             try { classroomRepository.deleteById(cls8D.getId()); } catch (Exception ignored) {}
             try { accountRepository.deleteById(newTeacher.getId()); } catch (Exception ignored) {}
+        }
+    }
+
+    @Test
+    void testAiWritingGradingAndAutoScoreAddition() throws Exception {
+        // 1. Unit-level checks on WritingAiGradingService
+        com.nubb.classroom.model.Exam mockTrafficExam = new com.nubb.classroom.model.Exam();
+        mockTrafficExam.setSubjectName("ភាសាអង់គ្លេស");
+        mockTrafficExam.setSection4Instruction("Write a paragraph about \"How to reduce traffic accidents in Cambodia.\". (At least 80 words)");
+        mockTrafficExam.setWritingPrompt("Write a paragraph about \"How to reduce traffic accidents in Cambodia.\". (At least 80 words)");
+        mockTrafficExam.setWritingMaxPoints(10);
+
+        String strongEssay = "Traffic accidents are a serious problem in Cambodia, so everyone must work together to reduce them. "
+                + "First, all motorcycle riders and passengers should always wear helmets to protect their heads from injury. "
+                + "Second, drivers must strictly obey traffic laws, stop at red traffic lights, and avoid driving too fast on busy roads. "
+                + "Moreover, people should never drink alcohol or use mobile phones while driving a car or motorbike. "
+                + "Finally, police and schools should educate young students about road safety every year. "
+                + "In conclusion, if every citizen drives carefully and respects the law, we can save many lives and make Cambodia safer.";
+
+        var goodRes = writingAiGradingService.grade(mockTrafficExam, strongEssay);
+        assertTrue(goodRes.getScore() >= 7.5 && goodRes.getScore() <= 10.0,
+                "Strong 90+ word on-topic essay should earn high score (>= 7.5/10), got: " + goodRes.getScore());
+        assertNotNull(goodRes.getFeedbackKhmer());
+        assertFalse(goodRes.getFeedbackKhmer().isBlank());
+        assertTrue(goodRes.getWordCount() >= 85);
+
+        // Blank essay -> 0
+        var blankRes = writingAiGradingService.grade(mockTrafficExam, "   ");
+        assertEquals(0.0, blankRes.getScore(), "Blank essay must receive 0.0");
+
+        // Gibberish -> penalized <= 2.0
+        String gibberish = "xkcd bcd fgh jkl mnpr qrst vwxz bcd fgh jkl mnpr qrst vwxz bcd fgh jkl mnpr qrst vwxz "
+                + "xkcd bcd fgh jkl mnpr qrst vwxz bcd fgh jkl mnpr qrst vwxz bcd fgh jkl mnpr qrst vwxz";
+        var gibRes = writingAiGradingService.grade(mockTrafficExam, gibberish);
+        assertTrue(gibRes.getScore() <= 2.0, "Gibberish must be heavily penalized (<= 2.0), got: " + gibRes.getScore());
+
+        // Repeated word spam -> penalized <= 2.5
+        String spam = "traffic ".repeat(90);
+        var spamRes = writingAiGradingService.grade(mockTrafficExam, spam);
+        assertTrue(spamRes.getScore() <= 2.5, "Word spam must be penalized (<= 2.5), got: " + spamRes.getScore());
+
+        // Prompt copy-paste -> penalized <= 3.0
+        var copyRes = writingAiGradingService.grade(mockTrafficExam, mockTrafficExam.getWritingPrompt());
+        assertTrue(copyRes.getScore() <= 3.0, "Copying prompt must be penalized (<= 3.0), got: " + copyRes.getScore());
+
+        // Khmer essay grading
+        com.nubb.classroom.model.Exam mockKhmerExam = new com.nubb.classroom.model.Exam();
+        mockKhmerExam.setSubjectName("ភាសាខ្មែរ");
+        mockKhmerExam.setWritingPrompt("ចូរសរសេរតែងសេចក្តីអំពីសារៈសំខាន់នៃការអានសៀវភៅសម្រាប់សិស្សានុសិស្ស។");
+        mockKhmerExam.setWritingMaxPoints(10);
+        String goodKhmerEssay = "ការអានសៀវភៅមានសារៈសំខាន់យ៉ាងខ្លាំងសម្រាប់សិស្សានុសិស្សនៅគ្រប់កម្រិតសិក្សា។ "
+                + "ដំបូង ការអានសៀវភៅជួយបង្កើនចំណេះដឹងទូទៅ វាក្យស័ព្ទ និងសមត្ថភាពសរសេរឱ្យកាន់តែប្រសើរឡើង។ "
+                + "ម្យ៉ាងទៀត សិស្សដែលចូលចិត្តអានសៀវភៅតែងតែមានគំនិតច្នៃប្រឌិតខ្ពស់ និងចេះវិភាគបញ្ហាបានត្រឹមត្រូវ។ "
+                + "លើសពីនេះ ការអានក៏ជួយបណ្តុះទម្លាប់ល្អ ការផ្តោតអារម្មណ៍ និងកាត់បន្ថយការប្រើប្រាស់ទូរស័ព្ទហួសកំណត់ផងដែរ។ "
+                + "សរុបមក សិស្សានុសិស្សគ្រប់រូបគួរតែចំណាយពេលអានសៀវភៅជារៀងរាល់ថ្ងៃ ដើម្បីកសាងអនាគតដ៏ភ្លឺស្វាង។";
+        var khRes = writingAiGradingService.grade(mockKhmerExam, goodKhmerEssay);
+        assertTrue(khRes.getScore() >= 5.5 && khRes.getScore() <= 10.0,
+                "Good Khmer essay should receive fair positive score, got: " + khRes.getScore());
+
+        // 2. End-to-end API flow: Student submits Grade 11 Nov exam -> AI grades & auto-adds to total!
+        Account teacher = accountRepository.findByUsername("samkimchheng").orElseThrow();
+        Account otherTeacher = new Account();
+        otherTeacher.setUsername("ai_idor_other_teacher");
+        otherTeacher.setPassword("Pass@2027");
+        otherTeacher.setFullName("គ្រូផ្សេង តេស្តAI");
+        otherTeacher.setRole("TEACHER");
+        otherTeacher.setActive(true);
+        otherTeacher = accountRepository.save(otherTeacher);
+
+        com.nubb.classroom.model.Exam savedExam = new com.nubb.classroom.model.Exam();
+        savedExam.setAccountId(teacher.getId());
+        savedExam.setMonth("ខែតេស្តAI ២០២៧");
+        savedExam.setSubjectName("ភាសាអង់គ្លេស");
+        savedExam.setClassName("១១AI");
+        savedExam.setOpenClasses("១១AI");
+        savedExam.setSection1MaxPoints(10);
+        savedExam.setSection2MaxPoints(15);
+        savedExam.setSection3MaxPoints(15);
+        savedExam.setWritingMaxPoints(10);
+        savedExam.setWritingPrompt("Write a paragraph about \"How to reduce traffic accidents in Cambodia.\". (At least 80 words)");
+        savedExam = examRepository.save(savedExam);
+
+        Student stu = new Student();
+        stu.setName("សិស្សតេស្ត AI");
+        stu.setGender("ប្រុស");
+        stu.setClassName("១១AI");
+        stu.setStudentCode("11AI-01");
+        stu.setAccountId(teacher.getId());
+        stu.setAcademicYear("២០២៦-២០២៧");
+        stu = studentRepository.save(stu);
+
+        Long createdScoreId = null;
+        try {
+            com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+            java.util.Map<String, Object> payload = new java.util.LinkedHashMap<>();
+            payload.put("month", savedExam.getMonth());
+            payload.put("subjectName", savedExam.getSubjectName());
+            payload.put("totalScore", 40.0);
+            payload.put("objectivePoints", 40.0);
+            payload.put("maxPossiblePoints", 50.0);
+            payload.put("writingMaxPoints", 10.0);
+            payload.put("studentWriting", strongEssay);
+
+            String submitJson = mockMvc.perform(post("/api/student-portal/submit")
+                    .sessionAttr("loggedInStudent", stu)
+                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(payload)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.aiGraded").value(true))
+                    .andExpect(jsonPath("$.writingMaxPoints").value(10.0))
+                    .andExpect(jsonPath("$.maxPossiblePoints").value(50.0))
+                    .andReturn().getResponse().getContentAsString();
+
+            var node = mapper.readTree(submitJson);
+            double wScore = node.get("writingScore").asDouble();
+            double finalRaw = node.get("finalRawPoints").asDouble();
+            assertTrue(wScore >= 7.5 && wScore <= 10.0, "AI writingScore should be >= 7.5, got: " + wScore);
+            assertEquals(Math.round((40.0 + wScore) * 10.0) / 10.0, finalRaw, 0.01,
+                    "AI writingScore must be auto-added to objectivePoints (40.0)!");
+
+            Score dbScore = scoreRepository.findByStudentIdAndMonthAndClassNameAndSubjectNameAndAccountId(
+                    stu.getId(), savedExam.getMonth(), "១១AI", savedExam.getSubjectName(), teacher.getId()).orElseThrow();
+            createdScoreId = dbScore.getId();
+            assertEquals(finalRaw, dbScore.getMonthlyScore(), 0.01);
+            assertEquals(wScore, dbScore.getWritingScore(), 0.01);
+            assertNotNull(dbScore.getWritingAiFeedback());
+            assertNotNull(dbScore.getWritingAiEngine());
+
+            // 3. Teacher submissions API exposes AI fields
+            mockMvc.perform(get("/api/exams/submissions")
+                    .param("examId", savedExam.getId().toString())
+                    .sessionAttr("ACCOUNT_ID", teacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.students[0].monthlyScore").value(finalRaw))
+                    .andExpect(jsonPath("$.students[0].writingScore").value(wScore))
+                    .andExpect(jsonPath("$.students[0].writingMaxPoints").value(10))
+                    .andExpect(jsonPath("$.students[0].writingAiFeedback").isNotEmpty());
+
+            // 4. Optional teacher score override works for owner and recalculates total
+            mockMvc.perform(post("/api/exams/update-writing-score")
+                    .param("scoreId", createdScoreId.toString())
+                    .param("writingScore", "10.0")
+                    .param("examId", savedExam.getId().toString())
+                    .sessionAttr("ACCOUNT_ID", teacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.writingScore").value(10.0))
+                    .andExpect(jsonPath("$.monthlyScore").value(50.0));
+
+            // 5. Cross-teacher IDOR on update-writing-score is strictly blocked (403)
+            mockMvc.perform(post("/api/exams/update-writing-score")
+                    .param("scoreId", createdScoreId.toString())
+                    .param("writingScore", "0.0")
+                    .param("examId", savedExam.getId().toString())
+                    .sessionAttr("ACCOUNT_ID", otherTeacher.getId())
+                    .sessionAttr("ACCOUNT_ROLE", "TEACHER"))
+                    .andExpect(status().isForbidden());
+
+            Score reloaded = scoreRepository.findById(createdScoreId).orElseThrow();
+            assertEquals(50.0, reloaded.getMonthlyScore(), 0.01, "IDOR attempt must not modify owner's score!");
+        } finally {
+            if (createdScoreId != null) {
+                try { scoreRepository.deleteById(createdScoreId); } catch (Exception ignored) {}
+            }
+            try { studentRepository.deleteById(stu.getId()); } catch (Exception ignored) {}
+            try { examRepository.deleteById(savedExam.getId()); } catch (Exception ignored) {}
+            try { accountRepository.deleteById(otherTeacher.getId()); } catch (Exception ignored) {}
         }
     }
 }

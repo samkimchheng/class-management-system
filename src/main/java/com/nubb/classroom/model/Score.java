@@ -66,11 +66,23 @@ private Long studentId;
 
     private Double writingScore;
 
+    @Column(name = "writing_ai_feedback", columnDefinition = "TEXT")
+    private String writingAiFeedback;
+
+    @Column(name = "writing_ai_engine", length = 60)
+    private String writingAiEngine;
+
     public String getStudentWriting() { return studentWriting; }
     public void setStudentWriting(String studentWriting) { this.studentWriting = studentWriting; }
 
     public Double getWritingScore() { return writingScore; }
     public void setWritingScore(Double writingScore) { this.writingScore = writingScore; }
+
+    public String getWritingAiFeedback() { return writingAiFeedback; }
+    public void setWritingAiFeedback(String writingAiFeedback) { this.writingAiFeedback = writingAiFeedback; }
+
+    public String getWritingAiEngine() { return writingAiEngine; }
+    public void setWritingAiEngine(String writingAiEngine) { this.writingAiEngine = writingAiEngine; }
 
     @Column(name = "exam_submitted")
     private Boolean examSubmitted = false;

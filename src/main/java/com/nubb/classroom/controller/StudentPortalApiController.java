@@ -30,6 +30,8 @@ public class StudentPortalApiController {
     private LeaveRequestRepository leaveRequestRepository;
     @Autowired
     private AttendanceRepository attendanceRepository;
+    @Autowired
+    private com.nubb.classroom.service.WritingAiGradingService writingAiGradingService;
     @Autowired(required = false)
     private com.nubb.classroom.WebController webController;
 
@@ -296,17 +298,83 @@ public class StudentPortalApiController {
             score.setAcademicYear(student.getAcademicYear().trim());
         }
 
-        score.setMonthlyScore(payload.getTotalScore());
-        if (payload.getStudentWriting() != null && !payload.getStudentWriting().trim().isEmpty()) {
-            score.setStudentWriting(payload.getStudentWriting().trim());
+        String cleanWriting = payload.getStudentWriting() != null ? payload.getStudentWriting().trim() : "";
+        if (!cleanWriting.isEmpty()) {
+            score.setStudentWriting(cleanWriting);
+        } else {
+            score.setStudentWriting(null);
         }
+
+        // Automatic AI Grading for Section IV (Writing / Essay / Solution)
+        Map<String, Object> responseMap = new LinkedHashMap<>();
+        responseMap.put("success", true);
+
+        Exam matchedExam = examOpt.orElse(null);
+        boolean examHasWriting = matchedExam != null
+                && ((matchedExam.getWritingMaxPoints() != null && matchedExam.getWritingMaxPoints() > 0)
+                || (matchedExam.getWritingPrompt() != null && !matchedExam.getWritingPrompt().trim().isEmpty()));
+
+        double finalStoredScore = payload.getTotalScore();
+        if (examHasWriting && (payload.getObjectivePoints() != null || !cleanWriting.isEmpty())) {
+            com.nubb.classroom.service.WritingAiGradingService.GradeResult aiRes =
+                    writingAiGradingService.grade(matchedExam, cleanWriting);
+
+            score.setWritingScore(aiRes.getScore());
+            score.setWritingAiFeedback(aiRes.getFeedbackKhmer());
+            score.setWritingAiEngine(aiRes.getEngine());
+
+            double finalRawPoints;
+            double maxPossible;
+            double finalPercent;
+            if (payload.getObjectivePoints() != null && payload.getMaxPossiblePoints() != null && payload.getMaxPossiblePoints() > 0) {
+                maxPossible = payload.getMaxPossiblePoints();
+                double objPts = Math.max(0.0, Math.min(maxPossible, payload.getObjectivePoints()));
+                finalRawPoints = Math.min(maxPossible, Math.round((objPts + aiRes.getScore()) * 10.0) / 10.0);
+                finalPercent = Math.round((finalRawPoints / maxPossible) * 100.0);
+                finalStoredScore = finalRawPoints;
+            } else {
+                maxPossible = (matchedExam.getSection1MaxPoints() != null ? matchedExam.getSection1MaxPoints() : 0)
+                        + (matchedExam.getSection2MaxPoints() != null ? matchedExam.getSection2MaxPoints() : 0)
+                        + (matchedExam.getSection3MaxPoints() != null ? matchedExam.getSection3MaxPoints() : 0)
+                        + aiRes.getMaxPoints();
+                finalRawPoints = Math.min(maxPossible > 0 ? maxPossible : 100.0,
+                        Math.round((payload.getTotalScore() + aiRes.getScore()) * 10.0) / 10.0);
+                finalPercent = maxPossible > 0 ? Math.round((finalRawPoints / maxPossible) * 100.0) : payload.getTotalScore();
+                // Preserve direct payload.totalScore behavior when legacy caller omits objectivePoints
+                finalStoredScore = payload.getTotalScore();
+            }
+
+            responseMap.put("aiGraded", true);
+            responseMap.put("writingScore", aiRes.getScore());
+            responseMap.put("writingMaxPoints", aiRes.getMaxPoints());
+            responseMap.put("writingWordCount", aiRes.getWordCount());
+            responseMap.put("writingTargetWords", aiRes.getTargetWords());
+            responseMap.put("writingGradeLabel", aiRes.getGradeLabel());
+            responseMap.put("writingAiEngine", aiRes.getEngine());
+            responseMap.put("writingAiFeedback", aiRes.getFeedbackKhmer());
+            responseMap.put("breakdown", aiRes.toMap().get("breakdown"));
+            responseMap.put("finalRawPoints", finalRawPoints);
+            responseMap.put("finalPercent", finalPercent);
+            responseMap.put("maxPossiblePoints", maxPossible);
+        } else {
+            if (payload.getObjectivePoints() != null && payload.getMaxPossiblePoints() != null && payload.getMaxPossiblePoints() > 0) {
+                finalStoredScore = Math.min(payload.getMaxPossiblePoints(), Math.round(payload.getObjectivePoints() * 10.0) / 10.0);
+                responseMap.put("finalRawPoints", finalStoredScore);
+                responseMap.put("finalPercent", Math.round((finalStoredScore / payload.getMaxPossiblePoints()) * 100.0));
+                responseMap.put("maxPossiblePoints", payload.getMaxPossiblePoints());
+            }
+            responseMap.put("aiGraded", false);
+        }
+
+        score.setMonthlyScore(finalStoredScore);
         score.setTotal(score.getMonthlyScore() + score.getAttendanceScore() + score.getAssignmentScore());
         score.setExamSubmitted(true);
         score.setRetakeAllowed(false); // Retake used up upon submission
 
         scoreRepository.save(score);
 
-        return ResponseEntity.ok(Map.of("success", true, "totalScore", payload.getTotalScore()));
+        responseMap.put("totalScore", finalStoredScore);
+        return ResponseEntity.ok(responseMap);
     }
 
     @GetMapping("/check-status")
@@ -561,8 +629,18 @@ public class StudentPortalApiController {
         public void setTotalScore(double totalScore) { this.totalScore = totalScore; }
 
         private String studentWriting;
+        private Double objectivePoints;
+        private Double maxPossiblePoints;
+        private Double writingMaxPoints;
+
         public String getStudentWriting() { return studentWriting; }
         public void setStudentWriting(String studentWriting) { this.studentWriting = studentWriting; }
+        public Double getObjectivePoints() { return objectivePoints; }
+        public void setObjectivePoints(Double objectivePoints) { this.objectivePoints = objectivePoints; }
+        public Double getMaxPossiblePoints() { return maxPossiblePoints; }
+        public void setMaxPossiblePoints(Double maxPossiblePoints) { this.maxPossiblePoints = maxPossiblePoints; }
+        public Double getWritingMaxPoints() { return writingMaxPoints; }
+        public void setWritingMaxPoints(Double writingMaxPoints) { this.writingMaxPoints = writingMaxPoints; }
     }
 
     public static class LeaveRequestPayload {

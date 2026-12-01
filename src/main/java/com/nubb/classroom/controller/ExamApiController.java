@@ -338,12 +338,20 @@ public class ExamApiController {
                 item.put("scoreId", sc.getId());
                 item.put("monthlyScore", sc.getMonthlyScore());
                 item.put("studentWriting", sc.getStudentWriting() != null ? sc.getStudentWriting() : "");
+                item.put("writingScore", sc.getWritingScore());
+                item.put("writingMaxPoints", exam.getWritingMaxPoints());
+                item.put("writingAiFeedback", sc.getWritingAiFeedback() != null ? sc.getWritingAiFeedback() : "");
+                item.put("writingAiEngine", sc.getWritingAiEngine() != null ? sc.getWritingAiEngine() : "");
                 boolean hasSubmitted = Boolean.TRUE.equals(sc.getExamSubmitted()) || (sc.getMonthlyScore() > 0 && !Boolean.TRUE.equals(sc.getRetakeAllowed()));
                 item.put("submitted", hasSubmitted);
                 item.put("retakeAllowed", Boolean.TRUE.equals(sc.getRetakeAllowed()));
             } else {
                 item.put("scoreId", null);
                 item.put("monthlyScore", null);
+                item.put("writingScore", null);
+                item.put("writingMaxPoints", exam.getWritingMaxPoints());
+                item.put("writingAiFeedback", "");
+                item.put("writingAiEngine", "");
                 item.put("submitted", false);
                 item.put("retakeAllowed", false);
             }
@@ -355,6 +363,48 @@ public class ExamApiController {
                 "classes", assignedClasses,
                 "openClasses", exam.getOpenClasses() != null ? exam.getOpenClasses() : "",
                 "students", result
+        ));
+    }
+
+    @PostMapping("/update-writing-score")
+    public ResponseEntity<?> updateWritingScore(
+            @RequestParam Long scoreId,
+            @RequestParam Double writingScore,
+            @RequestParam(required = false) Long examId) {
+        Long accountId = (Long) session.getAttribute("ACCOUNT_ID");
+        if (accountId == null) return ResponseEntity.status(401).body(Map.of("success", false, "message", "Unauthorized"));
+
+        Score sc = scoreRepository.findById(scoreId).orElse(null);
+        if (sc == null || !Objects.equals(sc.getAccountId(), accountId)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "រកមិនឃើញពិន្ទុសិស្សក្នុងគណនីរបស់អ្នកទេ!"));
+        }
+
+        double maxW = 30.0;
+        if (examId != null) {
+            Exam ex = examRepository.findByIdAndAccountId(examId, accountId).orElse(null);
+            if (ex != null && ex.getWritingMaxPoints() != null && ex.getWritingMaxPoints() > 0) {
+                maxW = ex.getWritingMaxPoints();
+            }
+        }
+        double clampedNew = Math.max(0.0, Math.min(maxW, Math.round(writingScore * 10.0) / 10.0));
+        double oldW = sc.getWritingScore() != null ? sc.getWritingScore() : 0.0;
+        double delta = clampedNew - oldW;
+        double updatedMonthly = Math.max(0.0, Math.round((sc.getMonthlyScore() + delta) * 10.0) / 10.0);
+
+        sc.setWritingScore(clampedNew);
+        sc.setMonthlyScore(updatedMonthly);
+        sc.setTotal(updatedMonthly + sc.getAttendanceScore() + sc.getAssignmentScore());
+        String baseEngine = (sc.getWritingAiEngine() != null && !sc.getWritingAiEngine().isEmpty())
+                ? sc.getWritingAiEngine().replace(" (កែសម្រួលដោយគ្រូ)", "")
+                : "CMS Smart AI";
+        sc.setWritingAiEngine(baseEngine + " (កែសម្រួលដោយគ្រូ)");
+        scoreRepository.save(sc);
+
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "writingScore", clampedNew,
+                "monthlyScore", updatedMonthly,
+                "message", "✅ បានកែសម្រួលពិន្ទុសំណេរជា " + clampedNew + " ពិន្ទុ (ពិន្ទុសរុបថ្មី៖ " + updatedMonthly + ")!"
         ));
     }
 
