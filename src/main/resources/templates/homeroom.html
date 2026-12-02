@@ -9,7 +9,7 @@
     <title>ប្រព័ន្ធការងារគ្រូបន្ទុកថ្នាក់ (Homeroom) - ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន</title>
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="/js/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
@@ -973,6 +973,7 @@
                             </select>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+                            <button type="button" class="btn btn-sm" id="btnOpenExcelScoreImport" onclick="openExcelScoreImportModal()" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(79,70,229,0.28);" title="បញ្ចូលពិន្ទុសិស្សពីឯកសារ Excel ដែលគ្រូមុខវិជ្ជាផ្ញើមក ដោយស្វ័យប្រវត្តិ">📥 បញ្ចូលពិន្ទុពីExcel</button>
                             <button class="btn btn-success btn-sm" onclick="saveCurrentPeriodScores()">💾 រក្សាទុកពិន្ទុទាំងអស់</button>
                             <button class="btn btn-primary btn-sm" onclick="downloadMoeysScoreSheetPdf()">📥 ដោនឡូត PDF (A3 ផ្តេក)</button>
                             <button class="btn btn-outline btn-sm" onclick="exportScoresExcel()">📊 Export Excel</button>
@@ -1204,6 +1205,167 @@
         </main>
     </div>
 
-    <script src="/js/homeroom.js?v=20261124a"></script>
+    <!-- ==================== MODAL: IMPORT SCORES FROM EXCEL ==================== -->
+    <style>
+        .swal2-container { z-index: 200000 !important; }
+        .excel-imp-backdrop {
+            display: none; position: fixed; inset: 0; z-index: 5000;
+            background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px);
+            align-items: center; justify-content: center; padding: 14px;
+        }
+        .excel-imp-dialog {
+            background: #fff; width: 100%; max-width: 960px; max-height: 92vh;
+            border-radius: 16px; box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .excel-imp-header {
+            padding: 16px 22px; background: linear-gradient(135deg, #4338ca, #6d28d9); color: #fff;
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+        }
+        .excel-imp-body {
+            padding: 18px 22px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px;
+        }
+        .excel-imp-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+        }
+        .excel-imp-card {
+            background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 14px 16px;
+        }
+        .excel-imp-dropzone {
+            border: 2px dashed #6366f1; background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+            border-radius: 12px; padding: 16px; text-align: center; cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .excel-imp-dropzone:hover, .excel-imp-dropzone.dragover {
+            border-color: #4338ca; background: #e0e7ff;
+        }
+        .excel-imp-table {
+            width: 100%; border-collapse: collapse; font-size: 0.86rem;
+        }
+        .excel-imp-table th {
+            position: sticky; top: 0; background: #f1f5f9; color: #0f172a; font-weight: 700;
+            padding: 8px 10px; border-bottom: 2px solid #cbd5e1; text-align: left; white-space: nowrap; z-index: 2;
+        }
+        .excel-imp-table td {
+            padding: 7px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle;
+        }
+        .excel-imp-footer {
+            padding: 13px 22px; background: #f8fafc; border-top: 1px solid #e2e8f0;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+        }
+        @media (max-width: 640px) {
+            .excel-imp-body { padding: 12px 14px; }
+            .excel-imp-header, .excel-imp-footer { padding: 12px 14px; }
+        }
+    </style>
+
+    <div id="excelScoreImportModal" class="excel-imp-backdrop no-print" onclick="if(event.target===this) closeExcelScoreImportModal()">
+        <div class="excel-imp-dialog">
+            <div class="excel-imp-header">
+                <div>
+                    <h3 style="margin:0;font-size:1.15rem;font-weight:800;">📥 បញ្ចូលពិន្ទុពី Excel ដោយស្វ័យប្រវត្តិ</h3>
+                    <div id="excelImportModalSubtitle" style="font-size:0.84rem;opacity:0.92;margin-top:3px;">ថ្នាក់រៀន និងខែប្រឡង</div>
+                </div>
+                <button type="button" onclick="closeExcelScoreImportModal()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:34px;height:34px;border-radius:50%;font-size:1.15rem;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
+            </div>
+
+            <div class="excel-imp-body">
+                <!-- Safety Reassurance Banner -->
+                <div style="background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:10px 14px;font-size:0.85rem;line-height:1.55;">
+                    <strong>🛡️ សុវត្ថិភាពទិន្នន័យ ១០០%៖</strong> ប្រព័ន្ធនឹងបញ្ចូលពិន្ទុ <strong>តែមុខវិជ្ជា និងខែដែលលោកគ្រូ/អ្នកគ្រូបានជ្រើសរើសប៉ុណ្ណោះ</strong> — ពិន្ទុមុខវិជ្ជាផ្សេងៗ ខែផ្សេងៗ និងសិស្សដែលគ្មានក្នុង Excel នឹងរក្សាទុកដដែល <strong>១០០%</strong>។
+                </div>
+
+                <!-- Step 1: Subject + File Upload -->
+                <div class="excel-imp-card">
+                    <div class="excel-imp-grid" style="align-items:end;">
+                        <div>
+                            <label for="excelImportSubjectSelect" style="display:block;font-weight:700;color:#1e293b;font-size:0.88rem;margin-bottom:5px;">១. ជ្រើសរើសមុខវិជ្ជាត្រូវបញ្ចូលពិន្ទុ <span style="color:#ef4444;">*</span></label>
+                            <select id="excelImportSubjectSelect" class="form-control" style="width:100%;font-weight:700;" onchange="onExcelImportSubjectChanged()"></select>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="downloadExcelImportTemplate()" title="ទាញយកឯកសារ Excel គំរូដែលមានឈ្មោះសិស្សថ្នាក់នេះស្រាប់ ដើម្បីផ្ញើឱ្យគ្រូមុខវិជ្ជា">📄 ទាញយកគំរូ Excel</button>
+                        </div>
+                    </div>
+
+                    <div id="excelImportDropzone" class="excel-imp-dropzone" style="margin-top:12px;" onclick="document.getElementById('excelImportFileInput').click()">
+                        <input type="file" id="excelImportFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelScoreFileSelected(this.files)">
+                        <div style="font-size:1.8rem;line-height:1;">📊</div>
+                        <div style="font-weight:800;color:#312e81;font-size:0.96rem;margin-top:6px;">២. ចុចទីនេះ ឬអូសឯកសារ Excel (.xlsx, .xls, .csv) ដែលគ្រូមុខវិជ្ជាផ្ញើមក</div>
+                        <div id="excelImportFileStatus" style="font-size:0.83rem;color:#64748b;margin-top:4px;">គាំទ្រគ្រប់ទម្រង់ Excel (ឈ្មោះរួម ឬបំបែក គោត្តនាម | នាម, លេខខ្មែរ/អង់គ្លេស, ច្រើន Sheet ឬច្រើនមុខវិជ្ជា)</div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Smart Column Mapping (shown after file uploaded) -->
+                <div id="excelImportConfigSection" class="excel-imp-card" style="display:none;">
+                    <div style="font-weight:800;color:#1e293b;font-size:0.92rem;margin-bottom:10px;">⚙️ ៣. ផ្ទៀងផ្ទាត់ជួរឈរក្នុង Excel (ប្រព័ន្ធរើសឱ្យដោយស្វ័យប្រវត្តិ — អាចកែបានបើខុស)</div>
+                    <div class="excel-imp-grid">
+                        <div>
+                            <label style="display:block;font-weight:700;font-size:0.82rem;color:#475569;margin-bottom:4px;">Sheet ក្នុង Excel</label>
+                            <select id="excelImportSheetSelect" class="form-control" style="width:100%;" onchange="onExcelImportSheetChanged()"></select>
+                        </div>
+                        <div>
+                            <label style="display:block;font-weight:700;font-size:0.82rem;color:#475569;margin-bottom:4px;">ជួរក្បាលតារាង (Header Row)</label>
+                            <select id="excelImportHeaderRowSelect" class="form-control" style="width:100%;" onchange="onExcelImportHeaderRowChanged()"></select>
+                        </div>
+                        <div>
+                            <label style="display:block;font-weight:700;font-size:0.82rem;color:#475569;margin-bottom:4px;">ជួរឈរ «ឈ្មោះសិស្ស / គោត្តនាម»</label>
+                            <select id="excelImportNameColSelect" class="form-control" style="width:100%;" onchange="onExcelImportConfigChanged()"></select>
+                        </div>
+                        <div>
+                            <label style="display:block;font-weight:700;font-size:0.82rem;color:#475569;margin-bottom:4px;">ជួរឈរ «នាម» បន្ថែម (បើបំបែក ២ ជួរ)</label>
+                            <select id="excelImportFirstNameColSelect" class="form-control" style="width:100%;" onchange="onExcelImportConfigChanged()"></select>
+                        </div>
+                        <div>
+                            <label style="display:block;font-weight:700;font-size:0.82rem;color:#475569;margin-bottom:4px;">ជួរឈរ «អត្តលេខ» (ស្រេចចិត្ត)</label>
+                            <select id="excelImportCodeColSelect" class="form-control" style="width:100%;" onchange="onExcelImportConfigChanged()"></select>
+                        </div>
+                        <div id="excelImportScoreColWrap">
+                            <label style="display:block;font-weight:700;font-size:0.82rem;color:#4338ca;margin-bottom:4px;">🎯 ជួរឈរ «ពិន្ទុ» ត្រូវយក</label>
+                            <select id="excelImportScoreColSelect" class="form-control" style="width:100%;border-color:#818cf8;font-weight:700;" onchange="onExcelImportConfigChanged()"></select>
+                        </div>
+                    </div>
+
+                    <div id="excelImportMultiSubjectInfo" style="display:none;margin-top:10px;padding:10px 12px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;font-size:0.84rem;color:#312e81;"></div>
+
+                    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;">
+                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:600;color:#1e293b;cursor:pointer;">
+                            <input type="checkbox" id="excelImportOverwriteExisting" checked onchange="onExcelImportConfigChanged()" style="width:16px;height:16px;cursor:pointer;">
+                            <span>ជំនួសពិន្ទុចាស់ដែលមានស្រាប់ក្នុងមុខវិជ្ជានេះ</span>
+                        </label>
+                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:600;color:#475569;cursor:pointer;">
+                            <input type="checkbox" id="excelImportFallbackOrder" onchange="onExcelImportConfigChanged()" style="width:16px;height:16px;cursor:pointer;">
+                            <span>ផ្គូផ្គងតាមលំដាប់ជួរ (ល.រ) បើឈ្មោះមិនត្រូវគ្នា</span>
+                        </label>
+                        <div id="excelImportScaleWrap" style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;color:#334155;">
+                            <label for="excelImportScaleMaxInput" style="font-weight:600;">បំប្លែងពីពិន្ទុពេញ Excel៖</label>
+                            <input type="number" id="excelImportScaleMaxInput" min="1" max="1000" step="any" placeholder="រក្សាដើម" oninput="onExcelImportConfigChanged()" class="form-control" style="width:105px;padding:4px 8px;font-size:0.84rem;">
+                        </div>
+                    </div>
+                    <div id="excelImportOverMaxHint" style="display:none;margin-top:10px;"></div>
+                </div>
+
+                <!-- Step 3: Live Preview Table -->
+                <div id="excelImportPreviewSection" style="display:none;">
+                    <div id="excelImportSummaryPills" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;"></div>
+                    <div style="border:1.5px solid #cbd5e1;border-radius:10px;overflow:auto;max-height:38vh;background:#fff;">
+                        <table class="excel-imp-table">
+                            <thead id="excelImportPreviewHead"></thead>
+                            <tbody id="excelImportPreviewBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="excel-imp-footer">
+                <div style="font-size:0.82rem;color:#047857;font-weight:700;">🛡️ ទិន្នន័យមុខវិជ្ជាផ្សេង និងគ្រូៗផ្សេងៗត្រូវបានការពារ ១០០%</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="closeExcelScoreImportModal()">បោះបង់</button>
+                    <button type="button" id="btnApplyExcelScoreImport" class="btn btn-success btn-sm" onclick="applyExcelScoreImport()" disabled style="font-weight:800;padding:8px 16px;">✅ បញ្ចូលពិន្ទុទាំងអស់ &amp; រក្សាទុក</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/homeroom.js?v=20261202a"></script>
 </body>
 </html>

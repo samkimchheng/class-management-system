@@ -3946,6 +3946,915 @@ async function downloadMonthlyAttendanceA3Pdf() {
     }
 }
 
+// ============================================================
+// IMPORT SCORES FROM EXCEL (បញ្ចូលពិន្ទុពីExcel ដោយស្វ័យប្រវត្តិ)
+// 100% additive/isolated per selected subject & month — ZERO risk to other subjects or teachers
+// ============================================================
+
+let EXCEL_IMP = {
+    workbook: null,
+    fileName: '',
+    sheetName: '',
+    rawRows: [],        // 2D array from active sheet
+    headerRowIdx: -1,   // -1 means no header row
+    colCount: 0,
+    headers: [],        // display label for each column
+    manualMap: {},      // rowIdx -> studentId (string) or '' (explicit skip)
+    previewRows: [],    // computed matched/unmatched items
+    multiSubjectCols: [] // [{ colIdx, subject }] when __ALL_SUBJECTS__ mode is active
+};
+
+function hrExcelToAsciiDigits(str) {
+    if (str === null || str === undefined) return '';
+    return String(str).replace(/[០-៩]/g, c => String('០១២៣៤៥៦៧៨៩'.indexOf(c)));
+}
+
+function hrExcelCleanText(str) {
+    if (str === null || str === undefined) return '';
+    let s = String(str);
+    try { s = s.normalize('NFC'); } catch (_) {}
+    return s.replace(/[\u200B-\u200D\uFEFF\u00A0]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function hrExcelNormalizeName(str) {
+    let s = hrExcelCleanText(str).toLowerCase();
+    s = s.replace(/^\d+\s*[.)\-:]\s*/, ''); // strip leading numbering e.g. "1. សុខ ដារ៉ា"
+    return s.replace(/\s+/g, ' ').trim();
+}
+
+function hrExcelCompactName(str) {
+    return hrExcelNormalizeName(str).replace(/[\s\-_.,'"’`()\[\]\/]+/g, '');
+}
+
+function hrExcelNormalizeCode(str) {
+    let s = hrExcelToAsciiDigits(hrExcelCleanText(str)).toUpperCase();
+    s = s.replace(/ថ្នាក់ទី|ថ្នាក់/g, '');
+    return s.replace(/[\s\-_]+/g, '');
+}
+
+function hrExcelColLetter(idx) {
+    let n = idx, out = '';
+    while (n >= 0) {
+        out = String.fromCharCode((n % 26) + 65) + out;
+        n = Math.floor(n / 26) - 1;
+    }
+    return out;
+}
+
+function hrExcelParseScore(val) {
+    if (val === null || val === undefined) return null;
+    if (typeof val === 'number') {
+        if (!Number.isFinite(val)) return null;
+        return val < 0 ? 0 : Math.round(val * 100) / 100;
+    }
+    let s = hrExcelToAsciiDigits(hrExcelCleanText(val));
+    if (!s) return null;
+    if (/^[-—–]+$|^(abs|absent|n\/a|na|null|none|អវត្តមាន|ច្បាប់|គ្មាន)$/i.test(s)) return null;
+    s = s.replace(/(ពិន្ទុ|pts?|points?)$/i, '').trim();
+    if (/^\d+,\d+$/.test(s)) s = s.replace(',', '.');
+    if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
+    const num = parseFloat(s);
+    if (!Number.isFinite(num)) return null;
+    return num < 0 ? 0 : Math.round(num * 100) / 100;
+}
+
+function hrExcelDiceSimilarity(a, b) {
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    if (a.length < 2 || b.length < 2) return 0;
+    const bigrams = new Map();
+    for (let i = 0; i < a.length - 1; i++) {
+        const bg = a.slice(i, i + 2);
+        bigrams.set(bg, (bigrams.get(bg) || 0) + 1);
+    }
+    let overlap = 0;
+    for (let i = 0; i < b.length - 1; i++) {
+        const bg = b.slice(i, i + 2);
+        const cnt = bigrams.get(bg) || 0;
+        if (cnt > 0) {
+            overlap++;
+            bigrams.set(bg, cnt - 1);
+        }
+    }
+    return (2 * overlap) / ((a.length - 1) + (b.length - 1));
+}
+
+function hrExcelSubjectAliases(subjectName) {
+    const base = hrExcelCompactName(subjectName);
+    const aliases = new Set([base]);
+    const table = [
+        ['ភាសាខ្មែរ', ['ខ្មែរ', 'khmer', 'អក្សរសាស្ត្រខ្មែរ']],
+        ['គណិតវិទ្យា', ['គណិត', 'math', 'mathematics']],
+        ['ភាសាអង់គ្លេស', ['អង់គ្លេស', 'english', 'eng']],
+        ['រូបវិទ្យា', ['រូប', 'physics', 'phy']],
+        ['គីមីវិទ្យា', ['គីមី', 'chemistry', 'chem']],
+        ['ជីវវិទ្យា', ['ជីវ', 'biology', 'bio']],
+        ['ប្រវត្តិវិទ្យា', ['ប្រវត្តិ', 'history', 'hist']],
+        ['ភូមិវិទ្យា', ['ភូមិ', 'geography', 'geo']],
+        ['សីលធម៌', ['ពលរដ្ឋ', 'សីលធម៌ពលរដ្ឋ', 'សីលធម៌-ពលរដ្ឋ', 'morality', 'civic', 'civics']],
+        ['ផែនដីវិទ្យា', ['ផែនដី', 'earth', 'ផែនដីនិងបរិស្ថាន']],
+        ['កុំព្យូទ័រ', ['ព័ត៌មានវិទ្យា', 'ict', 'it', 'computer']],
+        ['កីឡា', ['អប់រំកាយ', 'sport', 'pe']],
+        ['សេដ្ឋកិច្ច', ['econ', 'economics']],
+        ['កសិកម្ម', ['agri', 'agriculture']],
+        ['គេហវិទ្យា', ['homeeconomics']]
+    ];
+    for (const [canon, list] of table) {
+        const cNorm = hrExcelCompactName(canon);
+        const allNorm = [cNorm, ...list.map(hrExcelCompactName)];
+        if (allNorm.some(x => base.includes(x) || x.includes(base))) {
+            allNorm.forEach(x => aliases.add(x));
+        }
+    }
+    return Array.from(aliases).filter(Boolean);
+}
+
+function hrExcelHeaderMatchesSubject(headerText, subjectName) {
+    const h = hrExcelCompactName(headerText);
+    if (!h || h.length < 2) return false;
+    // Never match summary/meta columns as subjects
+    if (/^(លរ|no|id|ភេទ|gender|sex|គោត្តនាម|នាម|ឈ្មោះ|name|អត្តលេខ|code|ពិន្ទុសរុប|សរុប|total|មធ្យមភាគ|average|avg|ចំណាត់ថ្នាក់|rank|និទ្ទេស|grade|mention|អវត្តមាន|absent)$/i.test(h)) {
+        return false;
+    }
+    const aliases = hrExcelSubjectAliases(subjectName);
+    return aliases.some(a => h === a || (a.length >= 3 && h.includes(a)) || (h.length >= 3 && a.includes(h)));
+}
+
+function openExcelScoreImportModal() {
+    if (typeof XLSX === 'undefined') {
+        Swal.fire('កំហុស', 'មិនអាចផ្ទុកកម្មវិធីអាន Excel (XLSX) បានទេ! សូម Refresh ទំព័រម្តងទៀត។', 'error');
+        return;
+    }
+    if (!HR.subjects || HR.subjects.length === 0) {
+        Swal.fire('មិនទាន់មានមុខវិជ្ជា', 'សូមចូល Tab «១. រៀបចំថ្នាក់ & មុខវិជ្ជា» ដើម្បីបង្កើតមុខវិជ្ជាជាមុនសិន!', 'warning');
+        return;
+    }
+    if (!HR.students || HR.students.length === 0) {
+        Swal.fire('មិនទាន់មានសិស្ស', 'មិនទាន់មានបញ្ជីឈ្មោះសិស្សក្នុងថ្នាក់នេះនៅឡើយទេ!', 'warning');
+        return;
+    }
+
+    const period = document.getElementById('scorePeriodSelect')?.value || 'M1';
+    const periodKh = getScorePeriodKhmerLabel(period);
+    const subEl = document.getElementById('excelImportModalSubtitle');
+    if (subEl) {
+        subEl.textContent = `ថ្នាក់ទី ${HR.className} • ឆ្នាំសិក្សា ${HR.academicYear} • ${periodKh} (${HR.students.length} នាក់)`;
+    }
+
+    // Populate target subject selector
+    const subjSel = document.getElementById('excelImportSubjectSelect');
+    const prevSelected = subjSel.value;
+    let opts = HR.subjects.map(s => `<option value="${s.id}">📘 ${esc(s.subjectName)} (ពិន្ទុពេញ ${s.maxScore != null ? s.maxScore : 100})</option>`).join('');
+    opts += `<option value="__ALL_SUBJECTS__">✨ បញ្ចូលគ្រប់មុខវិជ្ជាទាំងអស់ (បើ Excel មានច្រើនមុខវិជ្ជា)</option>`;
+    subjSel.innerHTML = opts;
+    if (prevSelected && Array.from(subjSel.options).some(o => o.value === prevSelected)) {
+        subjSel.value = prevSelected;
+    }
+
+    // Reset modal upload state cleanly
+    EXCEL_IMP = {
+        workbook: null, fileName: '', sheetName: '', rawRows: [],
+        headerRowIdx: -1, colCount: 0, headers: [],
+        manualMap: {}, previewRows: [], multiSubjectCols: []
+    };
+    const fileInput = document.getElementById('excelImportFileInput');
+    if (fileInput) fileInput.value = '';
+    const statusEl = document.getElementById('excelImportFileStatus');
+    if (statusEl) statusEl.textContent = 'គាំទ្រគ្រប់ទម្រង់ Excel (ឈ្មោះរួម ឬបំបែក គោត្តនាម | នាម, លេខខ្មែរ/អង់គ្លេស, ច្រើន Sheet ឬច្រើនមុខវិជ្ជា)';
+    const scaleInput = document.getElementById('excelImportScaleMaxInput');
+    if (scaleInput) scaleInput.value = '';
+    document.getElementById('excelImportConfigSection').style.display = 'none';
+    document.getElementById('excelImportPreviewSection').style.display = 'none';
+    document.getElementById('excelImportOverMaxHint').style.display = 'none';
+    document.getElementById('btnApplyExcelScoreImport').disabled = true;
+
+    const modal = document.getElementById('excelScoreImportModal');
+    if (modal) modal.style.display = 'flex';
+}
+
+function closeExcelScoreImportModal() {
+    const modal = document.getElementById('excelScoreImportModal');
+    if (modal) modal.style.display = 'none';
+}
+
+function downloadExcelImportTemplate() {
+    if (typeof XLSX === 'undefined' || !HR.students || HR.students.length === 0) return;
+    const subjVal = document.getElementById('excelImportSubjectSelect')?.value || '';
+    const period = document.getElementById('scorePeriodSelect')?.value || 'M1';
+    const isAll = subjVal === '__ALL_SUBJECTS__';
+    const targetSub = isAll ? null : HR.subjects.find(s => String(s.id) === String(subjVal));
+
+    const rows = HR.students.map((st, idx) => {
+        const row = {
+            'ល.រ': idx + 1,
+            'អត្តលេខ': st.studentCode || '',
+            'គោត្តនាម និងនាម': st.name || '',
+            'ភេទ': getShortGender(st.gender)
+        };
+        if (isAll) {
+            HR.subjects.forEach(s => { row[s.subjectName] = ''; });
+        } else {
+            const colTitle = targetSub ? `${targetSub.subjectName} (ពេញ ${targetSub.maxScore})` : 'ពិន្ទុ';
+            row[colTitle] = '';
+        }
+        return row;
+    });
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    ws['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 26 }, { wch: 8 }, { wch: 20 }];
+    const wb = XLSX.utils.book_new();
+    const safeSheet = String(HR.className || 'Class').replace(/[\\/?*[\]:]/g, '').slice(0, 28) || 'Class';
+    XLSX.utils.book_append_sheet(wb, ws, safeSheet);
+    const subTag = isAll ? 'AllSubjects' : (targetSub ? targetSub.subjectName : 'Score');
+    XLSX.writeFile(wb, `Template_${HR.className}_${subTag}_${period}.xlsx`);
+}
+
+function handleExcelScoreFileSelected(fileList) {
+    if (!fileList || fileList.length === 0) return;
+    const file = fileList[0];
+    const reader = new FileReader();
+    reader.onerror = () => {
+        Swal.fire('កំហុស', 'មិនអាចអានឯកសារ Excel នេះបានទេ!', 'error');
+    };
+    reader.onload = (e) => {
+        try {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, { type: 'array' });
+            if (!wb || !wb.SheetNames || wb.SheetNames.length === 0) {
+                Swal.fire('កំហុស', 'ឯកសារ Excel នេះមិនមាន Sheet ទិន្នន័យទេ!', 'warning');
+                return;
+            }
+            EXCEL_IMP.workbook = wb;
+            EXCEL_IMP.fileName = file.name;
+            EXCEL_IMP.manualMap = {};
+
+            const statusEl = document.getElementById('excelImportFileStatus');
+            if (statusEl) {
+                statusEl.innerHTML = `<span style="color:#047857;font-weight:800;">✅ បានផ្ទុកឯកសារ៖ ${esc(file.name)} (${wb.SheetNames.length} Sheet)</span>`;
+            }
+
+            // Populate sheets dropdown & auto-select sheet matching current HR.className
+            const sheetSel = document.getElementById('excelImportSheetSelect');
+            sheetSel.innerHTML = wb.SheetNames.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+            const normCls = hrExcelNormalizeCode(HR.className);
+            const matchedSheet = wb.SheetNames.find(sn => {
+                const n = hrExcelNormalizeCode(sn);
+                return normCls && (n === normCls || n.includes(normCls));
+            });
+            sheetSel.value = matchedSheet || wb.SheetNames[0];
+
+            document.getElementById('excelImportConfigSection').style.display = 'block';
+            onExcelImportSheetChanged();
+        } catch (err) {
+            console.error('Excel parse error:', err);
+            Swal.fire('កំហុសអានឯកសារ', 'មិនអាចអានឯកសារនេះបានទេ! សូមប្រាកដថាជាឯកសារ .xlsx, .xls ឬ .csv ត្រឹមត្រូវ។', 'error');
+        }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+function onExcelImportSheetChanged() {
+    if (!EXCEL_IMP.workbook) return;
+    const sheetName = document.getElementById('excelImportSheetSelect').value;
+    EXCEL_IMP.sheetName = sheetName;
+    EXCEL_IMP.manualMap = {};
+    const ws = EXCEL_IMP.workbook.Sheets[sheetName];
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: false });
+    EXCEL_IMP.rawRows = Array.isArray(rows) ? rows : [];
+
+    // Compute max columns across sheet
+    let maxCols = 0;
+    EXCEL_IMP.rawRows.forEach(r => { if (Array.isArray(r) && r.length > maxCols) maxCols = r.length; });
+    EXCEL_IMP.colCount = maxCols;
+
+    // Auto-detect header row among top 15 rows
+    let bestRow = -1, bestScore = 0;
+    const scanLimit = Math.min(15, EXCEL_IMP.rawRows.length);
+    for (let r = 0; r < scanLimit; r++) {
+        const row = EXCEL_IMP.rawRows[r] || [];
+        let sc = 0;
+        row.forEach(cell => {
+            const t = hrExcelCleanText(cell).toLowerCase();
+            if (!t) return;
+            if (/គោត្តនាម|ឈ្មោះ|full\s*name|student\s*name|\bname\b|សិស្ស/.test(t)) sc += 4;
+            if (/ពិន្ទុ|score|mark|total|point/.test(t)) sc += 3;
+            if (/^ល\.?រ\.?$|^no\.?$|ភេទ|gender|អត្តលេខ|code/.test(t)) sc += 2;
+            if (HR.subjects.some(sub => hrExcelHeaderMatchesSubject(t, sub.subjectName))) sc += 2;
+        });
+        if (sc > bestScore) { bestScore = sc; bestRow = r; }
+    }
+    EXCEL_IMP.headerRowIdx = bestScore >= 3 ? bestRow : -1;
+
+    // Populate header row selector
+    const hdrSel = document.getElementById('excelImportHeaderRowSelect');
+    let hdrOpts = `<option value="-1">គ្មានក្បាលតារាង (ទិន្នន័យចាប់ពីជួរទី ១)</option>`;
+    for (let r = 0; r < scanLimit; r++) {
+        const previewTxt = (EXCEL_IMP.rawRows[r] || [])
+            .map(c => hrExcelCleanText(c)).filter(Boolean).slice(0, 4).join(' | ');
+        hdrOpts += `<option value="${r}">ជួរទី ${r + 1}${previewTxt ? ' — ' + esc(previewTxt.slice(0, 55)) : ''}</option>`;
+    }
+    hdrSel.innerHTML = hdrOpts;
+    hdrSel.value = String(EXCEL_IMP.headerRowIdx);
+
+    populateExcelImportColumnSelectors();
+    recomputeExcelImportPreview();
+}
+
+function onExcelImportHeaderRowChanged() {
+    EXCEL_IMP.headerRowIdx = parseInt(document.getElementById('excelImportHeaderRowSelect').value, 10);
+    EXCEL_IMP.manualMap = {};
+    populateExcelImportColumnSelectors();
+    recomputeExcelImportPreview();
+}
+
+function onExcelImportSubjectChanged() {
+    if (!EXCEL_IMP.workbook) return;
+    // Re-auto-pick best score column for newly selected subject
+    autoSelectScoreColumn();
+    recomputeExcelImportPreview();
+}
+
+function populateExcelImportColumnSelectors() {
+    const hdrRow = (EXCEL_IMP.headerRowIdx >= 0 && EXCEL_IMP.rawRows[EXCEL_IMP.headerRowIdx])
+        ? EXCEL_IMP.rawRows[EXCEL_IMP.headerRowIdx] : [];
+    const dataStart = EXCEL_IMP.headerRowIdx >= 0 ? EXCEL_IMP.headerRowIdx + 1 : 0;
+
+    EXCEL_IMP.headers = [];
+    for (let c = 0; c < EXCEL_IMP.colCount; c++) {
+        const letter = hrExcelColLetter(c);
+        const hText = hrExcelCleanText(hdrRow[c]);
+        // Grab first non-empty sample value from data rows
+        let sample = '';
+        for (let r = dataStart; r < Math.min(dataStart + 8, EXCEL_IMP.rawRows.length); r++) {
+            const v = hrExcelCleanText((EXCEL_IMP.rawRows[r] || [])[c]);
+            if (v) { sample = v; break; }
+        }
+        const label = hText
+            ? `Col ${letter}: ${hText}${sample ? ' (ឧ. ' + sample.slice(0, 18) + ')' : ''}`
+            : `Col ${letter}${sample ? ' (ឧ. ' + sample.slice(0, 22) + ')' : ''}`;
+        EXCEL_IMP.headers.push({ idx: c, letter, header: hText, label });
+    }
+
+    const colOpts = EXCEL_IMP.headers.map(h => `<option value="${h.idx}">${esc(h.label)}</option>`).join('');
+    const noneOpt = `<option value="-1">-- គ្មាន / មិនប្រើ --</option>`;
+
+    const nameSel = document.getElementById('excelImportNameColSelect');
+    const firstSel = document.getElementById('excelImportFirstNameColSelect');
+    const codeSel = document.getElementById('excelImportCodeColSelect');
+    const scoreSel = document.getElementById('excelImportScoreColSelect');
+
+    nameSel.innerHTML = noneOpt + colOpts;
+    firstSel.innerHTML = noneOpt + colOpts;
+    codeSel.innerHTML = noneOpt + colOpts;
+    scoreSel.innerHTML = colOpts;
+
+    // 1. Auto-detect Code column
+    let codeCol = -1;
+    for (const h of EXCEL_IMP.headers) {
+        const t = h.header.toLowerCase();
+        if (/អត្តលេខ|លេខកូដ|student\s*code|\bcode\b|^id$|student\s*id/.test(t) && !/^ល\.?រ\.?$/.test(t)) {
+            codeCol = h.idx; break;
+        }
+    }
+    codeSel.value = String(codeCol);
+
+    // 2. Auto-detect Name / Split (គោត្តនាម + នាម) columns
+    let nameCol = -1, firstNameCol = -1;
+    for (const h of EXCEL_IMP.headers) {
+        const t = h.header.toLowerCase();
+        if (/គោត្តនាម.*នាម|ឈ្មោះ|full\s*name|student\s*name/.test(t)) {
+            nameCol = h.idx; break;
+        }
+    }
+    if (nameCol === -1) {
+        // Check split Surname (គោត្តនាម) + Given Name (នាម)
+        for (const h of EXCEL_IMP.headers) {
+            const t = h.header.toLowerCase();
+            if (/^គោត្តនាម$|last\s*name|surname|family\s*name/.test(t)) { nameCol = h.idx; break; }
+        }
+        for (const h of EXCEL_IMP.headers) {
+            const t = h.header.toLowerCase();
+            if (h.idx !== nameCol && (/^នាម$|first\s*name|given\s*name/.test(t))) { firstNameCol = h.idx; break; }
+        }
+    }
+    if (nameCol === -1) {
+        // Fallback: column containing the most matches to HR.students names
+        const studentCompactSet = new Set(HR.students.map(s => hrExcelCompactName(s.name)));
+        let bestMatches = 0, bestTextCol = -1, bestTextCount = 0;
+        for (let c = 0; c < EXCEL_IMP.colCount; c++) {
+            if (c === codeCol) continue;
+            let matches = 0, textCnt = 0;
+            for (let r = dataStart; r < Math.min(dataStart + 40, EXCEL_IMP.rawRows.length); r++) {
+                const raw = hrExcelCleanText((EXCEL_IMP.rawRows[r] || [])[c]);
+                if (!raw || hrExcelParseScore(raw) !== null || /^(ប្រុស|ស្រី|ប|ស|m|f)$/i.test(raw)) continue;
+                if (raw.length >= 3) textCnt++;
+                if (studentCompactSet.has(hrExcelCompactName(raw))) matches++;
+            }
+            if (matches > bestMatches) { bestMatches = matches; nameCol = c; }
+            if (textCnt > bestTextCount) { bestTextCount = textCnt; bestTextCol = c; }
+        }
+        if (nameCol === -1 && bestTextCol !== -1) nameCol = bestTextCol;
+    }
+    nameSel.value = String(nameCol);
+    firstSel.value = String(firstNameCol);
+
+    autoSelectScoreColumn();
+}
+
+function autoSelectScoreColumn() {
+    const subjVal = document.getElementById('excelImportSubjectSelect').value;
+    const scoreSel = document.getElementById('excelImportScoreColSelect');
+    if (subjVal === '__ALL_SUBJECTS__' || EXCEL_IMP.headers.length === 0) return;
+
+    const targetSub = HR.subjects.find(s => String(s.id) === String(subjVal));
+    const nameCol = parseInt(document.getElementById('excelImportNameColSelect').value, 10);
+    const firstCol = parseInt(document.getElementById('excelImportFirstNameColSelect').value, 10);
+    const codeCol = parseInt(document.getElementById('excelImportCodeColSelect').value, 10);
+    const dataStart = EXCEL_IMP.headerRowIdx >= 0 ? EXCEL_IMP.headerRowIdx + 1 : 0;
+
+    let bestCol = -1;
+    // Priority 1: Header matches chosen subject name
+    if (targetSub) {
+        const subMatch = EXCEL_IMP.headers.find(h => h.idx !== nameCol && h.idx !== firstCol && h.idx !== codeCol && hrExcelHeaderMatchesSubject(h.header, targetSub.subjectName));
+        if (subMatch) bestCol = subMatch.idx;
+    }
+    // Priority 2: Header matches ពិន្ទុប្រចាំខែ / ពិន្ទុសរុប / ពិន្ទុ / Score / Total (avoiding rank/average/absent/roll)
+    if (bestCol === -1) {
+        const patterns = [
+            /ពិន្ទុប្រចាំខែ|monthly\s*score/i,
+            /ពិន្ទុសរុប|total\s*score|\btotal\b/i,
+            /ពិន្ទុ|score|mark|point/i
+        ];
+        for (const pat of patterns) {
+            const found = EXCEL_IMP.headers.find(h => {
+                if (h.idx === nameCol || h.idx === firstCol || h.idx === codeCol) return false;
+                const t = h.header;
+                if (/ចំណាត់ថ្នាក់|rank|មធ្យមភាគ|avg|average|និទ្ទេស|grade|អវត្តមាន|absent|^ល\.?រ\.?$/i.test(t)) return false;
+                return pat.test(t);
+            });
+            if (found) { bestCol = found.idx; break; }
+        }
+    }
+    // Priority 3: Best non-index numeric column
+    if (bestCol === -1) {
+        let bestScore = -1;
+        for (let c = 0; c < EXCEL_IMP.colCount; c++) {
+            if (c === nameCol || c === firstCol || c === codeCol) continue;
+            const hText = (EXCEL_IMP.headers[c]?.header || '').toLowerCase();
+            if (/^ល\.?រ\.?$|^no\.?$|ចំណាត់ថ្នាក់|rank|ភេទ|gender|អវត្តមាន/.test(hText)) continue;
+            const nums = [];
+            for (let r = dataStart; r < Math.min(dataStart + 40, EXCEL_IMP.rawRows.length); r++) {
+                const v = hrExcelParseScore((EXCEL_IMP.rawRows[r] || [])[c]);
+                if (v !== null) nums.push(v);
+            }
+            if (nums.length === 0) continue;
+            // Detect sequential 1, 2, 3, 4... roll number column and deprioritize it
+            let isSequential = nums.length >= 3;
+            for (let i = 0; i < Math.min(5, nums.length); i++) {
+                if (nums[i] !== i + 1) { isSequential = false; break; }
+            }
+            const colRank = nums.length * (isSequential ? 0.1 : 1) + (c * 0.01);
+            if (colRank > bestScore) { bestScore = colRank; bestCol = c; }
+        }
+    }
+    if (bestCol >= 0) scoreSel.value = String(bestCol);
+}
+
+function onExcelImportConfigChanged() {
+    recomputeExcelImportPreview();
+}
+
+function onExcelImportManualMap(rowIdx, studentIdVal) {
+    EXCEL_IMP.manualMap[rowIdx] = studentIdVal;
+    recomputeExcelImportPreview();
+}
+
+function applyExcelScaleSuggestion(scaleMax) {
+    const inp = document.getElementById('excelImportScaleMaxInput');
+    if (inp) {
+        inp.value = String(scaleMax);
+        recomputeExcelImportPreview();
+    }
+}
+
+function hrExcelBuildStudentIndex() {
+    const codeMap = new Map();
+    const exactNameMap = new Map();
+    const compactNameMap = new Map();
+    const reversedCompactMap = new Map();
+    const list = HR.students.map(s => {
+        const normName = hrExcelNormalizeName(s.name);
+        const compName = hrExcelCompactName(s.name);
+        const normCode = hrExcelNormalizeCode(s.studentCode);
+        const parts = normName.split(' ').filter(Boolean);
+        const revComp = parts.length >= 2 ? hrExcelCompactName(parts.slice().reverse().join(' ')) : '';
+        if (normCode) codeMap.set(normCode, s);
+        if (normName) exactNameMap.set(normName, s);
+        if (compName) compactNameMap.set(compName, s);
+        if (revComp && !reversedCompactMap.has(revComp)) reversedCompactMap.set(revComp, s);
+        return { student: s, normName, compName, normCode };
+    });
+    return { codeMap, exactNameMap, compactNameMap, reversedCompactMap, list };
+}
+
+function hrExcelMatchStudent(excelName, excelCode, dataRowOrderIdx, stuIndex, allowOrderFallback) {
+    // 1. Exact student code match
+    const normCode = hrExcelNormalizeCode(excelCode);
+    if (normCode && stuIndex.codeMap.has(normCode)) {
+        return { student: stuIndex.codeMap.get(normCode), method: 'code', confidence: 1.0 };
+    }
+    // 2. Exact normalized name
+    const normName = hrExcelNormalizeName(excelName);
+    if (normName && stuIndex.exactNameMap.has(normName)) {
+        return { student: stuIndex.exactNameMap.get(normName), method: 'exact', confidence: 1.0 };
+    }
+    // 3. Space-stripped compact name (handles Khmer spacing differences e.g. សុខដារ៉ា == សុខ ដារ៉ា)
+    const compName = hrExcelCompactName(excelName);
+    if (compName && stuIndex.compactNameMap.has(compName)) {
+        return { student: stuIndex.compactNameMap.get(compName), method: 'compact', confidence: 0.98 };
+    }
+    // 4. Reversed surname/given name order (e.g. ដារ៉ា សុខ == សុខ ដារ៉ា)
+    if (compName && stuIndex.reversedCompactMap.has(compName)) {
+        return { student: stuIndex.reversedCompactMap.get(compName), method: 'reversed', confidence: 0.94 };
+    }
+    // 5. Fuzzy bigram similarity >= 0.78
+    if (compName && compName.length >= 3) {
+        let bestStu = null, bestSim = 0;
+        for (const item of stuIndex.list) {
+            const sim = hrExcelDiceSimilarity(compName, item.compName);
+            if (sim > bestSim) { bestSim = sim; bestStu = item.student; }
+        }
+        if (bestStu && bestSim >= 0.78) {
+            return { student: bestStu, method: 'fuzzy', confidence: bestSim };
+        }
+    }
+    // 6. Optional row-order fallback (only when explicitly ticked by teacher)
+    if (allowOrderFallback && dataRowOrderIdx >= 0 && dataRowOrderIdx < HR.students.length) {
+        return { student: HR.students[dataRowOrderIdx], method: 'order', confidence: 0.7 };
+    }
+    return { student: null, method: 'none', confidence: 0 };
+}
+
+function recomputeExcelImportPreview() {
+    if (!EXCEL_IMP.workbook) return;
+
+    const subjVal = document.getElementById('excelImportSubjectSelect').value;
+    const isAllMode = subjVal === '__ALL_SUBJECTS__';
+    const targetSub = isAllMode ? null : HR.subjects.find(s => String(s.id) === String(subjVal));
+    const period = document.getElementById('scorePeriodSelect')?.value || 'M1';
+
+    document.getElementById('excelImportScoreColWrap').style.display = isAllMode ? 'none' : 'block';
+    document.getElementById('excelImportScaleWrap').style.display = isAllMode ? 'none' : 'inline-flex';
+    const multiInfo = document.getElementById('excelImportMultiSubjectInfo');
+
+    const nameCol = parseInt(document.getElementById('excelImportNameColSelect').value, 10);
+    const firstCol = parseInt(document.getElementById('excelImportFirstNameColSelect').value, 10);
+    const codeCol = parseInt(document.getElementById('excelImportCodeColSelect').value, 10);
+    const scoreCol = parseInt(document.getElementById('excelImportScoreColSelect').value, 10);
+    const overwriteExisting = document.getElementById('excelImportOverwriteExisting').checked;
+    const fallbackOrder = document.getElementById('excelImportFallbackOrder').checked;
+    const scaleMaxVal = parseFloat(document.getElementById('excelImportScaleMaxInput')?.value || '');
+    const useScale = !isAllMode && targetSub && Number.isFinite(scaleMaxVal) && scaleMaxVal > 0;
+
+    // Detect multi-subject columns when in __ALL_SUBJECTS__ mode
+    EXCEL_IMP.multiSubjectCols = [];
+    if (isAllMode) {
+        const usedSubIds = new Set();
+        EXCEL_IMP.headers.forEach(h => {
+            if (h.idx === nameCol || h.idx === firstCol || h.idx === codeCol) return;
+            const matchedSub = HR.subjects.find(s => !usedSubIds.has(s.id) && hrExcelHeaderMatchesSubject(h.header, s.subjectName));
+            if (matchedSub) {
+                usedSubIds.add(matchedSub.id);
+                EXCEL_IMP.multiSubjectCols.push({ colIdx: h.idx, colLetter: h.letter, header: h.header, subject: matchedSub });
+            }
+        });
+        multiInfo.style.display = 'block';
+        if (EXCEL_IMP.multiSubjectCols.length > 0) {
+            multiInfo.innerHTML = `<strong>✨ រកឃើញមុខវិជ្ជាត្រូវគ្នាក្នុង Excel ចំនួន ${EXCEL_IMP.multiSubjectCols.length} មុខវិជ្ជា៖</strong> `
+                + EXCEL_IMP.multiSubjectCols.map(m => `<span style="display:inline-block;background:#fff;border:1px solid #a5b4fc;padding:2px 8px;border-radius:999px;margin:2px 3px;font-weight:700;">✅ ${esc(m.subject.subjectName)} (Col ${m.colLetter})</span>`).join('');
+        } else {
+            multiInfo.innerHTML = `<span style="color:#b91c1c;font-weight:700;">⚠️ រកមិនឃើញក្បាលជួរឈរដែលត្រូវនឹងឈ្មោះមុខវិជ្ជាទេ! សូមជ្រើសរើសមុខវិជ្ជាម្តង ១ នៅខាងលើវិញ។</span>`;
+        }
+    } else {
+        multiInfo.style.display = 'none';
+    }
+
+    const stuIndex = hrExcelBuildStudentIndex();
+    const stuById = {};
+    HR.students.forEach(s => { stuById[String(s.id)] = s; });
+
+    const dataStart = EXCEL_IMP.headerRowIdx >= 0 ? EXCEL_IMP.headerRowIdx + 1 : 0;
+    const previewRows = [];
+    let dataOrderIdx = 0;
+    let overMaxCount = 0;
+    let maxRawScoreSeen = 0;
+
+    for (let r = dataStart; r < EXCEL_IMP.rawRows.length; r++) {
+        const row = EXCEL_IMP.rawRows[r] || [];
+        const p1 = nameCol >= 0 ? hrExcelCleanText(row[nameCol]) : '';
+        const p2 = (firstCol >= 0 && firstCol !== nameCol) ? hrExcelCleanText(row[firstCol]) : '';
+        const excelName = (p1 && p2) ? `${p1} ${p2}` : (p1 || p2);
+        const excelCode = codeCol >= 0 ? hrExcelCleanText(row[codeCol]) : '';
+
+        // Skip summary / footer rows at bottom of Excel (e.g., "សរុប", "មធ្យមភាគ", "បញ្ឈប់បញ្ជី")
+        if (/^(សរុប|ពិន្ទុសរុប|មធ្យមភាគ|បញ្ឈប់បញ្ជី|សិស្សសរុប|total|average|summary)/i.test(excelName)) {
+            continue;
+        }
+
+        if (isAllMode) {
+            const subVals = [];
+            EXCEL_IMP.multiSubjectCols.forEach(m => {
+                const rawScore = hrExcelParseScore(row[m.colIdx]);
+                if (rawScore !== null) {
+                    const maxS = m.subject.maxScore != null ? Number(m.subject.maxScore) : 100;
+                    const finalVal = rawScore > maxS ? maxS : rawScore;
+                    if (rawScore > maxS) overMaxCount++;
+                    subVals.push({ subject: m.subject, rawScore, finalScore: finalVal, overMax: rawScore > maxS });
+                }
+            });
+            if (!excelName && !excelCode && subVals.length === 0) continue;
+            if (subVals.length === 0) { dataOrderIdx++; continue; }
+
+            let matched = null, method = 'none', confidence = 0;
+            if (Object.prototype.hasOwnProperty.call(EXCEL_IMP.manualMap, r)) {
+                const manualId = EXCEL_IMP.manualMap[r];
+                matched = manualId ? (stuById[String(manualId)] || null) : null;
+                method = manualId ? 'manual' : 'skipped';
+                confidence = manualId ? 1 : 0;
+            } else {
+                const res = hrExcelMatchStudent(excelName, excelCode, dataOrderIdx, stuIndex, fallbackOrder);
+                matched = res.student; method = res.method; confidence = res.confidence;
+            }
+            previewRows.push({ rowIdx: r, excelName, excelCode, student: matched, method, confidence, multiVals: subVals });
+            dataOrderIdx++;
+        } else {
+            const rawScore = scoreCol >= 0 ? hrExcelParseScore(row[scoreCol]) : null;
+            if (!excelName && !excelCode && rawScore === null) continue;
+            if (rawScore === null) { dataOrderIdx++; continue; }
+
+            if (rawScore > maxRawScoreSeen) maxRawScoreSeen = rawScore;
+            const maxS = targetSub && targetSub.maxScore != null ? Number(targetSub.maxScore) : 100;
+            let computed = rawScore;
+            if (useScale) {
+                computed = Math.round((rawScore * (maxS / scaleMaxVal)) * 100) / 100;
+            }
+            const isOverMax = computed > maxS;
+            if (isOverMax) overMaxCount++;
+            const clampedScore = isOverMax ? maxS : computed;
+
+            let matched = null, method = 'none', confidence = 0;
+            if (Object.prototype.hasOwnProperty.call(EXCEL_IMP.manualMap, r)) {
+                const manualId = EXCEL_IMP.manualMap[r];
+                matched = manualId ? (stuById[String(manualId)] || null) : null;
+                method = manualId ? 'manual' : 'skipped';
+                confidence = manualId ? 1 : 0;
+            } else {
+                const res = hrExcelMatchStudent(excelName, excelCode, dataOrderIdx, stuIndex, fallbackOrder);
+                matched = res.student; method = res.method; confidence = res.confidence;
+            }
+
+            const existingScore = (matched && targetSub)
+                ? HR.scoreMap[`${period}_${matched.id}_${targetSub.id}`]
+                : undefined;
+            const willSkipExisting = (!overwriteExisting && existingScore !== undefined);
+
+            previewRows.push({
+                rowIdx: r, excelName, excelCode, student: matched, method, confidence,
+                rawScore, finalScore: clampedScore, existingScore, isOverMax, willSkipExisting,
+                subject: targetSub
+            });
+            dataOrderIdx++;
+        }
+    }
+
+    EXCEL_IMP.previewRows = previewRows;
+
+    // Show over-max scaling suggestion banner if needed
+    const hintBox = document.getElementById('excelImportOverMaxHint');
+    if (!isAllMode && targetSub && overMaxCount > 0 && !useScale) {
+        const subMax = Number(targetSub.maxScore || 100);
+        const suggestedBase = maxRawScoreSeen > 50 ? 100 : (maxRawScoreSeen > 20 ? 50 : Math.ceil(maxRawScoreSeen));
+        hintBox.style.display = 'block';
+        hintBox.innerHTML = `
+            <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:8px;padding:9px 12px;font-size:0.83rem;color:#92400e;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span>⚠️ រកឃើញពិន្ទុចំនួន <b>${overMaxCount}</b> លើសពិន្ទុពេញមុខវិជ្ជា (${subMax}) — ប្រហែលគ្រូមុខវិជ្ជាដាក់ពិន្ទុពេញ ${suggestedBase}!</span>
+                <button type="button" onclick="applyExcelScaleSuggestion(${suggestedBase})" style="background:#f59e0b;color:#fff;border:none;padding:5px 11px;border-radius:6px;font-weight:700;cursor:pointer;font-size:0.82rem;">⚡ បំប្លែងពីពិន្ទុពេញ ${suggestedBase} → ${subMax} ស្វ័យប្រវត្តិ</button>
+            </div>`;
+    } else {
+        hintBox.style.display = 'none';
+    }
+
+    // Count stats & render summary pills
+    let matchedStudentsCount = 0, unmatchedCount = 0, readyCellCount = 0, skippedExistingCount = 0;
+    previewRows.forEach(item => {
+        if (item.student) {
+            matchedStudentsCount++;
+            if (isAllMode) {
+                item.multiVals.forEach(mv => {
+                    const ex = HR.scoreMap[`${period}_${item.student.id}_${mv.subject.id}`];
+                    if (!overwriteExisting && ex !== undefined) skippedExistingCount++;
+                    else readyCellCount++;
+                });
+            } else {
+                if (item.willSkipExisting) skippedExistingCount++;
+                else readyCellCount++;
+            }
+        } else {
+            unmatchedCount++;
+        }
+    });
+
+    const pills = document.getElementById('excelImportSummaryPills');
+    pills.innerHTML = `
+        <span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:4px 11px;border-radius:999px;font-weight:800;font-size:0.82rem;">✅ ផ្គូផ្គងត្រូវ៖ ${matchedStudentsCount} / ${previewRows.length} ជួរ</span>
+        <span style="background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;padding:4px 11px;border-radius:999px;font-weight:800;font-size:0.82rem;">📝 ប្រឡោះពិន្ទុត្រៀមបញ្ចូល៖ ${readyCellCount}</span>
+        ${unmatchedCount > 0 ? `<span style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:4px 11px;border-radius:999px;font-weight:800;font-size:0.82rem;">⚠️ មិនទាន់ផ្គូផ្គង៖ ${unmatchedCount} (អាចរើសសិស្សផ្ទាល់ខាងក្រោម)</span>` : ''}
+        ${skippedExistingCount > 0 ? `<span style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;padding:4px 11px;border-radius:999px;font-weight:700;font-size:0.82rem;">⏭️ រក្សាពិន្ទុចាស់ទុក៖ ${skippedExistingCount}</span>` : ''}
+    `;
+
+    // Render Preview Table
+    const thead = document.getElementById('excelImportPreviewHead');
+    const tbody = document.getElementById('excelImportPreviewBody');
+    const studentSelectOptsHtml = `<option value="">-- មិនបញ្ចូល / រំលងជួរនេះ --</option>`
+        + HR.students.map((st, idx) => `<option value="${st.id}">${idx + 1}. ${esc(st.name)}${st.studentCode ? ' (' + esc(st.studentCode) + ')' : ''}</option>`).join('');
+
+    if (isAllMode) {
+        thead.innerHTML = `<tr>
+            <th style="width:45px;">ល.រ</th>
+            <th>ឈ្មោះក្នុង Excel</th>
+            <th>សិស្សក្នុងប្រព័ន្ធ (អាចកែផ្ទាល់)</th>
+            <th>ពិន្ទុតាមមុខវិជ្ជា</th>
+        </tr>`;
+    } else {
+        thead.innerHTML = `<tr>
+            <th style="width:45px;">ល.រ</th>
+            <th>ឈ្មោះក្នុង Excel</th>
+            <th>សិស្សក្នុងប្រព័ន្ធ (អាចកែផ្ទាល់)</th>
+            <th style="text-align:center;">ពិន្ទុចាស់</th>
+            <th style="text-align:center;">ពិន្ទុថ្មីពី Excel</th>
+        </tr>`;
+    }
+
+    if (previewRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:#64748b;">រកមិនឃើញជួរទិន្នន័យពិន្ទុទេ — សូមពិនិត្យជួរក្បាលតារាង ឬជួរឈរ «ពិន្ទុ» ខាងលើ!</td></tr>`;
+    } else {
+        tbody.innerHTML = previewRows.map((item, idx) => {
+            const rowBg = !item.student ? '#fffbeb' : (item.method === 'fuzzy' ? '#f5f3ff' : '#ffffff');
+            const badgeHtml = item.method === 'code' ? '<span style="color:#047857;font-size:0.74rem;font-weight:700;">✔ តាមអត្តលេខ</span>'
+                : item.method === 'exact' || item.method === 'compact' ? '<span style="color:#047857;font-size:0.74rem;font-weight:700;">✔ ត្រូវឈ្មោះ</span>'
+                : item.method === 'reversed' ? '<span style="color:#0284c7;font-size:0.74rem;font-weight:700;">✔ ឈ្មោះបញ្ច្រាស</span>'
+                : item.method === 'fuzzy' ? `<span style="color:#7c3aed;font-size:0.74rem;font-weight:700;">~ ស្រដៀង ${Math.round(item.confidence * 100)}%</span>`
+                : item.method === 'order' ? '<span style="color:#d97706;font-size:0.74rem;font-weight:700;"># តាមលំដាប់ជួរ</span>'
+                : item.method === 'manual' ? '<span style="color:#2563eb;font-size:0.74rem;font-weight:700;">✋ គ្រូរើសផ្ទាល់</span>'
+                : '<span style="color:#b45309;font-size:0.74rem;font-weight:700;">⚠️ រកមិនឃើញឈ្មោះ</span>';
+
+            const selectedId = item.student ? String(item.student.id) : '';
+            const selectHtml = `<select onchange="onExcelImportManualMap(${item.rowIdx}, this.value)" style="width:100%;max-width:260px;padding:4px 7px;border-radius:6px;border:1.5px solid ${item.student ? '#86efac' : '#f59e0b'};font-size:0.82rem;font-family:inherit;background:#fff;">${studentSelectOptsHtml.replace(`value="${selectedId}"`, `value="${selectedId}" selected`)}</select><div>${badgeHtml}</div>`;
+
+            if (isAllMode) {
+                const scoresHtml = item.multiVals.map(mv => {
+                    return `<span style="display:inline-block;background:${mv.overMax ? '#fee2e2' : '#ecfdf5'};color:${mv.overMax ? '#991b1b' : '#065f46'};border:1px solid ${mv.overMax ? '#fca5a5' : '#a7f3d0'};padding:2px 7px;border-radius:6px;margin:2px;font-size:0.78rem;font-weight:700;">${esc(mv.subject.subjectName)}: ${mv.finalScore}</span>`;
+                }).join('');
+                return `<tr style="background:${rowBg};">
+                    <td style="color:#64748b;font-weight:700;">${idx + 1}</td>
+                    <td><div style="font-weight:700;color:#0f172a;">${esc(item.excelName || '(គ្មានឈ្មោះ)')}</div>${item.excelCode ? `<div style="font-size:0.74rem;color:#64748b;">${esc(item.excelCode)}</div>` : ''}</td>
+                    <td>${selectHtml}</td>
+                    <td>${scoresHtml}</td>
+                </tr>`;
+            } else {
+                const oldTxt = item.existingScore !== undefined ? `<span style="color:#64748b;font-weight:700;">${item.existingScore}</span>` : `<span style="color:#cbd5e1;">—</span>`;
+                let newTxt = `<strong style="color:#047857;font-size:0.94rem;">${item.finalScore}</strong>`;
+                if (useScale && item.rawScore !== item.finalScore) {
+                    newTxt += `<div style="font-size:0.72rem;color:#4f46e5;">(ដើម ${item.rawScore})</div>`;
+                } else if (item.isOverMax) {
+                    newTxt = `<strong style="color:#dc2626;font-size:0.94rem;">${item.finalScore}</strong><div style="font-size:0.72rem;color:#dc2626;">(ដើម ${item.rawScore} > ពេញ)</div>`;
+                }
+                if (item.willSkipExisting) {
+                    newTxt = `<span style="color:#94a3b8;text-decoration:line-through;">${item.finalScore}</span><div style="font-size:0.72rem;color:#64748b;">រក្សាពិន្ទុចាស់</div>`;
+                }
+                return `<tr style="background:${rowBg};">
+                    <td style="color:#64748b;font-weight:700;">${idx + 1}</td>
+                    <td><div style="font-weight:700;color:#0f172a;">${esc(item.excelName || '(គ្មានឈ្មោះ)')}</div>${item.excelCode ? `<div style="font-size:0.74rem;color:#64748b;">${esc(item.excelCode)}</div>` : ''}</td>
+                    <td>${selectHtml}</td>
+                    <td style="text-align:center;">${oldTxt}</td>
+                    <td style="text-align:center;">${newTxt}</td>
+                </tr>`;
+            }
+        }).join('');
+    }
+
+    document.getElementById('excelImportPreviewSection').style.display = 'block';
+    const applyBtn = document.getElementById('btnApplyExcelScoreImport');
+    applyBtn.disabled = readyCellCount === 0;
+    applyBtn.textContent = readyCellCount > 0
+        ? `✅ បញ្ចូលពិន្ទុ (${readyCellCount} ប្រឡោះ) & រក្សាទុក`
+        : '✅ បញ្ចូលពិន្ទុទាំងអស់ & រក្សាទុក';
+}
+
+async function applyExcelScoreImport() {
+    if (!EXCEL_IMP.workbook || !EXCEL_IMP.previewRows || EXCEL_IMP.previewRows.length === 0) return;
+    const subjVal = document.getElementById('excelImportSubjectSelect').value;
+    const isAllMode = subjVal === '__ALL_SUBJECTS__';
+    const period = document.getElementById('scorePeriodSelect')?.value || 'M1';
+    const periodKh = getScorePeriodKhmerLabel(period);
+    const overwriteExisting = document.getElementById('excelImportOverwriteExisting').checked;
+
+    // Deduplicate by studentId_subjectId and ONLY send valid non-null numeric scores!
+    // Sending ONLY valid scores guarantees zero accidental deletion of other students or subjects.
+    const entryMap = new Map();
+    const touchedSubjects = new Set();
+
+    EXCEL_IMP.previewRows.forEach(item => {
+        if (!item.student) return;
+        const sid = Number(item.student.id);
+        if (!Number.isFinite(sid) || sid <= 0) return;
+
+        if (isAllMode) {
+            (item.multiVals || []).forEach(mv => {
+                const subId = Number(mv.subject.id);
+                const ex = HR.scoreMap[`${period}_${sid}_${subId}`];
+                if (!overwriteExisting && ex !== undefined) return;
+                if (typeof mv.finalScore === 'number' && Number.isFinite(mv.finalScore)) {
+                    entryMap.set(`${sid}_${subId}`, { studentId: sid, subjectId: subId, score: mv.finalScore });
+                    touchedSubjects.add(mv.subject.subjectName);
+                }
+            });
+        } else {
+            if (!item.subject || item.willSkipExisting) return;
+            const subId = Number(item.subject.id);
+            if (typeof item.finalScore === 'number' && Number.isFinite(item.finalScore)) {
+                entryMap.set(`${sid}_${subId}`, { studentId: sid, subjectId: subId, score: item.finalScore });
+                touchedSubjects.add(item.subject.subjectName);
+            }
+        }
+    });
+
+    const entries = Array.from(entryMap.values());
+    if (entries.length === 0) {
+        Swal.fire('គ្មានពិន្ទុត្រូវបញ្ចូល', 'មិនមានពិន្ទុដែលផ្គូផ្គងត្រឹមត្រូវសម្រាប់បញ្ចូលទេ!', 'warning');
+        return;
+    }
+
+    const applyBtn = document.getElementById('btnApplyExcelScoreImport');
+    const origText = applyBtn.textContent;
+    applyBtn.disabled = true;
+    applyBtn.textContent = '⏳ កំពុងបញ្ចូល និងរក្សាទុកពិន្ទុ...';
+
+    try {
+        const res = await fetch('/api/homeroom/scores/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                className: HR.className,
+                academicYear: HR.academicYear,
+                period: period,
+                entries: entries
+            })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            throw new Error(data.error || 'មិនអាចរក្សាទុកពិន្ទុបានទេ');
+        }
+
+        HR.scores = data.scores || [];
+        rebuildScoreMap();
+        renderScoreEntryTable();
+        renderDashboardAndSubjects();
+        closeExcelScoreImportModal();
+
+        const subSummary = Array.from(touchedSubjects).join(', ');
+        Swal.fire({
+            icon: 'success',
+            title: 'បញ្ចូលពិន្ទុពី Excel ជោគជ័យ!',
+            html: `<div style="line-height:1.65;">បានបញ្ចូល និងរក្សាទុកពិន្ទុចំនួន <strong style="color:#047857;font-size:1.1rem;">${data.savedCount || entries.length}</strong> ប្រឡោះ<br>សម្រាប់មុខវិជ្ជា៖ <strong>${esc(subSummary)}</strong><br>សម័យប្រឡង៖ <strong>${esc(periodKh)}</strong> (ថ្នាក់ទី ${esc(HR.className)})</div>`,
+            confirmButtonText: 'យល់ព្រម',
+            confirmButtonColor: '#10b981'
+        });
+    } catch (err) {
+        console.error('Excel score import save error:', err);
+        Swal.fire('បរាជ័យ', err.message || 'មានបញ្ហាក្នុងការរក្សាទុកពិន្ទុ!', 'error');
+        applyBtn.disabled = false;
+        applyBtn.textContent = origText;
+    }
+}
+
+function initExcelScoreDropzone() {
+    const dz = document.getElementById('excelImportDropzone');
+    if (!dz) return;
+    ['dragenter', 'dragover'].forEach(evt => {
+        dz.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); dz.classList.add('dragover'); });
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+        dz.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); dz.classList.remove('dragover'); });
+    });
+    dz.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            handleExcelScoreFileSelected(e.dataTransfer.files);
+        }
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    initExcelScoreDropzone();
     loadHomeroomData();
 });
