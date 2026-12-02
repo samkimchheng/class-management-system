@@ -796,6 +796,7 @@
                 </select>
                 <input type="hidden" id="hrAcademicYear" th:value="${academicYear}">
                 <span class="hr-badge" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;" th:text="'ឆ្នាំសិក្សា ' + ${academicYear}">ឆ្នាំសិក្សា ២០២៦-២០២៧</span>
+                <button type="button" class="btn btn-yt-guide btn-sm no-print" onclick="openCurrentTabVideoGuide()" title="មើលវីដេអូណែនាំការប្រើប្រាស់ YouTube ទាំង ៦ ភាគ"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (៦ ភាគ)</button>
                 <a href="/homeroom/guide" class="btn btn-primary btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">📖 សៀវភៅណែនាំការប្រើប្រាស់ (.pdf)</a>
                 <button class="btn btn-outline btn-sm" onclick="downloadJsonBackup()">💾 រក្សាទុកបម្រុង</button>
             </div>
@@ -837,6 +838,7 @@
                     <div class="panel-header">
                         <h3 class="panel-title">📚 បញ្ជីមុខវិជ្ជា និងឈ្មោះគ្រូបង្រៀនតាមមុខវិជ្ជា (Subject Teachers)</h3>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(1)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ១"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ១)</button>
                             <button class="btn btn-outline btn-sm" onclick="applyPreset('G7_9')">⚡ ថ្នាក់ទី៧-៩</button>
                             <button class="btn btn-outline btn-sm" onclick="applyPreset('G10')">⚡ ថ្នាក់ទី១០</button>
                             <button class="btn btn-outline btn-sm" onclick="applyPreset('G11_12_SCI')">⚡ ថ្នាក់១១-១២ វិទ្យាសាស្ត្រ</button>
@@ -918,6 +920,7 @@
                             </select>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(5)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៥"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៥)</button>
                             <button class="btn btn-sm" style="background:#facc15;color:#713f12;border:1px solid #ca8a04;" onclick="jumpToAttToday()" title="រំកិលទៅថ្ងៃនេះ (ហាយឡាយពណ៌លឿង)">📍 ទៅថ្ងៃនេះ</button>
                             <button class="btn btn-outline btn-sm" onclick="pullExistingAttendanceIntoMonth()" title="ទាញអវត្តមានដែលគ្រូបានស្រង់រួចពីម៉ឺនុយ បញ្ជីអវត្តមាន">🔄 ទាញពីបញ្ជីអវត្តមានចាស់</button>
                             <button class="btn btn-success btn-sm" onclick="saveMonthlyAttendance()">💾 រក្សាទុកអវត្តមានខែនេះ</button>
@@ -973,6 +976,7 @@
                             </select>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(2)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ២"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ២)</button>
                             <button type="button" class="btn btn-sm" id="btnOpenExcelScoreImport" onclick="openExcelScoreImportModal()" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(79,70,229,0.28);" title="បញ្ចូលពិន្ទុសិស្សពីឯកសារ Excel ដែលគ្រូមុខវិជ្ជាផ្ញើមក ដោយស្វ័យប្រវត្តិ">📥 បញ្ចូលពិន្ទុពីExcel</button>
                             <button class="btn btn-success btn-sm" onclick="saveCurrentPeriodScores()">💾 រក្សាទុកពិន្ទុទាំងអស់</button>
                             <button class="btn btn-primary btn-sm" onclick="downloadMoeysScoreSheetPdf()">📥 ដោនឡូត PDF (A3 ផ្តេក)</button>
@@ -1021,6 +1025,7 @@
                             </select>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(3)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៣"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៣)</button>
                             <button class="btn btn-primary btn-sm" onclick="downloadRankingA4PortraitPdf()">📥 ដោនឡូត PDF (A4 បញ្ឈរ)</button>
                             <button class="btn btn-outline btn-sm" onclick="exportRankingsExcel()">📊 Export Excel (ទៅទីចាត់ការ)</button>
                             <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ ព្រីន</button>
@@ -1065,6 +1070,7 @@
                             <select id="certStudentSelect" class="form-control" style="width:auto;display:none;" onchange="renderHonorAndCert()"></select>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(3)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៣"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៣)</button>
                             <button class="btn btn-primary btn-sm" onclick="downloadHonorA4PortraitPdf()">📥 ដោនឡូត PDF (A4 បញ្ឈរ)</button>
                             <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ ព្រីន</button>
                         </div>
@@ -1107,6 +1113,7 @@
                             <select id="reportStudentSelect" class="form-control" style="width:auto;" onchange="renderReportDocs()"></select>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(4)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៤"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៤)</button>
                             <button class="btn btn-success btn-sm" onclick="downloadReportDocsPdf()">📥 ដោនឡូត PDF</button>
                             <button class="btn btn-warning btn-sm" onclick="downloadAllStudentsReportPdf()" title="ដោនឡូតឯកសារ PDF សម្រាប់សិស្សទាំងអស់ក្នុងថ្នាក់ម្តងតែមួយ">📚 ដោនឡូតសិស្សទាំងអស់ (PDF)</button>
                             <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ ព្រីន</button>
@@ -1131,6 +1138,7 @@
                             <select id="salakabatStudentSelect" class="form-control" style="width:auto;display:none;" onchange="renderCardsTab()"></select>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(4)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៤"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៤)</button>
                             <button id="btnSalakabatPdf" class="btn btn-success btn-sm" style="display:none;" onclick="downloadSalakabatPdf(false)">📥 ដោនឡូត PDF</button>
                             <button id="btnSalakabatAllPdf" class="btn btn-warning btn-sm" style="display:none;" onclick="downloadSalakabatPdf(true)">📚 ដោនឡូតសិស្សទាំងអស់ (PDF)</button>
                             <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ ព្រីន</button>
@@ -1153,6 +1161,7 @@
                             </select>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(5)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៥"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៥)</button>
                             <button class="btn btn-success btn-sm" onclick="saveCurrentAdminSubTab()">💾 រក្សាទុក</button>
                             <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ ព្រីនតារាង</button>
                         </div>
@@ -1173,6 +1182,7 @@
                             </select>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(6)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៦"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៦)</button>
                             <button class="btn btn-outline btn-sm" onclick="addAssetRow()">➕ បន្ថែមជួរ</button>
                             <button class="btn btn-success btn-sm" onclick="saveCurrentAssetSubTab()">💾 រក្សាទុក</button>
                             <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ ព្រីនបញ្ជី</button>
@@ -1194,6 +1204,7 @@
                             </select>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(6)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៦"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៦)</button>
                             <button class="btn btn-outline btn-sm" onclick="addGeipOrMeetingRow()">➕ បន្ថែម</button>
                             <button class="btn btn-success btn-sm" onclick="saveCurrentGeipSubTab()">💾 រក្សាទុក</button>
                             <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ ព្រីន</button>
@@ -1366,6 +1377,146 @@
         </div>
     </div>
 
-    <script src="/js/homeroom.js?v=20261202a"></script>
+    <!-- ==================== MODAL: YOUTUBE VIDEO TUTORIAL GUIDE (6 EPISODES) ==================== -->
+    <style>
+        .btn-yt-guide {
+            background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
+            color: #ffffff !important;
+            border: 1px solid #991b1b !important;
+            font-weight: 700 !important;
+            display: inline-flex !important;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-yt-guide:hover {
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.36);
+        }
+        .yt-play-dot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.22);
+            font-size: 0.68rem;
+            line-height: 1;
+            padding-left: 1px;
+        }
+        .yt-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 6000;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+        .yt-modal-dialog {
+            background: #ffffff;
+            width: 100%;
+            max-width: 920px;
+            max-height: 94vh;
+            border-radius: 16px;
+            box-shadow: 0 24px 56px rgba(15, 23, 42, 0.38);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .yt-modal-header {
+            padding: 14px 20px;
+            background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .yt-ep-bar {
+            display: flex;
+            gap: 6px;
+            padding: 9px 14px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+        .yt-ep-pill {
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-size: 0.77rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+        .yt-ep-pill:hover {
+            border-color: #dc2626;
+            color: #b91c1c;
+        }
+        .yt-ep-pill.active {
+            background: #dc2626;
+            border-color: #b91c1c;
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.28);
+        }
+        .yt-player-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #0f172a;
+        }
+        .yt-player-wrap iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .yt-modal-footer {
+            padding: 12px 18px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+    </style>
+
+    <div id="hrVideoGuideModal" class="yt-modal-backdrop no-print" onclick="if(event.target===this) closeHomeroomVideoGuide()">
+        <div class="yt-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="hrVideoGuideTitle">
+            <div class="yt-modal-header">
+                <div>
+                    <div id="hrVideoGuideTitle" style="font-size:1.05rem;font-weight:800;">▶️ វីដេអូណែនាំគ្រូបន្ទុកថ្នាក់</div>
+                    <div id="hrVideoGuideSub" style="font-size:0.8rem;opacity:0.9;margin-top:2px;">ជ្រើសរើសភាគណាមួយខាងក្រោម ដើម្បីមើលរបៀបប្រើប្រាស់លម្អិត</div>
+                </div>
+                <button type="button" onclick="closeHomeroomVideoGuide()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;width:34px;height:34px;border-radius:10px;font-size:1.15rem;cursor:pointer;font-weight:800;flex-shrink:0;">✕</button>
+            </div>
+            <div id="hrVideoGuideEpBar" class="yt-ep-bar"></div>
+            <div class="yt-player-wrap">
+                <iframe id="hrVideoGuideFrame" src="about:blank" title="វីដេអូណែនាំគ្រូបន្ទុកថ្នាក់" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <div class="yt-modal-footer">
+                <div id="hrVideoGuideDesc" style="font-size:0.82rem;color:#334155;font-weight:600;"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <a id="hrVideoGuideExtLink" href="https://youtu.be/3g6IWFfhV6k" target="_blank" rel="noopener noreferrer" class="btn btn-yt-guide btn-sm" style="text-decoration:none;">↗️ បើកមើលលើ YouTube</a>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="closeHomeroomVideoGuide()">បិទ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/homeroom.js?v=20261203yt"></script>
 </body>
 </html>

@@ -4854,6 +4854,128 @@ function initExcelScoreDropzone() {
     });
 }
 
+// ============================================================
+// HOMEROOM YOUTUBE VIDEO TUTORIAL GUIDE (6 EPISODES)
+// Pure frontend UI modal — zero database or data modification
+// ============================================================
+const HOMEROOM_VIDEO_GUIDES = {
+    1: {
+        part: 1,
+        videoId: '3g6IWFfhV6k',
+        url: 'https://youtu.be/3g6IWFfhV6k',
+        shortLabel: 'ភាគ ១ • រៀបចំថ្នាក់',
+        title: '▶️ ភាគទី ១៖ 🏠 រៀបចំថ្នាក់ & មុខវិជ្ជា',
+        tabsDesc: 'គ្របដណ្តប់៖ Tab ១ (បង្កើតមុខវិជ្ជា គំរូក្រសួង កំណត់ឈ្មោះសាលា & នាយកសាលា)'
+    },
+    2: {
+        part: 2,
+        videoId: 'K6kRH6sUFAM',
+        url: 'https://youtu.be/K6kRH6sUFAM',
+        shortLabel: 'ភាគ ២ • ស្រង់ពិន្ទុ & Excel',
+        title: '▶️ ភាគទី ២៖ 📝 ស្រង់ពិន្ទុគ្រប់មុខវិជ្ជា & បញ្ចូលពី Excel',
+        tabsDesc: 'គ្របដណ្តប់៖ Tab ២ (ស្រង់ពិន្ទុប្រចាំខែ/ឆមាស 📥 បញ្ចូលពិន្ទុពី Excel & PDF A3)'
+    },
+    3: {
+        part: 3,
+        videoId: 'p9Yr1iZ1kz4',
+        url: 'https://youtu.be/p9Yr1iZ1kz4',
+        shortLabel: 'ភាគ ៣ • ចំណាត់ថ្នាក់ & ប័ណ្ណ',
+        title: '▶️ ភាគទី ៣៖ 🏆 ចំណាត់ថ្នាក់ ឆមាស & 🌟 តារាងកិត្តិយស ប័ណ្ណសរសើរ',
+        tabsDesc: 'គ្របដណ្តប់៖ Tab ៣ (ចំណាត់ថ្នាក់/ឡើងថ្នាក់/គ្រូមុខវិជ្ជា) & Tab ៤ (តារាងកិត្តិយស & ប័ណ្ណសរសើរ)'
+    },
+    4: {
+        part: 4,
+        videoId: 'BM9doOmQ-nk',
+        url: 'https://youtu.be/BM9doOmQ-nk',
+        shortLabel: 'ភាគ ៤ • ព្រឹត្តិបត្រ & កាតសិស្ស',
+        title: '▶️ ភាគទី ៤៖ 📋 ព្រឹត្តិបត្រពិន្ទុ សៀវភៅតាមដាន & 🪪 កាតសិស្ស សលាកបត្រ',
+        tabsDesc: 'គ្របដណ្តប់៖ Tab ៥ (សៀវភៅតាមដាន ព្រឹត្តិបត្រ សិក្ខាគារិក) & Tab ៦ (រូបថត កាតសិស្ស សលាកបត្រ)'
+    },
+    5: {
+        part: 5,
+        videoId: 'hfAn8Pw9hj4',
+        url: 'https://youtu.be/hfAn8Pw9hj4',
+        shortLabel: 'ភាគ ៥ • អវត្តមាន & រដ្ឋបាលថ្នាក់',
+        title: '▶️ ភាគទី ៥៖ 📅 ស្រង់អវត្តមានតាមខែ & 🧹 វេនសម្អាត ប្លង់តុ យុវជន',
+        tabsDesc: 'គ្របដណ្តប់៖ Tab ស្រង់អវត្តមានតាមខែ (សិទ្ធិប្រធានថ្នាក់ & PDF A3) & Tab ៧ (វេនសម្អាត ប្លង់តុ យុវជន)'
+    },
+    6: {
+        part: 6,
+        videoId: '7hs4mlz79Oc',
+        url: 'https://youtu.be/7hs4mlz79Oc',
+        shortLabel: 'ភាគ ៦ • សារពើភ័ណ្ឌ & GEIP',
+        title: '▶️ ភាគទី ៦៖ 📦 សារពើភ័ណ្ឌ ខ្ចីសៀវភៅ & 📈 ផែនការ GEIP កំណត់ហេតុ',
+        tabsDesc: 'គ្របដណ្តប់៖ Tab ៨ (សារពើភ័ណ្ឌ & ខ្ចីសៀវភៅពុម្ព) & Tab ៩ (ផែនការ GEIP & កំណត់ហេតុប្រជុំ)'
+    }
+};
+
+const HOMEROOM_TAB_TO_VIDEO_PART = {
+    'tab-setup': 1,
+    'tab-monthly-att': 5,
+    'tab-scores': 2,
+    'tab-ranks': 3,
+    'tab-honor': 3,
+    'tab-reports': 4,
+    'tab-cards': 4,
+    'tab-admin': 5,
+    'tab-assets': 6,
+    'tab-geip': 6
+};
+
+function openCurrentTabVideoGuide() {
+    const activeTab = document.querySelector('.hr-tab.active');
+    const tabId = activeTab ? activeTab.getAttribute('data-tab') : 'tab-setup';
+    const part = HOMEROOM_TAB_TO_VIDEO_PART[tabId] || 1;
+    openHomeroomVideoGuide(part);
+}
+
+function openHomeroomVideoGuide(partNum) {
+    const ep = HOMEROOM_VIDEO_GUIDES[Number(partNum)] || HOMEROOM_VIDEO_GUIDES[1];
+    const modal = document.getElementById('hrVideoGuideModal');
+    if (!modal) {
+        window.open(ep.url, '_blank', 'noopener,noreferrer');
+        return;
+    }
+
+    const titleEl = document.getElementById('hrVideoGuideTitle');
+    const subEl = document.getElementById('hrVideoGuideSub');
+    const descEl = document.getElementById('hrVideoGuideDesc');
+    const extLink = document.getElementById('hrVideoGuideExtLink');
+    const frame = document.getElementById('hrVideoGuideFrame');
+    const epBar = document.getElementById('hrVideoGuideEpBar');
+
+    if (titleEl) titleEl.textContent = ep.title;
+    if (subEl) subEl.textContent = ep.tabsDesc;
+    if (descEl) descEl.textContent = `🎬 វីដេអូផ្លូវការ YouTube៖ ${ep.url}`;
+    if (extLink) extLink.href = ep.url;
+    if (frame) {
+        frame.src = `https://www.youtube.com/embed/${ep.videoId}?rel=0&modestbranding=1`;
+    }
+    if (epBar) {
+        epBar.innerHTML = Object.values(HOMEROOM_VIDEO_GUIDES).map(item => `
+            <button type="button" class="yt-ep-pill ${item.part === ep.part ? 'active' : ''}" onclick="openHomeroomVideoGuide(${item.part})">${esc(item.shortLabel)}</button>
+        `).join('');
+    }
+
+    modal.style.display = 'flex';
+}
+
+function closeHomeroomVideoGuide() {
+    const modal = document.getElementById('hrVideoGuideModal');
+    const frame = document.getElementById('hrVideoGuideFrame');
+    if (frame) frame.src = 'about:blank';
+    if (modal) modal.style.display = 'none';
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const modal = document.getElementById('hrVideoGuideModal');
+        if (modal && modal.style.display === 'flex') {
+            closeHomeroomVideoGuide();
+        }
+    }
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     initExcelScoreDropzone();
     loadHomeroomData();
