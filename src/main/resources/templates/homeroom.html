@@ -1459,22 +1459,54 @@
                         <h3 class="panel-title">⚙️ ការកំណត់ឯកសារផ្លូវការសម្រាប់ថ្នាក់នេះ (ប្រើលើប័ណ្ណសរសើរ កាតសិស្ស ព្រឹត្តិបត្រ)</h3>
                         <button class="btn btn-success btn-sm" onclick="saveClassConfig()">💾 រក្សាទុកការកំណត់</button>
                     </div>
-                    <div style="background:linear-gradient(135deg,#eff6ff,#f0fdf4);border:1.5px solid #bfdbfe;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
-                        <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;">
-                            <div style="flex:1 1 230px;min-width:210px;">
-                                <label for="cfgDocDatePicker" style="font-size:0.82rem;font-weight:800;color:#1e40af;display:block;margin-bottom:4px;">📅 ជ្រើសរើសថ្ងៃខែឆ្នាំ (បង្ហាញចន្ទគតិ &amp; សុរិយគតិស្វ័យប្រវត្តិ)៖</label>
+                    <style>
+                        .hr-doc-date-bar {
+                            background: linear-gradient(135deg, #eff6ff, #f0fdf4);
+                            border: 1.5px solid #bfdbfe;
+                            border-radius: 10px;
+                            padding: 12px 14px;
+                            margin-bottom: 14px;
+                        }
+                        .hr-doc-date-row {
+                            display: grid;
+                            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                            gap: 14px;
+                            align-items: end;
+                        }
+                        .hr-doc-date-row label {
+                            font-size: 0.82rem;
+                            font-weight: 800;
+                            display: block;
+                            margin-bottom: 4px;
+                            white-space: nowrap;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                        }
+                        @media (max-width: 600px) {
+                            .hr-doc-date-row {
+                                grid-template-columns: 1fr;
+                            }
+                            .hr-doc-date-row label {
+                                white-space: normal;
+                            }
+                        }
+                    </style>
+                    <div class="hr-doc-date-bar">
+                        <div class="hr-doc-date-row">
+                            <div>
+                                <label for="cfgDocDatePicker" style="color:#1e40af;">📅 ជ្រើសរើសថ្ងៃខែឆ្នាំ (បង្ហាញចន្ទគតិ &amp; សុរិយគតិស្វ័យប្រវត្តិ)៖</label>
                                 <div style="display:flex;gap:6px;align-items:center;">
-                                    <input type="date" id="cfgDocDatePicker" class="form-control" onchange="onDocDatePickerChanged()" style="flex:1;font-weight:700;">
-                                    <button type="button" class="btn btn-primary btn-sm" onclick="setDocDateToToday()" title="ជ្រើសថ្ងៃនេះ និងបំពេញកាលបរិច្ឆេទចន្ទគតិ-សុរិយគតិដោយស្វ័យប្រវត្តិ" style="white-space:nowrap;">📆 ថ្ងៃនេះ</button>
+                                    <input type="date" id="cfgDocDatePicker" class="form-control" onchange="onDocDatePickerChanged()" style="flex:1;min-width:0;font-weight:700;">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="setDocDateToToday()" title="ជ្រើសថ្ងៃនេះ និងបំពេញកាលបរិច្ឆេទចន្ទគតិ-សុរិយគតិដោយស្វ័យប្រវត្តិ" style="white-space:nowrap;flex-shrink:0;">📆 ថ្ងៃនេះ</button>
                                 </div>
                             </div>
-                            <div style="flex:1 1 200px;min-width:180px;">
-                                <label for="cfgDocLocation" style="font-size:0.82rem;font-weight:800;color:#0f766e;display:block;margin-bottom:4px;">📍 ទីកន្លែង (ដាក់មុខកាលបរិច្ឆេទសុរិយគតិ)៖</label>
+                            <div>
+                                <label for="cfgDocLocation" style="color:#0f766e;">📍 ទីកន្លែង (ដាក់មុខកាលបរិច្ឆេទសុរិយគតិ)៖</label>
                                 <input type="text" id="cfgDocLocation" class="form-control" placeholder="ឧ. ពោធិ៍សាត់ ឬ បាត់ដំបង ឬ ភ្នំពេញ" oninput="onDocLocationChanged()">
                             </div>
-                            <div id="cfgDocDateStatus" style="flex:1 1 260px;font-size:0.78rem;color:#334155;line-height:1.5;padding-bottom:4px;">
-                                ✨ គ្រាន់តែជ្រើសរើសថ្ងៃខែឆ្នាំ ប្រព័ន្ធនឹងគណនា <b>ចន្ទគតិខ្មែរ (កើត/រោច ឆ្នាំ ស័ក ព.ស.)</b> និង <b>សុរិយគតិ</b> ត្រឹមត្រូវ ១០០% ដោយស្វ័យប្រវត្តិ។
-                            </div>
+                        </div>
+                        <div id="cfgDocDateStatus" style="margin-top:8px;font-size:0.78rem;color:#334155;line-height:1.45;">
+                            ✨ គ្រាន់តែជ្រើសរើសថ្ងៃខែឆ្នាំ ប្រព័ន្ធនឹងគណនា <b>ចន្ទគតិខ្មែរ (កើត/រោច ឆ្នាំ ស័ក ព.ស.)</b> និង <b>សុរិយគតិ</b> ត្រឹមត្រូវ ១០០% ដោយស្វ័យប្រវត្តិ។
                         </div>
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
