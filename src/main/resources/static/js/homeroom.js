@@ -32,6 +32,7 @@ let HR = {
         books: null,
         geip: null,
         studentDraftPlans: {},
+        geip3yPlan: {},
         meetings: null,
         monthlyAtt: {},
         config: {}
@@ -110,6 +111,10 @@ async function loadHomeroomData() {
         HR.admin.studentDraftPlans = parseJsonSafe(adm.studentDraftPlansJson, {});
         if (!HR.admin.studentDraftPlans || typeof HR.admin.studentDraftPlans !== 'object' || Array.isArray(HR.admin.studentDraftPlans)) {
             HR.admin.studentDraftPlans = {};
+        }
+        HR.admin.geip3yPlan = parseJsonSafe(adm.geip3yPlanJson, {});
+        if (!HR.admin.geip3yPlan || typeof HR.admin.geip3yPlan !== 'object' || Array.isArray(HR.admin.geip3yPlan)) {
+            HR.admin.geip3yPlan = {};
         }
         HR.admin.meetings = parseJsonSafe(adm.meetingLogsJson, null);
 
@@ -3627,14 +3632,24 @@ function renderGeipStudentDraftPlanPages(singleStudentId) {
 
 async function downloadGeipStudentPlanPdf(allStudents) {
     const subSel = document.getElementById('geipSubTab');
-    if (allStudents && subSel && subSel.value !== 'PLAN_PRENG_ALL') {
-        subSel.value = 'PLAN_PRENG_ALL';
-        renderGeipSubTab();
-        await new Promise(r => setTimeout(r, 120));
+    const curSub = subSel ? subSel.value : 'PLAN_PRENG_ONE';
+    const is3y = (curSub === 'PLAN_3Y');
+    const isStudyPlan = (curSub === 'STUDY_PLAN_ONE' || curSub === 'STUDY_PLAN_ALL');
+
+    if (allStudents && subSel) {
+        if (curSub === 'PLAN_PRENG_ONE') {
+            subSel.value = 'PLAN_PRENG_ALL';
+            renderGeipSubTab();
+            await new Promise(r => setTimeout(r, 120));
+        } else if (curSub === 'STUDY_PLAN_ONE') {
+            subSel.value = 'STUDY_PLAN_ALL';
+            renderGeipSubTab();
+            await new Promise(r => setTimeout(r, 120));
+        }
     }
 
     const area = document.getElementById('geipSubTabArea');
-    const pages = Array.from(area.querySelectorAll('.geip-plan-a4-page'));
+    const pages = Array.from(area.querySelectorAll('.geip-plan-a4-page, .geip-3y-a4-page, .geip-study-a4-page, .geip-1y3m-a4-page, .geip-6y-a4-page, .geip-agr-a4-page'));
     if (pages.length === 0) return;
 
     const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
@@ -3647,26 +3662,36 @@ async function downloadGeipStudentPlanPdf(allStudents) {
         try { await document.fonts.ready; } catch (e) {}
     }
 
+    const activeSub = subSel ? subSel.value : curSub;
+    const is1y3m = (activeSub === 'PLAN_1Y3M');
+    const is6y = (activeSub === 'PLAN_6Y');
+    const isAgr = (activeSub === 'AGREEMENT');
+    const isLandscape = (activeSub === 'STUDY_PLAN_ONE' || activeSub === 'STUDY_PLAN_ALL' || is1y3m || is6y);
+    const orientation = isLandscape ? 'landscape' : 'portrait';
+    const renderW = isLandscape ? 1220 : 840;
+
     Swal.fire({
-        title: 'កំពុងបង្កើតឯកសារផែនការ (GEIP/ជីព) PDF...',
+        title: isAgr ? 'កំពុងបង្កើតកិច្ចព្រមព្រៀងលទ្ធផលការងារ (៥ ទំព័រ PDF)...' : (is3y ? 'កំពុងបង្កើតឯកសារផែនការ ៣ឆ្នាំ (PDF)...' : (is6y ? 'កំពុងបង្កើតផែនការបង្រៀន ៦ឆ្នាំ (A4 ផ្តេក PDF)...' : (is1y3m ? 'កំពុងបង្កើតផែនការ ១ឆ្នាំ និង៣ខែ (A4 ផ្តេក PDF)...' : (isLandscape ? 'កំពុងបង្កើតផែនការសិក្សារបស់សិស្ស (A4 ផ្តេក PDF)...' : 'កំពុងបង្កើតឯកសារផែនការ (GEIP/ជីព) PDF...')))),
         html: `<div id="geipPdfProg">កំពុងដំណើរការទំព័រទី <b>1</b> / <b>${pages.length}</b> ...</div>`,
         allowOutsideClick: false,
         didOpen: () => Swal.showLoading()
     });
 
     try {
-        const pdf = new JsPdfCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-        const pageW = pdf.internal.pageSize.getWidth();   // 210mm
-        const pageH = pdf.internal.pageSize.getHeight();  // 297mm
-        const margin = 4;
+        const pdf = new JsPdfCtor({ orientation, unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+        const margin = isLandscape ? 3 : 4;
         const maxW = pageW - margin * 2;
         const maxH = pageH - margin * 2;
 
-        // Pre-render 12 razor-sharp 3x HiDPI vertical header images once
+        // Pre-render 12 razor-sharp 3x HiDPI vertical header images once (only for PlanPreng)
         const vImgCache = {};
-        GEIP_PLAN_COLUMNS.forEach(col => {
-            vImgCache[col.label] = makeGeipVerticalHeaderImg(col.label, col.isSem ? '#dc2626' : '#1d4ed8', true, 76, 28, 13.5);
-        });
+        if (!is3y && !isLandscape && !isAgr) {
+            GEIP_PLAN_COLUMNS.forEach(col => {
+                vImgCache[col.label] = makeGeipVerticalHeaderImg(col.label, col.isSem ? '#dc2626' : '#1d4ed8', true, 76, 28, 13.5);
+            });
+        }
 
         for (let i = 0; i < pages.length; i++) {
             const prog = document.getElementById('geipPdfProg');
@@ -3691,12 +3716,40 @@ async function downloadGeipStudentPlanPdf(allStudents) {
                 if (vImgCache[txt]) th.innerHTML = vImgCache[txt];
             });
 
-            // Swap <input> elements with crisp centered <span> for pixel-perfect html2canvas rendering
+            // Swap <input>/<textarea> elements with crisp <span> for pixel-perfect html2canvas rendering
             const inpRestores = [];
-            Array.from(el.querySelectorAll('input.geip-plan-inp')).forEach(inp => {
+            Array.from(el.querySelectorAll('input.geip-plan-inp, input.geip-3y-pct-inp, input.geip-3y-note-inp, input.geip-3y-meta-inp, input.geip-study-inp, input.geip-study-meta-inp, input.geip-1y3m-inp, input.geip-1y3m-pct-inp, input.geip-6y-pct-inp, input.geip-6y-note-inp, input.geip-agr-inp, input.geip-agr-cell-inp, textarea.geip-agr-ta')).forEach(inp => {
                 const span = document.createElement('span');
-                span.textContent = inp.value || '';
-                span.style.cssText = `display:inline-block;width:100%;text-align:center;font-size:13.5px;font-weight:${inp.classList.contains('gp-red') ? '700' : '600'};color:${inp.classList.contains('gp-red') ? '#dc2626' : '#1d4ed8'};`;
+                const valText = (inp.value && inp.value.trim() !== '') ? inp.value : (inp.getAttribute('placeholder') || '');
+                span.textContent = valText;
+                if (inp.classList.contains('geip-plan-inp')) {
+                    span.style.cssText = `display:inline-block;width:100%;text-align:center;font-size:13.5px;font-weight:${inp.classList.contains('gp-red') ? '700' : '600'};color:${inp.classList.contains('gp-red') ? '#dc2626' : '#1d4ed8'};`;
+                } else if (inp.classList.contains('geip-study-inp')) {
+                    const col = inp.classList.contains('g2-red') ? '#dc2626' : (inp.classList.contains('g2-blue') ? '#1d4ed8' : '#0f172a');
+                    span.style.cssText = `display:inline-block;width:100%;text-align:center;font-size:12px;font-weight:700;color:${col};`;
+                } else if (inp.classList.contains('geip-study-meta-inp')) {
+                    span.style.cssText = 'display:inline-block;font-size:13px;font-weight:600;color:#1d4ed8;';
+                } else if (inp.classList.contains('geip-1y3m-inp')) {
+                    span.style.cssText = 'display:inline-block;width:100%;text-align:center;font-size:12.5px;font-weight:500;color:#000000;';
+                } else if (inp.classList.contains('geip-1y3m-pct-inp')) {
+                    span.style.cssText = 'display:inline;font-size:12.5px;font-weight:500;color:#000000;';
+                } else if (inp.classList.contains('geip-6y-pct-inp')) {
+                    span.style.cssText = 'display:inline;font-size:15px;font-weight:600;color:#1d4ed8;';
+                } else if (inp.classList.contains('geip-6y-note-inp')) {
+                    span.style.cssText = 'display:inline-block;width:100%;text-align:left;padding:0 5px;font-size:14px;color:#000000;';
+                } else if (inp.classList.contains('geip-agr-inp')) {
+                    span.style.cssText = 'display:inline;font-size:12.5px;color:#000000;';
+                } else if (inp.classList.contains('geip-agr-cell-inp')) {
+                    span.style.cssText = 'display:inline-block;width:100%;text-align:center;font-size:11.8px;color:#000000;';
+                } else if (inp.classList.contains('geip-agr-ta')) {
+                    span.style.cssText = 'display:block;width:100%;text-align:left;font-size:11.8px;color:#000000;white-space:pre-wrap;min-height:36px;';
+                } else if (inp.classList.contains('geip-3y-pct-inp')) {
+                    span.style.cssText = 'display:inline;font-size:13.5px;font-weight:500;color:#000000;';
+                } else if (inp.classList.contains('geip-3y-note-inp')) {
+                    span.style.cssText = 'display:inline-block;width:100%;text-align:left;padding:0 4px;font-size:12.5px;color:#000000;';
+                } else {
+                    span.style.cssText = `display:inline-block;font-size:14px;font-weight:600;color:#1d4ed8;${inp.classList.contains('moul') ? 'font-family:"Moul","Khmer OS Muol Light",serif;font-weight:400;' : ''}`;
+                }
                 const parent = inp.parentNode;
                 parent.replaceChild(span, inp);
                 inpRestores.push({ parent, span, inp });
@@ -3707,8 +3760,8 @@ async function downloadGeipStudentPlanPdf(allStudents) {
                 useCORS: true,
                 backgroundColor: '#ffffff',
                 logging: false,
-                width: 840,
-                windowWidth: 900
+                width: renderW,
+                windowWidth: renderW + 60
             });
 
             // Restore DOM immediately
@@ -3724,14 +3777,28 @@ async function downloadGeipStudentPlanPdf(allStudents) {
             const drawW = canvas.width * ratio;
             const drawH = canvas.height * ratio;
             const offsetX = margin + (maxW - drawW) / 2;
+            const offsetY = isLandscape ? (margin + (maxH - drawH) / 2) : margin;
 
-            if (i > 0) pdf.addPage('a4', 'portrait');
-            pdf.addImage(imgData, 'JPEG', offsetX, margin, drawW, drawH, undefined, 'FAST');
+            if (i > 0) pdf.addPage('a4', orientation);
+            pdf.addImage(imgData, 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
             await new Promise(r => setTimeout(r, 10));
         }
 
-        const isAll = (subSel && subSel.value === 'PLAN_PRENG_ALL');
-        pdf.save(`GEIP_Plan_${isAll ? 'ALL' : 'ONE'}_${HR.className}_${HR.academicYear}.pdf`);
+        if (isAgr) {
+            pdf.save(`GEIP_Agreement_${HR.className}_${HR.academicYear}.pdf`);
+        } else if (is3y) {
+            pdf.save(`GEIP_3Year_Plan_${HR.className}_${HR.academicYear}.pdf`);
+        } else if (is6y) {
+            pdf.save(`GEIP_6Year_Plan_${HR.className}_${HR.academicYear}.pdf`);
+        } else if (is1y3m) {
+            pdf.save(`GEIP_1Year_3Month_Plan_${HR.className}_${HR.academicYear}.pdf`);
+        } else if (isLandscape) {
+            const isAll = (activeSub === 'STUDY_PLAN_ALL');
+            pdf.save(`GEIP_Student_Study_Plan_${isAll ? 'ALL' : 'ONE'}_${HR.className}_${HR.academicYear}.pdf`);
+        } else {
+            const isAll = (activeSub === 'PLAN_PRENG_ALL');
+            pdf.save(`GEIP_Plan_${isAll ? 'ALL' : 'ONE'}_${HR.className}_${HR.academicYear}.pdf`);
+        }
         Swal.close();
     } catch (e) {
         console.error('GEIP Student Plan PDF error:', e);
@@ -3744,9 +3811,1748 @@ async function downloadGeipStudentPlanPdf(allStudents) {
     }
 }
 
+// ==================== GEIP STUDENT STUDY PLAN (ផែនការសិក្សារបស់សិស្ស - A4 LANDSCAPE 27-COL) ====================
+const GEIP_STUDY_PLAN_PERIODS = [
+    { planKey: 'M1', actualPeriod: 'M1', label: 'ខែ 11' },
+    { planKey: 'M2', actualPeriod: 'M2', label: 'ខែ 12' },
+    { planKey: 'M3', actualPeriod: 'M3', label: 'ខែ 1' },
+    { planKey: 'M4', actualPeriod: 'M4', label: 'ខែ 2' },
+    { planKey: 'M5', actualPeriod: 'M5', label: 'ខែ 3' },
+    { planKey: 'M6', actualPeriod: 'M6', label: 'ខែ 4' },
+    { planKey: 'M7', actualPeriod: 'M7', label: 'ខែ 5' },
+    { planKey: 'M8', actualPeriod: 'M8', label: 'ខែ 6' },
+    { planKey: 'M9', actualPeriod: 'M9', label: 'ខែ 7' },
+    { planKey: 'M10', actualPeriod: 'M10', label: 'ខែ 8' },
+    { planKey: 'S1', actualPeriod: 'EXAM_S1', label: 'ឆ១' },
+    { planKey: 'S2', actualPeriod: 'EXAM_S2', label: 'ឆ២' }
+];
+
+function onGeipStudyStudentMetaInput(studentId, fieldKey, value) {
+    if (!HR.admin.studentDraftPlans || typeof HR.admin.studentDraftPlans !== 'object' || Array.isArray(HR.admin.studentDraftPlans)) {
+        HR.admin.studentDraftPlans = {};
+    }
+    const sid = String(studentId);
+    if (!HR.admin.studentDraftPlans[sid]) HR.admin.studentDraftPlans[sid] = {};
+    if (!HR.admin.studentDraftPlans[sid]._meta) HR.admin.studentDraftPlans[sid]._meta = {};
+    HR.admin.studentDraftPlans[sid]._meta[fieldKey] = value;
+}
+
+function onGeipStudyTeacherPhoneInput(value) {
+    if (!HR.admin.studentDraftPlans || typeof HR.admin.studentDraftPlans !== 'object' || Array.isArray(HR.admin.studentDraftPlans)) {
+        HR.admin.studentDraftPlans = {};
+    }
+    if (!HR.admin.studentDraftPlans._classMeta) HR.admin.studentDraftPlans._classMeta = {};
+    HR.admin.studentDraftPlans._classMeta.teacherPhone = value;
+}
+
+function extractProvinceClean(ministryStr, fallbackProvince) {
+    const raw = (fallbackProvince && fallbackProvince.trim()) ? fallbackProvince.trim() : String(ministryStr || '');
+    if (raw.includes('រាជធានីភ្នំពេញ') || raw.includes('ភ្នំពេញ')) {
+        return { label: 'រាជធានី៖', name: 'ភ្នំពេញ' };
+    }
+    const m = raw.match(/ខេត្ត\s*([^\s,]+)/);
+    if (m && m[1]) return { label: 'ខេត្ត៖', name: m[1] };
+    return { label: 'ខេត្ត៖', name: raw.replace(/^ខេត្ត/, '').trim() || '................' };
+}
+
+function renderGeipStudentStudyPlanPages(singleStudentId) {
+    const area = document.getElementById('geipSubTabArea');
+    const baselineSrc = (document.getElementById('geipPlanBaselineSource')?.value) || 'SEC';
+    const subjectMode = (document.getElementById('geipPlanSubjectMode')?.value) || 'STD20';
+
+    const targetStudents = singleStudentId
+        ? HR.students.filter(s => String(s.id) === String(singleStudentId))
+        : HR.students;
+
+    if (targetStudents.length === 0) {
+        area.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px;">គ្មានទិន្នន័យសិស្សនៅក្នុងថ្នាក់នេះទេ</div>';
+        return;
+    }
+
+    const cfg = HR.admin.config || {};
+    const ministry = cfg.ministry || (HR.teacher.province ? `មន្ទីរអប់រំយុវជន និងកីឡា ${HR.teacher.province}` : 'មន្ទីរអប់រំយុវជន និងកីឡា');
+    const rawSchool = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
+    const provInfo = extractProvinceClean(ministry, HR.teacher.province);
+    const teacherName = HR.teacher.fullName || '.........................';
+    const lunarDate = cfg.lunarDate || 'ថ្ងៃ............ ....កើត/រោច ខែ............ ឆ្នាំ............ ព.ស. ២៥៦៩';
+    const solarDate = getDefaultSolarDate(cfg, rawSchool);
+    const academicYearDisplay = String(HR.academicYear || '២០២៦-២០២៧').replace(/\s*-\s*/g, ' - ');
+
+    const classMeta = (HR.admin.studentDraftPlans && HR.admin.studentDraftPlans._classMeta) || {};
+    const plan3yMeta = (HR.admin.geip3yPlan && HR.admin.geip3yPlan.meta) || {};
+    const teacherPhoneVal = (classMeta.teacherPhone !== undefined) ? classMeta.teacherPhone : (plan3yMeta.teacherPhone || '');
+
+    const rowsDef = getGeipDraftSubjects(subjectMode);
+    const rowH = rowsDef.length >= 20 ? 23 : Math.min(30, Math.max(23, Math.floor(460 / Math.max(rowsDef.length, 1))));
+
+    const periodSubHeadsHtml = GEIP_STUDY_PLAN_PERIODS.map(p => `
+        <th class="g2-month" style="width:3.2%;">${esc(p.label)}</th>
+        <th class="g2-actual" style="width:3.2%;">ជាក់<br>ស្ដែង</th>
+    `).join('');
+
+    area.innerHTML = targetStudents.map((st, idx) => {
+        const stuStore = (HR.admin.studentDraftPlans && HR.admin.studentDraftPlans[String(st.id)]) || {};
+        const stuMeta = stuStore._meta || {};
+        const familyStatusVal = (stuMeta.familyStatus !== undefined) ? stuMeta.familyStatus : (st.scholarshipOrNote || '');
+        const parentPhoneVal = (stuMeta.parentPhone !== undefined) ? stuMeta.parentPhone : (st.phone || '');
+        const genderDisplay = (st.gender === 'ប' || st.gender === 'M') ? 'ប្រុស' : ((st.gender === 'ស' || st.gender === 'F') ? 'ស្រី' : (st.gender || ''));
+
+        const bodyRowsHtml = rowsDef.map(rDef => {
+            // 1. Start-of-year grade (នៅដើមឆ្នាំ)
+            const savedBaseGrade = getGeipStudentDraftCell(st.id, rDef.rowKey, 'baseGrade');
+            const savedBaseScore = getGeipStudentDraftCell(st.id, rDef.rowKey, 'baseScore');
+            let startGradeVal = '';
+            if (savedBaseGrade !== undefined && savedBaseGrade !== null && String(savedBaseGrade).trim() !== '') {
+                startGradeVal = String(savedBaseGrade);
+            } else if (savedBaseScore !== undefined && savedBaseScore !== null && String(savedBaseScore).trim() !== '') {
+                startGradeVal = getGeipSubjectMention(savedBaseScore, rDef.maxScore);
+            } else if (baselineSrc !== 'EMPTY' && rDef.matchedSubject) {
+                const autoVal = HR.scoreMap[`${baselineSrc}_${st.id}_${rDef.matchedSubject.id}`];
+                if (autoVal !== undefined && autoVal !== null) {
+                    startGradeVal = getGeipSubjectMention(autoVal, rDef.maxScore);
+                }
+            }
+
+            // 2. Monthly & Semester Plan + Actual cells
+            const periodCellsHtml = GEIP_STUDY_PLAN_PERIODS.map(p => {
+                const savedPlan = getGeipStudentDraftCell(st.id, rDef.rowKey, p.planKey);
+                const planVal = (savedPlan !== undefined && savedPlan !== null) ? String(savedPlan) : '';
+
+                const actKey = `act_${p.planKey}`;
+                const savedAct = getGeipStudentDraftCell(st.id, rDef.rowKey, actKey);
+                let actVal = '';
+                if (savedAct !== undefined && savedAct !== null) {
+                    actVal = String(savedAct);
+                } else if (rDef.matchedSubject) {
+                    const actualScore = HR.scoreMap[`${p.actualPeriod}_${st.id}_${rDef.matchedSubject.id}`];
+                    if (actualScore !== undefined && actualScore !== null) {
+                        actVal = getGeipSubjectMention(actualScore, rDef.maxScore);
+                    }
+                }
+
+                return `
+                    <td style="height:${rowH}px;">
+                        <input type="text" class="geip-study-inp g2-blue" value="${esc(planVal)}"
+                               oninput="onGeipDraftCellInput(${st.id}, '${esc(rDef.rowKey)}', '${p.planKey}', this.value, ${rDef.maxScore}, this)">
+                    </td>
+                    <td style="height:${rowH}px;">
+                        <input type="text" class="geip-study-inp" value="${esc(actVal)}"
+                               oninput="onGeipDraftCellInput(${st.id}, '${esc(rDef.rowKey)}', '${actKey}', this.value, ${rDef.maxScore}, this)">
+                    </td>
+                `;
+            }).join('');
+
+            // 3. End-of-year grade (នៅចុងឆ្នាំ)
+            const savedEnd = getGeipStudentDraftCell(st.id, rDef.rowKey, 'endGrade');
+            let endGradeVal = '';
+            if (savedEnd !== undefined && savedEnd !== null) {
+                endGradeVal = String(savedEnd);
+            } else if (rDef.matchedSubject) {
+                const v1 = HR.scoreMap[`EXAM_S1_${st.id}_${rDef.matchedSubject.id}`];
+                const v2 = HR.scoreMap[`EXAM_S2_${st.id}_${rDef.matchedSubject.id}`];
+                if (v1 !== undefined && v2 !== undefined) {
+                    endGradeVal = getGeipSubjectMention((v1 + v2) / 2, rDef.maxScore);
+                } else if (v2 !== undefined) {
+                    endGradeVal = getGeipSubjectMention(v2, rDef.maxScore);
+                } else if (v1 !== undefined) {
+                    endGradeVal = getGeipSubjectMention(v1, rDef.maxScore);
+                }
+            }
+
+            return `
+                <tr style="height:${rowH}px;">
+                    <td class="g2-sub" style="height:${rowH}px;">${esc(rDef.label)}</td>
+                    <td style="height:${rowH}px;">
+                        <input type="text" class="geip-study-inp g2-red" value="${esc(startGradeVal)}"
+                               oninput="onGeipDraftCellInput(${st.id}, '${esc(rDef.rowKey)}', 'baseGrade', this.value, ${rDef.maxScore}, this)">
+                    </td>
+                    ${periodCellsHtml}
+                    <td style="height:${rowH}px;">
+                        <input type="text" class="geip-study-inp g2-blue" value="${esc(endGradeVal)}"
+                               oninput="onGeipDraftCellInput(${st.id}, '${esc(rDef.rowKey)}', 'endGrade', this.value, ${rDef.maxScore}, this)">
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        return `
+            <div class="geip-study-a4-page ${idx < targetStudents.length - 1 ? 'page-break' : ''}">
+                <!-- TOP HEADER & INFO -->
+                <div>
+                    <div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:start;">
+                        <div style="text-align:left;line-height:1.65;padding-top:14px;">
+                            <div class="moul" style="font-size:13.5px;color:#1d4ed8;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:13.5px;color:#1d4ed8;">${esc(rawSchool)}</div>
+                        </div>
+                        <div style="text-align:center;line-height:1.55;">
+                            <div class="moul" style="font-size:16px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                            <div class="moul" style="font-size:14.5px;color:#1d4ed8;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
+                            <div style="font-size:11px;letter-spacing:3px;color:#1d4ed8;margin-top:-2px;">~❖~</div>
+                        </div>
+                        <div></div>
+                    </div>
+
+                    <div style="text-align:center;margin-top:2px;">
+                        <div class="moul" style="font-size:15.5px;color:#1d4ed8;">ផែនការសិក្សារបស់សិស្ស ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
+                    </div>
+
+                    <!-- STUDENT & FAMILY INFO GRID (4 LINES) -->
+                    <div style="margin:6px auto 4px;max-width:94%;font-size:13px;color:#000000;line-height:1.68;">
+                        <div style="display:grid;grid-template-columns:1.55fr 0.9fr 0.75fr 1.3fr;gap:8px;align-items:baseline;">
+                            <div>ឈ្មោះសិស្ស៖ <span class="moul" style="color:#1d4ed8;font-size:13.5px;margin-left:16px;">${esc(st.name)}</span></div>
+                            <div>ភេទ៖ <strong style="color:#1d4ed8;margin-left:6px;">${esc(genderDisplay)}</strong></div>
+                            <div>ថ្នាក់ទី <strong style="color:#1d4ed8;margin-left:6px;">${esc(HR.className)}</strong></div>
+                            <div>ស្ថានភាពគ្រួសារ ៖ <input type="text" class="geip-study-meta-inp" style="width:120px;" placeholder="................." value="${esc(familyStatusVal)}" oninput="onGeipStudyStudentMetaInput(${st.id},'familyStatus',this.value)"></div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:2.45fr 2.05fr;gap:8px;align-items:baseline;">
+                            <div>សាលារៀន ៖ <strong style="color:#1d4ed8;margin-left:12px;">${esc(rawSchool)}</strong></div>
+                            <div>${esc(provInfo.label)} <strong style="color:#1d4ed8;margin-left:12px;">${esc(provInfo.name)}</strong></div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1.35fr 1.45fr 1.7fr;gap:8px;align-items:baseline;">
+                            <div>ឈ្មោះឪពុក៖ <strong style="color:#1d4ed8;margin-left:12px;">${esc(st.fatherName || '........................')}</strong></div>
+                            <div>ឈ្មោះម្ដាយ៖ <strong style="color:#1d4ed8;margin-left:12px;">${esc(st.motherName || '........................')}</strong></div>
+                            <div>លេខទូរស័ព្ទ៖ <input type="text" class="geip-study-meta-inp" style="width:155px;margin-left:8px;" placeholder="........................" value="${esc(parentPhoneVal)}" oninput="onGeipStudyStudentMetaInput(${st.id},'parentPhone',this.value)"></div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:2.8fr 1.7fr;gap:8px;align-items:baseline;">
+                            <div>ឈ្មោះគ្រូបន្ទុកថ្នាក់៖ <strong style="color:#1d4ed8;margin-left:12px;">${esc(teacherName)}</strong></div>
+                            <div>លេខទូរស័ព្ទ៖ <input type="text" class="geip-study-meta-inp" style="width:155px;margin-left:8px;" placeholder="........................" value="${esc(teacherPhoneVal)}" oninput="onGeipStudyTeacherPhoneInput(this.value)"></div>
+                        </div>
+                    </div>
+
+                    <!-- GRADE SCALE LEGEND -->
+                    <div style="text-align:center;font-size:12px;color:#000000;margin-bottom:5px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap;">
+                        <span><strong>កម្រិតពិន្ទុកំណត់និទ្ទេស៖</strong></span>
+                        <span>F ក្រោម 50%</span>
+                        <span>E ពី 50%-59.99%</span>
+                        <span>D ពី 60%-69.99%</span>
+                        <span>C ពី 70%-79.99%</span>
+                        <span>B ពី 80%-89.99%</span>
+                        <span>A ពី 90%-100%</span>
+                    </div>
+
+                    <!-- 27-COLUMN TABLE -->
+                    <table class="geip-study-table">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" class="g2-green" style="width:11%;font-size:13px;">មុខវិជ្ជា</th>
+                                <th class="g2-green" style="width:5.5%;font-size:11.5px;">កម្រិតពិន្ទុ</th>
+                                <th colspan="24" class="g2-green" style="width:76.8%;font-size:13px;">លទ្ធផលពិន្ទុតាមខែ</th>
+                                <th class="g2-green" style="width:6.7%;font-size:11.5px;">កម្រិតពិន្ទុ</th>
+                            </tr>
+                            <tr>
+                                <th class="g2-green" style="font-size:11px;">នៅដើមឆ្នាំ</th>
+                                ${periodSubHeadsHtml}
+                                <th class="g2-green" style="font-size:11px;">នៅចុងឆ្នាំ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${bodyRowsHtml}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 4-COLUMN SIGNATURE FOOTER (KEPT CLEANLY ON PAGE 1) -->
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr;gap:8px;align-items:start;margin-top:8px;font-size:12.5px;color:#000000;text-align:center;line-height:1.55;">
+                    <div style="padding-top:20px;">
+                        <div>បានឃើញ និងឯកភាព</div>
+                        <div style="font-weight:700;">គ្រូទទួលបន្ទុកថ្នាក់</div>
+                        <div style="height:34px;"></div>
+                        <div class="moul" style="font-size:13px;color:#1d4ed8;">${esc(teacherName)}</div>
+                    </div>
+                    <div style="padding-top:20px;">
+                        <div>ហត្ថលេខាឬ</div>
+                        <div>ស្នាមមេដៃមាតាបិតា</div>
+                        <div>ដើមឆ្នាំ</div>
+                    </div>
+                    <div style="padding-top:20px;">
+                        <div>ហត្ថលេខាឬ</div>
+                        <div>ស្នាមមេដៃមាតាបិតា</div>
+                        <div>ចុងឆ្នាំ</div>
+                    </div>
+                    <div>
+                        <div style="font-size:12px;">${esc(lunarDate)}</div>
+                        <div style="font-size:12px;">${esc(solarDate)}</div>
+                        <div style="font-weight:700;">ហត្ថលេខា/ឈ្មោះសិស្ស</div>
+                        <div style="height:32px;"></div>
+                        <div class="moul" style="font-size:13px;color:#1d4ed8;">${esc(st.name)}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// ==================== GEIP 3-YEAR TEACHING / CLASS PLAN (ផែនការបង្រៀន ៣ឆ្នាំ ឬ ផែនការថ្នាក់រៀន) ====================
+const STANDARD_GEIP_3Y_SUBJECTS = [
+    { key: 'khmer', label: 'ភាសាខ្មែរ', defaultMax: 100, keys: ['ភាសាខ្មែរ', 'ខ្មែរ', 'khmer'] },
+    { key: 'math', label: 'គណិតវិទ្យា', defaultMax: 100, keys: ['គណិតវិទ្យា', 'គណិត', 'math'] },
+    { key: 'physics', label: 'រូបវិទ្យា', defaultMax: 50, keys: ['រូបវិទ្យា', 'រូប', 'physics'] },
+    { key: 'chemistry', label: 'គីមីវិទ្យា', defaultMax: 50, keys: ['គីមីវិទ្យា', 'គីមី', 'chem'] },
+    { key: 'biology', label: 'ជីវវិទ្យា', defaultMax: 50, keys: ['ជីវវិទ្យា', 'ជីវ', 'bio'] },
+    { key: 'history', label: 'ប្រវត្តិវិទ្យា', defaultMax: 50, keys: ['ប្រវត្តិវិទ្យា', 'ប្រវត្តិ', 'history'] },
+    { key: 'geography', label: 'ភូមិវិទ្យា', defaultMax: 50, keys: ['ភូមិវិទ្យា', 'ភូមិ', 'geo'] },
+    { key: 'earth', label: 'ផែនដីវិទ្យា', defaultMax: 50, keys: ['ផែនដី', 'បរិស្ថាន', 'earth'] },
+    { key: 'civics', label: 'សីលធម៌ពលរដ្ឋវិជ្ជា', defaultMax: 50, keys: ['សីល', 'ពលរដ្ឋ', 'civic', 'moral'] },
+    { key: 'english', label: 'ភាសាអង់គ្លេស', defaultMax: 50, keys: ['ភាសាអង់គ្លេស', 'អង់គ្លេស', 'ភាសាបរទេស', 'english'] }
+];
+
+const GEIP_3Y_GRADES = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+const DEFAULT_GEIP_3Y_PCTS = {
+    y1: { A: 2, B: 5, C: 10, D: 23, E: 50, F: 10 },
+    y2: { A: 4, B: 6, C: 14, D: 20, E: 26, F: 30 },
+    y3: { A: 8, B: 15, C: 17, D: 30, E: 20, F: 10 }
+};
+
+function getDefaultGeip3ySpan(academicYear) {
+    const khMap = { '០': '0', '១': '1', '២': '2', '៣': '3', '៤': '4', '៥': '5', '៦': '6', '៧': '7', '៨': '8', '៩': '9' };
+    const norm = String(academicYear || '២០២៦-២០២៧').replace(/[០-៩]/g, c => khMap[c] || c);
+    const matches = norm.match(/\d{4}/g);
+    if (matches && matches.length >= 2) {
+        const yStart = parseInt(matches[0], 10);
+        const yEnd = parseInt(matches[1], 10);
+        return `${toKhmerNum(yEnd)} - ${toKhmerNum(yStart + 3)}`;
+    }
+    return '២០២៦ - ២០២៨';
+}
+
+function ensureGeip3yPlanStore() {
+    if (!HR.admin.geip3yPlan || typeof HR.admin.geip3yPlan !== 'object' || Array.isArray(HR.admin.geip3yPlan)) {
+        HR.admin.geip3yPlan = {};
+    }
+    if (!HR.admin.geip3yPlan.meta || typeof HR.admin.geip3yPlan.meta !== 'object') {
+        HR.admin.geip3yPlan.meta = {};
+    }
+    if (!HR.admin.geip3yPlan.subjects || typeof HR.admin.geip3yPlan.subjects !== 'object') {
+        HR.admin.geip3yPlan.subjects = {};
+    }
+    return HR.admin.geip3yPlan;
+}
+
+function getGeip3ySubjectData(subKey) {
+    const store = ensureGeip3yPlanStore();
+    if (!store.subjects[subKey]) {
+        store.subjects[subKey] = {
+            y1: { ...DEFAULT_GEIP_3Y_PCTS.y1 },
+            y2: { ...DEFAULT_GEIP_3Y_PCTS.y2 },
+            y3: { ...DEFAULT_GEIP_3Y_PCTS.y3 },
+            notes: { A: '', B: '', C: '', D: '', E: '', F: '' }
+        };
+    }
+    const sd = store.subjects[subKey];
+    ['y1', 'y2', 'y3'].forEach(yk => {
+        if (!sd[yk]) sd[yk] = { ...DEFAULT_GEIP_3Y_PCTS[yk] };
+        GEIP_3Y_GRADES.forEach(g => {
+            if (sd[yk][g] === undefined || sd[yk][g] === null || sd[yk][g] === '') {
+                sd[yk][g] = DEFAULT_GEIP_3Y_PCTS[yk][g];
+            }
+        });
+    });
+    if (!sd.notes) sd.notes = { A: '', B: '', C: '', D: '', E: '', F: '' };
+    return sd;
+}
+
+function onGeip3yMetaInput(field, value) {
+    const store = ensureGeip3yPlanStore();
+    store.meta[field] = value;
+}
+
+function onGeip3yNoteInput(subKey, grade, value) {
+    const sd = getGeip3ySubjectData(subKey);
+    sd.notes[grade] = value;
+}
+
+function onGeip3yPctInput(subKey, yearKey, grade, rawVal, totalStu, inputEl) {
+    const sd = getGeip3ySubjectData(subKey);
+    const num = (rawVal === '' || isNaN(Number(rawVal))) ? 0 : Math.max(0, Math.min(100, Number(rawVal)));
+    sd[yearKey][grade] = num;
+
+    const tbl = inputEl ? inputEl.closest('table') : null;
+    if (!tbl) return;
+
+    // Update this row's student count cell
+    const rowCntCell = tbl.querySelector(`td[data-g3y-cnt="${yearKey}_${grade}"]`);
+    if (rowCntCell) rowCntCell.textContent = `${Math.round((num / 100) * totalStu)}នាក់`;
+
+    // Recompute ABC, DEF, Total % & Total student count for this year column
+    const abcPct = Math.round((Number(sd[yearKey].A || 0) + Number(sd[yearKey].B || 0) + Number(sd[yearKey].C || 0)) * 10) / 10;
+    const defPct = Math.round((Number(sd[yearKey].D || 0) + Number(sd[yearKey].E || 0) + Number(sd[yearKey].F || 0)) * 10) / 10;
+    const sumPct = Math.round((abcPct + defPct) * 10) / 10;
+    const sumCnt = Math.round((sumPct / 100) * totalStu);
+
+    const abcEl = tbl.querySelector(`th[data-g3y-abc="${yearKey}"]`);
+    const defEl = tbl.querySelector(`th[data-g3y-def="${yearKey}"]`);
+    const totCntEl = tbl.querySelector(`td[data-g3y-totcnt="${yearKey}"]`);
+    const totPctEl = tbl.querySelector(`td[data-g3y-totpct="${yearKey}"]`);
+
+    if (abcEl) abcEl.textContent = `${abcPct}%`;
+    if (defEl) defEl.textContent = `${defPct}%`;
+    if (totCntEl) totCntEl.textContent = `${sumCnt}នាក់`;
+    if (totPctEl) totPctEl.textContent = `${sumPct}%`;
+}
+
+function computeGeip3yBaselineCounts(subDef, baselineSrc) {
+    const counts = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+    const total = HR.students.length;
+    if (total === 0) return counts;
+
+    HR.students.forEach(st => {
+        let grade = '';
+        if (baselineSrc !== 'EMPTY' && subDef.matchedSubject) {
+            const val = HR.scoreMap[`${baselineSrc}_${st.id}_${subDef.matchedSubject.id}`];
+            if (val !== undefined && val !== null) {
+                grade = getGeipSubjectMention(val, subDef.maxScore);
+            }
+        }
+        if (counts[grade] !== undefined) counts[grade]++;
+        else counts.F++; // Matches official Plan3y Excel formula: COUNTIF(...,"F")+COUNTIF(...,"-")
+    });
+    return counts;
+}
+
+function buildGeip3ySubjectTableHtml(subDef, baselineSrc, totalStu) {
+    const sd = getGeip3ySubjectData(subDef.rowKey);
+    const baseCounts = computeGeip3yBaselineCounts(subDef, baselineSrc);
+
+    const calcYearSummary = (yk) => {
+        const abc = Math.round((Number(sd[yk].A || 0) + Number(sd[yk].B || 0) + Number(sd[yk].C || 0)) * 10) / 10;
+        const def = Math.round((Number(sd[yk].D || 0) + Number(sd[yk].E || 0) + Number(sd[yk].F || 0)) * 10) / 10;
+        const tot = Math.round((abc + def) * 10) / 10;
+        return { abc, def, tot, totCnt: Math.round((tot / 100) * totalStu) };
+    };
+    const s1 = calcYearSummary('y1');
+    const s2 = calcYearSummary('y2');
+    const s3 = calcYearSummary('y3');
+
+    const gradeRowsHtml = GEIP_3Y_GRADES.map(g => {
+        const bCnt = baseCounts[g] || 0;
+        const bPct = totalStu > 0 ? Math.round((bCnt / totalStu) * 100) : 0;
+
+        const y1Pct = Number(sd.y1[g] || 0);
+        const y2Pct = Number(sd.y2[g] || 0);
+        const y3Pct = Number(sd.y3[g] || 0);
+
+        const y1Cnt = Math.round((y1Pct / 100) * totalStu);
+        const y2Cnt = Math.round((y2Pct / 100) * totalStu);
+        const y3Cnt = Math.round((y3Pct / 100) * totalStu);
+
+        const noteVal = (sd.notes && sd.notes[g] !== undefined) ? sd.notes[g] : '';
+
+        return `
+            <tr>
+                <td style="font-weight:600;">${g}</td>
+                <td>${bCnt}នាក់</td>
+                <td>${bPct}%</td>
+                <td data-g3y-cnt="y1_${g}">${y1Cnt}នាក់</td>
+                <td><span class="geip-3y-pct-wrap"><input type="text" class="geip-3y-pct-inp" value="${y1Pct}" oninput="onGeip3yPctInput('${esc(subDef.rowKey)}','y1','${g}',this.value,${totalStu},this)"><span>%</span></span></td>
+                <td data-g3y-cnt="y2_${g}">${y2Cnt}នាក់</td>
+                <td><span class="geip-3y-pct-wrap"><input type="text" class="geip-3y-pct-inp" value="${y2Pct}" oninput="onGeip3yPctInput('${esc(subDef.rowKey)}','y2','${g}',this.value,${totalStu},this)"><span>%</span></span></td>
+                <td data-g3y-cnt="y3_${g}">${y3Cnt}នាក់</td>
+                <td><span class="geip-3y-pct-wrap"><input type="text" class="geip-3y-pct-inp" value="${y3Pct}" oninput="onGeip3yPctInput('${esc(subDef.rowKey)}','y3','${g}',this.value,${totalStu},this)"><span>%</span></span></td>
+                <td><input type="text" class="geip-3y-note-inp" value="${esc(noteVal)}" oninput="onGeip3yNoteInput('${esc(subDef.rowKey)}','${g}',this.value)"></td>
+            </tr>
+        `;
+    }).join('');
+
+    const basePctTot = totalStu > 0 ? 100 : 0;
+
+    return `
+        <table class="geip-3y-table">
+            <thead>
+                <tr class="g3y-title-row">
+                    <th colspan="10">ចំនួន និងភាគរយ ${esc(subDef.label)}</th>
+                </tr>
+                <tr>
+                    <th rowspan="3" style="width:9%;">និទ្ទេស</th>
+                    <th colspan="2" rowspan="2" style="width:18%;">ទិន្នន័យ មូលដ្ឋាន</th>
+                    <th colspan="2" style="width:18%;">ឆ្នាំទី១</th>
+                    <th colspan="2" style="width:18%;">ឆ្នាំទី២</th>
+                    <th colspan="2" style="width:18%;">ឆ្នាំទី៣</th>
+                    <th rowspan="2" style="width:19%;">សម្គាល់</th>
+                </tr>
+                <tr>
+                    <th style="width:9.5%;">ABC</th>
+                    <th style="width:8.5%;" data-g3y-abc="y1">${s1.abc}%</th>
+                    <th style="width:9.5%;">ABC</th>
+                    <th style="width:8.5%;" data-g3y-abc="y2">${s2.abc}%</th>
+                    <th style="width:9.5%;">ABC</th>
+                    <th style="width:8.5%;" data-g3y-abc="y3">${s3.abc}%</th>
+                </tr>
+                <tr>
+                    <th style="width:9.5%;">ចំនួន</th>
+                    <th style="width:8.5%;">%</th>
+                    <th>DEF</th>
+                    <th data-g3y-def="y1">${s1.def}%</th>
+                    <th>DEF</th>
+                    <th data-g3y-def="y2">${s2.def}%</th>
+                    <th>DEF</th>
+                    <th data-g3y-def="y3">${s3.def}%</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                ${gradeRowsHtml}
+                <tr class="g3y-total-row">
+                    <td>សរុប</td>
+                    <td>${totalStu}នាក់</td>
+                    <td>${basePctTot}%</td>
+                    <td data-g3y-totcnt="y1">${s1.totCnt}នាក់</td>
+                    <td data-g3y-totpct="y1">${s1.tot}%</td>
+                    <td data-g3y-totcnt="y2">${s2.totCnt}នាក់</td>
+                    <td data-g3y-totpct="y2">${s2.tot}%</td>
+                    <td data-g3y-totcnt="y3">${s3.totCnt}នាក់</td>
+                    <td data-g3y-totpct="y3">${s3.tot}%</td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+    `;
+}
+
+function renderGeip3YearPlanPages() {
+    const area = document.getElementById('geipSubTabArea');
+    const baselineSrc = (document.getElementById('geipPlanBaselineSource')?.value) || 'SEC';
+    const subjectMode = (document.getElementById('geipPlanSubjectMode')?.value) || 'STD20';
+
+    const store = ensureGeip3yPlanStore();
+    const meta = store.meta || {};
+    const cfg = HR.admin.config || {};
+    const ministry = cfg.ministry || (HR.teacher.province ? `មន្ទីរអប់រំយុវជន និងកីឡា ${HR.teacher.province}` : 'មន្ទីរអប់រំយុវជន និងកីឡា');
+    const rawSchool = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
+    const schoolWithGeip = /geip/i.test(rawSchool) ? rawSchool : `${rawSchool} (GEIP)`;
+    const principalDefault = cfg.principal || HR.teacher.principalName || '';
+    const teacherName = HR.teacher.fullName || '.........................';
+    const lunarDate = cfg.lunarDate || 'ថ្ងៃ............ ....កើត/រោច ខែ............ ឆ្នាំ............ ព.ស. ២៥៦៩';
+    const solarDate = getDefaultSolarDate(cfg, rawSchool);
+    const academicYearDisplay = String(HR.academicYear || '២០២៦-២០២៧').replace(/\s*-\s*/g, ' - ');
+
+    const yearSpanVal = (meta.yearSpan && meta.yearSpan.trim()) ? meta.yearSpan : getDefaultGeip3ySpan(HR.academicYear);
+    const principalVal = (meta.principalName !== undefined) ? meta.principalName : principalDefault;
+    const principalPhoneVal = meta.principalPhone || '';
+    const chairVal = meta.committeeChair || '';
+    const chairPhoneVal = meta.committeePhone || '';
+    const teacherPhoneVal = meta.teacherPhone || '';
+
+    const totalStu = HR.students.length;
+    const femaleStu = HR.students.filter(s => s.gender === 'ស្រី' || s.gender === 'F').length;
+
+    const subjectsList = (subjectMode === 'CLASS' && HR.subjects && HR.subjects.length > 0)
+        ? HR.subjects.map(sub => ({
+            rowKey: `SUB_${sub.id}`,
+            label: sub.subjectName,
+            matchedSubject: sub,
+            maxScore: Number(sub.maxScore || 50)
+        }))
+        : STANDARD_GEIP_3Y_SUBJECTS.map(std => {
+            const matched = findMatchingSubject(std);
+            return {
+                rowKey: std.key,
+                label: std.label,
+                matchedSubject: matched,
+                maxScore: matched ? Number(matched.maxScore || std.defaultMax) : std.defaultMax
+            };
+        });
+
+    // Chunk tables cleanly across A4 Portrait pages:
+    // Page 1 = header + 2 tables, Middle pages = 3 tables each, Last page = max 2 tables + 3-party signature footer
+    const pageChunks = [];
+    let cursor = 0;
+    if (subjectsList.length <= 2) {
+        pageChunks.push({ items: subjectsList.slice(0), isFirst: true, hasFooter: true });
+    } else {
+        pageChunks.push({ items: subjectsList.slice(0, 2), isFirst: true, hasFooter: false });
+        cursor = 2;
+        while (cursor < subjectsList.length) {
+            const remaining = subjectsList.length - cursor;
+            if (remaining <= 2) {
+                pageChunks.push({ items: subjectsList.slice(cursor), isFirst: false, hasFooter: true });
+                cursor = subjectsList.length;
+            } else if (remaining === 3) {
+                // Keep 3 intact tables on this page and put signature footer cleanly on next page only if needed, OR 2 + (1 + footer)
+                pageChunks.push({ items: subjectsList.slice(cursor, cursor + 2), isFirst: false, hasFooter: false });
+                cursor += 2;
+            } else {
+                pageChunks.push({ items: subjectsList.slice(cursor, cursor + 3), isFirst: false, hasFooter: false });
+                cursor += 3;
+            }
+        }
+    }
+
+    const page1HeaderHtml = `
+        <div>
+            <div style="text-align:center;line-height:1.65;">
+                <div class="moul" style="font-size:18px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                <div class="moul" style="font-size:15.5px;color:#1d4ed8;margin-top:1px;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
+            </div>
+            <div style="text-align:left;margin-top:2px;line-height:1.65;">
+                <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
+                <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+            </div>
+            <div style="text-align:center;margin-top:6px;line-height:1.7;">
+                <div class="moul" style="font-size:16.5px;color:#1d4ed8;">
+                    ផែនការបង្រៀន ៣ឆ្នាំ ឬ ផែនការថ្នាក់រៀន ឆ្នាំ<input type="text" class="geip-3y-meta-inp moul" style="width:142px;text-align:center;font-size:16px !important;" value="${esc(yearSpanVal)}" oninput="onGeip3yMetaInput('yearSpan', this.value)">
+                </div>
+            </div>
+
+            <!-- CLASS & LEADERSHIP INFO BLOCK -->
+            <div style="margin-top:8px;font-size:14.2px;color:#1d4ed8;line-height:1.8;">
+                <div>ឈ្មោះសាលា៖ <span class="moul" style="margin-left:56px;font-size:14.2px;color:#1d4ed8;">${esc(rawSchool)}</span></div>
+                <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:8px;align-items:baseline;">
+                    <div>ឈ្មោះនាយកសាលា៖ <input type="text" class="geip-3y-meta-inp" style="width:180px;margin-left:16px;" placeholder="................................" value="${esc(principalVal)}" oninput="onGeip3yMetaInput('principalName', this.value)"></div>
+                    <div>លេខទូរស័ព្ទ <input type="text" class="geip-3y-meta-inp" style="width:170px;margin-left:8px;" placeholder="................................" value="${esc(principalPhoneVal)}" oninput="onGeip3yMetaInput('principalPhone', this.value)"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:8px;align-items:baseline;">
+                    <div>ឈ្មោះប្រធានគគថ៖ <input type="text" class="geip-3y-meta-inp" style="width:180px;margin-left:18px;" placeholder="................................" value="${esc(chairVal)}" oninput="onGeip3yMetaInput('committeeChair', this.value)"></div>
+                    <div>លេខទូរស័ព្ទ <input type="text" class="geip-3y-meta-inp" style="width:170px;margin-left:8px;" placeholder="................................" value="${esc(chairPhoneVal)}" oninput="onGeip3yMetaInput('committeePhone', this.value)"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:8px;align-items:baseline;">
+                    <div>ឈ្មោះគ្រូទទួលបន្ទុកថ្នាក់៖ <span class="moul" style="margin-left:12px;font-size:14.2px;color:#1d4ed8;">${esc(teacherName)}</span></div>
+                    <div>លេខទូរស័ព្ទ <input type="text" class="geip-3y-meta-inp" style="width:170px;margin-left:8px;" placeholder="................................" value="${esc(teacherPhoneVal)}" oninput="onGeip3yMetaInput('teacherPhone', this.value)"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-top:2px;">
+                    <span>ថ្នាក់ទី៖ <strong style="margin-left:14px;">${esc(HR.className)}</strong></span>
+                    <span>សិស្សសរុប <strong style="margin-left:8px;">${totalStu}នាក់</strong></span>
+                    <span>ស្រី <strong style="margin-left:8px;">${femaleStu}នាក់</strong></span>
+                    <span>ឆ្នាំសិក្សា <strong>${esc(academicYearDisplay)}</strong></span>
+                </div>
+            </div>
+        </div>
+    `;
+
+    const footerHtml = `
+        <div style="margin-top:12px;color:#000000;font-size:14.5px;line-height:1.65;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:0 16px;">
+                <div style="text-align:center;width:42%;padding-top:52px;">
+                    <div>បានឃើញ និងឯកភាព</div>
+                    <div class="moul" style="font-size:14.5px;margin-top:2px;">នាយកសាលា</div>
+                    <div style="height:46px;"></div>
+                    ${principalVal ? `<div class="moul" style="font-size:14.5px;">${esc(principalVal)}</div>` : ''}
+                </div>
+                <div style="text-align:center;width:54%;">
+                    <div>${esc(lunarDate)}</div>
+                    <div>${esc(solarDate)}</div>
+                    <div style="margin-top:2px;">រៀបចំដោយគ្រូបន្ទុកថ្នាក់</div>
+                    <div style="height:46px;"></div>
+                    <div class="moul" style="font-size:15px;">${esc(teacherName)}</div>
+                </div>
+            </div>
+            <div style="text-align:center;margin-top:10px;">
+                <div>បានឃើញ និងអនុម័ត</div>
+                <div class="moul" style="font-size:14.5px;margin-top:2px;">គណៈកម្មការគ្រប់គ្រងថ្នាក់រៀន</div>
+            </div>
+        </div>
+    `;
+
+    area.innerHTML = pageChunks.map((chunk, pageIdx) => `
+        <div class="geip-3y-a4-page ${pageIdx < pageChunks.length - 1 ? 'page-break' : ''}">
+            ${chunk.isFirst ? page1HeaderHtml : ''}
+            ${chunk.items.map(subDef => buildGeip3ySubjectTableHtml(subDef, baselineSrc, totalStu)).join('')}
+            ${chunk.hasFooter ? footerHtml : ''}
+        </div>
+    `).join('');
+}
+
+// ==================== GEIP 1-YEAR & 3-MONTH PLAN (ផែនការបង្រៀន ១ឆ្នាំ និង៣ខែ ឬ ផែនការថ្នាក់រៀន - A4 LANDSCAPE) ====================
+const GEIP_1Y3M_MONTHS = [
+    { key: 'nov', scorePeriod: 'M1', label: 'ចុងខែ<br>វិច្ឆិកា', q: 1 },
+    { key: 'dec', scorePeriod: 'M2', label: 'ចុងខែធ្នូ', q: 1 },
+    { key: 'jan', scorePeriod: 'M3', label: 'ចុងខែ<br>មករា', q: 1 },
+    { key: 'feb', scorePeriod: 'M4', label: 'ចុងខែ<br>កុម្ភៈ', q: 2 },
+    { key: 'mar', scorePeriod: 'M5', label: 'ចុងខែ<br>មីនា', q: 2 },
+    { key: 'apr', scorePeriod: 'M6', label: 'ចុងខែ<br>មេសា', q: 2 },
+    { key: 'may', scorePeriod: 'M7', label: 'ចុងខែ<br>ឧសភា', q: 3 },
+    { key: 'jun', scorePeriod: 'M8', label: 'ចុងខែ<br>មិថុនា', q: 3 },
+    { key: 'jul', scorePeriod: 'M9', label: 'ចុងខែ<br>កក្កដា', q: 3 },
+    { key: 'aug', scorePeriod: 'M10', label: 'ចុងខែ<br>សីហា', q: 4 },
+    { key: 'sep', scorePeriod: null, label: 'ចុងខែ<br>កញ្ញា', q: 4 },
+    { key: 'oct', scorePeriod: null, label: 'ចុងខែ<br>តុលា', q: 4 }
+];
+
+const DEFAULT_1Y3M_KHMER_PCTS = { A: 8, B: 15, C: 17, D: 30, E: 20, F: 10 };
+const DEFAULT_1Y3M_OTHER_PCTS = { A: 2, B: 5, C: 10, D: 23, E: 50, F: 10 };
+
+function getGeip1y3mSubjectData(subKey) {
+    const store = ensureGeip3yPlanStore();
+    if (!store.plan1y3m || typeof store.plan1y3m !== 'object') store.plan1y3m = {};
+    const defPcts = (subKey === 'khmer') ? DEFAULT_1Y3M_KHMER_PCTS : DEFAULT_1Y3M_OTHER_PCTS;
+    if (!store.plan1y3m[subKey]) {
+        store.plan1y3m[subKey] = {
+            q1: { ...defPcts },
+            q2: { ...defPcts },
+            q3: { ...defPcts },
+            q4: { ...defPcts },
+            months: {}
+        };
+    }
+    const sd = store.plan1y3m[subKey];
+    ['q1', 'q2', 'q3', 'q4'].forEach(qk => {
+        if (!sd[qk]) sd[qk] = { ...defPcts };
+        GEIP_3Y_GRADES.forEach(g => {
+            if (sd[qk][g] === undefined || sd[qk][g] === null || sd[qk][g] === '') {
+                sd[qk][g] = defPcts[g];
+            }
+        });
+    });
+    if (!sd.months || typeof sd.months !== 'object') sd.months = {};
+    return sd;
+}
+
+function onGeip1y3mMonthInput(subKey, monthKey, grade, rawVal, inputEl) {
+    const sd = getGeip1y3mSubjectData(subKey);
+    if (!sd.months[monthKey]) sd.months[monthKey] = {};
+    sd.months[monthKey][grade] = rawVal;
+
+    const tbl = inputEl ? inputEl.closest('table') : null;
+    if (!tbl) return;
+    let sum = 0;
+    GEIP_3Y_GRADES.forEach(g => {
+        const inp = tbl.querySelector(`input[data-g1y-m="${monthKey}_${g}"]`);
+        const v = inp ? String(inp.value || '').replace(/[^\d.-]/g, '') : '';
+        if (v !== '' && !isNaN(Number(v))) sum += Number(v);
+    });
+    const totEl = tbl.querySelector(`td[data-g1y-mtot="${monthKey}"]`);
+    if (totEl) totEl.textContent = `${Math.round(sum)}នាក់`;
+}
+
+function onGeip1y3mPctInput(subKey, qKey, grade, rawVal, totalStu, inputEl) {
+    const sd = getGeip1y3mSubjectData(subKey);
+    const num = (rawVal === '' || isNaN(Number(rawVal))) ? 0 : Math.max(0, Math.min(100, Number(rawVal)));
+    sd[qKey][grade] = num;
+
+    const tbl = inputEl ? inputEl.closest('table') : null;
+    if (!tbl) return;
+
+    // Update student count cell if this is Q2 or Q4
+    if (qKey === 'q2' || qKey === 'q4') {
+        const cntEl = tbl.querySelector(`td[data-g1y-qcnt="${qKey}_${grade}"]`);
+        if (cntEl) cntEl.textContent = `${Math.round((num / 100) * totalStu)}នាក់`;
+    }
+
+    let pctSum = 0;
+    GEIP_3Y_GRADES.forEach(g => { pctSum += Number(sd[qKey][g] || 0); });
+    pctSum = Math.round(pctSum * 10) / 10;
+
+    const totPctEl = tbl.querySelector(`td[data-g1y-qtotpct="${qKey}"]`);
+    if (totPctEl) totPctEl.textContent = `${pctSum}%`;
+
+    if (qKey === 'q2' || qKey === 'q4') {
+        const totCntEl = tbl.querySelector(`td[data-g1y-qtotcnt="${qKey}"]`);
+        if (totCntEl) totCntEl.textContent = `${Math.round((pctSum / 100) * totalStu)}នាក់`;
+    }
+}
+
+function computeGeip1y3mMonthCounts(subDef, scorePeriod) {
+    if (!scorePeriod || !subDef.matchedSubject) return null;
+    const counts = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+    let hasAny = false;
+    HR.students.forEach(st => {
+        const val = HR.scoreMap[`${scorePeriod}_${st.id}_${subDef.matchedSubject.id}`];
+        if (val !== undefined && val !== null) {
+            hasAny = true;
+            const g = getGeipSubjectMention(val, subDef.maxScore);
+            if (counts[g] !== undefined) counts[g]++;
+            else counts.F++;
+        }
+    });
+    return hasAny ? counts : null;
+}
+
+function buildGeip1y3mSubjectTableHtml(subDef, baselineSrc, totalStu) {
+    const sd = getGeip1y3mSubjectData(subDef.rowKey);
+    const baseCounts = computeGeip3yBaselineCounts(subDef, baselineSrc);
+
+    // Precompute month counts (from saved edits or auto-pulled from Tab 2 if scores exist)
+    const monthDisplay = {};
+    const monthTotals = {};
+    GEIP_1Y3M_MONTHS.forEach(m => {
+        const savedM = sd.months[m.key];
+        const autoM = computeGeip1y3mMonthCounts(subDef, m.scorePeriod);
+        monthDisplay[m.key] = {};
+        let sum = 0;
+        GEIP_3Y_GRADES.forEach(g => {
+            if (savedM && savedM[g] !== undefined) {
+                monthDisplay[m.key][g] = String(savedM[g]);
+                const n = Number(String(savedM[g]).replace(/[^\d.-]/g, ''));
+                if (!isNaN(n) && String(savedM[g]).trim() !== '') sum += n;
+            } else if (autoM) {
+                monthDisplay[m.key][g] = String(autoM[g]);
+                sum += autoM[g];
+            } else {
+                monthDisplay[m.key][g] = '';
+            }
+        });
+        monthTotals[m.key] = Math.round(sum);
+    });
+
+    const sumQ = (qk) => {
+        let s = 0;
+        GEIP_3Y_GRADES.forEach(g => { s += Number(sd[qk][g] || 0); });
+        s = Math.round(s * 10) / 10;
+        return { pct: s, cnt: Math.round((s / 100) * totalStu) };
+    };
+    const tq1 = sumQ('q1'), tq2 = sumQ('q2'), tq3 = sumQ('q3'), tq4 = sumQ('q4');
+
+    const renderMonthInp = (mKey, g) => `
+        <td><input type="text" class="geip-1y3m-inp" data-g1y-m="${mKey}_${g}" value="${esc(monthDisplay[mKey][g])}"
+                   oninput="onGeip1y3mMonthInput('${esc(subDef.rowKey)}','${mKey}','${g}',this.value,this)"></td>`;
+
+    const renderPctInp = (qKey, g) => `
+        <td><span class="geip-1y3m-pct-wrap"><input type="text" class="geip-1y3m-pct-inp" value="${Number(sd[qKey][g] || 0)}"
+                   oninput="onGeip1y3mPctInput('${esc(subDef.rowKey)}','${qKey}','${g}',this.value,${totalStu},this)"><span>%</span></span></td>`;
+
+    const gradeRowsHtml = GEIP_3Y_GRADES.map(g => {
+        const bCnt = baseCounts[g] || 0;
+        const q2Cnt = Math.round((Number(sd.q2[g] || 0) / 100) * totalStu);
+        const q4Cnt = Math.round((Number(sd.q4[g] || 0) / 100) * totalStu);
+        return `
+            <tr>
+                <td style="font-weight:600;">${g}</td>
+                <td>${bCnt}នាក់</td>
+                ${renderMonthInp('nov', g)}
+                ${renderMonthInp('dec', g)}
+                ${renderMonthInp('jan', g)}
+                ${renderPctInp('q1', g)}
+                ${renderMonthInp('feb', g)}
+                ${renderMonthInp('mar', g)}
+                ${renderMonthInp('apr', g)}
+                <td class="g1y-green" data-g1y-qcnt="q2_${g}">${q2Cnt}នាក់</td>
+                ${renderPctInp('q2', g)}
+                ${renderMonthInp('may', g)}
+                ${renderMonthInp('jun', g)}
+                ${renderMonthInp('jul', g)}
+                ${renderPctInp('q3', g)}
+                ${renderMonthInp('aug', g)}
+                ${renderMonthInp('sep', g)}
+                ${renderMonthInp('oct', g)}
+                <td class="g1y-green" data-g1y-qcnt="q4_${g}">${q4Cnt}នាក់</td>
+                ${renderPctInp('q4', g)}
+            </tr>
+        `;
+    }).join('');
+
+    return `
+        <table class="geip-1y3m-table">
+            <thead>
+                <tr class="g1y-title-row">
+                    <th colspan="20">មុខវិជ្ជា៖ ${esc(subDef.label)}</th>
+                </tr>
+                <tr>
+                    <th style="width:4.5%;">និទ្ទេស</th>
+                    <th style="width:5.5%;">ដើមឆ្នាំ</th>
+                    <th style="width:4.6%;">ចុងខែ<br>វិច្ឆិកា</th>
+                    <th style="width:4.6%;">ចុងខែធ្នូ</th>
+                    <th style="width:4.6%;">ចុងខែ<br>មករា</th>
+                    <th style="width:5.6%;">ចំនួននិង<br>ភាគរយ<br>ចុងឆ្នាំ</th>
+                    <th style="width:4.6%;">ចុងខែ<br>កុម្ភៈ</th>
+                    <th style="width:4.6%;">ចុងខែ<br>មីនា</th>
+                    <th style="width:4.6%;">ចុងខែ<br>មេសា</th>
+                    <th class="g1y-green-h" style="width:5.2%;">ចំនួន<br>សិស្ស</th>
+                    <th style="width:5.6%;">ចំនួននិង<br>ភាគរយ<br>ចុងឆ្នាំ</th>
+                    <th style="width:4.6%;">ចុងខែ<br>ឧសភា</th>
+                    <th style="width:4.6%;">ចុងខែ<br>មិថុនា</th>
+                    <th style="width:4.6%;">ចុងខែ<br>កក្កដា</th>
+                    <th style="width:5.6%;">ចំនួននិង<br>ភាគរយ<br>ចុងឆ្នាំ</th>
+                    <th style="width:4.6%;">ចុងខែ<br>សីហា</th>
+                    <th style="width:4.6%;">ចុងខែ<br>កញ្ញា</th>
+                    <th style="width:4.6%;">ចុងខែ<br>តុលា</th>
+                    <th class="g1y-green-h" style="width:5.2%;">ចំនួន<br>សិស្ស</th>
+                    <th style="width:5.6%;">ចំនួននិង<br>ភាគរយ<br>ចុងឆ្នាំ</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${gradeRowsHtml}
+                <tr class="g1y-total-row">
+                    <td>សរុប</td>
+                    <td>${totalStu}នាក់</td>
+                    <td data-g1y-mtot="nov">${monthTotals.nov}នាក់</td>
+                    <td data-g1y-mtot="dec">${monthTotals.dec}នាក់</td>
+                    <td data-g1y-mtot="jan">${monthTotals.jan}នាក់</td>
+                    <td data-g1y-qtotpct="q1">${tq1.pct}%</td>
+                    <td data-g1y-mtot="feb">${monthTotals.feb}នាក់</td>
+                    <td data-g1y-mtot="mar">${monthTotals.mar}នាក់</td>
+                    <td data-g1y-mtot="apr">${monthTotals.apr}នាក់</td>
+                    <td class="g1y-green" data-g1y-qtotcnt="q2">${tq2.cnt}នាក់</td>
+                    <td data-g1y-qtotpct="q2">${tq2.pct}%</td>
+                    <td data-g1y-mtot="may">${monthTotals.may}នាក់</td>
+                    <td data-g1y-mtot="jun">${monthTotals.jun}នាក់</td>
+                    <td data-g1y-mtot="jul">${monthTotals.jul}នាក់</td>
+                    <td data-g1y-qtotpct="q3">${tq3.pct}%</td>
+                    <td data-g1y-mtot="aug">${monthTotals.aug}នាក់</td>
+                    <td data-g1y-mtot="sep">${monthTotals.sep}នាក់</td>
+                    <td data-g1y-mtot="oct">${monthTotals.oct}នាក់</td>
+                    <td class="g1y-green" data-g1y-qtotcnt="q4">${tq4.cnt}នាក់</td>
+                    <td data-g1y-qtotpct="q4">${tq4.pct}%</td>
+                </tr>
+            </tbody>
+        </table>
+    `;
+}
+
+function renderGeip1Year3MonthPlanPages() {
+    const area = document.getElementById('geipSubTabArea');
+    const baselineSrc = (document.getElementById('geipPlanBaselineSource')?.value) || 'SEC';
+    const subjectMode = (document.getElementById('geipPlanSubjectMode')?.value) || 'STD20';
+
+    const store = ensureGeip3yPlanStore();
+    const meta = store.meta || {};
+    const cfg = HR.admin.config || {};
+    const ministry = cfg.ministry || (HR.teacher.province ? `មន្ទីរអប់រំយុវជន និងកីឡា ${HR.teacher.province}` : 'មន្ទីរអប់រំយុវជន និងកីឡា');
+    const rawSchool = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
+    const schoolWithGeip = /geip/i.test(rawSchool) ? rawSchool : `${rawSchool} (GEIP)`;
+    const principalDefault = cfg.principal || HR.teacher.principalName || '';
+    const teacherName = HR.teacher.fullName || '.........................';
+    const lunarDate = cfg.lunarDate || 'ថ្ងៃ............ ....កើត/រោច ខែ............ ឆ្នាំ............ ព.ស. ២៥៦៩';
+    const solarDate = getDefaultSolarDate(cfg, rawSchool);
+    const academicYearDisplay = String(HR.academicYear || '២០២៦-២០២៧').replace(/\s*-\s*/g, ' - ');
+
+    const principalVal = (meta.principalName !== undefined) ? meta.principalName : principalDefault;
+    const principalPhoneVal = meta.principalPhone || '';
+    const chairVal = meta.committeeChair || '';
+    const chairPhoneVal = meta.committeePhone || '';
+    const teacherPhoneVal = meta.teacherPhone || '';
+
+    const totalStu = HR.students.length;
+    const femaleStu = HR.students.filter(s => s.gender === 'ស្រី' || s.gender === 'F').length;
+
+    const subjectsList = (subjectMode === 'CLASS' && HR.subjects && HR.subjects.length > 0)
+        ? HR.subjects.map(sub => ({
+            rowKey: `SUB_${sub.id}`,
+            label: sub.subjectName,
+            matchedSubject: sub,
+            maxScore: Number(sub.maxScore || 50)
+        }))
+        : STANDARD_GEIP_3Y_SUBJECTS.map(std => {
+            const matched = findMatchingSubject(std);
+            return {
+                rowKey: std.key,
+                label: std.label,
+                matchedSubject: matched,
+                maxScore: matched ? Number(matched.maxScore || std.defaultMax) : std.defaultMax
+            };
+        });
+
+    // Clean A4 Landscape pagination:
+    // Page 1 = header + 1 table (Khmer), Middle pages = 2 intact tables each, Last page = 1 table + note + all 3 signatures (ZERO split tables, ZERO orphan Page 7!)
+    const pageChunks = [];
+    if (subjectsList.length <= 1) {
+        pageChunks.push({ items: subjectsList.slice(0), isFirst: true, hasFooter: true });
+    } else {
+        pageChunks.push({ items: subjectsList.slice(0, 1), isFirst: true, hasFooter: false });
+        let cursor = 1;
+        while (cursor < subjectsList.length) {
+            const rem = subjectsList.length - cursor;
+            if (rem === 1) {
+                pageChunks.push({ items: subjectsList.slice(cursor), isFirst: false, hasFooter: true });
+                cursor = subjectsList.length;
+            } else if (rem === 2) {
+                // Keep 1 table + full footer on the final page cleanly
+                pageChunks.push({ items: subjectsList.slice(cursor, cursor + 1), isFirst: false, hasFooter: false });
+                cursor += 1;
+            } else {
+                pageChunks.push({ items: subjectsList.slice(cursor, cursor + 2), isFirst: false, hasFooter: false });
+                cursor += 2;
+            }
+        }
+    }
+
+    const page1HeaderHtml = `
+        <div>
+            <div style="text-align:center;line-height:1.6;">
+                <div class="moul" style="font-size:17px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                <div class="moul" style="font-size:15px;color:#1d4ed8;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
+            </div>
+            <div style="text-align:left;margin-top:-4px;line-height:1.6;">
+                <div class="moul" style="font-size:13.5px;color:#1d4ed8;">${esc(ministry)}</div>
+                <div class="moul" style="font-size:13.5px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+            </div>
+            <div style="text-align:center;margin-top:2px;">
+                <div class="moul" style="font-size:16.5px;color:#1d4ed8;">ផែនការបង្រៀន ១ឆ្នាំ និង៣ខែ ឬ ផែនការថ្នាក់រៀន</div>
+            </div>
+
+            <!-- METADATA BLOCK (SHARED WITH 3-YEAR PLAN) -->
+            <div style="margin-top:6px;font-size:14px;color:#1d4ed8;line-height:1.75;">
+                <div>ឈ្មោះសាលា៖ <span class="moul" style="margin-left:76px;font-size:14px;color:#1d4ed8;">${esc(rawSchool)}</span></div>
+                <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:12px;align-items:baseline;">
+                    <div>ឈ្មោះនាយកសាលា៖ <input type="text" class="geip-3y-meta-inp" style="width:210px;margin-left:32px;" placeholder="..................................." value="${esc(principalVal)}" oninput="onGeip3yMetaInput('principalName', this.value)"></div>
+                    <div>លេខទូរស័ព្ទ <input type="text" class="geip-3y-meta-inp" style="width:190px;margin-left:18px;" placeholder="................................." value="${esc(principalPhoneVal)}" oninput="onGeip3yMetaInput('principalPhone', this.value)"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:12px;align-items:baseline;">
+                    <div>ឈ្មោះប្រធានគគថ៖ <input type="text" class="geip-3y-meta-inp" style="width:210px;margin-left:34px;" placeholder="..................................." value="${esc(chairVal)}" oninput="onGeip3yMetaInput('committeeChair', this.value)"></div>
+                    <div>លេខទូរស័ព្ទ <input type="text" class="geip-3y-meta-inp" style="width:190px;margin-left:18px;" placeholder="................................." value="${esc(chairPhoneVal)}" oninput="onGeip3yMetaInput('committeePhone', this.value)"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:12px;align-items:baseline;">
+                    <div>ឈ្មោះគ្រូទទួលបន្ទុកថ្នាក់៖ <span class="moul" style="margin-left:20px;font-size:14px;color:#1d4ed8;">${esc(teacherName)}</span></div>
+                    <div>លេខទូរស័ព្ទ <input type="text" class="geip-3y-meta-inp" style="width:190px;margin-left:18px;" placeholder="................................." value="${esc(teacherPhoneVal)}" oninput="onGeip3yMetaInput('teacherPhone', this.value)"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:12px;align-items:baseline;">
+                    <div style="display:flex;gap:34px;flex-wrap:wrap;">
+                        <span>ថ្នាក់ទី៖ <strong style="margin-left:10px;">${esc(HR.className)}</strong></span>
+                        <span>សិស្សសរុប <strong style="margin-left:12px;">${totalStu}នាក់</strong></span>
+                        <span>ស្រី <strong style="margin-left:10px;">${femaleStu}នាក់</strong></span>
+                    </div>
+                    <div>ឆ្នាំសិក្សា <strong>${esc(academicYearDisplay)}</strong></div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    const footerHtml = `
+        <div style="color:#000000;font-size:14px;line-height:1.6;">
+            <div style="font-size:13.5px;margin-bottom:8px;">សម្គាល់៖ ចំនួននឹង%ចុងឆ្នាំ គឺប្រែប្រួលតាមទិន្នន័យមូលដ្ឋាន ឬតេស្ដដើមឆ្នាំ</div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:0 54px;">
+                <div style="text-align:center;width:36%;padding-top:46px;">
+                    <div>បានឃើញ និងឯកភាព</div>
+                    <div class="moul" style="font-size:14px;margin-top:2px;">នាយកសាលា</div>
+                    <div style="height:44px;"></div>
+                    ${principalVal ? `<div class="moul" style="font-size:14px;">${esc(principalVal)}</div>` : ''}
+                </div>
+                <div style="text-align:center;width:44%;">
+                    <div>${esc(lunarDate)}</div>
+                    <div>${esc(solarDate)}</div>
+                    <div style="margin-top:2px;">រៀបចំដោយគ្រូបន្ទុកថ្នាក់</div>
+                    <div style="height:44px;"></div>
+                    <div class="moul" style="font-size:14.5px;">${esc(teacherName)}</div>
+                </div>
+            </div>
+            <div style="text-align:center;margin-top:6px;">
+                <div>បានឃើញ និងអនុម័ត</div>
+                <div class="moul" style="font-size:14px;margin-top:2px;">គណៈកម្មការគ្រប់គ្រងថ្នាក់រៀន</div>
+            </div>
+        </div>
+    `;
+
+    area.innerHTML = pageChunks.map((chunk, pageIdx) => `
+        <div class="geip-1y3m-a4-page ${pageIdx < pageChunks.length - 1 ? 'page-break' : ''}">
+            ${chunk.isFirst ? page1HeaderHtml : ''}
+            ${chunk.items.map(subDef => buildGeip1y3mSubjectTableHtml(subDef, baselineSrc, totalStu)).join('')}
+            ${chunk.hasFooter ? footerHtml : ''}
+        </div>
+    `).join('');
+}
+
+// ==================== GEIP 6-YEAR TEACHING PLAN (ផែនការបង្រៀន ៦ឆ្នាំ - A4 LANDSCAPE 1 PAGE) ====================
+const DEFAULT_GEIP_6Y_PCTS = {
+    y1: { A: 2,  B: 5,  C: 10, D: 10, E: 23, F: 50 },
+    y2: { A: 4,  B: 6,  C: 14, D: 15, E: 25, F: 36 },
+    y3: { A: 8,  B: 15, C: 17, D: 18, E: 24, F: 18 },
+    y4: { A: 12, B: 20, C: 20, D: 20, E: 18, F: 10 },
+    y5: { A: 16, B: 25, C: 25, D: 22, E: 7,  F: 5  },
+    y6: { A: 20, B: 30, C: 30, D: 12, E: 8,  F: 0  }
+};
+
+function getGeip6yStartYear(academicYear) {
+    const khMap = { '០': '0', '១': '1', '២': '2', '៣': '3', '៤': '4', '៥': '5', '៦': '6', '៧': '7', '៨': '8', '៩': '9' };
+    const norm = String(academicYear || '២០២៦-២០២៧').replace(/[០-៩]/g, c => khMap[c] || c);
+    const matches = norm.match(/\d{4}/g);
+    if (matches && matches.length >= 2) return parseInt(matches[1], 10);
+    if (matches && matches.length === 1) return parseInt(matches[0], 10) + 1;
+    return 2026;
+}
+
+function getGeip6yPlanData() {
+    const store = ensureGeip3yPlanStore();
+    if (!store.plan6y || typeof store.plan6y !== 'object') {
+        store.plan6y = {
+            y1: { ...DEFAULT_GEIP_6Y_PCTS.y1 },
+            y2: { ...DEFAULT_GEIP_6Y_PCTS.y2 },
+            y3: { ...DEFAULT_GEIP_6Y_PCTS.y3 },
+            y4: { ...DEFAULT_GEIP_6Y_PCTS.y4 },
+            y5: { ...DEFAULT_GEIP_6Y_PCTS.y5 },
+            y6: { ...DEFAULT_GEIP_6Y_PCTS.y6 },
+            notes: { A: '', B: '', C: '', D: '', E: '', F: '' }
+        };
+    }
+    const p6 = store.plan6y;
+    ['y1', 'y2', 'y3', 'y4', 'y5', 'y6'].forEach(yk => {
+        if (!p6[yk]) p6[yk] = { ...DEFAULT_GEIP_6Y_PCTS[yk] };
+        GEIP_3Y_GRADES.forEach(g => {
+            if (p6[yk][g] === undefined || p6[yk][g] === null || p6[yk][g] === '') {
+                p6[yk][g] = DEFAULT_GEIP_6Y_PCTS[yk][g];
+            }
+        });
+    });
+    if (!p6.notes) p6.notes = { A: '', B: '', C: '', D: '', E: '', F: '' };
+    return p6;
+}
+
+function onGeip6yPctInput(yearKey, grade, rawVal, inputEl) {
+    const p6 = getGeip6yPlanData();
+    const num = (rawVal === '' || isNaN(Number(rawVal))) ? 0 : Math.max(0, Math.min(100, Number(rawVal)));
+    p6[yearKey][grade] = num;
+
+    const tbl = inputEl ? inputEl.closest('table') : null;
+    if (!tbl) return;
+    let sum = 0;
+    GEIP_3Y_GRADES.forEach(g => { sum += Number(p6[yearKey][g] || 0); });
+    sum = Math.round(sum * 10) / 10;
+    const totEl = tbl.querySelector(`td[data-g6y-tot="${yearKey}"]`);
+    if (totEl) totEl.textContent = `${sum}%`;
+}
+
+function onGeip6yNoteInput(grade, value) {
+    const p6 = getGeip6yPlanData();
+    p6.notes[grade] = value;
+}
+
+function renderGeip6YearPlanPage() {
+    const area = document.getElementById('geipSubTabArea');
+    const store = ensureGeip3yPlanStore();
+    const meta = store.meta || {};
+    const p6 = getGeip6yPlanData();
+
+    const cfg = HR.admin.config || {};
+    const ministry = cfg.ministry || (HR.teacher.province ? `មន្ទីរអប់រំយុវជន និងកីឡា ${HR.teacher.province}` : 'មន្ទីរអប់រំយុវជន និងកីឡា');
+    const rawSchool = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
+    const schoolWithGeip = /geip/i.test(rawSchool) ? rawSchool : `${rawSchool} (GEIP)`;
+    const principalDefault = cfg.principal || HR.teacher.principalName || '';
+    const principalVal = (meta.principalName !== undefined) ? meta.principalName : principalDefault;
+    const teacherName = HR.teacher.fullName || '.........................';
+    const teacherPhoneVal = meta.teacherPhone || '';
+    const lunarDate = cfg.lunarDate || 'ថ្ងៃ............ ....កើត/រោច ខែ............ ឆ្នាំ............ ព.ស. ២៥៦៩';
+    const solarDate = getDefaultSolarDate(cfg, rawSchool);
+    const academicYearDisplay = String(HR.academicYear || '២០២៦-២០២៧').replace(/\s*-\s*/g, ' - ');
+
+    const totalStu = HR.students.length;
+    const femaleStu = HR.students.filter(s => s.gender === 'ស្រី' || s.gender === 'F').length;
+
+    const startYr = getGeip6yStartYear(HR.academicYear);
+    const yrs = [0, 1, 2, 3, 4, 5].map(offset => toKhmerNum(startYr + offset));
+    const yKeys = ['y1', 'y2', 'y3', 'y4', 'y5', 'y6'];
+    const yLabels = ['ឆ្នាំទី១', 'ឆ្នាំទី២', 'ឆ្នាំទី៣', 'ឆ្នាំទី៤', 'ឆ្នាំទី៥', 'ឆ្នាំទី៦'];
+
+    const totals = {};
+    yKeys.forEach(yk => {
+        let s = 0;
+        GEIP_3Y_GRADES.forEach(g => { s += Number(p6[yk][g] || 0); });
+        totals[yk] = Math.round(s * 10) / 10;
+    });
+
+    const gradeRowsHtml = GEIP_3Y_GRADES.map(g => `
+        <tr>
+            <td style="font-weight:500;">និទ្ទេស &nbsp; ${g}</td>
+            ${yKeys.map(yk => `
+                <td>
+                    <span class="geip-6y-pct-wrap">
+                        <input type="text" class="geip-6y-pct-inp" value="${Number(p6[yk][g] || 0)}"
+                               oninput="onGeip6yPctInput('${yk}','${g}',this.value,this)"><span>%</span>
+                    </span>
+                </td>
+            `).join('')}
+            <td><input type="text" class="geip-6y-note-inp" value="${esc((p6.notes && p6.notes[g]) || '')}" oninput="onGeip6yNoteInput('${g}', this.value)"></td>
+        </tr>
+    `).join('');
+
+    area.innerHTML = `
+        <div class="geip-6y-a4-page">
+            <!-- TOP HEADER & CLASS INFO -->
+            <div>
+                <div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:start;">
+                    <div style="text-align:left;line-height:1.7;padding-top:24px;">
+                        <div class="moul" style="font-size:14.5px;color:#1d4ed8;">${esc(ministry)}</div>
+                        <div class="moul" style="font-size:14.5px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+                    </div>
+                    <div style="text-align:center;line-height:1.7;">
+                        <div class="moul" style="font-size:18px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul" style="font-size:16px;color:#1d4ed8;">ជាតិ &nbsp;&nbsp; សាសនា &nbsp;&nbsp; ព្រះមហាក្សត្រ</div>
+                    </div>
+                    <div></div>
+                </div>
+
+                <div style="text-align:center;margin-top:6px;line-height:1.75;">
+                    <div class="moul" style="font-size:18.5px;color:#1d4ed8;">ផែនការបង្រៀន ៦ឆ្នាំ</div>
+                    <div class="moul" style="font-size:14.5px;color:#dc2626;margin-top:2px;">ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
+                </div>
+
+                <!-- 2-ROW CLASS & TEACHER SUMMARY -->
+                <div style="margin:8px auto 12px;max-width:78%;font-size:15px;color:#000000;line-height:1.85;">
+                    <div style="display:grid;grid-template-columns:1.2fr 1.3fr 1fr;gap:12px;align-items:baseline;">
+                        <div>ថ្នាក់ទី៖ <strong style="color:#dc2626;margin-left:24px;">${esc(HR.className)}</strong></div>
+                        <div>សិស្សសរុប៖ <strong style="color:#dc2626;margin-left:18px;">${totalStu} នាក់</strong></div>
+                        <div>ស្រី៖ <strong style="color:#dc2626;margin-left:24px;">${femaleStu} នាក់</strong></div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:2.1fr 1.4fr;gap:12px;align-items:baseline;">
+                        <div>ឈ្មោះគ្រូទទួលបន្ទុកថ្នាក់៖ <span class="moul" style="color:#1d4ed8;font-size:15px;margin-left:24px;">${esc(teacherName)}</span></div>
+                        <div>លេខទូរស័ព្ទ៖ <input type="text" class="geip-3y-meta-inp" style="width:165px;margin-left:14px;font-size:15px !important;" placeholder="........................" value="${esc(teacherPhoneVal)}" oninput="onGeip3yMetaInput('teacherPhone', this.value)"></div>
+                    </div>
+                </div>
+
+                <!-- 8-COLUMN 6-YEAR GEIP TABLE -->
+                <table class="geip-6y-table">
+                    <thead>
+                        <tr class="g6y-banner">
+                            <th colspan="8" class="moul">គម្រោង GEIP ${esc(yrs[0])} - ${esc(yrs[5])}</th>
+                        </tr>
+                        <tr>
+                            <th rowspan="2" style="width:13%;color:#1d4ed8;">និទ្ទេស</th>
+                            ${yLabels.map(lbl => `<th style="width:12%;">${lbl}</th>`).join('')}
+                            <th style="width:15%;"></th>
+                        </tr>
+                        <tr>
+                            ${yrs.map(yr => `<th>ចុងឆ្នាំ ${esc(yr)}</th>`).join('')}
+                            <th>ផ្សេងៗ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="g6y-total-row">
+                            <td>Total</td>
+                            ${yKeys.map(yk => `<td data-g6y-tot="${yk}">${totals[yk]}%</td>`).join('')}
+                            <td></td>
+                        </tr>
+                        ${gradeRowsHtml}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- BOTTOM SIGNATURES -->
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:16px;padding:0 60px;color:#1d4ed8;font-size:15px;line-height:1.7;">
+                <div style="text-align:center;width:44%;padding-top:42px;">
+                    <div>បានឃើញ និងឯកភាព</div>
+                    <div class="moul" style="font-size:14.5px;margin-top:2px;">នាយកសាលា</div>
+                    <div style="height:56px;"></div>
+                    ${principalVal ? `<div class="moul" style="font-size:15px;">${esc(principalVal)}</div>` : ''}
+                </div>
+                <div style="text-align:center;width:48%;">
+                    <div>${esc(lunarDate)}</div>
+                    <div>${esc(solarDate)}</div>
+                    <div style="margin-top:2px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
+                    <div style="height:56px;"></div>
+                    <div class="moul" style="font-size:15.5px;">${esc(teacherName)}</div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// ==================== GEIP ANNUAL PERFORMANCE AGREEMENT (កិច្ចព្រមព្រៀងលទ្ធផលការងារ - 5 PAGES A4 PORTRAIT) ====================
+const GEIP_AGR_SUBJECTS = [
+    { key: 'khmer', label: 'ភាសាខ្មែរ', baseLabel: 'តេស្ដដើមឆ្នាំ', defaultMax: 100, keys: ['ភាសាខ្មែរ', 'ខ្មែរ', 'khmer'] },
+    { key: 'math', label: 'គណិត', baseLabel: 'ដើមឆ្នាំ', defaultMax: 100, keys: ['គណិតវិទ្យា', 'គណិត', 'math'] },
+    { key: 'physics', label: 'រូប', baseLabel: 'ដើមឆ្នាំ', defaultMax: 50, keys: ['រូបវិទ្យា', 'រូប', 'physics'] },
+    { key: 'chemistry', label: 'គីមី', baseLabel: 'ដើមឆ្នាំ', defaultMax: 50, keys: ['គីមីវិទ្យា', 'គីមី', 'chem'] },
+    { key: 'biology', label: 'ជីវៈ', baseLabel: 'ដើមឆ្នាំ', defaultMax: 50, keys: ['ជីវវិទ្យា', 'ជីវ', 'bio'] },
+    { key: 'history', label: 'ប្រវត្តិ', baseLabel: 'ដើមឆ្នាំ', defaultMax: 50, keys: ['ប្រវត្តិវិទ្យា', 'ប្រវត្តិ', 'history'] },
+    { key: 'geography', label: 'ភូមិ', baseLabel: 'ដើមឆ្នាំ', defaultMax: 50, keys: ['ភូមិវិទ្យា', 'ភូមិ', 'geo'] },
+    { key: 'earth', label: 'ផែនដី', baseLabel: 'ដើមឆ្នាំ', defaultMax: 50, keys: ['ផែនដី', 'បរិស្ថាន', 'earth'] },
+    { key: 'civics', label: 'សីលធម៌', baseLabel: 'ដើមឆ្នាំ', defaultMax: 50, keys: ['សីល', 'ពលរដ្ឋ', 'civic', 'moral'] },
+    { key: 'english', label: 'ភាសាបរទេស', baseLabel: 'ដើមឆ្នាំ', defaultMax: 50, keys: ['ភាសាអង់គ្លេស', 'អង់គ្លេស', 'ភាសាបរទេស', 'english'] }
+];
+
+function getGeipAgreementStore() {
+    const store = ensureGeip3yPlanStore();
+    if (!store.agreement || typeof store.agreement !== 'object') store.agreement = {};
+    return store.agreement;
+}
+
+function onGeipAgrFieldInput(field, value) {
+    const agr = getGeipAgreementStore();
+    agr[field] = value;
+}
+
+function getAgreementYearsKh(academicYear) {
+    const khMap = { '០': '0', '១': '1', '២': '2', '៣': '3', '៤': '4', '៥': '5', '៦': '6', '៧': '7', '៨': '8', '៩': '9' };
+    const norm = String(academicYear || '២០២៦-២០២៧').replace(/[០-៩]/g, c => khMap[c] || c);
+    const matches = norm.match(/\d{4}/g);
+    if (matches && matches.length >= 2) {
+        return { y1: toKhmerNum(matches[0]), y2: toKhmerNum(matches[1]) };
+    }
+    return { y1: '២០២៦', y2: '២០២៧' };
+}
+
+function computeGeipAgreementEndCounts(subDef) {
+    const counts = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+    const total = HR.students.length;
+    if (total === 0) return counts;
+
+    HR.students.forEach(st => {
+        let grade = '';
+        if (subDef.matchedSubject) {
+            const v1 = HR.scoreMap[`EXAM_S1_${st.id}_${subDef.matchedSubject.id}`];
+            const v2 = HR.scoreMap[`EXAM_S2_${st.id}_${subDef.matchedSubject.id}`];
+            if (v1 !== undefined && v2 !== undefined) grade = getGeipSubjectMention((v1 + v2) / 2, subDef.maxScore);
+            else if (v2 !== undefined) grade = getGeipSubjectMention(v2, subDef.maxScore);
+            else if (v1 !== undefined) grade = getGeipSubjectMention(v1, subDef.maxScore);
+        }
+        if (counts[grade] !== undefined) counts[grade]++;
+        else counts.F++;
+    });
+    return counts;
+}
+
+function buildGeipAgrSubjectsTableHtml(subList, baselineSrc, totalStu, includeHeader) {
+    const theadHtml = includeHeader ? `
+        <thead>
+            <tr>
+                <th rowspan="2" style="width:12%;">មុខវិជ្ជា</th>
+                ${GEIP_3Y_GRADES.map(g => `<th colspan="2" style="width:13.4%;">${g}</th>`).join('')}
+                <th rowspan="2" style="width:7.6%;">ផ្សេងៗ</th>
+            </tr>
+            <tr>
+                ${GEIP_3Y_GRADES.map(() => `<th style="width:6.8%;font-size:10.8px;">ចំនួន</th><th style="width:6.6%;font-size:10.8px;">ភាគរយ</th>`).join('')}
+            </tr>
+        </thead>
+    ` : `
+        <colgroup>
+            <col style="width:12%;">
+            ${GEIP_3Y_GRADES.map(() => `<col style="width:6.8%;"><col style="width:6.6%;">`).join('')}
+            <col style="width:7.6%;">
+        </colgroup>
+    `;
+
+    const bodyHtml = subList.map(subDef => {
+        const baseCounts = computeGeip3yBaselineCounts(subDef, baselineSrc);
+        const endCounts = computeGeipAgreementEndCounts(subDef);
+        const p1 = getGeip1y3mSubjectData(subDef.rowKey);
+        const planPcts = p1.q4 || ((subDef.rowKey === 'khmer') ? DEFAULT_1Y3M_KHMER_PCTS : DEFAULT_1Y3M_OTHER_PCTS);
+
+        const renderCountRow = (rowLabel, countsObj) => `
+            <tr>
+                <td style="text-align:center;font-size:11px;">${esc(rowLabel)}</td>
+                ${GEIP_3Y_GRADES.map(g => {
+                    const cnt = countsObj[g] || 0;
+                    const pct = totalStu > 0 ? Math.round((cnt / totalStu) * 100) : 0;
+                    return `<td>${cnt}នាក់</td><td>${pct}%</td>`;
+                }).join('')}
+                <td>${totalStu}នាក់</td>
+            </tr>
+        `;
+
+        const planRowHtml = `
+            <tr>
+                <td style="text-align:center;font-size:11px;">គ្រោងចុងឆ្នាំ</td>
+                ${GEIP_3Y_GRADES.map(g => {
+                    const pct = Number(planPcts[g] || 0);
+                    const cnt = Math.round((pct / 100) * totalStu);
+                    return `<td>${cnt}នាក់</td><td>${pct}%</td>`;
+                }).join('')}
+                <td>${totalStu}នាក់</td>
+            </tr>
+        `;
+
+        return `
+            <tr class="gagr-sub-row">
+                <td colspan="14">${esc(subDef.label)}</td>
+            </tr>
+            ${renderCountRow(subDef.baseLabel || 'ដើមឆ្នាំ', baseCounts)}
+            ${planRowHtml}
+            ${renderCountRow('សម្រេចចុងឆ្នាំ', endCounts)}
+        `;
+    }).join('');
+
+    return `<table class="geip-agr-table">${theadHtml}<tbody>${bodyHtml}</tbody></table>`;
+}
+
+function renderGeipAgreementPages() {
+    const area = document.getElementById('geipSubTabArea');
+    const baselineSrc = (document.getElementById('geipPlanBaselineSource')?.value) || 'SEC';
+    const agr = getGeipAgreementStore();
+    const store = ensureGeip3yPlanStore();
+    const meta = store.meta || {};
+
+    const cfg = HR.admin.config || {};
+    const ministry = cfg.ministry || (HR.teacher.province ? `មន្ទីរអប់រំយុវជន និងកីឡា ${HR.teacher.province}` : 'មន្ទីរអប់រំយុវជន និងកីឡា');
+    const rawSchool = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
+    const schoolWithGeip = /geip/i.test(rawSchool) ? rawSchool : `${rawSchool} (GEIP)`;
+    const principalDefault = (meta.principalName !== undefined && meta.principalName !== '') ? meta.principalName : (cfg.principal || HR.teacher.principalName || '');
+    const teacherName = HR.teacher.fullName || '.........................';
+    const lunarDate = cfg.lunarDate || 'ថ្ងៃ............ ....កើត/រោច ខែ............ ឆ្នាំ............ ព.ស. ២៥៦៩';
+    const solarDate = getDefaultSolarDate(cfg, rawSchool);
+    const yrs = getAgreementYearsKh(HR.academicYear);
+
+    const totalStu = HR.students.length;
+    const femaleStu = HR.students.filter(s => s.gender === 'ស្រី' || s.gender === 'F').length;
+    const provInfo = extractProvinceClean(ministry, HR.teacher.province);
+
+    const fVal = (k, def = '') => (agr[k] !== undefined && agr[k] !== null) ? String(agr[k]) : def;
+
+    const allSubjects = GEIP_AGR_SUBJECTS.map(std => {
+        const matched = findMatchingSubject(std);
+        return {
+            rowKey: std.key,
+            label: std.label,
+            baseLabel: std.baseLabel,
+            matchedSubject: matched,
+            maxScore: matched ? Number(matched.maxScore || std.defaultMax) : std.defaultMax
+        };
+    });
+    const page1Subs = allSubjects.slice(0, 6);
+    const page2Subs = allSubjects.slice(6);
+
+    const agrInp = (key, width, placeholder, defVal = '') =>
+        `<input type="text" class="geip-agr-inp" style="width:${width};" placeholder="${esc(placeholder)}" value="${esc(fVal(key, defVal))}" oninput="onGeipAgrFieldInput('${key}', this.value)">`;
+    const agrCell = (key, defVal = '') =>
+        `<input type="text" class="geip-agr-cell-inp" value="${esc(fVal(key, defVal))}" oninput="onGeipAgrFieldInput('${key}', this.value)">`;
+    const agrTa = (key, defVal = '') =>
+        `<textarea class="geip-agr-ta" oninput="onGeipAgrFieldInput('${key}', this.value)">${esc(fVal(key, defVal))}</textarea>`;
+
+    // PAGE 1: Header + Metadata + Standard 1 + First 6 Subjects
+    const page1Html = `
+        <div class="geip-agr-a4-page page-break">
+            <div>
+                <div style="text-align:center;line-height:1.55;">
+                    <div class="moul" style="font-size:15.5px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div class="moul" style="font-size:14px;color:#1d4ed8;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
+                </div>
+                <div style="text-align:left;margin-top:-4px;line-height:1.55;">
+                    <div class="moul" style="font-size:12.5px;color:#1d4ed8;">${esc(ministry)}</div>
+                    <div class="moul" style="font-size:12.5px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+                </div>
+                <div style="text-align:center;margin-top:2px;line-height:1.6;">
+                    <div class="moul" style="font-size:14.5px;color:#1d4ed8;">កិច្ចព្រមព្រៀងលទ្ធផលការងារ និងការអភិវឌ្ឍវិជ្ជាជីវៈប្រចាំឆ្នាំ</div>
+                    <div class="moul" style="font-size:13.5px;color:#1d4ed8;">របស់គ្រូទទួលបន្ទុកកម្រិតថ្នាក់</div>
+                    <div class="moul" style="font-size:13px;color:#1d4ed8;">ពីខែវិច្ឆិកា ឆ្នាំ${esc(yrs.y1)} ដល់ ខែសីហា ឆ្នាំ${esc(yrs.y2)}</div>
+                </div>
+
+                <!-- METADATA LINES -->
+                <div style="margin-top:6px;font-size:12.5px;line-height:1.72;color:#000000;">
+                    <div>
+                        សាលា <strong>${esc(rawSchool)}</strong>
+                        នៅភូមិ ${agrInp('village', '92px', '................')}
+                        ឃុំ ${agrInp('commune', '92px', '................')}
+                        ស្រុក ${agrInp('district', '86px', '................')}
+                        ${esc(provInfo.label)} <strong>${esc(provInfo.name)}</strong>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:baseline;">
+                        <span>ឈ្មោះគ្រូទទួលបន្ទុក៖ <span class="moul" style="font-size:13px;margin-left:8px;">${esc(teacherName)}</span></span>
+                        <span>ទទួលបន្ទុកថ្នាក់ទី៖ <strong>${esc(HR.className)}</strong></span>
+                        <span>សិស្សសរុប <strong>${totalStu}នាក់</strong></span>
+                        <span>ស្រី <strong>${femaleStu}នាក់</strong></span>
+                    </div>
+                    <div>ឋានៈមន្រ្តីរាជការ៖ ${agrInp('civilRank', '180px', '...........................')}</div>
+                    <div>ឋានៈវិជ្ជាជីវៈ៖ ${agrInp('profRank', '180px', '...........................')}</div>
+                    <div style="font-weight:600;">កិច្ចព្រមព្រៀងលទ្ធផលការងារ និងការអភិវឌ្ឍវិជ្ជាជីវៈប្រចាំឆ្នាំជាមួយ៖</div>
+                    <div>
+                        នាយករងបច្ចេកទេស/នាយកសាលា &nbsp; ឈ្មោះ ${agrInp('partnerPrincipal', '175px', '..................................', principalDefault)} &nbsp; ភេទ ${agrInp('partnerPrincipalGender', '65px', '............')}
+                    </div>
+                    <div>ថ្ងៃខែឆ្នាំឯកភាព៖ ${agrInp('agreeDate', '260px', '............................................................')}</div>
+                    <div>
+                        គណៈកម្មការគ្រប់គ្រងសាលារៀន &nbsp; ឈ្មោះ ${agrInp('partnerCommittee', '175px', '..................................', meta.committeeChair || '')} &nbsp; ភេទ ${agrInp('partnerCommitteeGender', '65px', '............')}
+                    </div>
+                    <div style="font-weight:700;margin-top:2px;">ស្តង់ដាទី១៖ លទ្ធផលសិក្សារបស់សិស្ស</div>
+                    <div>លទ្ធផលរំពឹងទុកទី១៖ លទ្ធផលសិក្សារបស់សិស្សកើនឡើង</div>
+                </div>
+            </div>
+
+            ${buildGeipAgrSubjectsTableHtml(page1Subs, baselineSrc, totalStu, true)}
+        </div>
+    `;
+
+    // PAGE 2: Remaining 4 Subjects + Standard 1 Activity Box + Standard 1 Timeline
+    const page2Html = `
+        <div class="geip-agr-a4-page page-break">
+            ${buildGeipAgrSubjectsTableHtml(page2Subs, baselineSrc, totalStu, false)}
+
+            <div class="geip-agr-box" style="margin-top:4px;">
+                <div style="font-weight:700;">សកម្មភាព៖</div>
+                <div style="font-weight:600;">សិស្សមានកាលវិភាគរៀន និងជួយកិច្ចការផ្ទះពេញ១ថ្ងៃ</div>
+                <div>១. ជួយសិស្សម្នាក់ៗក្នុងថ្នាក់ធ្វើកាលវិភាគរៀន និងជួយកិច្ចការផ្ទះពេញ១ថ្ងៃប្រចាំសប្តាហ៍ ដើម្បីធានាសម្រេចបានលទ្ធផលសិក្សាតាមការគ្រោងទុក</div>
+                <div>២. គ្រូទទួលបន្ទុកថ្នាក់មានបញ្ជីឈ្មោះសិស្ស បានធ្វើកាលវិភាគរៀន និងជួយកិច្ចការផ្ទះពេញ១ថ្ងៃប្រចាំសប្តាហ៍ ដោយបានពិនិត្យឡើងវិញប្រចាំខែ</div>
+            </div>
+
+            <div>
+                <div style="font-weight:700;font-size:13px;margin-bottom:4px;">តារាងពេលវេលាសម្រេចសកម្មភាព</div>
+                <table class="geip-agr-table">
+                    <thead>
+                        <tr>
+                            <th style="width:7%;">ល.រ</th>
+                            <th style="width:55%;">សកម្មភាព</th>
+                            <th style="width:15%;">ពីខែ</th>
+                            <th style="width:14%;">ដល់ខែ</th>
+                            <th style="width:9%;">ផ្សេងៗ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td class="gagr-left">ប្រជុំជាមួយគ្រូបន្ទុកថ្នាក់ ពិភាក្សាអំពីគំរូកាលវិភាគសិស្ស និងដំណើរការជួយសិស្សធ្វើកាលវិភាគ និងពិនិត្យឡើងវិញប្រចាំខែ</td>
+                            <td>${agrCell('s1_t1_from', `ពីខែវិច្ឆិកា ឆ្នាំ${yrs.y1}`)}</td>
+                            <td>${agrCell('s1_t1_to', `ខែសីហា ឆ្នាំ${yrs.y2}`)}</td>
+                            <td>${agrCell('s1_t1_note', '')}</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td class="gagr-left">ពិនិត្យភ័ស្តុតាង<br>(ក)ដោយឱ្យសិស្សបង្ហាញកាលវិភាគរៀន និងជួយកិច្ចការក្នុងគ្រួសារ<br>(ខ)ពិនិត្យបញ្ជីឈ្មោះសិស្ស ដែលគ្រូបន្ទុកថ្នាក់បានឱ្យសិស្សពិនិត្យឡើងវិញតាមខែនីមួយៗ</td>
+                            <td>${agrCell('s1_t2_from', `ពីខែធ្នូ ឆ្នាំ${yrs.y1}`)}</td>
+                            <td>${agrCell('s1_t2_to', `ខែសីហា ឆ្នាំ${yrs.y2}`)}</td>
+                            <td>${agrCell('s1_t2_note', '')}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+
+    // PAGE 3: Standard 2 Complete (Heading + Plan/Achieve Table + Activity Box + Timeline)
+    const page3Html = `
+        <div class="geip-agr-a4-page page-break">
+            <div style="font-size:13px;line-height:1.65;">
+                <div style="font-weight:700;">ស្តង់ដាទី២៖ ដំណើរការបង្រៀន និងរៀន</div>
+                <div>លទ្ធផលរំពឹងទុកទី២៖ ប្រសិទ្ធភាពគ្រប់គ្រងលទ្ធផលបង្រៀនមានការប្រែប្រួល</div>
+            </div>
+
+            <table class="geip-agr-table">
+                <thead>
+                    <tr>
+                        <th style="width:9%;"></th>
+                        <th colspan="3" style="width:62%;">តេស្តស្តង់ដាម៉ត់ចត់</th>
+                        <th style="width:21%;">ផែនការរៀនសូត្រឆ្នាំ<br>របស់សិស្ស</th>
+                        <th style="width:8%;">ផ្សេងៗ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="font-weight:700;">គ្រោង</td>
+                        <td class="gagr-left">មានបញ្ជីនិទ្ទេសលទ្ធផលតេស្តស្តង់ដា (ABCDE និងF) និង (កម្រិតABC និងDEF) សិស្សម្នាក់ៗ តាមថ្នាក់</td>
+                        <td class="gagr-left">មានតារាងកត់ត្រាលទ្ធផលសិក្សាសិស្សរៀនយឺត (សមត្ថភាព E និងF) ប្រៀបធៀបរវាងតេស្តដើមឆ្នាំ ជាមួយតេស្តតាមកាល រហូតចុងឆ្នាំ</td>
+                        <td class="gagr-left">មានកត់ត្រាឈ្មោះសិស្ស និងអ្នកអាណាព្យាបាលសិស្សរៀនយឺត ដែលគ្រូបានពិគ្រោះជាមួយតាមខែនីមួយៗ</td>
+                        <td class="gagr-left">មានផែនការរៀនសូត្រឆ្នាំ ដែលអាណាព្យាបាលសិស្សចុះហត្ថលេខា ឬស្នាមមេដៃដឹងឮ និងគាំទ្រ</td>
+                        <td>${agrCell('s2_plan_note', '')}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:700;">សម្រេច</td>
+                        <td>${agrTa('s2_ach_1')}</td>
+                        <td>${agrTa('s2_ach_2')}</td>
+                        <td>${agrTa('s2_ach_3')}</td>
+                        <td>${agrTa('s2_ach_4')}</td>
+                        <td>${agrCell('s2_ach_note', '')}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="geip-agr-box">
+                <div style="font-weight:700;">សកម្មភាព៖</div>
+                <div style="font-weight:700;">តេស្តស្តង់ដាម៉ត់ចត់</div>
+                <div>១. ជួយគ្រូបន្ទុកថ្នាក់ និងមុខវិជ្ជាអំពីការធ្វើបច្ចុប្បន្នភាព៖ បញ្ជីនិទ្ទេសលទ្ធផលតេស្តស្តង់ដា (ABCDE និងF) និង (កម្រិតABC និងDEF) សិស្សម្នាក់ៗ តាមថ្នាក់</div>
+                <div>២. ជួយគ្រូបន្ទុកថ្នាក់ និងមុខវិជ្ជាអំពីការធ្វើបច្ចុប្បន្នភាព៖ តារាងកត់ត្រាលទ្ធផលសិក្សាសិស្សរៀនយឺត (សមត្ថភាព E និងF) ប្រៀបធៀបរវាងតេស្តដើមឆ្នាំ ជាមួយតេស្តតាមកាល រហូតចុងឆ្នាំ</div>
+                <div>៣. ជួយគ្រូបន្ទុកថ្នាក់ និងមុខវិជ្ជាអំពីការធ្វើបច្ចុប្បន្នភាព៖ តារាងកត់ត្រាឈ្មោះសិស្ស និងអ្នកអាណាព្យាបាលសិស្សរៀនយឺត ដែលគ្រូបានពិគ្រោះជាមួយតាមខែនីមួយៗ</div>
+                <div style="font-weight:700;margin-top:6px;">ផែនការរៀនសូត្រឆ្នាំរបស់សិស្ស</div>
+            </div>
+
+            <div>
+                <div style="font-weight:700;font-size:13px;margin-bottom:4px;">តារាងពេលវេលាសម្រេចសកម្មភាព</div>
+                <table class="geip-agr-table">
+                    <thead>
+                        <tr>
+                            <th style="width:7%;">ល.រ</th>
+                            <th style="width:55%;">សកម្មភាព</th>
+                            <th style="width:15%;">ពីខែ</th>
+                            <th style="width:14%;">ដល់ខែ</th>
+                            <th style="width:9%;">ផ្សេងៗ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>១</td>
+                            <td class="gagr-left">ប្រជុំជាមួយគ្រូបន្ទុកថ្នាក់ និងគ្រូមុខវិជ្ជាទាំងអស់ ក្នុងកម្រិតថ្នាក់ជាមួយគ្នា អំពី៖<br>(ក) គោលបំណង និងខ្លឹមសាររបស់បញ្ជី និងតារាងទាំង៤ ខាងលើ<br>(ខ) ការប្រើប្រាស់បញ្ជី និងតារាងទាំង៤ខាងលើ</td>
+                            <td>${agrCell('s2_t1_from', `ពីខែវិច្ឆិកា ឆ្នាំ${yrs.y1}`)}</td>
+                            <td>${agrCell('s2_t1_to', `ខែសីហា ឆ្នាំ${yrs.y2}`)}</td>
+                            <td>${agrCell('s2_t1_note', '')}</td>
+                        </tr>
+                        <tr>
+                            <td>២</td>
+                            <td class="gagr-left">ប្រជុំប្រចាំខែ ឱ្យគ្រូម្នាក់ៗបង្ហាញពីការកត់ត្រា និងប្រើប្រាស់បញ្ជី និងតារាងទាំង៤ខាងលើ និងពិគ្រោះគ្នាបន្ថែមដើម្បីអនុវត្តកិច្ចការឱ្យមានប្រសិទ្ធភាពខ្ពស់<br>(ក) ដោយឱ្យសិស្សបង្ហាញកាលវិភាគរៀន និងជួយកិច្ចការក្នុងគ្រួសារ<br>(ខ) ពិនិត្យបញ្ជីឈ្មោះសិស្ស ដែលគ្រូបន្ទុកថ្នាក់បានឱ្យសិស្សពិនិត្យឡើងវិញតាមខែនីមួយៗ</td>
+                            <td>${agrCell('s2_t2_from', `ពីខែធ្នូ ឆ្នាំ${yrs.y1}`)}</td>
+                            <td>${agrCell('s2_t2_to', `ខែសីហា ឆ្នាំ${yrs.y2}`)}</td>
+                            <td>${agrCell('s2_t2_note', '')}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+
+    // PAGE 4: Expected Result 3 Complete (Heading + Plan/Achieve Table + Activity Box + Timeline)
+    const page4Html = `
+        <div class="geip-agr-a4-page page-break">
+            <div style="font-size:13px;font-weight:700;">លទ្ធផលរំពឹងទុកទី៣៖ ប្រសិទ្ធភាពគ្រប់គ្រងទិន្នន័យរដ្ឋបាលថ្នាក់រៀន</div>
+
+            <table class="geip-agr-table">
+                <thead>
+                    <tr>
+                        <th style="width:8%;"></th>
+                        <th colspan="2" style="width:39%;">ការគ្រប់គ្រងទិន្នន័យរដ្ឋបាលថ្នាក់រៀន របស់ក្រុមប្រឹក្សាសិស្សថ្នាក់រៀន</th>
+                        <th colspan="3" style="width:45%;">ការគ្រប់គ្រងទិន្នន័យរដ្ឋបាលសាលារៀន របស់ក្រុមប្រឹក្សាសិស្សសាលារៀន</th>
+                        <th style="width:8%;">ផ្សេងៗ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="font-weight:700;">គ្រោង</td>
+                        <td class="gagr-left" style="width:24%;">សិស្សចាប់ឆ្នោតសម្រាប់ចងក្រងជាក្រុមតូចៗចំនួន (១៥បូក៥) ដើម្បី កត់ត្រាទិន្នន័យរដ្ឋបាលថ្នាក់រៀនជាប្រចាំ ផ្តល់ឱ្យក្រុមប្រឹក្សាសិស្សសាលារៀន រៀងរាល់ចុងខែ</td>
+                        <td class="gagr-left" style="width:15%;">បោះឆ្នោតជ្រើសរើសក្រុមប្រឹក្សាសិស្សថ្នាក់រៀន</td>
+                        <td class="gagr-left" style="width:14%;">បោះឆ្នោតជ្រើសរើសក្រុមប្រឹក្សាសិស្សសាលារៀន</td>
+                        <td class="gagr-left" style="width:16%;">ក្រុមប្រឹក្សាសិស្សសាលារៀនប្រមូលទិន្នន័យគ្រប់គ្រងរដ្ឋបាលថ្នាក់រៀន ពីក្រុមប្រឹក្សាសិស្សថ្នាក់រៀននៅចុងខែ សម្រាប់សរុបបានទិន្នន័យគ្រប់គ្រងរដ្ឋបាលសាលារៀន</td>
+                        <td class="gagr-left" style="width:15%;">ក្រុមប្រឹក្សាសិស្សសាលារៀនផ្តល់ទិន្នន័យគ្រប់គ្រងរដ្ឋបាលសាលារៀន ជូននាយករងរដ្ឋបាល ឬគ្រូដឹកនាំក្រុមប្រឹក្សាសិស្សសាលារៀន</td>
+                        <td>${agrCell('s3_plan_note', '')}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:700;">សម្រេច</td>
+                        <td>${agrTa('s3_ach_1')}</td>
+                        <td>${agrTa('s3_ach_2')}</td>
+                        <td>${agrTa('s3_ach_3')}</td>
+                        <td>${agrTa('s3_ach_4')}</td>
+                        <td>${agrTa('s3_ach_5')}</td>
+                        <td>${agrCell('s3_ach_note', '')}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="geip-agr-box">
+                <div style="font-weight:700;">សកម្មភាព៖</div>
+                <div style="font-weight:700;">ការគ្រប់គ្រងទិន្នន័យរដ្ឋបាលថ្នាក់រៀន របស់ក្រុមប្រឹក្សាសិស្សថ្នាក់រៀន</div>
+                <div>១. ជួយគ្រូបន្ទុកថ្នាក់ឱ្យសិស្សចាប់ឆ្នោតចងក្រងក្រុមតូចៗចំនួន (១៥បូក៥) ដើម្បីទទួលបន្ទុកកត់ត្រាទិន្នន័យគ្រប់គ្រងរដ្ឋបាលថ្នាក់រៀនជាប្រចាំ សម្រាប់សរុបប្រចាំខែផ្ញើជូន គ្រូបន្ទុកថ្នាក់ គគថ និងក្រុមប្រឹក្សាសិស្សសាលារៀន</div>
+                <div>២. ជួយគ្រូបន្ទុកថ្នាក់បោះឆ្នោតជ្រើសរើស ក្រុមប្រឹក្សាសិស្សថ្នាក់រៀន ផ្តោតជួយសិស្សរៀនយឺត និងសិស្សមកពីគ្រួសារជួបការលំបាក</div>
+                <div style="font-weight:700;margin-top:4px;">ការគ្រប់គ្រងទិន្នន័យរដ្ឋបាលសាលារៀន របស់ក្រុមប្រឹក្សាសិស្សសាលារៀន</div>
+                <div>៣. ចូលរួមជាមួយនាយករងរដ្ឋបាល បោះឆ្នោតជ្រើសរើសក្រុមប្រឹក្សាសិស្សសាលារៀន ផ្តោតជួយសិស្សមកពីគ្រួសារជួបការលំបាក</div>
+                <div>៤. ចូលរួមជាមួយនាយករងរដ្ឋបាល ជួយក្រុមប្រឹក្សាសិស្សសាលារៀនប្រមូលទិន្នន័យរដ្ឋបាលពីថ្នាក់រៀននៅចុងខែ ដើម្បីសរុបទិន្នន័យរដ្ឋបាលគ្រប់គ្រងកម្រិតសាលារៀន</div>
+                <div>៥. ចូលរួមជាមួយនាយករងរដ្ឋបាល ជួយក្រុមប្រឹក្សាសិស្សសាលារៀនរាយការណ៍ទិន្នន័យគ្រប់គ្រងរដ្ឋបាលសាលារៀន ទៅនាយកសាលាសម្រាប់ប្រើពេលប្រជុំពិនិត្យតាមដានប្រចាំខែ និងត្រីមាស</div>
+                <div style="padding-left:22px;">(ក) ដើម្បីអន្តរាគមន៍ជួយដល់សិស្សរៀនយឺត (ដែលត្រូវការជួយជាបន្ទាន់ក្នុងខែ)</div>
+                <div style="padding-left:22px;">(ខ) ដើម្បីអន្តរាគមន៍ជួយសិស្សមកពីគ្រួសារជួបការលំបាក (ដែលត្រូវការជួយជាបន្ទាន់ក្នុងខែ)</div>
+                <div style="padding-left:22px;">(គ) ដើម្បីអន្តរាគមន៍ជួយដល់គ្រូជួបការលំបាក (ដែលត្រូវការជួយជាបន្ទាន់ក្នុងខែ)</div>
+            </div>
+
+            <div>
+                <div style="font-weight:700;font-size:13px;margin-bottom:4px;">តារាងពេលវេលាសម្រេចសកម្មភាព</div>
+                <table class="geip-agr-table">
+                    <thead>
+                        <tr>
+                            <th style="width:7%;">ល.រ</th>
+                            <th style="width:55%;">សកម្មភាព</th>
+                            <th style="width:15%;">ពីខែ</th>
+                            <th style="width:14%;">ដល់ខែ</th>
+                            <th style="width:9%;">ផ្សេងៗ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>១</td>
+                            <td class="gagr-left">ប្រជុំជាមួយគ្រូបន្ទុកថ្នាក់ និងគ្រូមុខវិជ្ជាទាំងអស់ ក្នុងកម្រិតថ្នាក់ អំពីគោលបំណង សារៈប្រយោជន៍ និងសកម្មភាពសំខាន់ៗ របស់គ្រូបន្ទុកថ្នាក់ ក្នុងការជួយសិស្សឱ្យមានភាពម្ចាស់ការ ក្នុងការគ្រប់គ្រងទិន្នន័យរដ្ឋបាលថ្នាក់រៀន និងចូលរួមដោះស្រាយបញ្ហាបានទាន់ពេល</td>
+                            <td>${agrCell('s3_t1_from', 'លើកទី១ នៅដើមឆ្នាំសិក្សា')}</td>
+                            <td>${agrCell('s3_t1_to', 'លើកទី២ នៅពាក់កណ្តាលឆ្នាំសិក្សា')}</td>
+                            <td>${agrCell('s3_t1_note', '')}</td>
+                        </tr>
+                        <tr>
+                            <td>២</td>
+                            <td class="gagr-left">ពិនិត្យលទ្ធផលតាមថ្នាក់រៀនដោយធ្វើសកម្មភាព៖<br>(ក) សំភាសន៍សិស្ស<br>(ខ) សង្កេតសកម្មភាពសិស្ស<br>(គ) ពិគ្រោះជាមួយគ្រូ និងផ្ទៀងផ្ទាត់ជាមួយភ័ស្តុតាង</td>
+                            <td>${agrCell('s3_t2_from', `ពីខែកុម្ភៈ ឆ្នាំ${yrs.y2}`)}</td>
+                            <td>${agrCell('s3_t2_to', `ខែសីហា ឆ្នាំ${yrs.y2}`)}</td>
+                            <td>${agrCell('s3_t2_note', '')}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+
+    // PAGE 5: Professional Development Objectives + 3-Party Official Signatures
+    const page5Html = `
+        <div class="geip-agr-a4-page">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="font-size:13.5px;font-weight:700;">វត្ថុបំណងអភិវឌ្ឍវិជ្ជាជីវៈគ្រូបង្រៀន / គណៈគ្រប់គ្រង</div>
+
+                <div style="font-size:12.5px;line-height:1.65;">
+                    <div style="font-weight:700;">លទ្ធផលរំពឹងទុកទី១៖ បរិញ្ញាបត្រ បង្កើនគុណវុឌ្ឍិគ្រូបង្រៀន</div>
+                    <div style="font-weight:600;">សកម្មភាព៖</div>
+                    <div style="padding-left:18px;">១ &nbsp; ចូលរៀនកម្មវិធីបង្កើនគុណវុឌ្ឍិគ្រូបង្រៀន ឬរៀនជាអ្នកស្ម័គ្រចិត្ត (បរិញ្ញាបត្រ)</div>
+                    <div style="padding-left:18px;">២ &nbsp; ពិគ្រោះយោបល់ជាមួយ អ្នករៀនក្នុងកម្មវិធីបង្កើនគុណវុឌ្ឍិគ្រូបង្រៀន សម្រាប់យកមកអនុវត្តសាកល្បងជាក់ស្តែងនៅតាមថ្នាក់រៀន</div>
+                    <div style="padding-left:18px;">៣ &nbsp; ដឹកនាំប្រជុំបច្ចេកទេសប្រចាំខែ ជាមួយគ្រូមុខវិជ្ជា និងគ្រូបន្ទុកថ្នាក់ទាំងអស់ ក្នុងកម្រិតថ្នាក់ អំពីការអនុវត្ត «វិធីសាស្រ្តបង្រៀនថ្មី» ដើម្បីកែលម្អរបៀបធ្វើកិច្ចការឱ្យកាន់តែប្រសើរឡើង</div>
+                </div>
+
+                <table class="geip-agr-table">
+                    <thead>
+                        <tr>
+                            <th style="width:7%;">ល.រ</th>
+                            <th style="width:55%;">សកម្មភាព</th>
+                            <th style="width:15%;">ពីខែ</th>
+                            <th style="width:14%;">ដល់ខែ</th>
+                            <th style="width:9%;">ផ្សេងៗ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>១</td>
+                            <td class="gagr-left">ចូលរៀនកម្មវិធីបង្កើនគុណវុឌ្ឍិគ្រូបង្រៀន</td>
+                            <td>${agrCell('pd1_t1_from', '')}</td>
+                            <td>${agrCell('pd1_t1_to', '')}</td>
+                            <td>${agrCell('pd1_t1_note', '')}</td>
+                        </tr>
+                        <tr>
+                            <td>២</td>
+                            <td class="gagr-left">អនុវត្តវិធីសាស្រ្តបង្រៀនថ្មី ធានាថ្នាក់រៀនជាប់ពិន្ទុស្តង់ដាទី២</td>
+                            <td>${agrCell('pd1_t2_from', '')}</td>
+                            <td>${agrCell('pd1_t2_to', '')}</td>
+                            <td>${agrCell('pd1_t2_note', '')}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="font-size:12.5px;line-height:1.65;margin-top:4px;">
+                    <div style="font-weight:700;">លទ្ធផលរំពឹងទុកទី២៖ បរិញ្ញាបត្រជាន់ខ្ពស់ បង្កើនគុណវុឌ្ឍិគ្រូបង្រៀន</div>
+                    <div style="font-weight:600;">សកម្មភាព៖</div>
+                    <div style="padding-left:18px;">១ &nbsp; ចូលរៀនកម្មវិធីបង្កើនគុណវុឌ្ឍិគ្រូបង្រៀន ឬរៀនជាអ្នកស្ម័គ្រចិត្ត (បរិញ្ញាបត្រជាន់ខ្ពស់)</div>
+                    <div style="padding-left:18px;">២ &nbsp; ពិគ្រោះយោបល់ជាមួយ អ្នករៀនក្នុងកម្មវិធីបង្កើនគុណវុឌ្ឍិគ្រូបង្រៀន សម្រាប់យកមកអនុវត្តសាកល្បងជាក់ស្តែងនៅតាមថ្នាក់រៀន</div>
+                    <div style="padding-left:18px;">៣ &nbsp; ដឹកនាំប្រជុំបច្ចេកទេសប្រចាំខែ ជាមួយគ្រូមុខវិជ្ជា និងគ្រូបន្ទុកថ្នាក់ទាំងអស់ ក្នុងកម្រិតថ្នាក់ អំពីការអនុវត្ត «វិធីសាស្រ្តបង្រៀនថ្មី» ដើម្បីកែលម្អរបៀបធ្វើកិច្ចការឱ្យកាន់តែប្រសើរឡើង</div>
+                </div>
+
+                <table class="geip-agr-table">
+                    <thead>
+                        <tr>
+                            <th style="width:7%;">ល.រ</th>
+                            <th style="width:55%;">សកម្មភាព</th>
+                            <th style="width:15%;">ពីខែ</th>
+                            <th style="width:14%;">ដល់ខែ</th>
+                            <th style="width:9%;">ផ្សេងៗ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>១</td>
+                            <td class="gagr-left">ចូលរៀនកម្មវិធីបង្កើនគុណវុឌ្ឍិគ្រូបង្រៀន</td>
+                            <td>${agrCell('pd2_t1_from', '')}</td>
+                            <td>${agrCell('pd2_t1_to', '')}</td>
+                            <td>${agrCell('pd2_t1_note', '')}</td>
+                        </tr>
+                        <tr>
+                            <td>២</td>
+                            <td class="gagr-left">អនុវត្តវិធីសាស្រ្តបង្រៀនថ្មី ធានាថ្នាក់រៀនជាប់ពិន្ទុស្តង់ដាទី២</td>
+                            <td>${agrCell('pd2_t2_from', '')}</td>
+                            <td>${agrCell('pd2_t2_to', '')}</td>
+                            <td>${agrCell('pd2_t2_note', '')}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- BOTTOM 3-PARTY SIGNATURE FOOTER -->
+            <div style="margin-top:26px;color:#000000;font-size:13.5px;line-height:1.65;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:0 24px;">
+                    <div style="text-align:center;width:42%;padding-top:46px;">
+                        <div>បានឃើញ និងឯកភាព</div>
+                        <div class="moul" style="font-size:14px;margin-top:2px;">នាយកសាលា</div>
+                        <div style="height:50px;"></div>
+                        ${principalDefault ? `<div class="moul" style="font-size:14px;">${esc(principalDefault)}</div>` : ''}
+                    </div>
+                    <div style="text-align:center;width:54%;">
+                        <div>${esc(lunarDate)}</div>
+                        <div>${esc(solarDate)}</div>
+                        <div style="margin-top:2px;">រៀបចំដោយគ្រូទទួលបន្ទុកថ្នាក់</div>
+                        <div style="height:50px;"></div>
+                        <div class="moul" style="font-size:14.5px;">${esc(teacherName)}</div>
+                    </div>
+                </div>
+                <div style="text-align:center;margin-top:16px;">
+                    <div>បានឃើញ និងអនុម័ត</div>
+                    <div class="moul" style="font-size:14px;margin-top:2px;">គណៈកម្មការគ្រប់គ្រងសាលារៀន</div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    area.innerHTML = page1Html + page2Html + page3Html + page4Html + page5Html;
+}
+
 function printGeipTab() {
     const sub = document.getElementById('geipSubTab')?.value || 'PLAN_PRENG_ONE';
-    const isPortrait = (sub === 'PLAN_PRENG_ONE' || sub === 'PLAN_PRENG_ALL');
+    const isPortrait = (sub === 'PLAN_PRENG_ONE' || sub === 'PLAN_PRENG_ALL' || sub === 'PLAN_3Y' || sub === 'AGREEMENT');
     const oldStyle = document.getElementById('geipDynamicPrintStyle');
     if (oldStyle) oldStyle.remove();
     if (isPortrait) {
@@ -3769,6 +5575,12 @@ function renderGeipSubTab() {
     const area = document.getElementById('geipSubTabArea');
 
     const isPlanPreng = (sub === 'PLAN_PRENG_ONE' || sub === 'PLAN_PRENG_ALL');
+    const isStudyPlan = (sub === 'STUDY_PLAN_ONE' || sub === 'STUDY_PLAN_ALL');
+    const isPlan3y = (sub === 'PLAN_3Y');
+    const isPlan1y3m = (sub === 'PLAN_1Y3M');
+    const isPlan6y = (sub === 'PLAN_6Y');
+    const isAgreement = (sub === 'AGREEMENT');
+    const isA4GeipDoc = isPlanPreng || isStudyPlan || isPlan3y || isPlan1y3m || isPlan6y || isAgreement;
     const stuSel = document.getElementById('geipPlanStudentSelect');
     const baseSel = document.getElementById('geipPlanBaselineSource');
     const subModeSel = document.getElementById('geipPlanSubjectMode');
@@ -3776,12 +5588,16 @@ function renderGeipSubTab() {
     const btnPdf = document.getElementById('btnGeipPlanPdf');
     const btnAllPdf = document.getElementById('btnGeipPlanAllPdf');
 
-    if (stuSel) stuSel.style.display = (sub === 'PLAN_PRENG_ONE') ? 'inline-block' : 'none';
-    if (baseSel) baseSel.style.display = isPlanPreng ? 'inline-block' : 'none';
-    if (subModeSel) subModeSel.style.display = isPlanPreng ? 'inline-block' : 'none';
-    if (btnAdd) btnAdd.style.display = isPlanPreng ? 'none' : 'inline-flex';
-    if (btnPdf) btnPdf.style.display = isPlanPreng ? 'inline-flex' : 'none';
-    if (btnAllPdf) btnAllPdf.style.display = isPlanPreng ? 'inline-flex' : 'none';
+    if (stuSel) stuSel.style.display = (sub === 'PLAN_PRENG_ONE' || sub === 'STUDY_PLAN_ONE') ? 'inline-block' : 'none';
+    if (baseSel) baseSel.style.display = (isA4GeipDoc && !isPlan6y) ? 'inline-block' : 'none';
+    if (subModeSel) {
+        subModeSel.style.display = (isA4GeipDoc && !isPlan6y && !isAgreement) ? 'inline-block' : 'none';
+        const optStd = subModeSel.querySelector('option[value="STD20"]');
+        if (optStd) optStd.textContent = (isPlan3y || isPlan1y3m) ? '១០ មុខវិជ្ជាស្តង់ដារ (GEIP)' : '២០ មុខវិជ្ជាស្តង់ដារ (GEIP)';
+    }
+    if (btnAdd) btnAdd.style.display = isA4GeipDoc ? 'none' : 'inline-flex';
+    if (btnPdf) btnPdf.style.display = isA4GeipDoc ? 'inline-flex' : 'none';
+    if (btnAllPdf) btnAllPdf.style.display = (isPlanPreng || isStudyPlan) ? 'inline-flex' : 'none';
 
     if (sub === 'PLAN_PRENG_ONE') {
         const selId = (stuSel && stuSel.value) ? stuSel.value : (HR.students[0] ? HR.students[0].id : null);
@@ -3791,6 +5607,37 @@ function renderGeipSubTab() {
 
     if (sub === 'PLAN_PRENG_ALL') {
         renderGeipStudentDraftPlanPages(null);
+        return;
+    }
+
+    if (sub === 'STUDY_PLAN_ONE') {
+        const selId = (stuSel && stuSel.value) ? stuSel.value : (HR.students[0] ? HR.students[0].id : null);
+        renderGeipStudentStudyPlanPages(selId);
+        return;
+    }
+
+    if (sub === 'STUDY_PLAN_ALL') {
+        renderGeipStudentStudyPlanPages(null);
+        return;
+    }
+
+    if (sub === 'PLAN_3Y') {
+        renderGeip3YearPlanPages();
+        return;
+    }
+
+    if (sub === 'PLAN_1Y3M') {
+        renderGeip1Year3MonthPlanPages();
+        return;
+    }
+
+    if (sub === 'PLAN_6Y') {
+        renderGeip6YearPlanPage();
+        return;
+    }
+
+    if (sub === 'AGREEMENT') {
+        renderGeipAgreementPages();
         return;
     }
 
@@ -3863,8 +5710,10 @@ function addGeipOrMeetingRow() {
 
 async function saveCurrentGeipSubTab() {
     const sub = document.getElementById('geipSubTab').value;
-    if (sub === 'PLAN_PRENG_ONE' || sub === 'PLAN_PRENG_ALL') {
+    if (sub === 'PLAN_PRENG_ONE' || sub === 'PLAN_PRENG_ALL' || sub === 'STUDY_PLAN_ONE' || sub === 'STUDY_PLAN_ALL') {
         await saveAdminField('studentDraftPlansJson', JSON.stringify(HR.admin.studentDraftPlans || {}));
+    } else if (sub === 'PLAN_3Y' || sub === 'PLAN_1Y3M' || sub === 'PLAN_6Y' || sub === 'AGREEMENT') {
+        await saveAdminField('geip3yPlanJson', JSON.stringify(HR.admin.geip3yPlan || {}));
     } else if (sub === 'GEIP') {
         await saveAdminField('geipPlanJson', JSON.stringify(HR.admin.geip));
     } else {

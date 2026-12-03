@@ -406,9 +406,12 @@ public class DataInitializer {
                     "last_practiced TIMESTAMP)");
         } catch (Exception ignored) {}
 
-        // 5. Safe additive column migration for Homeroom GEIP/ជីព student draft plans (100% non-destructive)
+        // 5. Safe additive column migration for Homeroom GEIP/ជីព student draft plans & 3-year plan (100% non-destructive)
         try {
             stmt.execute("ALTER TABLE homeroom_class_admin ADD COLUMN IF NOT EXISTS student_draft_plans_json TEXT");
+        } catch (Exception ignored) {}
+        try {
+            stmt.execute("ALTER TABLE homeroom_class_admin ADD COLUMN IF NOT EXISTS geip_3y_plan_json TEXT");
         } catch (Exception ignored) {}
     }
 

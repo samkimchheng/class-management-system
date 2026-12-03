@@ -243,6 +243,7 @@ public class HomeroomController {
         adminDto.put("textbookLoansJson", admin != null ? admin.getTextbookLoansJson() : null);
         adminDto.put("geipPlanJson", admin != null ? admin.getGeipPlanJson() : null);
         adminDto.put("studentDraftPlansJson", admin != null ? admin.getStudentDraftPlansJson() : null);
+        adminDto.put("geip3yPlanJson", admin != null ? admin.getGeip3yPlanJson() : null);
         adminDto.put("meetingLogsJson", admin != null ? admin.getMeetingLogsJson() : null);
         adminDto.put("configJson", admin != null ? admin.getConfigJson() : null);
         adminDto.put("monthlyAttendanceJson", admin != null ? admin.getMonthlyAttendanceJson() : null);
@@ -584,6 +585,7 @@ public class HomeroomController {
         if (payload.containsKey("textbookLoansJson")) admin.setTextbookLoansJson(strOrNull(payload.get("textbookLoansJson")));
         if (payload.containsKey("geipPlanJson")) admin.setGeipPlanJson(strOrNull(payload.get("geipPlanJson")));
         if (payload.containsKey("studentDraftPlansJson")) admin.setStudentDraftPlansJson(strOrNull(payload.get("studentDraftPlansJson")));
+        if (payload.containsKey("geip3yPlanJson")) admin.setGeip3yPlanJson(strOrNull(payload.get("geip3yPlanJson")));
         if (payload.containsKey("meetingLogsJson")) admin.setMeetingLogsJson(strOrNull(payload.get("meetingLogsJson")));
         if (payload.containsKey("configJson")) admin.setConfigJson(strOrNull(payload.get("configJson")));
         if (payload.containsKey("monthlyAttendanceJson")) admin.setMonthlyAttendanceJson(strOrNull(payload.get("monthlyAttendanceJson")));

@@ -41,6 +41,9 @@ public class HomeroomClassAdmin {
     @Column(columnDefinition = "TEXT")
     private String studentDraftPlansJson; // ផែនការរៀនសូត្រប្រចាំឆ្នាំរបស់សិស្សម្នាក់ៗ (សម្រាប់សិស្សព្រៀង - GEIP/ជីព)
 
+    @Column(name = "geip_3y_plan_json", columnDefinition = "TEXT")
+    private String geip3yPlanJson; // ផែនការបង្រៀន ៣ឆ្នាំ ឬ ផែនការថ្នាក់រៀន (GEIP/ជីព)
+
     @Column(columnDefinition = "TEXT")
     private String meetingLogsJson; // កំណត់ហេតុប្រជុំជីវភាពថ្នាក់
 
@@ -88,6 +91,9 @@ public class HomeroomClassAdmin {
 
     public String getStudentDraftPlansJson() { return studentDraftPlansJson; }
     public void setStudentDraftPlansJson(String studentDraftPlansJson) { this.studentDraftPlansJson = studentDraftPlansJson; }
+
+    public String getGeip3yPlanJson() { return geip3yPlanJson; }
+    public void setGeip3yPlanJson(String geip3yPlanJson) { this.geip3yPlanJson = geip3yPlanJson; }
 
     public String getMeetingLogsJson() { return meetingLogsJson; }
     public void setMeetingLogsJson(String meetingLogsJson) { this.meetingLogsJson = meetingLogsJson; }

@@ -49,6 +49,17 @@ class HomeroomGeipPlanTest {
                 .andExpect(content().string(containsString("៩. ផែនការ (GEIP/ជីព)")))
                 .andExpect(content().string(containsString("PLAN_PRENG_ONE")))
                 .andExpect(content().string(containsString("PLAN_PRENG_ALL")))
+                .andExpect(content().string(containsString("STUDY_PLAN_ONE")))
+                .andExpect(content().string(containsString("STUDY_PLAN_ALL")))
+                .andExpect(content().string(containsString("ផែនការសិក្សារបស់សិស្ស")))
+                .andExpect(content().string(containsString("PLAN_3Y")))
+                .andExpect(content().string(containsString("PLAN_1Y3M")))
+                .andExpect(content().string(containsString("PLAN_6Y")))
+                .andExpect(content().string(containsString("AGREEMENT")))
+                .andExpect(content().string(containsString("កិច្ចព្រមព្រៀងលទ្ធផលការងារ")))
+                .andExpect(content().string(containsString("ផែនការបង្រៀន ៦ឆ្នាំ")))
+                .andExpect(content().string(containsString("ផែនការបង្រៀន ១ឆ្នាំ និង៣ខែ")))
+                .andExpect(content().string(containsString("ផែនការបង្រៀន ៣ឆ្នាំ ឬ ផែនការថ្នាក់រៀន")))
                 .andExpect(content().string(containsString("ផែនការរៀនសូត្រប្រចាំឆ្នាំសិស្សម្នាក់ៗ")));
 
         // 2. Verify saving studentDraftPlansJson preserves existing geipPlanJson & meetingLogsJson 100%
@@ -83,7 +94,19 @@ class HomeroomGeipPlanTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.success").value(true));
 
-            // Verify bootstrap returns BOTH the new studentDraftPlansJson AND untouched existing GEIP + meeting logs
+            // Save ONLY geip3yPlanJson (like clicking Save on the 3-Year Plan sub-tab)
+            String plan3yPayload = "{\"className\":\"" + testClass + "\",\"academicYear\":\"" + testYear + "\","
+                    + "\"geip3yPlanJson\":\"{\\\"meta\\\":{\\\"yearSpan\\\":\\\"២០២៦ - ២០២៨\\\"},\\\"subjects\\\":{\\\"khmer\\\":{\\\"y1\\\":{\\\"A\\\":2}}}}\"}";
+
+            mockMvc.perform(post("/api/homeroom/admin/save")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(plan3yPayload)
+                            .sessionAttr("ACCOUNT_ID", teacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", teacher.getRole()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            // Verify bootstrap returns ALL 4 fields intact without overwriting any existing data
             mockMvc.perform(get("/api/homeroom/bootstrap")
                             .param("className", testClass)
                             .param("academicYear", testYear)
@@ -92,7 +115,8 @@ class HomeroomGeipPlanTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.admin.geipPlanJson").value("[{\"goal\":\"Existing GEIP Goal\"}]"))
                     .andExpect(jsonPath("$.admin.meetingLogsJson").value("[{\"topic\":\"Existing Meeting\"}]"))
-                    .andExpect(jsonPath("$.admin.studentDraftPlansJson").value("{\"101\":{\"khmer\":{\"baseScore\":\"85\",\"baseGrade\":\"B\",\"M1\":\"A\"}}}"));
+                    .andExpect(jsonPath("$.admin.studentDraftPlansJson").value("{\"101\":{\"khmer\":{\"baseScore\":\"85\",\"baseGrade\":\"B\",\"M1\":\"A\"}}}"))
+                    .andExpect(jsonPath("$.admin.geip3yPlanJson").value("{\"meta\":{\"yearSpan\":\"២០២៦ - ២០២៨\"},\"subjects\":{\"khmer\":{\"y1\":{\"A\":2}}}}"));
 
             // Double-check DB account count unchanged
             assertEquals(accountsBefore, accountRepository.count(), "Account count must remain 100% unchanged");

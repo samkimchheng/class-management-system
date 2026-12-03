@@ -701,12 +701,516 @@
             font-weight: 700;
         }
 
+        /* Official A4 Portrait GEIP 3-Year Teaching / Class Plan (ផែនការបង្រៀន ៣ឆ្នាំ ឬ ផែនការថ្នាក់រៀន - 4 Pages) */
+        .geip-3y-a4-page {
+            width: 840px;
+            min-height: 1172px;
+            margin: 0 auto 24px auto;
+            background: #ffffff;
+            color: #000000;
+            padding: 22px 32px 20px 32px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 14px;
+            box-sizing: border-box;
+            page-break-inside: avoid;
+        }
+        .geip-3y-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            border: 1.4px solid #000000;
+            font-size: 13.5px;
+            color: #000000;
+            background: #ffffff;
+        }
+        .geip-3y-table th, .geip-3y-table td {
+            border: 1px solid #000000;
+            padding: 3px 3px;
+            text-align: center;
+            vertical-align: middle;
+            line-height: 1.3;
+        }
+        .geip-3y-table tr.g3y-title-row th {
+            background: #fff2cc !important;
+            color: #1d4ed8 !important;
+            font-weight: 700;
+            font-size: 14.5px;
+            padding: 5px 6px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .geip-3y-table thead tr:not(.g3y-title-row) th {
+            background: #f8fbff;
+            color: #1d4ed8;
+            font-weight: 600;
+            font-size: 13.5px;
+        }
+        .geip-3y-table tr.g3y-total-row td {
+            background: #fce4d6 !important;
+            color: #000000;
+            font-weight: 700;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .geip-3y-pct-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            gap: 1px;
+        }
+        .geip-3y-pct-inp {
+            width: 34px;
+            border: none;
+            background: transparent;
+            text-align: right;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 13.5px !important;
+            font-weight: 500;
+            color: #000000;
+            padding: 1px 1px;
+            outline: none;
+        }
+        .geip-3y-pct-inp:focus {
+            background: #fef9c3;
+            border-radius: 3px;
+        }
+        .geip-3y-note-inp {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: left;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 12.5px !important;
+            color: #000000;
+            padding: 1px 4px;
+            outline: none;
+        }
+        .geip-3y-note-inp:focus {
+            background: #fef9c3;
+        }
+        .geip-3y-meta-inp {
+            border: none;
+            border-bottom: 1px dotted #93c5fd;
+            background: transparent;
+            color: #1d4ed8;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 14px !important;
+            font-weight: 600;
+            padding: 0 4px;
+            outline: none;
+        }
+        .geip-3y-meta-inp:focus {
+            background: #fef9c3;
+            border-bottom-color: #1d4ed8;
+        }
+
+        /* Official A4 Landscape GEIP Student Study Plan (ផែនការសិក្សារបស់សិស្ស - Plan vs Actual 27-Col Table) */
+        .geip-study-a4-page {
+            width: 1220px;
+            min-height: 850px;
+            margin: 0 auto 24px auto;
+            background: #ffffff;
+            color: #000000;
+            padding: 16px 22px 14px 22px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            page-break-inside: avoid;
+        }
+        .geip-study-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            border: 1.4px solid #000000;
+            font-size: 12px;
+            color: #000000;
+            background: #ffffff;
+        }
+        .geip-study-table th, .geip-study-table td {
+            border: 1px solid #000000;
+            padding: 1.5px 1px;
+            text-align: center;
+            vertical-align: middle;
+            line-height: 1.22;
+        }
+        .geip-study-table th.g2-green {
+            background: #e2efda !important;
+            color: #0f172a;
+            font-weight: 700;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .geip-study-table th.g2-actual {
+            background: #fff2cc !important;
+            color: #b45309 !important;
+            font-weight: 700;
+            font-size: 10.5px;
+            line-height: 1.1;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .geip-study-table th.g2-month {
+            background: #e2efda !important;
+            color: #166534 !important;
+            font-weight: 700;
+            font-size: 11px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .geip-study-table td.g2-sub {
+            text-align: left;
+            padding: 2px 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #1d4ed8;
+            font-weight: 500;
+            font-size: 12.5px;
+        }
+        .geip-study-inp {
+            width: 100%;
+            height: 22px;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 12px !important;
+            font-weight: 700;
+            color: #0f172a;
+            padding: 0;
+            outline: none;
+        }
+        .geip-study-inp:focus {
+            background: #fef9c3;
+        }
+        .geip-study-inp.g2-red {
+            color: #dc2626 !important;
+        }
+        .geip-study-inp.g2-blue {
+            color: #1d4ed8 !important;
+        }
+        .geip-study-meta-inp {
+            border: none;
+            border-bottom: 1px dotted #93c5fd;
+            background: transparent;
+            color: #1d4ed8;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 13px !important;
+            font-weight: 600;
+            padding: 0 3px;
+            outline: none;
+        }
+        .geip-study-meta-inp:focus {
+            background: #fef9c3;
+        }
+
+        /* Official A4 Landscape GEIP 1-Year & 3-Month Plan (ផែនការបង្រៀន ១ឆ្នាំ និង៣ខែ ឬ ផែនការថ្នាក់រៀន - 20-Col Table) */
+        .geip-1y3m-a4-page {
+            width: 1220px;
+            min-height: 850px;
+            margin: 0 auto 24px auto;
+            background: #ffffff;
+            color: #000000;
+            padding: 18px 24px 16px 24px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 16px;
+            box-sizing: border-box;
+            page-break-inside: avoid;
+        }
+        .geip-1y3m-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            border: 1.4px solid #000000;
+            font-size: 12.5px;
+            color: #000000;
+            background: #ffffff;
+        }
+        .geip-1y3m-table th, .geip-1y3m-table td {
+            border: 1px solid #000000;
+            padding: 3px 2px;
+            text-align: center;
+            vertical-align: middle;
+            line-height: 1.25;
+        }
+        .geip-1y3m-table tr.g1y-title-row th {
+            background: #f0f7ff !important;
+            color: #1d4ed8 !important;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 5px 6px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .geip-1y3m-table thead tr:not(.g1y-title-row) th {
+            background: #ffffff;
+            color: #1d4ed8;
+            font-weight: 600;
+            font-size: 11.5px;
+            line-height: 1.3;
+        }
+        .geip-1y3m-table th.g1y-green-h,
+        .geip-1y3m-table td.g1y-green {
+            color: #15803d !important;
+            font-weight: 700;
+        }
+        .geip-1y3m-table tr.g1y-total-row td {
+            background: #fff2cc !important;
+            font-weight: 700;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .geip-1y3m-inp {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 12.5px !important;
+            font-weight: 500;
+            color: #000000;
+            padding: 1px 0;
+            outline: none;
+        }
+        .geip-1y3m-inp:focus {
+            background: #fef9c3;
+        }
+        .geip-1y3m-pct-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            gap: 0;
+        }
+        .geip-1y3m-pct-inp {
+            width: 28px;
+            border: none;
+            background: transparent;
+            text-align: right;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 12.5px !important;
+            font-weight: 500;
+            color: #000000;
+            padding: 0 1px;
+            outline: none;
+        }
+        .geip-1y3m-pct-inp:focus {
+            background: #fef9c3;
+        }
+
+        /* Official A4 Landscape GEIP 6-Year Teaching Plan (ផែនការបង្រៀន ៦ឆ្នាំ - 1 Page) */
+        .geip-6y-a4-page {
+            width: 1220px;
+            min-height: 850px;
+            margin: 0 auto 24px auto;
+            background: #ffffff;
+            color: #1d4ed8;
+            padding: 26px 38px 24px 38px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            page-break-inside: avoid;
+        }
+        .geip-6y-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            border: 1.5px solid #000000;
+            font-size: 15px;
+            color: #000000;
+            background: #ffffff;
+        }
+        .geip-6y-table th, .geip-6y-table td {
+            border: 1px solid #000000;
+            padding: 6px 4px;
+            text-align: center;
+            vertical-align: middle;
+            line-height: 1.35;
+        }
+        .geip-6y-table tr.g6y-banner th {
+            background: #e2efda !important;
+            color: #1d4ed8 !important;
+            font-size: 16.5px;
+            padding: 7px 8px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .geip-6y-table thead tr:not(.g6y-banner) th {
+            background: #ffffff;
+            color: #000000;
+            font-weight: 600;
+            font-size: 14.5px;
+        }
+        .geip-6y-table tr.g6y-total-row td {
+            background: #fce4d6 !important;
+            color: #dc2626 !important;
+            font-weight: 700;
+            font-size: 15px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .geip-6y-pct-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+        .geip-6y-pct-inp {
+            width: 38px;
+            border: none;
+            background: transparent;
+            text-align: right;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 15px !important;
+            font-weight: 600;
+            color: #1d4ed8;
+            padding: 0 1px;
+            outline: none;
+        }
+        .geip-6y-pct-inp:focus {
+            background: #fef9c3;
+        }
+        .geip-6y-note-inp {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: left;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 14px !important;
+            color: #000000;
+            padding: 0 5px;
+            outline: none;
+        }
+        .geip-6y-note-inp:focus {
+            background: #fef9c3;
+        }
+
+        /* Official A4 Portrait GEIP Annual Performance Agreement (កិច្ចព្រមព្រៀងលទ្ធផលការងារ - 5 Pages) */
+        .geip-agr-a4-page {
+            width: 840px;
+            min-height: 1172px;
+            margin: 0 auto 24px auto;
+            background: #ffffff;
+            color: #000000;
+            padding: 20px 28px 18px 28px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 10px;
+            box-sizing: border-box;
+            page-break-inside: avoid;
+        }
+        .geip-agr-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            border: 1.3px solid #000000;
+            font-size: 11.8px;
+            color: #000000;
+            background: #ffffff;
+        }
+        .geip-agr-table th, .geip-agr-table td {
+            border: 1px solid #000000;
+            padding: 2.5px 3px;
+            text-align: center;
+            vertical-align: middle;
+            line-height: 1.32;
+        }
+        .geip-agr-table th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #000000;
+        }
+        .geip-agr-table tr.gagr-sub-row td {
+            text-align: left;
+            padding: 2.5px 6px;
+            font-weight: 700;
+            background: #f1f5f9 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .geip-agr-table td.gagr-left {
+            text-align: left;
+            padding: 4px 6px;
+            vertical-align: top;
+        }
+        .geip-agr-box {
+            border: 1.2px solid #000000;
+            padding: 8px 11px;
+            font-size: 12.2px;
+            line-height: 1.6;
+            background: #ffffff;
+            color: #000000;
+        }
+        .geip-agr-inp {
+            border: none;
+            border-bottom: 1px dotted #64748b;
+            background: transparent;
+            color: #000000;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 12.5px !important;
+            padding: 0 3px;
+            outline: none;
+        }
+        .geip-agr-inp:focus, .geip-agr-cell-inp:focus, .geip-agr-ta:focus {
+            background: #fef9c3;
+        }
+        .geip-agr-cell-inp {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 11.8px !important;
+            color: #000000;
+            padding: 1px 2px;
+            outline: none;
+        }
+        .geip-agr-ta {
+            width: 100%;
+            min-height: 46px;
+            border: none;
+            background: transparent;
+            resize: vertical;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 11.8px !important;
+            color: #000000;
+            padding: 2px 3px;
+            outline: none;
+            line-height: 1.4;
+        }
+
         /* Print Mode */
         @media print {
             @page { size: A4 landscape; margin: 4mm; }
             .kearik-page { border: none !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; }
             .kearik-table { font-size: 13px !important; color: #000000 !important; }
-            .geip-plan-a4-page { border: none !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 auto !important; padding: 10px 14px !important; width: 100% !important; min-height: auto !important; }
+            .geip-plan-a4-page, .geip-3y-a4-page, .geip-study-a4-page, .geip-1y3m-a4-page, .geip-6y-a4-page, .geip-agr-a4-page { border: none !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 auto !important; padding: 8px 10px !important; width: 100% !important; min-height: auto !important; }
+            .geip-3y-meta-inp, .geip-study-meta-inp, .geip-agr-inp { border-bottom: none !important; }
             body { background: #fff !important; display: block !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .sidebar, .sidebar-overlay, .topbar, .hr-hero, .hr-tabs, .no-print { display: none !important; }
             .main-content { margin-left: 0 !important; width: 100% !important; }
@@ -1288,6 +1792,12 @@
                             <select id="geipSubTab" class="form-control" style="width:auto;font-weight:700;" onchange="renderGeipSubTab()">
                                 <option value="PLAN_PRENG_ONE" selected>📄 ផែនការរៀនសូត្រប្រចាំឆ្នាំសិស្សម្នាក់ៗ (សម្រាប់សិស្សព្រៀង - សិស្សម្នាក់)</option>
                                 <option value="PLAN_PRENG_ALL">📚 ផែនការរៀនសូត្រប្រចាំឆ្នាំសិស្សម្នាក់ៗ (សម្រាប់សិស្សព្រៀង - សិស្សទាំងអស់)</option>
+                                <option value="STUDY_PLAN_ONE">📑 ផែនការសិក្សារបស់សិស្ស (តាមខែ-ជាក់ស្ដែង - សិស្សម្នាក់ A4 ផ្តេក)</option>
+                                <option value="STUDY_PLAN_ALL">📚 ផែនការសិក្សារបស់សិស្ស (តាមខែ-ជាក់ស្ដែង - សិស្សទាំងអស់ A4 ផ្តេក)</option>
+                                <option value="PLAN_3Y">📊 ផែនការបង្រៀន ៣ឆ្នាំ ឬ ផែនការថ្នាក់រៀន (A4 បញ្ឈរ)</option>
+                                <option value="PLAN_1Y3M">📅 ផែនការបង្រៀន ១ឆ្នាំ និង៣ខែ ឬ ផែនការថ្នាក់រៀន (A4 ផ្តេក)</option>
+                                <option value="PLAN_6Y">🗓️ ផែនការបង្រៀន ៦ឆ្នាំ (គម្រោង GEIP - A4 ផ្តេក)</option>
+                                <option value="AGREEMENT">📝 កិច្ចព្រមព្រៀងលទ្ធផលការងារ និងការអភិវឌ្ឍវិជ្ជាជីវៈប្រចាំឆ្នាំ (៥ ទំព័រ A4)</option>
                                 <option value="GEIP">📈 ផែនការ GEIP (៣ឆ្នាំ / ១ឆ្នាំ / ត្រីមាស ១-៤)</option>
                                 <option value="MEETINGS">📝 សៀវភៅកំណត់ហេតុប្រជុំជីវភាពថ្នាក់</option>
                             </select>
@@ -1618,6 +2128,6 @@
         </div>
     </div>
 
-    <script src="/js/homeroom.js?v=20261203geip"></script>
+    <script src="/js/homeroom.js?v=20261203geipall"></script>
 </body>
 </html>
