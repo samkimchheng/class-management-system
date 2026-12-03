@@ -7148,7 +7148,7 @@ function initExcelScoreDropzone() {
 }
 
 // ============================================================
-// HOMEROOM YOUTUBE VIDEO TUTORIAL GUIDE (6 EPISODES)
+// HOMEROOM YOUTUBE VIDEO TUTORIAL GUIDE (7 EPISODES)
 // Pure frontend UI modal — zero database or data modification
 // ============================================================
 const HOMEROOM_VIDEO_GUIDES = {
@@ -7196,9 +7196,17 @@ const HOMEROOM_VIDEO_GUIDES = {
         part: 6,
         videoId: '7hs4mlz79Oc',
         url: 'https://youtu.be/7hs4mlz79Oc',
-        shortLabel: 'ភាគ ៦ • សារពើភ័ណ្ឌ & ផែនការ (GEIP/ជីព)',
-        title: '▶️ ភាគទី ៦៖ 📦 សារពើភ័ណ្ឌ ខ្ចីសៀវភៅ & 📈 ផែនការ (GEIP/ជីព)',
-        tabsDesc: 'គ្របដណ្តប់៖ Tab ៨ (សារពើភ័ណ្ឌ & ខ្ចីសៀវភៅពុម្ព) & Tab ៩ (ផែនការ GEIP/ជីព សម្រាប់សិស្សព្រៀង & កំណត់ហេតុប្រជុំ)'
+        shortLabel: 'ភាគ ៦ • សារពើភ័ណ្ឌ & សៀវភៅ',
+        title: '▶️ ភាគទី ៦៖ 📦 សារពើភ័ណ្ឌសម្ភារៈថ្នាក់ & ខ្ចីសៀវភៅពុម្ព',
+        tabsDesc: 'គ្របដណ្តប់៖ Tab ៨ (សារពើភ័ណ្ឌសម្ភារៈថ្នាក់ & បញ្ជីខ្ចី-សងសៀវភៅពុម្ពសិស្ស)'
+    },
+    7: {
+        part: 7,
+        videoId: 'C4ySqGRZJSc',
+        url: 'https://youtu.be/C4ySqGRZJSc',
+        shortLabel: 'ភាគ ៧ • ផែនការ (GEIP/ជីព)',
+        title: '▶️ ភាគទី ៧៖ 📈 ផែនការ (GEIP/ជីព) — គ្រប់ទម្រង់ផ្លូវការក្រសួងអប់រំ ៦ ទម្រង់',
+        tabsDesc: 'គ្របដណ្តប់៖ Tab ៩ (ផែនការសិស្សព្រៀង, ផែនការសិក្សាសិស្ស, ៣ឆ្នាំ, ១ឆ្នាំ៣ខែ, ៦ឆ្នាំ, កិច្ចព្រមព្រៀង ៥ ទំព័រ & កំណត់ហេតុប្រជុំ)'
     }
 };
 
@@ -7212,7 +7220,7 @@ const HOMEROOM_TAB_TO_VIDEO_PART = {
     'tab-cards': 4,
     'tab-admin': 5,
     'tab-assets': 6,
-    'tab-geip': 6
+    'tab-geip': 7
 };
 
 function openCurrentTabVideoGuide() {

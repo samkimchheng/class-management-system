@@ -1387,7 +1387,7 @@
                 </select>
                 <input type="hidden" id="hrAcademicYear" th:value="${academicYear}">
                 <span class="hr-badge" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;" th:text="'ឆ្នាំសិក្សា ' + ${academicYear}">ឆ្នាំសិក្សា ២០២៦-២០២៧</span>
-                <button type="button" class="btn btn-yt-guide btn-sm no-print" onclick="openCurrentTabVideoGuide()" title="មើលវីដេអូណែនាំការប្រើប្រាស់ YouTube ទាំង ៦ ភាគ"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (៦ ភាគ)</button>
+                <button type="button" class="btn btn-yt-guide btn-sm no-print" onclick="openCurrentTabVideoGuide()" title="មើលវីដេអូណែនាំការប្រើប្រាស់ YouTube ទាំង ៧ ភាគ"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (៧ ភាគ)</button>
                 <a href="/homeroom/guide" class="btn btn-primary btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">📖 សៀវភៅណែនាំការប្រើប្រាស់ (.pdf)</a>
                 <button class="btn btn-outline btn-sm" onclick="downloadJsonBackup()">💾 រក្សាទុកបម្រុង</button>
             </div>
@@ -1813,7 +1813,7 @@
                             </select>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(6)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៦"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៦)</button>
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(7)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៧ (ផែនការ GEIP/ជីព)"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៧)</button>
                             <button id="btnGeipAddRow" class="btn btn-outline btn-sm" style="display:none;" onclick="addGeipOrMeetingRow()">➕ បន្ថែម</button>
                             <button class="btn btn-success btn-sm" onclick="saveCurrentGeipSubTab()">💾 រក្សាទុក</button>
                             <button id="btnGeipPlanPdf" class="btn btn-primary btn-sm" onclick="downloadGeipStudentPlanPdf(false)">📥 ដោនឡូត PDF</button>
@@ -1988,7 +1988,7 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: YOUTUBE VIDEO TUTORIAL GUIDE (6 EPISODES) ==================== -->
+    <!-- ==================== MODAL: YOUTUBE VIDEO TUTORIAL GUIDE (7 EPISODES) ==================== -->
     <style>
         .btn-yt-guide {
             background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
@@ -2128,6 +2128,6 @@
         </div>
     </div>
 
-    <script src="/js/homeroom.js?v=20261203geipall"></script>
+    <script src="/js/homeroom.js?v=20261203geipvid7"></script>
 </body>
 </html>
