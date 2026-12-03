@@ -1620,7 +1620,7 @@ function printHonorTab() {
     st.id = 'hrDynamicHonorPrintStyle';
     st.textContent = isCert
         ? '@media print { @page { size: A4 landscape; margin: 4mm; } .cert-frame { width: 100% !important; min-height: 196mm !important; margin: 0 auto !important; box-shadow: none !important; } }'
-        : '@media print { @page { size: A4 portrait; margin: 4mm; } .honor-a4-sheet { width: 100% !important; min-height: 280mm !important; margin: 0 auto !important; box-shadow: none !important; } }';
+        : '@media print { @page { size: A4 portrait; margin: 4mm; } .honor-a4-sheet { width: 100% !important; min-height: 280mm !important; margin: 0 auto !important; box-shadow: none !important; } .honor-a4-sheet.theme-white { border: none !important; } }';
     document.head.appendChild(st);
     const cleanup = () => {
         const el = document.getElementById('hrDynamicHonorPrintStyle');
@@ -1668,7 +1668,11 @@ async function downloadHonorA4PortraitPdf() {
         for (let i = 0; i < targets.length; i++) {
             const node = targets[i];
             const prevShadow = node.style.boxShadow;
+            const prevBorder = node.style.border;
             node.style.boxShadow = 'none';
+            if (node.classList.contains('honor-a4-sheet') && node.classList.contains('theme-white')) {
+                node.style.border = 'none';
+            }
 
             const canvas = await html2canvas(node, {
                 scale: 2,
@@ -1680,6 +1684,7 @@ async function downloadHonorA4PortraitPdf() {
             });
 
             node.style.boxShadow = prevShadow;
+            node.style.border = prevBorder;
 
             const imgData = canvas.toDataURL('image/jpeg', 0.96);
             const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
@@ -1722,8 +1727,8 @@ function renderHonorAndCert() {
     const results = computeResultsForPeriod(period).filter(r => r.rank !== null).sort((a, b) => a.rank - b.rank);
     const top5 = results.slice(0, 5);
     const area = document.getElementById('honorCertArea');
-    const themeClass = theme === 'red' ? 'theme-red' : theme === 'gold' ? 'theme-gold' : '';
-    const accentColor = theme === 'red' ? '#b91c1c' : theme === 'gold' ? '#b45309' : '#1d4ed8';
+    const themeClass = theme === 'red' ? 'theme-red' : theme === 'gold' ? 'theme-gold' : theme === 'white' ? 'theme-white' : '';
+    const accentColor = theme === 'red' ? '#b91c1c' : theme === 'gold' ? '#b45309' : theme === 'white' ? '#0f2a5c' : '#1d4ed8';
 
     if (mode === 'HONOR_NO_PHOTO' || mode === 'HONOR_WITH_PHOTO') {
         const withPhoto = (mode === 'HONOR_WITH_PHOTO');

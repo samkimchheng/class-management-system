@@ -215,21 +215,21 @@
 
 /* ==========================================================================
    5. HOMEROOM CERTIFICATES (.cert-frame) & HONOR ROLL (.honor-a4-sheet)
-      Authentic Colored Certificate Backgrounds + Khmer Corner Filigree (Print-Safe!)
+      Gentle Uniform Pastel Certificate Themes + Plain White Option (Print-Safe!)
    ========================================================================== */
 .cert-frame,
 .honor-a4-sheet {
     position: relative !important;
+    background-color: #f2f8ff !important;
     background-image:
         var(--kbach-corner-blue),
         var(--kbach-corner-blue-bl),
-        var(--kbach-phka-chan-light),
-        linear-gradient(155deg, #dbeafe 0%, #f8fbff 42%, #ffffff 62%, #bfdbfe 100%) !important;
-    background-position: top 10px left 10px, bottom 10px left 10px, center, center !important;
-    background-size: 64px 64px, 64px 64px, 76px 76px, 100% 100% !important;
-    background-repeat: no-repeat, no-repeat, repeat, no-repeat !important;
+        var(--kbach-phka-chan-light) !important;
+    background-position: top 10px left 10px, bottom 10px left 10px, center !important;
+    background-size: 64px 64px, 64px 64px, 76px 76px !important;
+    background-repeat: no-repeat, no-repeat, repeat !important;
     border: 8px double #1d4ed8 !important;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10), inset 0 0 0 3px rgba(212, 166, 74, 0.45) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), inset 0 0 0 3px rgba(212, 166, 74, 0.40) !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
 }
@@ -266,16 +266,16 @@
 
 .cert-frame.theme-red,
 .honor-a4-sheet.theme-red {
+    background-color: #fff5f6 !important;
     background-image:
         var(--kbach-corner-red),
         var(--kbach-corner-red-bl),
-        var(--kbach-phka-chan-light),
-        linear-gradient(155deg, #ffe4e6 0%, #fff7f7 44%, #ffffff 64%, #fecdd3 100%) !important;
-    background-position: top 10px left 10px, bottom 10px left 10px, center, center !important;
-    background-size: 64px 64px, 64px 64px, 76px 76px, 100% 100% !important;
-    background-repeat: no-repeat, no-repeat, repeat, no-repeat !important;
+        var(--kbach-phka-chan-light) !important;
+    background-position: top 10px left 10px, bottom 10px left 10px, center !important;
+    background-size: 64px 64px, 64px 64px, 76px 76px !important;
+    background-repeat: no-repeat, no-repeat, repeat !important;
     border-color: #b91c1c !important;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10), inset 0 0 0 3px rgba(212, 166, 74, 0.50) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), inset 0 0 0 3px rgba(212, 166, 74, 0.42) !important;
 }
 .cert-frame.theme-red::before,
 .cert-frame.theme-red::after,
@@ -286,22 +286,42 @@
 
 .cert-frame.theme-gold,
 .honor-a4-sheet.theme-gold {
+    background-color: #fffbeb !important;
     background-image:
         var(--kbach-corner-gold),
         var(--kbach-corner-gold-bl),
-        var(--kbach-phka-chan-light),
-        linear-gradient(155deg, #fef3c7 0%, #fffdf5 44%, #fffbeb 66%, #fde68a 100%) !important;
-    background-position: top 10px left 10px, bottom 10px left 10px, center, center !important;
-    background-size: 64px 64px, 64px 64px, 76px 76px, 100% 100% !important;
-    background-repeat: no-repeat, no-repeat, repeat, no-repeat !important;
+        var(--kbach-phka-chan-light) !important;
+    background-position: top 10px left 10px, bottom 10px left 10px, center !important;
+    background-size: 64px 64px, 64px 64px, 76px 76px !important;
+    background-repeat: no-repeat, no-repeat, repeat !important;
     border-color: #b45309 !important;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10), inset 0 0 0 3px rgba(180, 83, 9, 0.38) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), inset 0 0 0 3px rgba(180, 83, 9, 0.32) !important;
 }
 .cert-frame.theme-gold::before,
 .cert-frame.theme-gold::after,
 .honor-a4-sheet.theme-gold::before,
 .honor-a4-sheet.theme-gold::after {
     background-image: var(--kbach-corner-gold);
+}
+
+/* Plain Classic White Option (ផ្ទៃសទូទៅធម្មតា — Ideal for B&W printers or pre-printed paper) */
+.honor-a4-sheet.theme-white {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+}
+.cert-frame.theme-white {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border: 5px double #1e293b !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+}
+.honor-a4-sheet.theme-white::before,
+.honor-a4-sheet.theme-white::after,
+.cert-frame.theme-white::before,
+.cert-frame.theme-white::after {
+    display: none !important;
 }
 
 /* ==========================================================================
