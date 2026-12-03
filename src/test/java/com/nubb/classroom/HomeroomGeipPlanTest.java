@@ -65,10 +65,14 @@ class HomeroomGeipPlanTest {
                 .andExpect(content().string(containsString("cfgDocLocation")))
                 .andExpect(content().string(containsString("/js/khmer-lunar.js")));
 
-        // Verify standalone Khmer lunar calendar script serves cleanly
+        // Verify standalone Khmer lunar calendar script and Khmer Kbach heritage CSS serve cleanly
         mockMvc.perform(get("/js/khmer-lunar.js"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("formatOfficialLunarDate")));
+
+        mockMvc.perform(get("/css/khmer-kbach.css"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("--kbach-phka-chan-gold")));
 
         // 2. Verify saving studentDraftPlansJson preserves existing geipPlanJson & meetingLogsJson 100%
         String testClass = "__GEIP_TEST_CLASS__";

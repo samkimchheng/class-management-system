@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ចូលគណនីសិស្ស - ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន</title>
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Battambang:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/khmer-kbach.css?v=20261203kbach">
     <style>
         :root {
             --primary: #4361ee;
@@ -110,9 +111,15 @@
     <meta name="theme-color" content="#1e3a8a">
     <script src="/js/pwa-install.js?v=20261127a" defer></script>
 </head>
-<body>
-    <div class="login-card">
-        <div style="font-size: 2.5rem; margin-bottom: 8px;">🎓</div>
+<body class="kbach-login-page">
+    <div class="login-card kbach-login-card">
+        <span class="kbach-corner tl" aria-hidden="true"></span>
+        <span class="kbach-corner tr" aria-hidden="true"></span>
+        <span class="kbach-corner bl" aria-hidden="true"></span>
+        <span class="kbach-corner br" aria-hidden="true"></span>
+        <div style="position:relative;z-index:2;">
+        <div class="kbach-crest-emblem" aria-hidden="true"></div>
+        <div style="font-size: 2.2rem; margin-bottom: 6px;">🎓</div>
         <h2>ប្រព័ន្ធគណនីសិស្ស និងអ្នករៀនអនឡាញ</h2>
         <p style="color: #64748b; margin-bottom: 24px; font-size: 0.95rem; line-height: 1.6;">
             សូមបញ្ចូលលេខកូដសិស្ស ឬលេខកូដអ្នករៀន (កំណត់ដោយ Admin) ដើម្បីចូលរៀនប្រកបអង់គ្លេស រៀនវាក្យសព្ទ ឬប្រឡង។
@@ -162,6 +169,7 @@
             <a href="/login" style="color: #4361ee; text-decoration: none; font-size: 0.92rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
                 <span>🔐</span> សម្រាប់លោកគ្រូ-អ្នកគ្រូ (ចូលផ្ទាំងគ្រប់គ្រង) &rarr;
             </a>
+        </div>
         </div>
     </div>
 </body>

@@ -1,0 +1,434 @@
+/* ==========================================================================
+   KHMER CULTURAL HERITAGE ORNAMENT SYSTEM (ប្រព័ន្ធក្បាច់ខ្មែរប្រណីត)
+   Preserving Traditional Cambodian Motifs for Education & Class Management:
+   1. ក្បាច់ផ្កាចន្ទន៍ (Kbach Phka Chan)  - Sacred 4-petal Angkor Jasmine lattice
+   2. ក្បាច់ត្របកឈូក (Kbach Trabok Chhouk) - Angkor Lotus-Petal architectural frieze
+   3. ក្បាច់ភ្ញីទេស (Kbach Phnhi Tes)     - Flowing flame-vine corner filigree
+   4. ត្រាផ្កាឈូកអង្គរ (Angkor Lotus Crest) - Dignified crown emblem
+   Pure CSS + inline vector SVG — 100% offline, zero DB or data changes.
+   ========================================================================== */
+
+:root {
+    --kbach-gold: #d4a64a;
+    --kbach-gold-light: #f3d27a;
+    --kbach-gold-deep: #9a6e1c;
+    --kbach-royal-blue: #1e3a8a;
+    --kbach-royal-navy: #0f172a;
+    --kbach-crimson: #991b1b;
+
+    /* 1. Kbach Phka Chan (ក្បាច់ផ្កាចន្ទន៍) - Delicate Golden Angkor Lattice Tile (for dark/royal surfaces) */
+    --kbach-phka-chan-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23f3d27a' stroke-width='0.9' opacity='0.14'%3E%3Cpath d='M32 2 L62 32 L32 62 L2 32 Z'/%3E%3Cpath d='M32 10 C36 18 46 28 54 32 C46 36 36 46 32 54 C28 46 18 36 10 32 C18 28 28 18 32 10 Z'/%3E%3Cpath d='M32 18 Q36 27 46 32 Q36 37 32 46 Q28 37 18 32 Q28 27 32 18 Z' fill='%23f3d27a' fill-opacity='0.18'/%3E%3Ccircle cx='32' cy='32' r='2.6' fill='%23f3d27a' fill-opacity='0.45'/%3E%3Ccircle cx='32' cy='2' r='1.6' fill='%23f3d27a'/%3E%3Ccircle cx='62' cy='32' r='1.6' fill='%23f3d27a'/%3E%3Ccircle cx='32' cy='62' r='1.6' fill='%23f3d27a'/%3E%3Ccircle cx='2' cy='32' r='1.6' fill='%23f3d27a'/%3E%3Cpath d='M0 0 Q10 6 12 12 Q6 10 0 0 Z M64 0 Q54 6 52 12 Q58 10 64 0 Z M0 64 Q10 58 12 52 Q6 54 0 64 Z M64 64 Q54 58 52 52 Q58 54 64 64 Z' fill='%23f3d27a' fill-opacity='0.12'/%3E%3C/g%3E%3C/svg%3E");
+
+    /* 1b. Kbach Phka Chan (ក្បាច់ផ្កាចន្ទន៍) - Subtle Sandstone-Gold Lattice Tile (for light login backgrounds) */
+    --kbach-phka-chan-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg fill='none' stroke='%23b58932' stroke-width='0.95' opacity='0.11'%3E%3Cpath d='M38 3 L73 38 L38 73 L3 38 Z'/%3E%3Cpath d='M38 13 C43 22 54 33 63 38 C54 43 43 54 38 63 C33 54 22 43 13 38 C22 33 33 22 38 13 Z'/%3E%3Cpath d='M38 22 Q43 32 54 38 Q43 44 38 54 Q33 44 22 38 Q33 32 38 22 Z' fill='%23b58932' fill-opacity='0.16'/%3E%3Ccircle cx='38' cy='38' r='2.8' fill='%23b58932' fill-opacity='0.4'/%3E%3Ccircle cx='38' cy='3' r='1.5' fill='%23b58932'/%3E%3Ccircle cx='73' cy='38' r='1.5' fill='%23b58932'/%3E%3Ccircle cx='38' cy='73' r='1.5' fill='%23b58932'/%3E%3Ccircle cx='3' cy='38' r='1.5' fill='%23b58932'/%3E%3C/g%3E%3C/svg%3E");
+
+    /* 2. Kbach Trabok Chhouk (ក្បាច់ត្របកឈូក) - Horizontal Angkor Lotus Petal & Pearl Frieze */
+    --kbach-lotus-frieze-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12' viewBox='0 0 36 12'%3E%3Cg fill='none'%3E%3Cline x1='0' y1='1.2' x2='36' y2='1.2' stroke='%23d4a64a' stroke-width='0.9' opacity='0.75'/%3E%3Cpath d='M0 11 C4 11 6 3 9 2.5 C12 3 14 11 18 11 C22 11 24 3 27 2.5 C30 3 32 11 36 11' stroke='%23f3d27a' stroke-width='1.15' fill='%23d4a64a' fill-opacity='0.22'/%3E%3Cpath d='M4.5 11 C6.5 8 7.5 5.5 9 4.8 C10.5 5.5 11.5 8 13.5 11 M22.5 11 C24.5 8 25.5 5.5 27 4.8 C28.5 5.5 29.5 8 31.5 11' stroke='%23f3d27a' stroke-width='0.75' opacity='0.85'/%3E%3Ccircle cx='9' cy='8.2' r='1.1' fill='%23fde68a'/%3E%3Ccircle cx='27' cy='8.2' r='1.1' fill='%23fde68a'/%3E%3Ccircle cx='18' cy='3.2' r='1.0' fill='%23d4a64a'/%3E%3Ccircle cx='0' cy='3.2' r='1.0' fill='%23d4a64a'/%3E%3Ccircle cx='36' cy='3.2' r='1.0' fill='%23d4a64a'/%3E%3C/g%3E%3C/svg%3E");
+
+    /* 3. Kbach Phnhi Tes (ក្បាច់ភ្ញីទេសកៀន) - Royal Gold Corner Filigree (Top-Left orientation; flip via scaleX/scaleY) */
+    --kbach-corner-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cg fill='none' stroke='%23d4a64a' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 62 L4 10 Q4 4 10 4 L62 4' stroke-width='2'/%3E%3Cpath d='M9 56 L9 14 Q9 9 14 9 L56 9' stroke-width='0.95' opacity='0.75'/%3E%3Cpath d='M10 10 C18 10 24 14 27 20 C21 21 17 24 15 29 C13 21 10 17 10 10 Z' fill='%23d4a64a' fill-opacity='0.28' stroke-width='1.2'/%3E%3Cpath d='M16 12 C25 11 35 12 44 17 C37 19 31 18 27 21' stroke-width='1.35'/%3E%3Cpath d='M12 16 C11 25 12 35 17 44 C19 37 18 31 21 27' stroke-width='1.35'/%3E%3Cpath d='M29 13 C36 9 47 8 56 12 C48 14 43 13 38 15' stroke-width='1.1' opacity='0.9'/%3E%3Cpath d='M13 29 C9 36 8 47 12 56 C14 48 13 43 15 38' stroke-width='1.1' opacity='0.9'/%3E%3Cpath d='M19 19 C26 22 30 27 31 32 C25 30 21 25 19 19 Z' fill='%23f3d27a' fill-opacity='0.35' stroke-width='1'/%3E%3Ccircle cx='14' cy='14' r='2.1' fill='%23d4a64a'/%3E%3Ccircle cx='49' cy='10.5' r='1.3' fill='%23d4a64a'/%3E%3Ccircle cx='10.5' cy='49' r='1.3' fill='%23d4a64a'/%3E%3C/g%3E%3C/svg%3E");
+
+    /* 3b. Kbach Phnhi Tes Corner Filigree - Royal Blue (for Blue Certificates) */
+    --kbach-corner-blue: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cg fill='none' stroke='%231d4ed8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 62 L4 10 Q4 4 10 4 L62 4' stroke-width='2'/%3E%3Cpath d='M9 56 L9 14 Q9 9 14 9 L56 9' stroke-width='0.95' opacity='0.75'/%3E%3Cpath d='M10 10 C18 10 24 14 27 20 C21 21 17 24 15 29 C13 21 10 17 10 10 Z' fill='%231d4ed8' fill-opacity='0.22' stroke-width='1.2'/%3E%3Cpath d='M16 12 C25 11 35 12 44 17 C37 19 31 18 27 21' stroke-width='1.35'/%3E%3Cpath d='M12 16 C11 25 12 35 17 44 C19 37 18 31 21 27' stroke-width='1.35'/%3E%3Cpath d='M29 13 C36 9 47 8 56 12 C48 14 43 13 38 15' stroke-width='1.1' opacity='0.9'/%3E%3Cpath d='M13 29 C9 36 8 47 12 56 C14 48 13 43 15 38' stroke-width='1.1' opacity='0.9'/%3E%3Cpath d='M19 19 C26 22 30 27 31 32 C25 30 21 25 19 19 Z' fill='%233b82f6' fill-opacity='0.28' stroke-width='1'/%3E%3Ccircle cx='14' cy='14' r='2.1' fill='%231d4ed8'/%3E%3Ccircle cx='49' cy='10.5' r='1.3' fill='%231d4ed8'/%3E%3Ccircle cx='10.5' cy='49' r='1.3' fill='%231d4ed8'/%3E%3C/g%3E%3C/svg%3E");
+
+    /* 3c. Kbach Phnhi Tes Corner Filigree - Royal Crimson (for Red Certificates) */
+    --kbach-corner-red: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cg fill='none' stroke='%23b91c1c' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 62 L4 10 Q4 4 10 4 L62 4' stroke-width='2'/%3E%3Cpath d='M9 56 L9 14 Q9 9 14 9 L56 9' stroke-width='0.95' opacity='0.75'/%3E%3Cpath d='M10 10 C18 10 24 14 27 20 C21 21 17 24 15 29 C13 21 10 17 10 10 Z' fill='%23b91c1c' fill-opacity='0.22' stroke-width='1.2'/%3E%3Cpath d='M16 12 C25 11 35 12 44 17 C37 19 31 18 27 21' stroke-width='1.35'/%3E%3Cpath d='M12 16 C11 25 12 35 17 44 C19 37 18 31 21 27' stroke-width='1.35'/%3E%3Cpath d='M29 13 C36 9 47 8 56 12 C48 14 43 13 38 15' stroke-width='1.1' opacity='0.9'/%3E%3Cpath d='M13 29 C9 36 8 47 12 56 C14 48 13 43 15 38' stroke-width='1.1' opacity='0.9'/%3E%3Cpath d='M19 19 C26 22 30 27 31 32 C25 30 21 25 19 19 Z' fill='%23ef4444' fill-opacity='0.24' stroke-width='1'/%3E%3Ccircle cx='14' cy='14' r='2.1' fill='%23b91c1c'/%3E%3Ccircle cx='49' cy='10.5' r='1.3' fill='%23b91c1c'/%3E%3Ccircle cx='10.5' cy='49' r='1.3' fill='%23b91c1c'/%3E%3C/g%3E%3C/svg%3E");
+
+    /* 3d. Bottom-Left flipped Phnhi Tes corners for 4-corner symmetry on .cert-frame */
+    --kbach-corner-blue-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cg transform='translate(0,68) scale(1,-1)' fill='none' stroke='%231d4ed8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 62 L4 10 Q4 4 10 4 L62 4' stroke-width='2'/%3E%3Cpath d='M9 56 L9 14 Q9 9 14 9 L56 9' stroke-width='0.95' opacity='0.75'/%3E%3Cpath d='M10 10 C18 10 24 14 27 20 C21 21 17 24 15 29 C13 21 10 17 10 10 Z' fill='%231d4ed8' fill-opacity='0.22' stroke-width='1.2'/%3E%3Cpath d='M16 12 C25 11 35 12 44 17 C37 19 31 18 27 21' stroke-width='1.35'/%3E%3Cpath d='M12 16 C11 25 12 35 17 44 C19 37 18 31 21 27' stroke-width='1.35'/%3E%3Cpath d='M29 13 C36 9 47 8 56 12 C48 14 43 13 38 15' stroke-width='1.1' opacity='0.9'/%3E%3Cpath d='M13 29 C9 36 8 47 12 56 C14 48 13 43 15 38' stroke-width='1.1' opacity='0.9'/%3E%3Ccircle cx='14' cy='14' r='2.1' fill='%231d4ed8'/%3E%3C/g%3E%3C/svg%3E");
+    --kbach-corner-red-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cg transform='translate(0,68) scale(1,-1)' fill='none' stroke='%23b91c1c' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 62 L4 10 Q4 4 10 4 L62 4' stroke-width='2'/%3E%3Cpath d='M9 56 L9 14 Q9 9 14 9 L56 9' stroke-width='0.95' opacity='0.75'/%3E%3Cpath d='M10 10 C18 10 24 14 27 20 C21 21 17 24 15 29 C13 21 10 17 10 10 Z' fill='%23b91c1c' fill-opacity='0.22' stroke-width='1.2'/%3E%3Cpath d='M16 12 C25 11 35 12 44 17 C37 19 31 18 27 21' stroke-width='1.35'/%3E%3Cpath d='M12 16 C11 25 12 35 17 44 C19 37 18 31 21 27' stroke-width='1.35'/%3E%3Cpath d='M29 13 C36 9 47 8 56 12 C48 14 43 13 38 15' stroke-width='1.1' opacity='0.9'/%3E%3Cpath d='M13 29 C9 36 8 47 12 56 C14 48 13 43 15 38' stroke-width='1.1' opacity='0.9'/%3E%3Ccircle cx='14' cy='14' r='2.1' fill='%23b91c1c'/%3E%3C/g%3E%3C/svg%3E");
+    --kbach-corner-gold-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cg transform='translate(0,68) scale(1,-1)' fill='none' stroke='%23d4a64a' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 62 L4 10 Q4 4 10 4 L62 4' stroke-width='2'/%3E%3Cpath d='M9 56 L9 14 Q9 9 14 9 L56 9' stroke-width='0.95' opacity='0.75'/%3E%3Cpath d='M10 10 C18 10 24 14 27 20 C21 21 17 24 15 29 C13 21 10 17 10 10 Z' fill='%23d4a64a' fill-opacity='0.28' stroke-width='1.2'/%3E%3Cpath d='M16 12 C25 11 35 12 44 17 C37 19 31 18 27 21' stroke-width='1.35'/%3E%3Cpath d='M12 16 C11 25 12 35 17 44 C19 37 18 31 21 27' stroke-width='1.35'/%3E%3Cpath d='M29 13 C36 9 47 8 56 12 C48 14 43 13 38 15' stroke-width='1.1' opacity='0.9'/%3E%3Cpath d='M13 29 C9 36 8 47 12 56 C14 48 13 43 15 38' stroke-width='1.1' opacity='0.9'/%3E%3Ccircle cx='14' cy='14' r='2.1' fill='%23d4a64a'/%3E%3C/g%3E%3C/svg%3E");
+
+    /* 4. Angkor Sacred Lotus & Phnhi Tes Crown Emblem (ត្រាផ្កាឈូកអង្គរ) */
+    --kbach-lotus-crest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='36' viewBox='0 0 180 36'%3E%3Cg fill='none' stroke='%23d4a64a' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M90 4 C93 11 96 17 90 25 C84 17 87 11 90 4 Z' fill='%23f3d27a' fill-opacity='0.45' stroke-width='1.35'/%3E%3Cpath d='M90 10 C98 11 103 18 98 25 C94 22 92 22 90 25' fill='%23d4a64a' fill-opacity='0.28' stroke-width='1.2'/%3E%3Cpath d='M90 10 C82 11 77 18 82 25 C86 22 88 22 90 25' fill='%23d4a64a' fill-opacity='0.28' stroke-width='1.2'/%3E%3Cpath d='M99 16 C106 14 113 18 110 25 C105 24 102 24 98 25' stroke-width='1.1'/%3E%3Cpath d='M81 16 C74 14 67 18 70 25 C75 24 78 24 82 25' stroke-width='1.1'/%3E%3Cpath d='M110 22 C122 17 136 22 148 20 C158 18 166 20 174 22' stroke-width='1.2'/%3E%3Cpath d='M70 22 C58 17 44 22 32 20 C22 18 14 20 6 22' stroke-width='1.2'/%3E%3Cpath d='M124 20 C128 14 137 14 142 18 M56 20 C52 14 43 14 38 18' stroke-width='1.0' opacity='0.85'/%3E%3Cpath d='M78 27 Q90 32 102 27' stroke-width='1.25'/%3E%3Ccircle cx='90' cy='29' r='2' fill='%23d4a64a'/%3E%3Ccircle cx='152' cy='20' r='1.5' fill='%23d4a64a'/%3E%3Ccircle cx='28' cy='20' r='1.5' fill='%23d4a64a'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   1. SIDEBAR (ម៉ឺនុយឆ្វេងប្រព័ន្ធ) — Royal Navy + Subtle Phka Chan & Lotus Molding
+   ========================================================================== */
+.sidebar {
+    background-image: var(--kbach-phka-chan-gold), linear-gradient(180deg, #0f172a 0%, #17233a 55%, #0f172a 100%) !important;
+    background-size: 64px 64px, 100% 100% !important;
+    border-right: 1px solid rgba(212, 166, 74, 0.28) !important;
+}
+
+.sidebar-header {
+    position: relative;
+    background: linear-gradient(180deg, #0b1224 0%, #13203d 100%) !important;
+    background-image: var(--kbach-phka-chan-gold), linear-gradient(180deg, #0b1224 0%, #13203d 100%) !important;
+    background-size: 56px 56px, 100% 100% !important;
+    border-bottom: none !important;
+    padding-top: 22px !important;
+    padding-bottom: 24px !important;
+}
+
+/* Graceful Khmer Lotus Crown emblem above sidebar title */
+.sidebar-header::before {
+    content: '';
+    display: block;
+    width: 126px;
+    height: 24px;
+    margin: 0 auto 6px auto;
+    background-image: var(--kbach-lotus-crest);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.92;
+}
+
+/* Repeating Angkor Lotus-Petal Molding (ក្បាច់ត្របកឈូក) separating header & menu */
+.sidebar-header::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 11px;
+    background-image: var(--kbach-lotus-frieze-gold);
+    background-repeat: repeat-x;
+    background-position: center bottom;
+    opacity: 0.88;
+    pointer-events: none;
+}
+
+.sidebar-header h2 {
+    color: #fde68a !important;
+    text-shadow: 0 1px 10px rgba(212, 166, 74, 0.35) !important;
+}
+
+.nav-item {
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+}
+
+.nav-item.active .nav-link,
+.nav-item.active > a {
+    background: linear-gradient(90deg, rgba(212, 166, 74, 0.20) 0%, rgba(56, 189, 248, 0.10) 100%) !important;
+    color: #fef3c7 !important;
+    border-left: 4px solid #f59e0b !important;
+}
+
+.nav-link:hover,
+.nav-item a:hover {
+    background: rgba(212, 166, 74, 0.12) !important;
+    color: #ffffff !important;
+}
+
+.sidebar-bottom {
+    position: relative;
+    border-top: 1px solid rgba(212, 166, 74, 0.30) !important;
+}
+
+/* ==========================================================================
+   2. TOPBAR (របារខាងលើ) — Refined Royal Khmer Gold-Indigo Hairline Accent
+   ========================================================================== */
+.topbar {
+    position: sticky;
+    border-top: 3px solid transparent;
+    border-image: linear-gradient(90deg, #1e3a8a 0%, #d4a64a 28%, #f3d27a 50%, #d4a64a 72%, #1e3a8a 100%) 1;
+    border-bottom: 1px solid rgba(212, 166, 74, 0.28) !important;
+}
+
+/* ==========================================================================
+   3. HOMEROOM HERO BANNER (.hr-hero) — Royal Angkor Phka Chan & Phnhi Tes Corners
+   ========================================================================== */
+.hr-hero {
+    position: relative;
+    overflow: hidden;
+    background-image:
+        var(--kbach-phka-chan-gold),
+        linear-gradient(135deg, #0f2557 0%, #1e3a8a 52%, #1d4ed8 100%) !important;
+    background-size: 68px 68px, 100% 100% !important;
+    border: 1.5px solid rgba(243, 210, 122, 0.48) !important;
+    padding-bottom: 24px !important;
+}
+
+.hr-hero::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 48px;
+    height: 48px;
+    background-image: var(--kbach-corner-gold);
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0.28;
+    pointer-events: none;
+}
+
+.hr-hero::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 11px;
+    background-image: var(--kbach-lotus-frieze-gold);
+    background-repeat: repeat-x;
+    background-position: center bottom;
+    opacity: 0.78;
+    pointer-events: none;
+}
+
+.hr-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* ==========================================================================
+   4. DASHBOARD STAT CARDS & KPI CARDS — Subtle Noble Khmer Accent (Zero Clutter)
+   ========================================================================== */
+.stat-card,
+.kpi-card {
+    position: relative;
+    overflow: hidden;
+    border-top: 3px solid rgba(212, 166, 74, 0.55) !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.stat-card::after,
+.kpi-card::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 34px;
+    height: 34px;
+    background-image: var(--kbach-corner-gold);
+    background-size: contain;
+    background-repeat: no-repeat;
+    transform: scaleX(-1);
+    opacity: 0.24;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.stat-card:hover::after,
+.kpi-card:hover::after {
+    opacity: 0.55;
+}
+
+/* Subtle gold underline accent on Homeroom panel titles */
+.panel .panel-header {
+    border-bottom: 2px solid rgba(212, 166, 74, 0.24);
+}
+
+/* ==========================================================================
+   5. HOMEROOM CERTIFICATES (.cert-frame) — Authentic Khmer Corner Filigree (Print-Safe!)
+   ========================================================================== */
+.cert-frame {
+    background-image:
+        var(--kbach-corner-blue),
+        var(--kbach-corner-blue-bl),
+        var(--kbach-phka-chan-light),
+        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+    background-position: top 8px left 8px, bottom 8px left 8px, center, center !important;
+    background-size: 62px 62px, 62px 62px, 76px 76px, 100% 100% !important;
+    background-repeat: no-repeat, no-repeat, repeat, no-repeat !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+
+/* Render right-side Khmer Phnhi Tes corners cleanly on .cert-frame */
+.cert-frame::before,
+.cert-frame::after {
+    content: '';
+    position: absolute;
+    width: 62px;
+    height: 62px;
+    background-image: var(--kbach-corner-blue);
+    background-size: contain;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.cert-frame::before {
+    top: 8px;
+    right: 8px;
+    transform: scaleX(-1);
+}
+
+.cert-frame::after {
+    bottom: 8px;
+    right: 8px;
+    transform: scale(-1, -1);
+}
+
+.cert-frame.theme-red {
+    background-image:
+        var(--kbach-corner-red),
+        var(--kbach-corner-red-bl),
+        var(--kbach-phka-chan-light),
+        linear-gradient(180deg, #ffffff 0%, #fff5f5 100%) !important;
+    background-position: top 8px left 8px, bottom 8px left 8px, center, center !important;
+    background-size: 62px 62px, 62px 62px, 76px 76px, 100% 100% !important;
+    background-repeat: no-repeat, no-repeat, repeat, no-repeat !important;
+}
+.cert-frame.theme-red::before,
+.cert-frame.theme-red::after {
+    background-image: var(--kbach-corner-red);
+}
+
+.cert-frame.theme-gold {
+    background-image:
+        var(--kbach-corner-gold),
+        var(--kbach-corner-gold-bl),
+        var(--kbach-phka-chan-light),
+        linear-gradient(180deg, #fffbeb 0%, #ffffff 100%) !important;
+    background-position: top 8px left 8px, bottom 8px left 8px, center, center !important;
+    background-size: 62px 62px, 62px 62px, 76px 76px, 100% 100% !important;
+    background-repeat: no-repeat, no-repeat, repeat, no-repeat !important;
+}
+.cert-frame.theme-gold::before,
+.cert-frame.theme-gold::after {
+    background-image: var(--kbach-corner-gold);
+}
+
+/* ==========================================================================
+   6. LOGIN & STUDENT PORTAL ENTRY CARDS (.kbach-login-page / .kbach-login-card)
+   ========================================================================== */
+body.kbach-login-page {
+    background-color: #eef2f7 !important;
+    background-image:
+        var(--kbach-phka-chan-light),
+        radial-gradient(circle at 18% 18%, rgba(30, 58, 138, 0.12), transparent 46%),
+        radial-gradient(circle at 82% 84%, rgba(212, 166, 74, 0.16), transparent 46%),
+        linear-gradient(135deg, #f8fafc 0%, #eef2ff 52%, #fefce8 100%) !important;
+    background-size: 76px 76px, 100% 100%, 100% 100%, 100% 100% !important;
+}
+
+.kbach-login-card {
+    position: relative;
+    overflow: hidden;
+    border: 1.5px solid rgba(212, 166, 74, 0.55) !important;
+    border-top: 4px solid var(--kbach-royal-blue) !important;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(212, 166, 74, 0.18) inset !important;
+    padding-top: 42px !important;
+}
+
+/* Top golden lotus-petal frieze along login card crown */
+.kbach-login-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 11px;
+    background-image: var(--kbach-lotus-frieze-gold);
+    background-repeat: repeat-x;
+    background-position: center top;
+    transform: scaleY(-1);
+    opacity: 0.78;
+    pointer-events: none;
+}
+
+/* Bottom golden lotus-petal frieze along login card base */
+.kbach-login-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 11px;
+    background-image: var(--kbach-lotus-frieze-gold);
+    background-repeat: repeat-x;
+    background-position: center bottom;
+    opacity: 0.72;
+    pointer-events: none;
+}
+
+.kbach-corner {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    background-image: var(--kbach-corner-gold);
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0.62;
+    pointer-events: none;
+    z-index: 1;
+}
+.kbach-corner.tl { top: 10px; left: 8px; }
+.kbach-corner.tr { top: 10px; right: 8px; transform: scaleX(-1); }
+.kbach-corner.bl { bottom: 10px; left: 8px; transform: scaleY(-1); }
+.kbach-corner.br { bottom: 10px; right: 8px; transform: scale(-1, -1); }
+
+.kbach-crest-emblem {
+    width: 168px;
+    height: 34px;
+    margin: 0 auto 10px auto;
+    background-image: var(--kbach-lotus-crest);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.kbach-heritage-tag {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #92400e;
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border: 1px solid rgba(212, 166, 74, 0.55);
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    letter-spacing: 0.2px;
+}
+
+/* ==========================================================================
+   7. HOMEROOM GUIDE COVER HERO (.cover-hero) — Dignified Khmer Heritage Cover
+   ========================================================================== */
+.cover-hero {
+    position: relative;
+    overflow: hidden;
+    background-image:
+        var(--kbach-phka-chan-gold),
+        linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%) !important;
+    background-size: 64px 64px, 100% 100% !important;
+}
+
+.cover-hero::before {
+    content: '';
+    display: block;
+    width: 170px;
+    height: 34px;
+    margin: 0 auto 8px auto;
+    background-image: var(--kbach-lotus-crest);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.cover-hero::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 11px;
+    background-image: var(--kbach-lotus-frieze-gold);
+    background-repeat: repeat-x;
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   8. PRINT SAFETY — Keep Official MoEYS Tables/PDFs 100% Clean & Uncluttered
+   ========================================================================== */
+@media print {
+    .sidebar,
+    .topbar,
+    .hr-hero,
+    .stat-card::after,
+    .kpi-card::after {
+        background-image: none !important;
+    }
+    .cert-frame,
+    .cert-frame::before,
+    .cert-frame::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
