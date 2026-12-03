@@ -141,6 +141,25 @@ function rebuildScoreMap() {
     }
 }
 
+function extractDefaultDocLocation(cfg) {
+    if (cfg && typeof cfg.docLocation === 'string' && cfg.docLocation.trim()) {
+        return cfg.docLocation.trim();
+    }
+    if (cfg && typeof cfg.solarDate === 'string' && cfg.solarDate.includes(',')) {
+        const beforeComma = cfg.solarDate.split(',')[0].trim();
+        if (beforeComma && !beforeComma.includes('...') && !beforeComma.includes('ថ្ងៃទី')) {
+            return beforeComma;
+        }
+    }
+    const rawProv = (cfg && cfg.ministry) || (HR.teacher && HR.teacher.province) || '';
+    const cleaned = String(rawProv)
+        .replace(/មន្ទីរអប់រំ\s*យុវជន\s*និងកីឡា/g, '')
+        .replace(/រាជធានី/g, '')
+        .replace(/ខេត្ត/g, '')
+        .trim();
+    return cleaned || '';
+}
+
 function populateConfigInputs() {
     const cfg = HR.admin.config || {};
     document.getElementById('cfgMinistry').value = cfg.ministry || (HR.teacher.province ? `មន្ទីរអប់រំ យុវជន និងកីឡា ${HR.teacher.province}` : 'មន្ទីរអប់រំ យុវជន និងកីឡា');
@@ -148,6 +167,90 @@ function populateConfigInputs() {
     document.getElementById('cfgPrincipal').value = cfg.principal || HR.teacher.principalName || '';
     document.getElementById('cfgLunarDate').value = cfg.lunarDate || 'ថ្ងៃ............ ទី...... ខែ............ ឆ្នាំ............ ព.ស. ២៥......';
     document.getElementById('cfgSolarDate').value = cfg.solarDate || 'ថ្ងៃទី...... ខែ............ ឆ្នាំ ២០២៦';
+
+    const datePicker = document.getElementById('cfgDocDatePicker');
+    const locInput = document.getElementById('cfgDocLocation');
+    const statusEl = document.getElementById('cfgDocDateStatus');
+    if (datePicker) datePicker.value = cfg.docDate || '';
+    if (locInput) locInput.value = extractDefaultDocLocation(cfg);
+    if (statusEl) {
+        statusEl.style.color = '#334155';
+        statusEl.innerHTML = '✨ គ្រាន់តែជ្រើសរើសថ្ងៃខែឆ្នាំ ប្រព័ន្ធនឹងគណនា <b>ចន្ទគតិខ្មែរ (កើត/រោច ឆ្នាំ ស័ក ព.ស.)</b> និង <b>សុរិយគតិ</b> ត្រឹមត្រូវ ១០០% ដោយស្វ័យប្រវត្តិ។';
+    }
+}
+
+function flashConfigDateInputs() {
+    ['cfgLunarDate', 'cfgSolarDate'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.transition = 'background-color 0.35s ease, border-color 0.35s ease';
+        el.style.backgroundColor = '#dcfce7';
+        el.style.borderColor = '#16a34a';
+        setTimeout(() => {
+            el.style.backgroundColor = '';
+            el.style.borderColor = '';
+        }, 1200);
+    });
+}
+
+function applyAutoDocDates(isoStr, showFlash = true) {
+    if (!isoStr || !window.KhmerLunar) return;
+    const locInput = document.getElementById('cfgDocLocation');
+    const location = locInput ? locInput.value.trim() : '';
+    const formatted = window.KhmerLunar.formatFromIso(isoStr, location);
+    if (!formatted) return;
+
+    const lunarEl = document.getElementById('cfgLunarDate');
+    const solarEl = document.getElementById('cfgSolarDate');
+    if (lunarEl) lunarEl.value = formatted.lunarDate;
+    if (solarEl) solarEl.value = formatted.solarDate;
+
+    if (showFlash) flashConfigDateInputs();
+
+    const statusEl = document.getElementById('cfgDocDateStatus');
+    if (statusEl) {
+        statusEl.style.color = '#15803d';
+        statusEl.innerHTML = '✅ បានបង្ហាញ<b>ចន្ទគតិ</b> និង<b>សុរិយគតិ</b>ដោយស្វ័យប្រវត្តិរួចរាល់ — សូមចុច <b>💾 រក្សាទុកការកំណត់</b> ដើម្បីប្រើលើគ្រប់ឯកសារ!';
+    }
+}
+
+function onDocDatePickerChanged() {
+    const datePicker = document.getElementById('cfgDocDatePicker');
+    if (!datePicker || !datePicker.value) return;
+    applyAutoDocDates(datePicker.value, true);
+}
+
+function setDocDateToToday() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const todayIso = `${yyyy}-${mm}-${dd}`;
+    const datePicker = document.getElementById('cfgDocDatePicker');
+    if (datePicker) datePicker.value = todayIso;
+    applyAutoDocDates(todayIso, true);
+}
+
+function onDocLocationChanged() {
+    const datePicker = document.getElementById('cfgDocDatePicker');
+    const locInput = document.getElementById('cfgDocLocation');
+    const loc = locInput ? locInput.value.trim().replace(/[,،]+\s*$/, '').trim() : '';
+
+    if (datePicker && datePicker.value && window.KhmerLunar) {
+        const formatted = window.KhmerLunar.formatFromIso(datePicker.value, loc);
+        if (formatted) {
+            const solarEl = document.getElementById('cfgSolarDate');
+            if (solarEl) solarEl.value = formatted.solarDate;
+        }
+        return;
+    }
+
+    const solarEl = document.getElementById('cfgSolarDate');
+    if (solarEl && solarEl.value && solarEl.value.includes('ថ្ងៃទី')) {
+        const idx = solarEl.value.indexOf('ថ្ងៃទី');
+        const dateCore = solarEl.value.slice(idx).trim();
+        solarEl.value = loc ? `${loc}, ${dateCore}` : dateCore;
+    }
 }
 
 function populateStudentSelectors() {
@@ -522,14 +625,25 @@ async function deleteSubject(id) {
 }
 
 async function saveClassConfig() {
+    const prevCfg = (HR.admin && HR.admin.config && typeof HR.admin.config === 'object') ? HR.admin.config : {};
+    const datePicker = document.getElementById('cfgDocDatePicker');
+    const locInput = document.getElementById('cfgDocLocation');
     HR.admin.config = {
+        ...prevCfg,
         ministry: document.getElementById('cfgMinistry').value.trim(),
         school: document.getElementById('cfgSchool').value.trim(),
         principal: document.getElementById('cfgPrincipal').value.trim(),
         lunarDate: document.getElementById('cfgLunarDate').value.trim(),
-        solarDate: document.getElementById('cfgSolarDate').value.trim()
+        solarDate: document.getElementById('cfgSolarDate').value.trim(),
+        docDate: datePicker ? datePicker.value.trim() : (prevCfg.docDate || ''),
+        docLocation: locInput ? locInput.value.trim() : (prevCfg.docLocation || '')
     };
     await saveAdminField('configJson', JSON.stringify(HR.admin.config));
+    const statusEl = document.getElementById('cfgDocDateStatus');
+    if (statusEl) {
+        statusEl.style.color = '#15803d';
+        statusEl.innerHTML = '💾 បានរក្សាទុកការកំណត់ឯកសារផ្លូវការរួចរាល់ — គ្រប់ប័ណ្ណសរសើរ ព្រឹត្តិបត្រ និងផែនការនឹងប្រើកាលបរិច្ឆេទថ្មីនេះ!';
+    }
 }
 
 // ==================== TAB 2: SCORE ENTRY (EXACT MOEYS SCHOOL PDF FORMAT) ====================

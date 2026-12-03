@@ -60,7 +60,15 @@ class HomeroomGeipPlanTest {
                 .andExpect(content().string(containsString("ផែនការបង្រៀន ៦ឆ្នាំ")))
                 .andExpect(content().string(containsString("ផែនការបង្រៀន ១ឆ្នាំ និង៣ខែ")))
                 .andExpect(content().string(containsString("ផែនការបង្រៀន ៣ឆ្នាំ ឬ ផែនការថ្នាក់រៀន")))
-                .andExpect(content().string(containsString("ផែនការរៀនសូត្រប្រចាំឆ្នាំសិស្សម្នាក់ៗ")));
+                .andExpect(content().string(containsString("ផែនការរៀនសូត្រប្រចាំឆ្នាំសិស្សម្នាក់ៗ")))
+                .andExpect(content().string(containsString("cfgDocDatePicker")))
+                .andExpect(content().string(containsString("cfgDocLocation")))
+                .andExpect(content().string(containsString("/js/khmer-lunar.js")));
+
+        // Verify standalone Khmer lunar calendar script serves cleanly
+        mockMvc.perform(get("/js/khmer-lunar.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("formatOfficialLunarDate")));
 
         // 2. Verify saving studentDraftPlansJson preserves existing geipPlanJson & meetingLogsJson 100%
         String testClass = "__GEIP_TEST_CLASS__";
