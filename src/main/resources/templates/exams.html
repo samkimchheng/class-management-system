@@ -1234,10 +1234,55 @@
             teacherName: /*[[${teacherAccount != null ? teacherAccount.fullName : ''}]]*/ '',
             teacherSubject: /*[[${teacherAccount != null && teacherAccount.subject != null ? teacherAccount.subject : ''}]]*/ '',
             schoolName: /*[[${teacherAccount != null && teacherAccount.schoolName != null ? teacherAccount.schoolName : 'សាលារៀន'}]]*/ 'សាលារៀន',
+            principalName: /*[[${teacherAccount != null && teacherAccount.principalName != null ? teacherAccount.principalName : ''}]]*/ '',
+            schoolStamp: /*[[${teacherAccount != null && teacherAccount.schoolStamp != null ? teacherAccount.schoolStamp : ''}]]*/ '',
+            principalSignature: /*[[${teacherAccount != null && teacherAccount.principalSignature != null ? teacherAccount.principalSignature : ''}]]*/ '',
+            teacherSignature: /*[[${teacherAccount != null && teacherAccount.signature != null ? teacherAccount.signature : ''}]]*/ '',
             academicYear: /*[[${currentAcademicYear}]]*/ '២០២៦-២០២៧'
         };
     </script>
     <script>
+        function buildExamOfficialFooter(teacherRoleLabel) {
+            const meta = window.__EXAM_META__ || {};
+            let prefs = { showSchoolStamp: true, showPrincipalSig: true, showTeacherSig: true };
+            try {
+                const raw = localStorage.getItem('hr_doc_sig_prefs');
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    prefs.showSchoolStamp = (p.showSchoolStamp !== false);
+                    prefs.showPrincipalSig = (p.showPrincipalSig !== false);
+                    prefs.showTeacherSig = (p.showTeacherSig !== false);
+                }
+            } catch (_) {}
+            const hasStamp = prefs.showSchoolStamp && Boolean(meta.schoolStamp);
+            const hasPSig = prefs.showPrincipalSig && Boolean(meta.principalSignature);
+            const hasTSig = prefs.showTeacherSig && Boolean(meta.teacherSignature);
+            const stampHtml = hasStamp
+                ? '<img src="' + escapeHtml(meta.schoolStamp) + '" alt="ត្រាសាលា" style="position:absolute;left:10px;top:-22px;width:104px;height:104px;object-fit:contain;opacity:0.86;mix-blend-mode:multiply;pointer-events:none;z-index:3;">'
+                : '';
+            const pSigHtml = hasPSig
+                ? '<img src="' + escapeHtml(meta.principalSignature) + '" alt="ហត្ថលេខានាយក" style="max-height:48px;max-width:145px;object-fit:contain;mix-blend-mode:multiply;position:relative;z-index:2;margin-left:' + (hasStamp ? '46px' : '0px') + ';">'
+                : '';
+            const tSigHtml = hasTSig
+                ? '<img src="' + escapeHtml(meta.teacherSignature) + '" alt="ហត្ថលេខាគ្រូ" style="max-height:46px;max-width:150px;object-fit:contain;mix-blend-mode:multiply;">'
+                : '';
+            const principalNameHtml = meta.principalName
+                ? '<div><b>' + escapeHtml(meta.principalName) + '</b></div>'
+                : '';
+            return '<div style="display:flex; justify-content:space-between; margin-top:22px; page-break-inside:avoid;">' +
+                '<div style="text-align:center; min-width:230px;">' +
+                    '<div>បានឃើញ និងឯកភាព</div>' +
+                    '<div><b>នាយកសាលា</b></div>' +
+                    '<div style="position:relative;width:230px;height:54px;margin:2px auto;display:flex;align-items:center;justify-content:center;overflow:visible;">' + stampHtml + pSigHtml + '</div>' +
+                    principalNameHtml +
+                '</div>' +
+                '<div style="text-align:center; min-width:230px;">' +
+                    '<div>' + escapeHtml(teacherRoleLabel) + '</div>' +
+                    '<div style="height:54px;margin:2px auto;display:flex;align-items:center;justify-content:center;overflow:visible;">' + tSigHtml + '</div>' +
+                    '<div><b>' + escapeHtml(meta.teacherName || '') + '</b></div>' +
+                '</div>' +
+            '</div>';
+        }
         let qIdCounter = 0;
         let isEditing = true;
 
@@ -2039,10 +2084,7 @@
                     '<div style="margin-top:4px; font-weight:bold; border: 1px dashed #94a3b8; padding: 10px; border-radius: 6px; background: #fafafa; white-space: pre-wrap;">' + escapeHtml(document.getElementById('enWritingPrompt').value) + '</div>' +
                     '<div style="margin-top: 8px;">' + Array(8).fill('<div style="border-bottom: 1px dotted #475569; height: 22px;"></div>').join('') + '</div>'
                     : '') +
-                '<div style="display:flex; justify-content:space-between; margin-top:22px; page-break-inside:avoid;">' +
-                    '<div style="text-align:center;"><div>បានឃើញ និងឯកភាព</div><div><b>នាយកសាលា</b></div></div>' +
-                    '<div style="text-align:center;"><div>គ្រូមុខវិជ្ជាភាសាអង់គ្លេស</div><div><b>' + escapeHtml(meta.teacherName || '') + '</b></div></div>' +
-                '</div>';
+                buildExamOfficialFooter('គ្រូមុខវិជ្ជាភាសាអង់គ្លេស');
             window.print();
         }
 
@@ -2091,10 +2133,7 @@
                 (gQs.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('khSec2Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('khSec2Instruction').value) + '</i></div>' + renderPrintQs(gQs) : '') +
                 (lQs.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('khSec3Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('khSec3Instruction').value) + '</i></div>' + renderPrintQs(lQs) : '') +
                 (wOpen && document.getElementById('khWritingPrompt').value.trim() ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('khSec4Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('khSec4Instruction').value) + '</i></div><div style="margin-top:4px; font-weight:bold;">' + escapeHtml(document.getElementById('khWritingPrompt').value) + '</div>' : '') +
-                '<div style="display:flex; justify-content:space-between; margin-top:22px; page-break-inside:avoid;">' +
-                    '<div style="text-align:center;"><div>បានឃើញ និងឯកភាព</div><div><b>នាយកសាលា</b></div></div>' +
-                    '<div style="text-align:center;"><div>គ្រូមុខវិជ្ជាភាសាខ្មែរ</div><div><b>' + escapeHtml(meta.teacherName || '') + '</b></div></div>' +
-                '</div>';
+                buildExamOfficialFooter('គ្រូមុខវិជ្ជាភាសាខ្មែរ');
             window.print();
         }
 
@@ -2419,10 +2458,7 @@
                 (gQs.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('mathSec2Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('mathSec2Instruction').value) + '</i></div>' + renderPrintQs(gQs) : '') +
                 (pQs.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('mathSec3Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('mathSec3Instruction').value) + '</i></div>' + renderPrintQs(pQs) : '') +
                 (wOpen && document.getElementById('mathWritingPrompt').value.trim() ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('mathSec4Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('mathSec4Instruction').value) + '</i></div><div style="margin-top:4px; white-space:pre-wrap; font-weight:bold;">' + escapeHtml(document.getElementById('mathWritingPrompt').value) + '</div>' : '') +
-                '<div style="display:flex; justify-content:space-between; margin-top:22px; page-break-inside:avoid;">' +
-                    '<div style="text-align:center;"><div>បានឃើញ និងឯកភាព</div><div><b>នាយកសាលា</b></div></div>' +
-                    '<div style="text-align:center;"><div>គ្រូមុខវិជ្ជាគណិតវិទ្យា</div><div><b>' + escapeHtml(meta.teacherName || '') + '</b></div></div>' +
-                '</div>';
+                buildExamOfficialFooter('គ្រូមុខវិជ្ជាគណិតវិទ្យា');
             window.print();
         }
 
@@ -2805,10 +2841,7 @@
                 (oQs.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('physicsSec2Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('physicsSec2Instruction').value) + '</i></div>' + renderPrintQs(oQs) : '') +
                 (eQs.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('physicsSec3Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('physicsSec3Instruction').value) + '</i></div>' + renderPrintQs(eQs) : '') +
                 (wOpen && document.getElementById('physicsWritingPrompt').value.trim() ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('physicsSec4Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('physicsSec4Instruction').value) + '</i></div><div style="margin-top:4px; white-space:pre-wrap; font-weight:bold;">' + escapeHtml(document.getElementById('physicsWritingPrompt').value) + '</div>' : '') +
-                '<div style="display:flex; justify-content:space-between; margin-top:22px; page-break-inside:avoid;">' +
-                    '<div style="text-align:center;"><div>បានឃើញ និងឯកភាព</div><div><b>នាយកសាលា</b></div></div>' +
-                    '<div style="text-align:center;"><div>គ្រូមុខវិជ្ជារូបវិទ្យា</div><div><b>' + escapeHtml(meta.teacherName || '') + '</b></div></div>' +
-                '</div>';
+                buildExamOfficialFooter('គ្រូមុខវិជ្ជារូបវិទ្យា');
             window.print();
         }
 
@@ -3572,10 +3605,7 @@
                 (q2.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('stdSec2Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('stdSec2Instruction').value) + '</i></div>' + renderPrintQs(q2) : '') +
                 (q3.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('stdSec3Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('stdSec3Instruction').value) + '</i></div>' + renderPrintQs(q3) : '') +
                 (wOpen && document.getElementById('stdWritingPrompt').value.trim() ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('stdSec4Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('stdSec4Instruction').value) + '</i></div><div style="margin-top:4px; white-space:pre-wrap; font-weight:bold;">' + escapeHtml(document.getElementById('stdWritingPrompt').value) + '</div>' : '') +
-                '<div style="display:flex; justify-content:space-between; margin-top:22px; page-break-inside:avoid;">' +
-                    '<div style="text-align:center;"><div>បានឃើញ និងឯកភាព</div><div><b>នាយកសាលា</b></div></div>' +
-                    '<div style="text-align:center;"><div>គ្រូមុខវិជ្ជា' + escapeHtml(subj) + '</div><div><b>' + escapeHtml(meta.teacherName || '') + '</b></div></div>' +
-                '</div>';
+                buildExamOfficialFooter('គ្រូមុខវិជ្ជា' + subj);
             window.print();
         }
 

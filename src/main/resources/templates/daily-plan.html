@@ -1023,13 +1023,24 @@
             <div class="sig-block">
                 <div>បានឃើញ និងឯកភាព</div>
                 <div style="font-weight: bold; margin-top: 2px;">នាយកសាលា</div>
-                <div class="sig-space"></div>
+                <div class="sig-space" style="position:relative; width:240px; height:60px; margin:2px auto; display:flex; align-items:center; justify-content:center; overflow:visible;">
+                    <img th:if="${teacherAccount != null and teacherAccount.schoolStamp != null and !teacherAccount.schoolStamp.isEmpty()}"
+                         th:src="${teacherAccount.schoolStamp}" alt="ត្រាសាលា" class="doc-sig-stamp"
+                         style="position:absolute; left:12px; top:-22px; width:108px; height:108px; object-fit:contain; opacity:0.86; mix-blend-mode:multiply; pointer-events:none; z-index:3;">
+                    <img th:if="${teacherAccount != null and teacherAccount.principalSignature != null and !teacherAccount.principalSignature.isEmpty()}"
+                         th:src="${teacherAccount.principalSignature}" alt="ហត្ថលេខានាយក" class="doc-sig-principal"
+                         style="max-height:52px; max-width:150px; object-fit:contain; mix-blend-mode:multiply; position:relative; z-index:2; margin-left:48px;">
+                </div>
                 <div style="font-weight: bold;" th:text="${teacherAccount.principalName != null ? teacherAccount.principalName : 'លី ប៊ុនថេង'}">លី ប៊ុនថេង</div>
             </div>
             <div class="sig-block">
                 <div th:text="${targetDateKhmer}">ថ្ងៃពុធ ទី១១ ខែវិច្ឆិកា ឆ្នាំ២០២៦</div>
                 <div style="font-weight: bold; margin-top: 2px;">ហត្ថលេខាគ្រូបង្រៀន</div>
-                <div class="sig-space"></div>
+                <div class="sig-space" style="height:56px; margin:2px auto; display:flex; align-items:center; justify-content:center; overflow:visible;">
+                    <img th:if="${teacherAccount != null and teacherAccount.signature != null and !teacherAccount.signature.isEmpty()}"
+                         th:src="${teacherAccount.signature}" alt="ហត្ថលេខាគ្រូ" class="doc-sig-teacher"
+                         style="max-height:50px; max-width:155px; object-fit:contain; mix-blend-mode:multiply;">
+                </div>
                 <div style="font-weight: bold;" th:text="${teacherAccount.fullName}">សំ គឹមឆេង</div>
             </div>
         </div>
@@ -1404,7 +1415,32 @@
             });
         }
 
+        function applyDailyPlanDocSigPrefs() {
+            let prefs = { showSchoolStamp: true, showPrincipalSig: true, showTeacherSig: true };
+            try {
+                const raw = localStorage.getItem('hr_doc_sig_prefs');
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    prefs.showSchoolStamp = (p.showSchoolStamp !== false);
+                    prefs.showPrincipalSig = (p.showPrincipalSig !== false);
+                    prefs.showTeacherSig = (p.showTeacherSig !== false);
+                }
+            } catch (_) {}
+            const stampEl = document.querySelector('.moeys-signatures .doc-sig-stamp');
+            const pSigEl = document.querySelector('.moeys-signatures .doc-sig-principal');
+            const tSigEl = document.querySelector('.moeys-signatures .doc-sig-teacher');
+            const showStamp = prefs.showSchoolStamp && Boolean(stampEl);
+            if (stampEl) stampEl.style.display = showStamp ? '' : 'none';
+            if (pSigEl) {
+                pSigEl.style.display = prefs.showPrincipalSig ? '' : 'none';
+                pSigEl.style.marginLeft = showStamp ? '48px' : '0px';
+            }
+            if (tSigEl) tSigEl.style.display = prefs.showTeacherSig ? '' : 'none';
+        }
+        window.addEventListener('beforeprint', applyDailyPlanDocSigPrefs);
+
         document.addEventListener('DOMContentLoaded', () => {
+            applyDailyPlanDocSigPrefs();
             restoreDraftIfAvailable();
             document.querySelectorAll('.slot-card input, .slot-card textarea').forEach(el => {
                 el.addEventListener('input', autoSaveDraft);

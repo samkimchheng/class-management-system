@@ -1230,13 +1230,24 @@
                     <div class="print-sig-col">
                         <div>បានឃើញ និងឯកភាព</div>
                         <div><b>នាយកសាលា</b></div>
-                        <div class="sig-space"></div>
+                        <div class="sig-space" style="position:relative; width:240px; height:60px; margin:2px auto; display:flex; align-items:center; justify-content:center; overflow:visible;">
+                            <img th:if="${teacherAccount != null and teacherAccount.schoolStamp != null and !teacherAccount.schoolStamp.isEmpty()}"
+                                 th:src="${teacherAccount.schoolStamp}" alt="ត្រាសាលា" class="doc-sig-stamp"
+                                 style="position:absolute; left:12px; top:-22px; width:108px; height:108px; object-fit:contain; opacity:0.86; mix-blend-mode:multiply; pointer-events:none; z-index:3;">
+                            <img th:if="${teacherAccount != null and teacherAccount.principalSignature != null and !teacherAccount.principalSignature.isEmpty()}"
+                                 th:src="${teacherAccount.principalSignature}" alt="ហត្ថលេខានាយក" class="doc-sig-principal"
+                                 style="max-height:52px; max-width:150px; object-fit:contain; mix-blend-mode:multiply; position:relative; z-index:2; margin-left:48px;">
+                        </div>
                         <div><b th:text="${teacherAccount != null and teacherAccount.principalName != null and !teacherAccount.principalName.isEmpty() ? teacherAccount.principalName : 'ជា ប៊ុនហេង'}">ជា ប៊ុនហេង</b></div>
                     </div>
                     <div class="print-sig-col">
                         <div>ថ្ងៃ................... ខែ......... ឆ្នាំ២០២...</div>
                         <div><b>គ្រូបង្រៀន</b></div>
-                        <div class="sig-space"></div>
+                        <div class="sig-space" style="height:56px; margin:2px auto; display:flex; align-items:center; justify-content:center; overflow:visible;">
+                            <img th:if="${teacherAccount != null and teacherAccount.signature != null and !teacherAccount.signature.isEmpty()}"
+                                 th:src="${teacherAccount.signature}" alt="ហត្ថលេខាគ្រូ" class="doc-sig-teacher"
+                                 style="max-height:50px; max-width:155px; object-fit:contain; mix-blend-mode:multiply;">
+                        </div>
                         <div><b th:text="${teacherAccount != null and teacherAccount.fullName != null ? teacherAccount.fullName : (session.ACCOUNT_NAME != null ? session.ACCOUNT_NAME : 'សំ គឹមឆេង')}">សំ គឹមឆេង</b></div>
                     </div>
                 </div>
@@ -1674,8 +1685,32 @@
             });
         }
 
+        function applyDocSignaturePrefs() {
+            let prefs = { showSchoolStamp: true, showPrincipalSig: true, showTeacherSig: true };
+            try {
+                const raw = localStorage.getItem('hr_doc_sig_prefs');
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    prefs.showSchoolStamp = (p.showSchoolStamp !== false);
+                    prefs.showPrincipalSig = (p.showPrincipalSig !== false);
+                    prefs.showTeacherSig = (p.showTeacherSig !== false);
+                }
+            } catch (_) {}
+            const stampEl = document.querySelector('#officialPrintDocument .doc-sig-stamp');
+            const pSigEl = document.querySelector('#officialPrintDocument .doc-sig-principal');
+            const tSigEl = document.querySelector('#officialPrintDocument .doc-sig-teacher');
+            const showStamp = prefs.showSchoolStamp && Boolean(stampEl);
+            if (stampEl) stampEl.style.display = showStamp ? '' : 'none';
+            if (pSigEl) {
+                pSigEl.style.display = prefs.showPrincipalSig ? '' : 'none';
+                pSigEl.style.marginLeft = showStamp ? '48px' : '0px';
+            }
+            if (tSigEl) tSigEl.style.display = prefs.showTeacherSig ? '' : 'none';
+        }
+
         // Prepare Print Table
         window.onbeforeprint = function() {
+            applyDocSignaturePrefs();
             const tableClone = document.querySelector('#gridScheduleView .schedule-table').cloneNode(true);
             const container = document.getElementById('printTableContainer');
             container.innerHTML = '';
@@ -1684,6 +1719,7 @@
 
         // Download Schedule PDF
         async function downloadSchedulePdf() {
+            applyDocSignaturePrefs();
             const printDoc = document.getElementById('officialPrintDocument');
             const tableClone = document.querySelector('#gridScheduleView .schedule-table').cloneNode(true);
             const container = document.getElementById('printTableContainer');
@@ -1751,6 +1787,7 @@
 
         // Initialize on DOM Ready
         document.addEventListener('DOMContentLoaded', function() {
+            applyDocSignaturePrefs();
             initStampChips();
             detectToday();
             loadSchedule();

@@ -173,10 +173,13 @@ function populateConfigInputs() {
     const statusEl = document.getElementById('cfgDocDateStatus');
     const stampCb = document.getElementById('cfgShowSchoolStamp');
     const pSigCb = document.getElementById('cfgShowPrincipalSig');
+    const tSigCb = document.getElementById('cfgShowTeacherSig');
     if (datePicker) datePicker.value = cfg.docDate || '';
     if (locInput) locInput.value = extractDefaultDocLocation(cfg);
     if (stampCb) stampCb.checked = (cfg.showSchoolStamp !== false);
     if (pSigCb) pSigCb.checked = (cfg.showPrincipalSig !== false);
+    if (tSigCb) tSigCb.checked = (cfg.showTeacherSig !== false);
+    syncDocSignaturePrefsToStorage();
     if (statusEl) {
         statusEl.style.color = '#334155';
         statusEl.innerHTML = '✨ គ្រាន់តែជ្រើសរើសថ្ងៃខែឆ្នាំ ប្រព័ន្ធនឹងគណនា <b>ចន្ទគតិខ្មែរ (កើត/រោច ឆ្នាំ ស័ក ព.ស.)</b> និង <b>សុរិយគតិ</b> ត្រឹមត្រូវ ១០០% ដោយស្វ័យប្រវត្តិ។';
@@ -329,40 +332,94 @@ function getOfficialHeader(docTitle, subtitle = '') {
     `;
 }
 
+function getDocSignatureSettings() {
+    const cfg = (HR.admin && HR.admin.config && typeof HR.admin.config === 'object') ? HR.admin.config : {};
+    return {
+        showStamp: (cfg.showSchoolStamp !== false),
+        showPrincipalSig: (cfg.showPrincipalSig !== false),
+        showTeacherSig: (cfg.showTeacherSig !== false)
+    };
+}
+
+function syncDocSignaturePrefsToStorage() {
+    try {
+        const s = getDocSignatureSettings();
+        localStorage.setItem('hr_doc_sig_prefs', JSON.stringify({
+            showSchoolStamp: s.showStamp,
+            showPrincipalSig: s.showPrincipalSig,
+            showTeacherSig: s.showTeacherSig
+        }));
+    } catch (_) {}
+}
+
+function onDocSignatureToggleChanged() {
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    const stampCb = document.getElementById('cfgShowSchoolStamp');
+    const pSigCb = document.getElementById('cfgShowPrincipalSig');
+    const tSigCb = document.getElementById('cfgShowTeacherSig');
+    if (stampCb) HR.admin.config.showSchoolStamp = stampCb.checked;
+    if (pSigCb) HR.admin.config.showPrincipalSig = pSigCb.checked;
+    if (tSigCb) HR.admin.config.showTeacherSig = tSigCb.checked;
+    syncDocSignaturePrefsToStorage();
+}
+
+function renderPrincipalStampAndSigHtml(opts = {}) {
+    const { showStamp, showPrincipalSig } = getDocSignatureSettings();
+    const hasStamp = showStamp && Boolean(HR.teacher && HR.teacher.schoolStamp);
+    const hasPSig = showPrincipalSig && Boolean(HR.teacher && HR.teacher.principalSignature);
+    const h = opts.height || 68;
+    const stampSize = opts.stampSize || 112;
+    const sigHeight = opts.sigHeight || 56;
+    const sigMaxW = opts.sigMaxW || 152;
+    const boxW = opts.width || 245;
+    const stampLeft = (opts.stampLeft !== undefined) ? opts.stampLeft : 14;
+    const stampTop = (opts.stampTop !== undefined) ? opts.stampTop : Math.round((h - stampSize) / 2 - 6);
+    const sigMarginLeft = hasStamp ? ((opts.sigMarginLeft !== undefined) ? opts.sigMarginLeft : 52) : 0;
+
+    const stampHtml = hasStamp
+        ? `<img src="${esc(HR.teacher.schoolStamp)}" alt="ត្រាសាលា" class="official-stamp-img" style="left:${stampLeft}px;top:${stampTop}px;width:${stampSize}px;height:${stampSize}px;">`
+        : '';
+    const pSigHtml = hasPSig
+        ? `<img src="${esc(HR.teacher.principalSignature)}" alt="ហត្ថលេខានាយក" class="official-principal-sig-img ${hasStamp ? '' : 'no-stamp'}" style="max-height:${sigHeight}px;max-width:${sigMaxW}px;margin-left:${sigMarginLeft}px;mix-blend-mode:multiply;">`
+        : '';
+
+    return `<div style="position:relative;width:${boxW}px;max-width:100%;height:${h}px;margin:2px auto;display:flex;align-items:center;justify-content:center;overflow:visible;">${stampHtml}${pSigHtml}</div>`;
+}
+
+function renderTeacherSigHtml(opts = {}) {
+    const { showTeacherSig } = getDocSignatureSettings();
+    const hasTSig = showTeacherSig && Boolean(HR.teacher && HR.teacher.signature);
+    const h = opts.height || 64;
+    const sigHeight = opts.sigHeight || 54;
+    const sigMaxW = opts.sigMaxW || 160;
+    const tSigHtml = hasTSig
+        ? `<img src="${esc(HR.teacher.signature)}" alt="ហត្ថលេខាគ្រូ" class="official-teacher-sig-img" style="max-height:${sigHeight}px;max-width:${sigMaxW}px;object-fit:contain;mix-blend-mode:multiply;">`
+        : '';
+    return `<div style="height:${h}px;display:flex;align-items:center;justify-content:center;overflow:visible;">${tSigHtml}</div>`;
+}
+
 function getOfficialFooter() {
     const cfg = HR.admin.config || {};
     const lunar = cfg.lunarDate || 'ថ្ងៃ............ ទី...... ខែ............ ឆ្នាំ............ ព.ស. ២៥......';
     const solar = cfg.solarDate || 'ថ្ងៃទី...... ខែ............ ឆ្នាំ ២០២៦';
     const principal = cfg.principal || HR.teacher.principalName || '.........................';
     const teacherName = HR.teacher.fullName || '.........................';
-    const showStamp = (cfg.showSchoolStamp !== false);
-    const showPrincipalSig = (cfg.showPrincipalSig !== false);
-
-    const hasStamp = showStamp && Boolean(HR.teacher.schoolStamp);
-    const hasPSig = showPrincipalSig && Boolean(HR.teacher.principalSignature);
-    const stampHtml = hasStamp
-        ? `<img src="${esc(HR.teacher.schoolStamp)}" alt="ត្រាសាលា" class="official-stamp-img">`
-        : '';
-    const pSigHtml = hasPSig
-        ? `<img src="${esc(HR.teacher.principalSignature)}" alt="ហត្ថលេខានាយក" class="official-principal-sig-img ${hasStamp ? '' : 'no-stamp'}">`
-        : '';
-    const tSigHtml = HR.teacher.signature
-        ? `<img src="${esc(HR.teacher.signature)}" alt="ហត្ថលេខាគ្រូ" style="max-height:58px;max-width:165px;object-fit:contain;">`
-        : '';
+    const { showStamp } = getDocSignatureSettings();
+    const hasStamp = showStamp && Boolean(HR.teacher && HR.teacher.schoolStamp);
 
     return `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:20px;font-size:0.86rem;gap:20px;flex-wrap:wrap;position:relative;z-index:2;">
             <div style="text-align:center;min-width:255px;">
                 <div>បានឃើញ និងឯកភាព</div>
                 <div class="moul" style="font-size:0.86rem;margin-top:2px;">នាយកសាលា</div>
-                <div class="official-principal-sign-box">${stampHtml}${pSigHtml}</div>
+                ${renderPrincipalStampAndSigHtml({ height: 88, stampSize: 118, sigHeight: 62, sigMaxW: 155, width: 255, stampLeft: 14, stampTop: -14, sigMarginLeft: 56 })}
                 <div class="moul" style="padding-left:${hasStamp ? '46px' : '0'};font-size:0.88rem;margin-top:2px;">${esc(principal)}</div>
             </div>
             <div style="text-align:center;min-width:255px;">
                 <div>${esc(lunar)}</div>
                 <div>${esc(solar)}</div>
                 <div class="moul" style="font-size:0.86rem;margin-top:4px;">គ្រូបន្ទុកថ្នាក់</div>
-                <div style="min-height:82px;display:flex;justify-content:center;align-items:center;">${tSigHtml}</div>
+                ${renderTeacherSigHtml({ height: 82, sigHeight: 58, sigMaxW: 165 })}
                 <div class="moul" style="font-size:0.88rem;margin-top:2px;">${esc(teacherName)}</div>
             </div>
         </div>
@@ -375,6 +432,7 @@ async function toggleOfficialStampFromBar() {
     HR.admin.config.showSchoolStamp = !cur;
     const cb = document.getElementById('cfgShowSchoolStamp');
     if (cb) cb.checked = HR.admin.config.showSchoolStamp;
+    syncDocSignaturePrefsToStorage();
     renderAdminSubTab();
     try {
         await saveAdminField('configJson', JSON.stringify(HR.admin.config), true);
@@ -387,6 +445,20 @@ async function togglePrincipalSigFromBar() {
     HR.admin.config.showPrincipalSig = !cur;
     const cb = document.getElementById('cfgShowPrincipalSig');
     if (cb) cb.checked = HR.admin.config.showPrincipalSig;
+    syncDocSignaturePrefsToStorage();
+    renderAdminSubTab();
+    try {
+        await saveAdminField('configJson', JSON.stringify(HR.admin.config), true);
+    } catch (_) {}
+}
+
+async function toggleTeacherSigFromBar() {
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    const cur = (HR.admin.config.showTeacherSig !== false);
+    HR.admin.config.showTeacherSig = !cur;
+    const cb = document.getElementById('cfgShowTeacherSig');
+    if (cb) cb.checked = HR.admin.config.showTeacherSig;
+    syncDocSignaturePrefsToStorage();
     renderAdminSubTab();
     try {
         await saveAdminField('configJson', JSON.stringify(HR.admin.config), true);
@@ -669,6 +741,7 @@ async function saveClassConfig() {
     const locInput = document.getElementById('cfgDocLocation');
     const stampCb = document.getElementById('cfgShowSchoolStamp');
     const pSigCb = document.getElementById('cfgShowPrincipalSig');
+    const tSigCb = document.getElementById('cfgShowTeacherSig');
     HR.admin.config = {
         ...prevCfg,
         ministry: document.getElementById('cfgMinistry').value.trim(),
@@ -679,8 +752,10 @@ async function saveClassConfig() {
         docDate: datePicker ? datePicker.value.trim() : (prevCfg.docDate || ''),
         docLocation: locInput ? locInput.value.trim() : (prevCfg.docLocation || ''),
         showSchoolStamp: stampCb ? stampCb.checked : (prevCfg.showSchoolStamp !== false),
-        showPrincipalSig: pSigCb ? pSigCb.checked : (prevCfg.showPrincipalSig !== false)
+        showPrincipalSig: pSigCb ? pSigCb.checked : (prevCfg.showPrincipalSig !== false),
+        showTeacherSig: tSigCb ? tSigCb.checked : (prevCfg.showTeacherSig !== false)
     };
+    syncDocSignaturePrefsToStorage();
     await saveAdminField('configJson', JSON.stringify(HR.admin.config));
     const statusEl = document.getElementById('cfgDocDateStatus');
     if (statusEl) {
@@ -741,16 +816,18 @@ function buildMoeysGradeSummaryHtml(results) {
             </div>
         </div>
         <div class="moeys-sig-row">
-            <div style="text-align:center;min-width:220px;padding-top:24px;">
+            <div style="text-align:center;min-width:240px;padding-top:16px;">
                 <div>បានឃើញ និងឯកភាព</div>
                 <div style="margin-top:4px;font-weight:700;">នាយកសាលា</div>
-                <div class="moul" style="margin-top:48px;font-size:0.92rem;">${esc(principalName)}</div>
+                ${renderPrincipalStampAndSigHtml({ height: 64, stampSize: 112, sigHeight: 54, sigMaxW: 150, width: 240, stampLeft: 12, stampTop: -22, sigMarginLeft: 50 })}
+                <div class="moul" style="font-size:0.92rem;">${esc(principalName)}</div>
             </div>
             <div style="text-align:center;min-width:260px;">
                 <div>${esc(lunarDate)}</div>
                 <div style="margin-top:2px;">${esc(solarDate)}</div>
                 <div style="margin-top:4px;font-weight:700;">គ្រូបន្ទុកថ្នាក់</div>
-                <div class="moul" style="margin-top:44px;font-size:0.92rem;">${esc(teacherName)}</div>
+                ${renderTeacherSigHtml({ height: 56, sigHeight: 52, sigMaxW: 160 })}
+                <div class="moul" style="font-size:0.92rem;">${esc(teacherName)}</div>
             </div>
         </div>`;
 }
@@ -1653,16 +1730,18 @@ function renderHonorAndCert() {
                     </div>
 
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:0 28px;margin-top:${withPhoto ? '10px' : '24px'};font-size:15.5px;color:#000;line-height:1.8;">
-                        <div style="text-align:center;min-width:220px;padding-top:34px;">
+                        <div style="text-align:center;min-width:240px;padding-top:26px;">
                             <div>បានឃើញ និងឯកភាព</div>
                             <div style="font-weight:700;margin-top:4px;">នាយកសាលា</div>
-                            <div class="moul" style="margin-top:56px;font-size:15px;">${esc(principalName)}</div>
+                            ${renderPrincipalStampAndSigHtml({ height: 68, stampSize: 116, sigHeight: 58, sigMaxW: 155, width: 245, stampLeft: 12, stampTop: -22, sigMarginLeft: 52 })}
+                            <div class="moul" style="font-size:15px;">${esc(principalName)}</div>
                         </div>
                         <div style="text-align:center;min-width:280px;">
                             <div>${esc(lunarDate)}</div>
                             <div>${esc(solarDate)}</div>
                             <div style="font-weight:700;margin-top:4px;">គ្រូបន្ទុកថ្នាក់</div>
-                            <div class="moul" style="margin-top:52px;font-size:15.5px;">${esc(teacherName)}</div>
+                            ${renderTeacherSigHtml({ height: 64, sigHeight: 56, sigMaxW: 165 })}
+                            <div class="moul" style="font-size:15.5px;">${esc(teacherName)}</div>
                         </div>
                     </div>
                 </div>
@@ -2099,17 +2178,17 @@ function renderTamdanPages(period, singleStudentId) {
                 <!-- SIGNATURES & PARENT COMMENT -->
                 <div>
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:8px;padding:0 22px;">
-                        <div style="text-align:center;width:40%;padding-top:34px;">
+                        <div style="text-align:center;width:42%;padding-top:26px;">
                             <div style="font-size:15px;color:#000;">បានឃើញ និងឯកភាព</div>
                             <div class="moul" style="font-size:15px;color:#000;margin-top:4px;">នាយកសាលា</div>
-                            <div style="height:40px;"></div>
+                            ${renderPrincipalStampAndSigHtml({ height: 48, stampSize: 102, sigHeight: 48, sigMaxW: 140, width: 230, stampLeft: 10, stampTop: -26, sigMarginLeft: 46 })}
                             <div class="moul" style="font-size:15px;color:#000;">${esc(principal)}</div>
                         </div>
-                        <div style="text-align:center;width:56%;">
+                        <div style="text-align:center;width:54%;">
                             <div style="font-size:14.5px;color:#000;line-height:1.55;">${esc(lunarDate)}</div>
                             <div style="font-size:14.5px;color:#000;line-height:1.55;">${esc(solarDate)}</div>
                             <div style="font-size:15px;color:#000;margin-top:4px;font-weight:700;">គ្រូបន្ទុកថ្នាក់</div>
-                            <div style="height:40px;"></div>
+                            ${renderTeacherSigHtml({ height: 44, sigHeight: 44, sigMaxW: 150 })}
                             <div class="moul" style="font-size:15.5px;color:#000;">${esc(teacherName)}</div>
                         </div>
                     </div>
@@ -2282,14 +2361,14 @@ function renderPritibatMonthPages(period, singleStudentId) {
                         <div style="text-align:center;width:42%;padding-top:16px;">
                             <div class="moul" style="font-size:15px;color:#1d4ed8;">បានឃើញ និងឯកភាព</div>
                             <div class="moul" style="font-size:15px;color:#1d4ed8;margin-top:3px;">នាយកសាលា</div>
-                            <div style="height:38px;"></div>
+                            ${renderPrincipalStampAndSigHtml({ height: 42, stampSize: 100, sigHeight: 46, sigMaxW: 140, width: 230, stampLeft: 10, stampTop: -28, sigMarginLeft: 46 })}
                             <div class="moul" style="font-size:15px;color:#1d4ed8;">${esc(principal)}</div>
                         </div>
                         <div style="text-align:center;width:54%;">
                             <div style="font-size:14.5px;color:#1d4ed8;line-height:1.55;">${esc(lunarDate)}</div>
                             <div style="font-size:14.5px;color:#1d4ed8;line-height:1.55;">${esc(solarDate)}</div>
                             <div class="moul" style="font-size:15px;color:#1d4ed8;margin-top:3px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
-                            <div style="height:34px;"></div>
+                            ${renderTeacherSigHtml({ height: 38, sigHeight: 42, sigMaxW: 150 })}
                             <div class="moul" style="font-size:15.5px;color:#1d4ed8;">${esc(teacherName)}</div>
                         </div>
                     </div>
@@ -2559,17 +2638,17 @@ function renderPritibatYearPages(singleStudentId) {
 
                 <!-- SIGNATURES (KEPT CLEANLY ON PAGE 1) -->
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px;padding:0 18px;">
-                    <div style="text-align:center;width:40%;padding-top:24px;">
+                    <div style="text-align:center;width:42%;padding-top:20px;">
                         <div style="font-size:15px;color:#000;">បានឃើញ និងឯកភាព</div>
                         <div class="moul" style="font-size:15px;color:#000;margin-top:3px;">នាយកសាលា</div>
-                        <div style="height:40px;"></div>
+                        ${renderPrincipalStampAndSigHtml({ height: 46, stampSize: 102, sigHeight: 48, sigMaxW: 140, width: 230, stampLeft: 10, stampTop: -26, sigMarginLeft: 46 })}
                         <div class="moul" style="font-size:15px;color:#000;">${esc(principal)}</div>
                     </div>
-                    <div style="text-align:center;width:56%;">
+                    <div style="text-align:center;width:54%;">
                         <div style="font-size:14.5px;color:#000;line-height:1.55;">${esc(lunarDate)}</div>
                         <div style="font-size:14.5px;color:#000;line-height:1.55;">${esc(solarDate)}</div>
                         <div style="font-size:15px;color:#000;margin-top:3px;font-weight:700;">គ្រូបន្ទុកថ្នាក់</div>
-                        <div style="height:36px;"></div>
+                        ${renderTeacherSigHtml({ height: 42, sigHeight: 44, sigMaxW: 150 })}
                         <div class="moul" style="font-size:15.5px;color:#000;">${esc(teacherName)}</div>
                     </div>
                 </div>
@@ -2818,17 +2897,17 @@ function renderKearikPages(singleStudentId) {
                                 <div style="min-height:82px;padding:6px 4px;font-style:italic;color:#000;">${esc(st.teacherComment || '')}</div>
                                 <div>ថ្ងៃទី........ខែ.............ឆ្នាំ........</div>
                                 <div class="moul" style="margin-top:2px;font-size:13.5px;color:#000;">គ្រូបន្ទុកថ្នាក់</div>
-                                <div style="min-height:36px;"></div>
-                                <div class="moul" style="padding-left:56px;font-size:13.5px;color:#000;">${esc(teacherName)}</div>
+                                ${renderTeacherSigHtml({ height: 42, sigHeight: 40, sigMaxW: 135 })}
+                                <div class="moul" style="padding-left:36px;font-size:13.5px;color:#000;">${esc(teacherName)}</div>
                             </div>
 
-                            <div style="text-align:center;margin-top:12px;">
+                            <div style="text-align:center;margin-top:10px;">
                                 <div class="moul" style="font-size:13.5px;color:#000;">មូលវិចារ នាយកសាលា</div>
-                                <div style="min-height:46px;"></div>
+                                <div style="min-height:36px;"></div>
                                 <div>ថ្ងៃទី........ខែ.............ឆ្នាំ........</div>
                                 <div class="moul" style="margin-top:2px;font-size:13.5px;color:#000;">នាយកសាលា</div>
-                                <div style="min-height:40px;"></div>
-                                <div class="moul" style="padding-left:56px;font-size:13.5px;color:#000;">${esc(principal)}</div>
+                                ${renderPrincipalStampAndSigHtml({ height: 46, stampSize: 92, sigHeight: 42, sigMaxW: 125, width: 210, stampLeft: 12, stampTop: -22, sigMarginLeft: 44 })}
+                                <div class="moul" style="padding-left:36px;font-size:13.5px;color:#000;">${esc(principal)}</div>
                             </div>
                         </div>
                     </div>
@@ -3111,7 +3190,10 @@ function renderCardsTab() {
                                 <div><strong>ភេទ៖</strong> ${esc(s.gender)} &nbsp; <strong>ថ្នាក់៖</strong> ${esc(HR.className)}</div>
                                 <div><strong>ថ្ងៃកំណើត៖</strong> ${esc(s.dob || '-')}</div>
                                 <div><strong>ទូរស័ព្ទ៖</strong> ${esc(s.phone || '-')}</div>
-                                <div style="margin-top:6px;text-align:right;font-size:0.72rem;font-weight:700;">នាយកសាលា៖ ${esc(principal)}</div>
+                                <div style="margin-top:4px;text-align:right;font-size:0.72rem;font-weight:700;position:relative;">
+                                    ${(getDocSignatureSettings().showStamp && HR.teacher && HR.teacher.schoolStamp) ? `<img src="${esc(HR.teacher.schoolStamp)}" alt="ត្រា" style="position:absolute;left:0;top:-16px;width:44px;height:44px;object-fit:contain;opacity:0.88;mix-blend-mode:multiply;pointer-events:none;">` : ''}
+                                    <span>នាយកសាលា៖ ${esc(principal)}</span>
+                                </div>
                             </div>
                         </div>
                     </div>`).join('')}
@@ -3384,6 +3466,7 @@ function renderAdminSubTab() {
         const cfg = HR.admin.config || {};
         const showStamp = (cfg.showSchoolStamp !== false);
         const showPrincipalSig = (cfg.showPrincipalSig !== false);
+        const showTeacherSig = (cfg.showTeacherSig !== false);
 
         let columnsHtml = '';
         for (let c = 1; c <= cols; c++) {
@@ -3460,7 +3543,12 @@ function renderAdminSubTab() {
                     <button type="button" id="btnToggleSeatingPSig" class="btn btn-sm" onclick="togglePrincipalSigFromBar()"
                             style="font-weight:700;border:1.5px solid ${showPrincipalSig ? '#1d4ed8' : '#64748b'};background:${showPrincipalSig ? '#eff6ff' : '#f8fafc'};color:${showPrincipalSig ? '#1e3a8a' : '#334155'};"
                             title="ចុចដើម្បីលាក់ ឬបង្ហាញហត្ថលេខានាយកឌីជីថល">
-                        ${showPrincipalSig ? '✍️ ហត្ថលេខានាយក៖ បង្ហាញ' : '⬜ ហត្ថលេខានាយក៖ ទំនេរ (ចុះផ្ទាល់)'}
+                        ${showPrincipalSig ? '✍️ ហត្ថលេខានាយក៖ បង្ហាញ' : '⬜ ហត្ថលេខានាយក៖ ទំនេរ'}
+                    </button>
+                    <button type="button" id="btnToggleSeatingTSig" class="btn btn-sm" onclick="toggleTeacherSigFromBar()"
+                            style="font-weight:700;border:1.5px solid ${showTeacherSig ? '#0f766e' : '#64748b'};background:${showTeacherSig ? '#f0fdfa' : '#f8fafc'};color:${showTeacherSig ? '#0f766e' : '#334155'};"
+                            title="ចុចដើម្បីលាក់ ឬបង្ហាញហត្ថលេខាគ្រូផ្ទាល់ខ្លួន">
+                        ${showTeacherSig ? '🖋️ ហត្ថលេខាគ្រូ៖ បង្ហាញ' : '⬜ ហត្ថលេខាគ្រូ៖ ទំនេរ'}
                     </button>
                 </div>
             </div>
@@ -3954,7 +4042,7 @@ function renderGeipStudentDraftPlanPages(singleStudentId) {
                     <div style="text-align:center;width:44%;padding-top:24px;">
                         <div style="font-size:15px;color:#1d4ed8;">បានឃើញ &nbsp; និង ឯកភាព</div>
                         <div class="moul" style="font-size:14.5px;color:#1d4ed8;margin-top:4px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
-                        <div style="height:64px;"></div>
+                        ${renderTeacherSigHtml({ height: 64, sigHeight: 54, sigMaxW: 160 })}
                         <div class="moul" style="font-size:15px;color:#dc2626;">${esc(teacherName)}</div>
                     </div>
                     <div style="text-align:center;width:54%;">
@@ -4396,7 +4484,7 @@ function renderGeipStudentStudyPlanPages(singleStudentId) {
                     <div style="padding-top:20px;">
                         <div>បានឃើញ និងឯកភាព</div>
                         <div style="font-weight:700;">គ្រូទទួលបន្ទុកថ្នាក់</div>
-                        <div style="height:34px;"></div>
+                        ${renderTeacherSigHtml({ height: 34, sigHeight: 34, sigMaxW: 120 })}
                         <div class="moul" style="font-size:13px;color:#1d4ed8;">${esc(teacherName)}</div>
                     </div>
                     <div style="padding-top:20px;">
@@ -4762,17 +4850,17 @@ function renderGeip3YearPlanPages() {
     const footerHtml = `
         <div style="margin-top:12px;color:#000000;font-size:14.5px;line-height:1.65;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:0 16px;">
-                <div style="text-align:center;width:42%;padding-top:52px;">
+                <div style="text-align:center;width:44%;padding-top:44px;">
                     <div>បានឃើញ និងឯកភាព</div>
                     <div class="moul" style="font-size:14.5px;margin-top:2px;">នាយកសាលា</div>
-                    <div style="height:46px;"></div>
+                    ${renderPrincipalStampAndSigHtml({ height: 52, stampSize: 106, sigHeight: 48, sigMaxW: 145, width: 235, stampLeft: 10, stampTop: -24, sigMarginLeft: 48 })}
                     ${principalVal ? `<div class="moul" style="font-size:14.5px;">${esc(principalVal)}</div>` : ''}
                 </div>
-                <div style="text-align:center;width:54%;">
+                <div style="text-align:center;width:52%;">
                     <div>${esc(lunarDate)}</div>
                     <div>${esc(solarDate)}</div>
                     <div style="margin-top:2px;">រៀបចំដោយគ្រូបន្ទុកថ្នាក់</div>
-                    <div style="height:46px;"></div>
+                    ${renderTeacherSigHtml({ height: 48, sigHeight: 46, sigMaxW: 155 })}
                     <div class="moul" style="font-size:15px;">${esc(teacherName)}</div>
                 </div>
             </div>
@@ -5140,17 +5228,17 @@ function renderGeip1Year3MonthPlanPages() {
         <div style="color:#000000;font-size:14px;line-height:1.6;">
             <div style="font-size:13.5px;margin-bottom:8px;">សម្គាល់៖ ចំនួននឹង%ចុងឆ្នាំ គឺប្រែប្រួលតាមទិន្នន័យមូលដ្ឋាន ឬតេស្ដដើមឆ្នាំ</div>
             <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:0 54px;">
-                <div style="text-align:center;width:36%;padding-top:46px;">
+                <div style="text-align:center;width:38%;padding-top:40px;">
                     <div>បានឃើញ និងឯកភាព</div>
                     <div class="moul" style="font-size:14px;margin-top:2px;">នាយកសាលា</div>
-                    <div style="height:44px;"></div>
+                    ${renderPrincipalStampAndSigHtml({ height: 50, stampSize: 104, sigHeight: 46, sigMaxW: 145, width: 235, stampLeft: 10, stampTop: -24, sigMarginLeft: 48 })}
                     ${principalVal ? `<div class="moul" style="font-size:14px;">${esc(principalVal)}</div>` : ''}
                 </div>
                 <div style="text-align:center;width:44%;">
                     <div>${esc(lunarDate)}</div>
                     <div>${esc(solarDate)}</div>
                     <div style="margin-top:2px;">រៀបចំដោយគ្រូបន្ទុកថ្នាក់</div>
-                    <div style="height:44px;"></div>
+                    ${renderTeacherSigHtml({ height: 46, sigHeight: 44, sigMaxW: 155 })}
                     <div class="moul" style="font-size:14.5px;">${esc(teacherName)}</div>
                 </div>
             </div>
@@ -5345,17 +5433,17 @@ function renderGeip6YearPlanPage() {
 
             <!-- BOTTOM SIGNATURES -->
             <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:16px;padding:0 60px;color:#1d4ed8;font-size:15px;line-height:1.7;">
-                <div style="text-align:center;width:44%;padding-top:42px;">
+                <div style="text-align:center;width:44%;padding-top:38px;">
                     <div>បានឃើញ និងឯកភាព</div>
                     <div class="moul" style="font-size:14.5px;margin-top:2px;">នាយកសាលា</div>
-                    <div style="height:56px;"></div>
+                    ${renderPrincipalStampAndSigHtml({ height: 60, stampSize: 112, sigHeight: 52, sigMaxW: 150, width: 245, stampLeft: 12, stampTop: -22, sigMarginLeft: 50 })}
                     ${principalVal ? `<div class="moul" style="font-size:15px;">${esc(principalVal)}</div>` : ''}
                 </div>
                 <div style="text-align:center;width:48%;">
                     <div>${esc(lunarDate)}</div>
                     <div>${esc(solarDate)}</div>
                     <div style="margin-top:2px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
-                    <div style="height:56px;"></div>
+                    ${renderTeacherSigHtml({ height: 56, sigHeight: 52, sigMaxW: 160 })}
                     <div class="moul" style="font-size:15.5px;">${esc(teacherName)}</div>
                 </div>
             </div>
@@ -5865,17 +5953,17 @@ function renderGeipAgreementPages() {
             <!-- BOTTOM 3-PARTY SIGNATURE FOOTER -->
             <div style="margin-top:26px;color:#000000;font-size:13.5px;line-height:1.65;">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:0 24px;">
-                    <div style="text-align:center;width:42%;padding-top:46px;">
+                    <div style="text-align:center;width:44%;padding-top:40px;">
                         <div>បានឃើញ និងឯកភាព</div>
                         <div class="moul" style="font-size:14px;margin-top:2px;">នាយកសាលា</div>
-                        <div style="height:50px;"></div>
+                        ${renderPrincipalStampAndSigHtml({ height: 54, stampSize: 108, sigHeight: 50, sigMaxW: 145, width: 235, stampLeft: 10, stampTop: -24, sigMarginLeft: 48 })}
                         ${principalDefault ? `<div class="moul" style="font-size:14px;">${esc(principalDefault)}</div>` : ''}
                     </div>
-                    <div style="text-align:center;width:54%;">
+                    <div style="text-align:center;width:52%;">
                         <div>${esc(lunarDate)}</div>
                         <div>${esc(solarDate)}</div>
                         <div style="margin-top:2px;">រៀបចំដោយគ្រូទទួលបន្ទុកថ្នាក់</div>
-                        <div style="height:50px;"></div>
+                        ${renderTeacherSigHtml({ height: 50, sigHeight: 48, sigMaxW: 155 })}
                         <div class="moul" style="font-size:14.5px;">${esc(teacherName)}</div>
                     </div>
                 </div>

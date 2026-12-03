@@ -64,6 +64,8 @@ class HomeroomGeipPlanTest {
                 .andExpect(content().string(containsString("cfgDocDatePicker")))
                 .andExpect(content().string(containsString("cfgDocLocation")))
                 .andExpect(content().string(containsString("cfgShowSchoolStamp")))
+                .andExpect(content().string(containsString("cfgShowPrincipalSig")))
+                .andExpect(content().string(containsString("cfgShowTeacherSig")))
                 .andExpect(content().string(containsString("btnAdminSeatingPdf")))
                 .andExpect(content().string(containsString("/js/khmer-lunar.js")));
 
@@ -75,6 +77,31 @@ class HomeroomGeipPlanTest {
         mockMvc.perform(get("/css/khmer-kbach.css"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("--kbach-phka-chan-gold")));
+
+        // Verify Schedule, Daily Plan, and Exams templates render cleanly with official stamp/signature hooks
+        mockMvc.perform(get("/schedule")
+                        .sessionAttr("ACCOUNT_ID", teacher.getId())
+                        .sessionAttr("ACCOUNT_ROLE", teacher.getRole())
+                        .sessionAttr("ACCOUNT_NAME", teacher.getFullName())
+                        .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("applyDocSignaturePrefs")));
+
+        mockMvc.perform(get("/daily-plan")
+                        .sessionAttr("ACCOUNT_ID", teacher.getId())
+                        .sessionAttr("ACCOUNT_ROLE", teacher.getRole())
+                        .sessionAttr("ACCOUNT_NAME", teacher.getFullName())
+                        .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("applyDailyPlanDocSigPrefs")));
+
+        mockMvc.perform(get("/exams")
+                        .sessionAttr("ACCOUNT_ID", teacher.getId())
+                        .sessionAttr("ACCOUNT_ROLE", teacher.getRole())
+                        .sessionAttr("ACCOUNT_NAME", teacher.getFullName())
+                        .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("buildExamOfficialFooter")));
 
         // 2. Verify saving studentDraftPlansJson preserves existing geipPlanJson & meetingLogsJson 100%
         String testClass = "__GEIP_TEST_CLASS__";
