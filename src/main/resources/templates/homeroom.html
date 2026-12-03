@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#1e3a8a">
     <title>ប្រព័ន្ធការងារគ្រូបន្ទុកថ្នាក់ (Homeroom) - ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន</title>
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/khmer-kbach.css?v=20261203seating">
+    <link rel="stylesheet" href="/css/khmer-kbach.css?v=20261204honor">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="/js/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -250,14 +250,22 @@
         .moeys-kingdom .moul { font-size: 1rem; color: #0f172a; }
         .moeys-ministry { text-align: left; font-weight: 700; line-height: 1.6; }
 
-        /* Certificate Box */
+        /* Certificate Box — Standard A4 Landscape (297mm x 210mm -> 1122px x 793px) */
         .cert-frame {
-            border: 8px double #1d4ed8; padding: 26px 32px; border-radius: 12px;
-            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-            position: relative; max-width: 920px; margin: 0 auto 20px;
+            border: 8px double #1d4ed8; padding: 34px 48px 30px; border-radius: 10px;
+            background: linear-gradient(155deg, #dbeafe 0%, #f8fbff 42%, #ffffff 62%, #bfdbfe 100%);
+            position: relative; width: 1122px; min-height: 793px; margin: 0 auto 24px;
+            display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;
+            color: #0f172a;
         }
-        .cert-frame.theme-red { border-color: #b91c1c; }
-        .cert-frame.theme-gold { border-color: #b45309; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%); }
+        .cert-frame.theme-red {
+            border-color: #b91c1c;
+            background: linear-gradient(155deg, #ffe4e6 0%, #fff7f7 44%, #ffffff 64%, #fecdd3 100%);
+        }
+        .cert-frame.theme-gold {
+            border-color: #b45309;
+            background: linear-gradient(155deg, #fef3c7 0%, #fffdf5 44%, #fffbeb 66%, #fde68a 100%);
+        }
 
         /* Honor Roll Cards */
         .honor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-top: 16px; }
@@ -459,12 +467,16 @@
         .rank-a4-sheet .moeys-summary-grid { font-size: 15px; }
         .rank-a4-sheet .moeys-sig-row { font-size: 15.5px; }
 
-        /* Official A4 Portrait Honor Roll Sheet (2 Templates Matching School PDFs) */
+        /* Official A4 Portrait Honor Roll Sheet (2 Templates Matching School PDFs, Certificate Color Themes) */
         .honor-a4-sheet {
-            background: #fff; color: #000; padding: 28px 34px 26px; border: 1px solid #cbd5e1;
-            border-radius: 8px; width: 840px; min-height: 1170px; margin: 0 auto;
+            background: linear-gradient(155deg, #dbeafe 0%, #f8fbff 42%, #ffffff 62%, #bfdbfe 100%);
+            color: #000; padding: 34px 38px 30px; border: 8px double #1d4ed8;
+            border-radius: 10px; width: 840px; min-height: 1170px; margin: 0 auto;
             display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;
+            position: relative;
         }
+        .honor-a4-sheet.theme-red .honor-rank-circle { border-color: #b91c1c; }
+        .honor-a4-sheet.theme-gold .honor-rank-circle { border-color: #b45309; }
         .honor-pyramid {
             display: flex; flex-direction: column; align-items: center; gap: 36px; margin: 16px 0;
         }
@@ -1817,17 +1829,17 @@
                                 <option value="CERT_TOP5">🏆 ប័ណ្ណសរសើរ (Top 5 ទាំងអស់)</option>
                                 <option value="CERT_ONE">🎓 ប័ណ្ណសរសើរ (ជ្រើសរើសសិស្សម្នាក់)</option>
                             </select>
-                            <select id="certThemeSelect" class="form-control" style="width:auto;" onchange="renderHonorAndCert()">
-                                <option value="blue">ស៊ុមពណ៌ខៀវ</option>
-                                <option value="red">ស៊ុមពណ៌ក្រហម</option>
-                                <option value="gold">ស៊ុមពណ៌មាស</option>
+                            <select id="certThemeSelect" class="form-control" style="width:auto;font-weight:600;" onchange="renderHonorAndCert()">
+                                <option value="blue">💙 ផ្ទៃ &amp; ស៊ុមពណ៌ខៀវ</option>
+                                <option value="red">❤️ ផ្ទៃ &amp; ស៊ុមពណ៌ក្រហម</option>
+                                <option value="gold">✨ ផ្ទៃ &amp; ស៊ុមពណ៌មាស</option>
                             </select>
                             <select id="certStudentSelect" class="form-control" style="width:auto;display:none;" onchange="renderHonorAndCert()"></select>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
                             <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(3)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៣"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៣)</button>
-                            <button class="btn btn-primary btn-sm" onclick="downloadHonorA4PortraitPdf()">📥 ដោនឡូត PDF (A4 បញ្ឈរ)</button>
-                            <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ ព្រីន</button>
+                            <button id="btnHonorPdf" class="btn btn-primary btn-sm" onclick="downloadHonorA4PortraitPdf()">📥 ដោនឡូត PDF (A4 បញ្ឈរ)</button>
+                            <button class="btn btn-outline btn-sm" onclick="printHonorTab()">🖨️ ព្រីន</button>
                         </div>
                     </div>
                     <div id="honorCertArea"></div>
@@ -2295,6 +2307,6 @@
     </div>
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
-    <script src="/js/homeroom.js?v=20261204a4pdf"></script>
+    <script src="/js/homeroom.js?v=20261204honor"></script>
 </body>
 </html>

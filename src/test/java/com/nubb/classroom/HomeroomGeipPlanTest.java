@@ -66,6 +66,8 @@ class HomeroomGeipPlanTest {
                 .andExpect(content().string(containsString("cfgShowSchoolStamp")))
                 .andExpect(content().string(containsString("cfgShowPrincipalSig")))
                 .andExpect(content().string(containsString("cfgShowTeacherSig")))
+                .andExpect(content().string(containsString("btnHonorPdf")))
+                .andExpect(content().string(containsString("printHonorTab")))
                 .andExpect(content().string(containsString("btnAdminSeatingPdf")))
                 .andExpect(content().string(containsString("btnAssetSubTabPdf")))
                 .andExpect(content().string(containsString("downloadAdminSubTabPdf")))

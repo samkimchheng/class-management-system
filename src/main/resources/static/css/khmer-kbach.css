@@ -214,28 +214,35 @@
 }
 
 /* ==========================================================================
-   5. HOMEROOM CERTIFICATES (.cert-frame) — Authentic Khmer Corner Filigree (Print-Safe!)
+   5. HOMEROOM CERTIFICATES (.cert-frame) & HONOR ROLL (.honor-a4-sheet)
+      Authentic Colored Certificate Backgrounds + Khmer Corner Filigree (Print-Safe!)
    ========================================================================== */
-.cert-frame {
+.cert-frame,
+.honor-a4-sheet {
+    position: relative !important;
     background-image:
         var(--kbach-corner-blue),
         var(--kbach-corner-blue-bl),
         var(--kbach-phka-chan-light),
-        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
-    background-position: top 8px left 8px, bottom 8px left 8px, center, center !important;
-    background-size: 62px 62px, 62px 62px, 76px 76px, 100% 100% !important;
+        linear-gradient(155deg, #dbeafe 0%, #f8fbff 42%, #ffffff 62%, #bfdbfe 100%) !important;
+    background-position: top 10px left 10px, bottom 10px left 10px, center, center !important;
+    background-size: 64px 64px, 64px 64px, 76px 76px, 100% 100% !important;
     background-repeat: no-repeat, no-repeat, repeat, no-repeat !important;
+    border: 8px double #1d4ed8 !important;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10), inset 0 0 0 3px rgba(212, 166, 74, 0.45) !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
 }
 
-/* Render right-side Khmer Phnhi Tes corners cleanly on .cert-frame */
+/* Render right-side Khmer Phnhi Tes corners cleanly on .cert-frame & .honor-a4-sheet */
 .cert-frame::before,
-.cert-frame::after {
+.cert-frame::after,
+.honor-a4-sheet::before,
+.honor-a4-sheet::after {
     content: '';
     position: absolute;
-    width: 62px;
-    height: 62px;
+    width: 64px;
+    height: 64px;
     background-image: var(--kbach-corner-blue);
     background-size: contain;
     background-repeat: no-repeat;
@@ -243,45 +250,57 @@
     z-index: 1;
 }
 
-.cert-frame::before {
-    top: 8px;
-    right: 8px;
+.cert-frame::before,
+.honor-a4-sheet::before {
+    top: 10px;
+    right: 10px;
     transform: scaleX(-1);
 }
 
-.cert-frame::after {
-    bottom: 8px;
-    right: 8px;
+.cert-frame::after,
+.honor-a4-sheet::after {
+    bottom: 10px;
+    right: 10px;
     transform: scale(-1, -1);
 }
 
-.cert-frame.theme-red {
+.cert-frame.theme-red,
+.honor-a4-sheet.theme-red {
     background-image:
         var(--kbach-corner-red),
         var(--kbach-corner-red-bl),
         var(--kbach-phka-chan-light),
-        linear-gradient(180deg, #ffffff 0%, #fff5f5 100%) !important;
-    background-position: top 8px left 8px, bottom 8px left 8px, center, center !important;
-    background-size: 62px 62px, 62px 62px, 76px 76px, 100% 100% !important;
+        linear-gradient(155deg, #ffe4e6 0%, #fff7f7 44%, #ffffff 64%, #fecdd3 100%) !important;
+    background-position: top 10px left 10px, bottom 10px left 10px, center, center !important;
+    background-size: 64px 64px, 64px 64px, 76px 76px, 100% 100% !important;
     background-repeat: no-repeat, no-repeat, repeat, no-repeat !important;
+    border-color: #b91c1c !important;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10), inset 0 0 0 3px rgba(212, 166, 74, 0.50) !important;
 }
 .cert-frame.theme-red::before,
-.cert-frame.theme-red::after {
+.cert-frame.theme-red::after,
+.honor-a4-sheet.theme-red::before,
+.honor-a4-sheet.theme-red::after {
     background-image: var(--kbach-corner-red);
 }
 
-.cert-frame.theme-gold {
+.cert-frame.theme-gold,
+.honor-a4-sheet.theme-gold {
     background-image:
         var(--kbach-corner-gold),
         var(--kbach-corner-gold-bl),
         var(--kbach-phka-chan-light),
-        linear-gradient(180deg, #fffbeb 0%, #ffffff 100%) !important;
-    background-position: top 8px left 8px, bottom 8px left 8px, center, center !important;
-    background-size: 62px 62px, 62px 62px, 76px 76px, 100% 100% !important;
+        linear-gradient(155deg, #fef3c7 0%, #fffdf5 44%, #fffbeb 66%, #fde68a 100%) !important;
+    background-position: top 10px left 10px, bottom 10px left 10px, center, center !important;
+    background-size: 64px 64px, 64px 64px, 76px 76px, 100% 100% !important;
     background-repeat: no-repeat, no-repeat, repeat, no-repeat !important;
+    border-color: #b45309 !important;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10), inset 0 0 0 3px rgba(180, 83, 9, 0.38) !important;
 }
 .cert-frame.theme-gold::before,
-.cert-frame.theme-gold::after {
+.cert-frame.theme-gold::after,
+.honor-a4-sheet.theme-gold::before,
+.honor-a4-sheet.theme-gold::after {
     background-image: var(--kbach-corner-gold);
 }
 
@@ -649,6 +668,9 @@ body.kbach-login-page {
     .cert-frame,
     .cert-frame::before,
     .cert-frame::after,
+    .honor-a4-sheet,
+    .honor-a4-sheet::before,
+    .honor-a4-sheet::after,
     .seating-kbach-sheet,
     .seating-kbach-sheet::before,
     .seating-kbach-sheet::after,

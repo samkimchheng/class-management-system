@@ -1611,19 +1611,44 @@ function buildHonorRibbonSlot(item, rankNum, withPhoto) {
     }
 }
 
+function printHonorTab() {
+    const mode = document.getElementById('honorModeSelect')?.value || 'HONOR_NO_PHOTO';
+    const isCert = (mode === 'CERT_TOP5' || mode === 'CERT_ONE');
+    const oldStyle = document.getElementById('hrDynamicHonorPrintStyle');
+    if (oldStyle) oldStyle.remove();
+    const st = document.createElement('style');
+    st.id = 'hrDynamicHonorPrintStyle';
+    st.textContent = isCert
+        ? '@media print { @page { size: A4 landscape; margin: 4mm; } .cert-frame { width: 100% !important; min-height: 196mm !important; margin: 0 auto !important; box-shadow: none !important; } }'
+        : '@media print { @page { size: A4 portrait; margin: 4mm; } .honor-a4-sheet { width: 100% !important; min-height: 280mm !important; margin: 0 auto !important; box-shadow: none !important; } }';
+    document.head.appendChild(st);
+    const cleanup = () => {
+        const el = document.getElementById('hrDynamicHonorPrintStyle');
+        if (el) el.remove();
+        window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.print();
+}
+
 async function downloadHonorA4PortraitPdf() {
     const el = document.getElementById('honorA4Sheet') || document.querySelector('#honorCertArea .cert-frame');
     if (!el) return;
     const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
-    if (typeof html2canvas === 'undefined' || !JsPdfCtor) { window.print(); return; }
+    if (typeof html2canvas === 'undefined' || !JsPdfCtor) { printHonorTab(); return; }
     if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
 
     const period = document.getElementById('honorPeriodSelect').value;
     const mode = document.getElementById('honorModeSelect').value;
     const periodLabel = getScorePeriodKhmerLabel(period);
+    const isCert = (mode === 'CERT_TOP5' || mode === 'CERT_ONE');
+    const orientation = isCert ? 'landscape' : 'portrait';
+    const captureW = isCert ? 1122 : 840;
 
     Swal.fire({
-        title: 'កំពុងបង្កើត PDF តារាងកិត្តិយស (A4 បញ្ឈរ)...',
+        title: isCert
+            ? 'កំពុងបង្កើត PDF ប័ណ្ណសរសើរ (A4 ផ្តេក)...'
+            : 'កំពុងបង្កើត PDF តារាងកិត្តិយស (A4 បញ្ឈរ)...',
         allowOutsideClick: false,
         didOpen: () => Swal.showLoading()
     });
@@ -1633,42 +1658,50 @@ async function downloadHonorA4PortraitPdf() {
             ? [document.getElementById('honorA4Sheet')]
             : Array.from(document.querySelectorAll('#honorCertArea .cert-frame'));
 
-        const pdf = new JsPdfCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-        const pageW = pdf.internal.pageSize.getWidth();  // 210mm
-        const pageH = pdf.internal.pageSize.getHeight(); // 297mm
+        const pdf = new JsPdfCtor({ orientation, unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth();  // 297mm (landscape) or 210mm (portrait)
+        const pageH = pdf.internal.pageSize.getHeight(); // 210mm (landscape) or 297mm (portrait)
         const margin = 4;
         const maxW = pageW - margin * 2;
         const maxH = pageH - margin * 2;
 
         for (let i = 0; i < targets.length; i++) {
             const node = targets[i];
-            const prevB = node.style.border, prevR = node.style.borderRadius;
-            node.style.border = 'none'; node.style.borderRadius = '0';
+            const prevShadow = node.style.boxShadow;
+            node.style.boxShadow = 'none';
 
             const canvas = await html2canvas(node, {
-                scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 840, windowWidth: 880
+                scale: 2,
+                useCORS: true,
+                backgroundColor: '#ffffff',
+                logging: false,
+                width: captureW,
+                windowWidth: captureW + 40
             });
 
-            node.style.border = prevB; node.style.borderRadius = prevR;
+            node.style.boxShadow = prevShadow;
 
             const imgData = canvas.toDataURL('image/jpeg', 0.96);
             const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
             const drawW = canvas.width * ratio;
             const drawH = canvas.height * ratio;
             const offsetX = margin + (maxW - drawW) / 2;
+            const offsetY = margin + (maxH - drawH) / 2;
 
-            if (i > 0) pdf.addPage('a4', 'portrait');
-            pdf.addImage(imgData, 'JPEG', offsetX, margin, drawW, drawH, undefined, 'FAST');
+            if (i > 0) pdf.addPage('a4', orientation);
+            pdf.addImage(imgData, 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
             await new Promise(r => setTimeout(r, 15));
         }
 
-        const tag = mode === 'HONOR_WITH_PHOTO' ? 'WithPhoto' : (mode === 'HONOR_NO_PHOTO' ? 'NoPhoto' : 'Cert');
-        pdf.save(`HonorRoll_${tag}_A4_${HR.className}_${periodLabel}_${HR.academicYear}.pdf`);
+        const filename = isCert
+            ? `Certificate_${mode === 'CERT_TOP5' ? 'Top5' : 'Single'}_A4_Landscape_${HR.className}_${periodLabel}_${HR.academicYear}.pdf`
+            : `HonorRoll_${mode === 'HONOR_WITH_PHOTO' ? 'WithPhoto' : 'NoPhoto'}_A4_${HR.className}_${periodLabel}_${HR.academicYear}.pdf`;
+        pdf.save(filename);
         Swal.close();
     } catch (e) {
         console.error(e);
         Swal.close();
-        window.print();
+        printHonorTab();
     }
 }
 
@@ -1677,12 +1710,20 @@ function renderHonorAndCert() {
     const mode = document.getElementById('honorModeSelect').value;
     const theme = document.getElementById('certThemeSelect').value;
     const stuSel = document.getElementById('certStudentSelect');
+    const isCert = (mode === 'CERT_TOP5' || mode === 'CERT_ONE');
     stuSel.style.display = mode === 'CERT_ONE' ? 'inline-block' : 'none';
-    document.getElementById('certThemeSelect').style.display = (mode === 'CERT_TOP5' || mode === 'CERT_ONE') ? 'inline-block' : 'none';
+    const themeSel = document.getElementById('certThemeSelect');
+    if (themeSel) themeSel.style.display = 'inline-block';
+    const pdfBtn = document.getElementById('btnHonorPdf');
+    if (pdfBtn) {
+        pdfBtn.innerHTML = isCert ? '📥 ដោនឡូត PDF (A4 ផ្តេក)' : '📥 ដោនឡូត PDF (A4 បញ្ឈរ)';
+    }
 
     const results = computeResultsForPeriod(period).filter(r => r.rank !== null).sort((a, b) => a.rank - b.rank);
     const top5 = results.slice(0, 5);
     const area = document.getElementById('honorCertArea');
+    const themeClass = theme === 'red' ? 'theme-red' : theme === 'gold' ? 'theme-gold' : '';
+    const accentColor = theme === 'red' ? '#b91c1c' : theme === 'gold' ? '#b45309' : '#1d4ed8';
 
     if (mode === 'HONOR_NO_PHOTO' || mode === 'HONOR_WITH_PHOTO') {
         const withPhoto = (mode === 'HONOR_WITH_PHOTO');
@@ -1691,7 +1732,7 @@ function renderHonorAndCert() {
         const school = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
         const lunarDate = cfg.lunarDate || 'ថ្ងៃ............ខែ............ឆ្នាំ............ ព.ស. ២៥......';
         const solarDate = cfg.solarDate || '............, ថ្ងៃទី...... ខែ............ ឆ្នាំ២០២......';
-        const principalName = cfg.principalName || HR.teacher.principalName || '';
+        const principalName = cfg.principalName || cfg.principal || HR.teacher.principalName || '';
         const teacherName = HR.teacher.fullName || '';
         const periodTitle = period === 'S1' ? 'ប្រចាំឆមាសទី១'
             : period === 'S2' ? 'ប្រចាំឆមាសទី២'
@@ -1700,8 +1741,8 @@ function renderHonorAndCert() {
 
         area.innerHTML = `
             <div style="overflow-x:auto;">
-                <div id="honorA4Sheet" class="honor-a4-sheet">
-                    <div>
+                <div id="honorA4Sheet" class="honor-a4-sheet ${themeClass}">
+                    <div style="position:relative;z-index:2;">
                         <div style="text-align:center;color:#000;line-height:1.65;">
                             <div class="moul" style="font-size:18px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
                             <div class="moul" style="font-size:16px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
@@ -1711,13 +1752,13 @@ function renderHonorAndCert() {
                             <div class="moul" style="font-size:14.5px;">${esc(ministry)}</div>
                             <div class="moul" style="font-size:14.5px;">${esc(school)}</div>
                         </div>
-                        <div style="text-align:center;color:#0f2a5c;margin:4px 0 ${withPhoto ? '8px' : '20px'};line-height:1.7;">
+                        <div style="text-align:center;color:${accentColor};margin:4px 0 ${withPhoto ? '8px' : '20px'};line-height:1.7;">
                             <div class="moul" style="font-size:21px;">តារាងកិត្តិយសសម្រាប់ ${esc(periodTitle)}</div>
                             <div class="moul" style="font-size:16px;margin-top:4px;">ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
                         </div>
                     </div>
 
-                    <div class="honor-pyramid ${withPhoto ? 'with-photo' : ''}">
+                    <div class="honor-pyramid ${withPhoto ? 'with-photo' : ''}" style="position:relative;z-index:2;">
                         ${buildHonorRibbonSlot(top5[0], 1, withPhoto)}
                         <div class="honor-row-2">
                             ${buildHonorRibbonSlot(top5[1], 2, withPhoto)}
@@ -1729,7 +1770,7 @@ function renderHonorAndCert() {
                         </div>
                     </div>
 
-                    <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:0 28px;margin-top:${withPhoto ? '10px' : '24px'};font-size:15.5px;color:#000;line-height:1.8;">
+                    <div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;padding:0 28px;margin-top:${withPhoto ? '10px' : '24px'};font-size:15.5px;color:#000;line-height:1.8;">
                         <div style="text-align:center;min-width:240px;padding-top:26px;">
                             <div>បានឃើញ និងឯកភាព</div>
                             <div style="font-weight:700;margin-top:4px;">នាយកសាលា</div>
@@ -1758,22 +1799,23 @@ function renderHonorAndCert() {
         return;
     }
 
-    const themeClass = theme === 'red' ? 'theme-red' : theme === 'gold' ? 'theme-gold' : '';
-    const accentColor = theme === 'red' ? '#b91c1c' : theme === 'gold' ? '#b45309' : '#1d4ed8';
-
-    area.innerHTML = listToPrint.map((r, idx) => `
+    area.innerHTML = `<div style="overflow-x:auto;">` + listToPrint.map((r, idx) => `
         <div class="cert-frame ${themeClass} ${idx < listToPrint.length - 1 ? 'page-break' : ''}">
-            ${getOfficialHeader('ប័ណ្ណសរសើរ', '')}
-            <div style="text-align:center;line-height:2;font-size:0.98rem;margin:10px 0 18px;">
-                <div>សូមសរសើរចំពោះសិស្សឈ្មោះ <strong class="moul" style="font-size:1.12rem;color:${accentColor};">${esc(r.student.name)}</strong> &nbsp; ភេទ៖ <strong>${esc(r.student.gender)}</strong></div>
-                <div>កើតនៅថ្ងៃទី៖ <strong>${esc(r.student.dob || '............................')}</strong> &nbsp; ជាសិស្សថ្នាក់ទី៖ <strong>${esc(HR.className)}</strong></div>
-                <div>ដែលបានខិតខំប្រឹងប្រែងរៀនសូត្ររហូតទទួលបាន <strong style="color:${accentColor};font-size:1.1rem;">ចំណាត់ថ្នាក់លេខ ${r.rank}</strong> ក្នុងចំណោមសិស្សសរុប <strong>${HR.students.length} នាក់</strong></div>
-                <div>មធ្យមភាគ៖ <strong>${fmtNum(r.avg)}</strong> &nbsp; និទ្ទេស៖ <strong style="color:${accentColor};">${r.mention.code} (${r.mention.kh})</strong> &nbsp; សម្រាប់លទ្ធផលសិក្សា <strong>${PERIOD_LABELS[period] || period}</strong> ឆ្នាំសិក្សា <strong>${esc(HR.academicYear)}</strong></div>
-                <div style="font-size:0.86rem;color:#475569;margin-top:6px;">ប័ណ្ណសរសើរនេះចេញជូនសាមីខ្លួនយកទៅប្រើប្រាស់តាមការដែលអាចប្រើប្រាស់បាន។</div>
+            <div style="position:relative;z-index:2;">
+                ${getOfficialHeader('ប័ណ្ណសរសើរ', '')}
             </div>
-            ${getOfficialFooter()}
+            <div style="position:relative;z-index:2;text-align:center;line-height:2.05;font-size:1.06rem;margin:6px 0 12px;">
+                <div>សូមសរសើរចំពោះសិស្សឈ្មោះ <strong class="moul" style="font-size:1.32rem;color:${accentColor};">${esc(r.student.name)}</strong> &nbsp;&nbsp; ភេទ៖ <strong>${esc(r.student.gender)}</strong></div>
+                <div>កើតនៅថ្ងៃទី៖ <strong>${esc(r.student.dob || '............................')}</strong> &nbsp;&nbsp; ជាសិស្សថ្នាក់ទី៖ <strong>${esc(HR.className)}</strong></div>
+                <div>ដែលបានខិតខំប្រឹងប្រែងរៀនសូត្ររហូតទទួលបាន <strong style="color:${accentColor};font-size:1.2rem;">ចំណាត់ថ្នាក់លេខ ${r.rank}</strong> ក្នុងចំណោមសិស្សសរុប <strong>${HR.students.length} នាក់</strong></div>
+                <div>មធ្យមភាគ៖ <strong>${fmtNum(r.avg)}</strong> &nbsp;&nbsp; និទ្ទេស៖ <strong style="color:${accentColor};">${r.mention.code} (${r.mention.kh})</strong> &nbsp;&nbsp; សម្រាប់លទ្ធផលសិក្សា <strong>${PERIOD_LABELS[period] || period}</strong> ឆ្នាំសិក្សា <strong>${esc(HR.academicYear)}</strong></div>
+                <div style="font-size:0.94rem;color:#334155;margin-top:6px;">ប័ណ្ណសរសើរនេះចេញជូនសាមីខ្លួនយកទៅប្រើប្រាស់តាមការដែលអាចប្រើប្រាស់បាន។</div>
+            </div>
+            <div style="position:relative;z-index:2;">
+                ${getOfficialFooter()}
+            </div>
         </div>
-    `).join('');
+    `).join('') + `</div>`;
 }
 
 // ==================== TAB 5: REPORT CARDS, TAMDAN & KEARIK ====================
