@@ -67,6 +67,10 @@ class HomeroomGeipPlanTest {
                 .andExpect(content().string(containsString("cfgShowPrincipalSig")))
                 .andExpect(content().string(containsString("cfgShowTeacherSig")))
                 .andExpect(content().string(containsString("btnAdminSeatingPdf")))
+                .andExpect(content().string(containsString("btnAssetSubTabPdf")))
+                .andExpect(content().string(containsString("downloadAdminSubTabPdf")))
+                .andExpect(content().string(containsString("downloadAssetSubTabPdf")))
+                .andExpect(content().string(containsString("hr-a4-portrait-sheet")))
                 .andExpect(content().string(containsString("/js/khmer-lunar.js")));
 
         // Verify standalone Khmer lunar calendar script and Khmer Kbach heritage CSS serve cleanly

@@ -3421,7 +3421,7 @@ function renderAdminSubTab() {
     const sub = document.getElementById('adminSubTab').value;
     const area = document.getElementById('adminSubTabArea');
     const pdfBtn = document.getElementById('btnAdminSeatingPdf');
-    if (pdfBtn) pdfBtn.style.display = (sub === 'SEATING') ? 'inline-flex' : 'none';
+    if (pdfBtn) pdfBtn.style.display = 'inline-flex';
 
     if (sub === 'CLEANING') {
         const days = ['ថ្ងៃចន្ទ', 'ថ្ងៃអង្គារ', 'ថ្ងៃពុធ', 'ថ្ងៃព្រហស្បតិ៍', 'ថ្ងៃសុក្រ', 'ថ្ងៃសៅរ៍'];
@@ -3429,25 +3429,26 @@ function renderAdminSubTab() {
             HR.admin.cleaning = days.map(d => ({ day: d, leader: '', members: '' }));
         }
         area.innerHTML = `
-            <div class="print-sheet" style="font-size:16.5px;">
+            <div class="no-print" style="max-width:210mm;margin:0 auto 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="autoDistributeCleaning()">⚡ ចែកវេនសម្អាតស្វ័យប្រវត្តិគ្រប់សិស្ស</button>
+                <span style="font-size:0.82rem;color:#475569;font-weight:600;">📄 ទម្រង់ស្តង់ដា A4 បញ្ឈរ (២១០ × ២៩៧ ម.ម)</span>
+            </div>
+            <div id="adminPrintSheet" class="print-sheet hr-a4-portrait-sheet">
                 ${getOfficialHeader('តារាងវេនសម្អាតថ្នាក់រៀនប្រចាំសប្តាហ៍', `ថ្នាក់ទី ${HR.className}`)}
-                <div class="no-print" style="margin-bottom:12px;">
-                    <button class="btn btn-outline btn-sm" onclick="autoDistributeCleaning()">⚡ ចែកវេនសម្អាតស្វ័យប្រវត្តិគ្រប់សិស្ស</button>
-                </div>
-                <table class="hr-table" style="font-size:17px;border:1.5px solid #000;">
+                <table class="hr-table" style="margin-top:8px;">
                     <thead>
-                        <tr style="font-size:17.5px;">
-                            <th style="width:16%;padding:10px 8px;border:1px solid #000;">ថ្ងៃ</th>
-                            <th style="width:26%;padding:10px 8px;border:1px solid #000;">ប្រធានក្រុមវេន</th>
-                            <th style="padding:10px 8px;border:1px solid #000;">សមាជិកក្រុមសម្អាត</th>
+                        <tr>
+                            <th style="width:16%;">ថ្ងៃ</th>
+                            <th style="width:26%;">ប្រធានក្រុមវេន</th>
+                            <th style="width:58%;">សមាជិកក្រុមសម្អាត</th>
                         </tr>
                     </thead>
                     <tbody>
                         ${HR.admin.cleaning.map((c, i) => `
                             <tr>
-                                <td style="font-weight:800;font-size:17.5px;padding:10px 8px;border:1px solid #000;">${esc(c.day)}</td>
-                                <td style="padding:8px;border:1px solid #000;"><input type="text" class="form-control" style="font-size:17px;font-weight:700;padding:8px 10px;color:#0f172a;" value="${esc(c.leader)}" oninput="HR.admin.cleaning[${i}].leader=this.value"></td>
-                                <td style="padding:8px;border:1px solid #000;"><textarea class="form-control" rows="3" style="font-size:16.5px;line-height:1.65;padding:8px 10px;color:#0f172a;" oninput="HR.admin.cleaning[${i}].members=this.value">${esc(c.members)}</textarea></td>
+                                <td style="font-weight:800;text-align:center;font-size:14.5px;">${esc(c.day)}</td>
+                                <td><input type="text" class="form-control" style="font-weight:700;text-align:center;" value="${esc(c.leader)}" oninput="HR.admin.cleaning[${i}].leader=this.value"></td>
+                                <td><textarea class="form-control" rows="3" style="line-height:1.55;" oninput="HR.admin.cleaning[${i}].members=this.value">${esc(c.members)}</textarea></td>
                             </tr>`).join('')}
                     </tbody>
                 </table>
@@ -3552,7 +3553,7 @@ function renderAdminSubTab() {
                     </button>
                 </div>
             </div>
-            <div id="seatingPrintSheet" class="print-sheet seating-kbach-sheet">
+            <div id="seatingPrintSheet" class="print-sheet seating-kbach-sheet hr-a4-portrait-sheet">
                 ${getOfficialHeader('ប្លង់តុអង្គុយរបស់សិស្សប្រចាំថ្នាក់', `ថ្នាក់ទី ${HR.className} (១ តុ អង្គុយ ២ នាក់ • សរុប ${totalDesks} តុ)`)}
                 <div class="seating-kbach-board">✦ ក្តារខៀន (WHITEBOARD / តុគ្រូបង្រៀន) ✦</div>
                 <div class="seating-columns-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${columnsHtml}</div>
@@ -3576,14 +3577,25 @@ function renderAdminSubTab() {
         ];
     }
     area.innerHTML = `
-        <div class="print-sheet">
+        <div class="no-print" style="max-width:210mm;margin:0 auto 8px;display:flex;justify-content:flex-end;">
+            <span style="font-size:0.82rem;color:#475569;font-weight:600;">📄 ទម្រង់ស្តង់ដា A4 បញ្ឈរ (២១០ × ២៩៧ ម.ម)</span>
+        </div>
+        <div id="adminPrintSheet" class="print-sheet hr-a4-portrait-sheet">
             ${getOfficialHeader('បញ្ជីរាយនាមក្រុមប្រឹក្សាយុវជន និងគណៈកម្មការប្រចាំថ្នាក់', `ថ្នាក់ទី ${HR.className}`)}
-            <table class="hr-table">
-                <thead><tr><th>ល.រ</th><th>តួនាទី / ភារកិច្ច</th><th>គោត្តនាម និងនាមសិស្ស</th><th>លេខទូរស័ព្ទ</th><th>ផ្សេងៗ</th></tr></thead>
+            <table class="hr-table" style="margin-top:8px;">
+                <thead>
+                    <tr>
+                        <th style="width:7%;">ល.រ</th>
+                        <th style="width:27%;">តួនាទី / ភារកិច្ច</th>
+                        <th style="width:26%;">គោត្តនាម និងនាមសិស្ស</th>
+                        <th style="width:17%;">លេខទូរស័ព្ទ</th>
+                        <th style="width:23%;">ផ្សេងៗ</th>
+                    </tr>
+                </thead>
                 <tbody>
                     ${HR.admin.youth.map((y, i) => `
                         <tr>
-                            <td>${i + 1}</td>
+                            <td style="text-align:center;font-weight:700;">${i + 1}</td>
                             <td class="text-left" style="font-weight:700;">${esc(y.role)}</td>
                             <td>
                                 <select class="form-control" onchange="HR.admin.youth[${i}].studentName=this.value">
@@ -3591,7 +3603,7 @@ function renderAdminSubTab() {
                                     ${HR.students.map(s => `<option value="${esc(s.name)}" ${y.studentName === s.name ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
                                 </select>
                             </td>
-                            <td><input type="text" class="form-control" value="${esc(y.phone)}" oninput="HR.admin.youth[${i}].phone=this.value"></td>
+                            <td><input type="text" class="form-control" style="text-align:center;" value="${esc(y.phone)}" oninput="HR.admin.youth[${i}].phone=this.value"></td>
                             <td><input type="text" class="form-control" value="${esc(y.note)}" oninput="HR.admin.youth[${i}].note=this.value"></td>
                         </tr>`).join('')}
                 </tbody>
@@ -3640,58 +3652,252 @@ function autoFillSeating() {
     renderAdminSubTab();
 }
 
-async function downloadSeatingPdf() {
-    const sheet = document.getElementById('seatingPrintSheet');
-    if (!sheet || typeof html2canvas === 'undefined' || !window.jspdf) {
-        window.print();
+function printA4PortraitDocument() {
+    const oldStyle = document.getElementById('hrDynamicPortraitPrintStyle');
+    if (oldStyle) oldStyle.remove();
+    const st = document.createElement('style');
+    st.id = 'hrDynamicPortraitPrintStyle';
+    st.textContent = '@media print { @page { size: A4 portrait; margin: 6mm; } }';
+    document.head.appendChild(st);
+    const cleanup = () => {
+        const el = document.getElementById('hrDynamicPortraitPrintStyle');
+        if (el) el.remove();
+        window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.print();
+}
+
+function prepareSheetCloneForA4Pdf(sourceSheet) {
+    const clone = sourceSheet.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.style.width = '794px';
+    clone.style.maxWidth = '794px';
+    clone.style.minWidth = '794px';
+    clone.style.minHeight = '1123px';
+    clone.style.margin = '0';
+    clone.style.boxShadow = 'none';
+    clone.style.borderRadius = '0';
+    if (!clone.classList.contains('seating-kbach-sheet')) {
+        clone.style.border = 'none';
+        clone.style.padding = '36px 38px 30px';
+    } else {
+        clone.style.padding = '42px 34px 30px';
+    }
+    clone.style.backgroundColor = '#ffffff';
+
+    // Remove .no-print elements cleanly
+    clone.querySelectorAll('.no-print').forEach(el => el.remove());
+
+    // Copy live form values from sourceSheet -> clone and convert to crisp text spans
+    const srcInputs = sourceSheet.querySelectorAll('input, textarea, select');
+    const clnInputs = clone.querySelectorAll('input, textarea, select');
+    clnInputs.forEach((el, idx) => {
+        const orig = srcInputs[idx] || el;
+        const tag = el.tagName.toLowerCase();
+        const div = document.createElement('div');
+        let text = '';
+        if (tag === 'select') {
+            text = (orig.value || '').trim();
+        } else {
+            text = (orig.value || '').trim();
+        }
+        div.textContent = text;
+
+        const isSeatingSelect = Boolean(el.closest('.seating-desk-slot'));
+        const isNumberInput = (tag === 'input' && orig.type === 'number');
+        const origAlign = el.style.textAlign || (isSeatingSelect || isNumberInput ? 'center' : 'left');
+        const origWeight = el.style.fontWeight || (isSeatingSelect || isNumberInput ? '700' : '500');
+        const origFontSize = isSeatingSelect ? '11.5px' : (el.style.fontSize || '13.5px');
+        div.style.cssText = `font-size:${origFontSize};font-weight:${origWeight};color:#000000;text-align:${origAlign};padding:${isSeatingSelect ? '2px 1px' : '2px 3px'};min-height:${isSeatingSelect ? '18px' : '19px'};line-height:1.45;white-space:${tag === 'textarea' ? 'pre-wrap' : 'normal'};word-break:break-word;`;
+        el.parentNode.replaceChild(div, el);
+    });
+    return clone;
+}
+
+async function downloadA4PortraitSheetPdf(sheetEl, opts = {}) {
+    const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+    if (!sheetEl || typeof html2canvas === 'undefined' || !JsPdfCtor) {
+        printA4PortraitDocument();
         return;
     }
-    const btn = document.getElementById('btnAdminSeatingPdf');
-    const origText = btn ? btn.innerHTML : '';
+    const btn = opts.buttonId ? document.getElementById(opts.buttonId) : null;
+    const origBtnHtml = btn ? btn.innerHTML : '';
     if (btn) { btn.disabled = true; btn.innerHTML = '⏳ កំពុងបង្កើត PDF...'; }
 
-    // Temporarily hide .no-print controls inside sheet & replace <select> with clean <span>
-    const hiddenEls = [];
-    sheet.querySelectorAll('.no-print').forEach(el => {
-        hiddenEls.push({ el, prev: el.style.display });
-        el.style.display = 'none';
-    });
-    const replaced = [];
-    sheet.querySelectorAll('select').forEach(sel => {
-        const span = document.createElement('div');
-        span.textContent = sel.value || '';
-        span.style.cssText = 'font-size:0.78rem;font-weight:700;color:#0f172a;text-align:center;padding:3px 2px;min-height:22px;line-height:1.25;';
-        sel.parentNode.insertBefore(span, sel);
-        sel.style.display = 'none';
-        replaced.push({ sel, span });
-    });
+    if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+    }
+
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;z-index:-1;background:#ffffff;';
+    document.body.appendChild(host);
 
     try {
-        const canvas = await html2canvas(sheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-        const imgData = canvas.toDataURL('image/png');
-        const { jsPDF } = window.jspdf;
-        const isLandscape = canvas.width > canvas.height;
-        const pdf = new jsPDF({ orientation: isLandscape ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
-        const pageW = pdf.internal.pageSize.getWidth();
-        const pageH = pdf.internal.pageSize.getHeight();
-        const margin = 8;
-        const maxW = pageW - margin * 2;
-        const maxH = pageH - margin * 2;
-        const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
-        const drawW = canvas.width * ratio;
-        const drawH = canvas.height * ratio;
-        const offsetX = (pageW - drawW) / 2;
-        const offsetY = (pageH - drawH) / 2;
-        pdf.addImage(imgData, 'PNG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
-        pdf.save(`Seating_Map_${HR.className || 'Class'}_${HR.academicYear || ''}.pdf`);
+        const clone = prepareSheetCloneForA4Pdf(sheetEl);
+        host.appendChild(clone);
+
+        const pdf = new JsPdfCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth();  // 210mm
+        const pageH = pdf.internal.pageSize.getHeight(); // 297mm
+        const marginX = 5;
+        const marginY = 5;
+        const maxW = pageW - marginX * 2;
+        const maxH = pageH - marginY * 2;
+
+        const addCanvasFitPage = (canvas, isFirst) => {
+            if (!isFirst) pdf.addPage('a4', 'portrait');
+            const imgData = canvas.toDataURL('image/jpeg', 0.96);
+            const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+            const drawW = canvas.width * ratio;
+            const drawH = canvas.height * ratio;
+            const offsetX = marginX + (maxW - drawW) / 2;
+            const offsetY = marginY;
+            pdf.addImage(imgData, 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
+        };
+
+        const table = clone.querySelector('table.hr-table');
+        const tbody = table ? table.querySelector('tbody') : null;
+        const totalHeightPx = clone.scrollHeight;
+        const canPaginateTable = !opts.singlePage && tbody && tbody.children.length > 16 && totalHeightPx > 1175;
+
+        if (!canPaginateTable) {
+            const canvas = await html2canvas(clone, {
+                scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 794, windowWidth: 820
+            });
+            addCanvasFitPage(canvas, true);
+        } else {
+            // Row-aware A4 Portrait pagination: never slice a student/item row in half!
+            const allRows = Array.from(tbody.children);
+            const rowHeights = allRows.map(tr => Math.max(26, tr.getBoundingClientRect().height || 30));
+            const theadEl = table.querySelector('thead');
+            const tfootEl = table.querySelector('tfoot');
+            const theadH = theadEl ? (theadEl.getBoundingClientRect().height || 36) : 36;
+            const tfootH = tfootEl ? (tfootEl.getBoundingClientRect().height || 34) : 0;
+
+            // Measure header (children before table) and footer (children after table)
+            const children = Array.from(clone.children);
+            const tableIdx = children.indexOf(table);
+            const beforeEls = children.slice(0, tableIdx);
+            const afterEls = children.slice(tableIdx + 1);
+            const headerH = beforeEls.reduce((s, el) => s + (el.getBoundingClientRect().height || 0), 0);
+            const footerH = afterEls.reduce((s, el) => s + (el.getBoundingClientRect().height || 0), 0);
+            const pageBodyBudgetFirst = 1045 - headerH - theadH;
+            const pageBodyBudgetNext = 1045 - theadH;
+
+            const chunks = [];
+            let cur = [];
+            let accH = 0;
+            let limit = Math.max(260, pageBodyBudgetFirst);
+            allRows.forEach((tr, idx) => {
+                const rh = rowHeights[idx];
+                if (cur.length > 0 && (accH + rh) > limit) {
+                    chunks.push(cur);
+                    cur = [tr];
+                    accH = rh;
+                    limit = Math.max(360, pageBodyBudgetNext);
+                } else {
+                    cur.push(tr);
+                    accH += rh;
+                }
+            });
+            if (cur.length > 0) chunks.push(cur);
+
+            // Check if footer fits comfortably on last chunk; if very tight, add a clean tail page
+            const lastChunkH = chunks[chunks.length - 1].reduce((s, tr) => s + (rowHeights[allRows.indexOf(tr)] || 30), 0);
+            const lastLimit = (chunks.length === 1) ? pageBodyBudgetFirst : pageBodyBudgetNext;
+            const footerNeedsOwnPage = (lastChunkH + tfootH + footerH) > (lastLimit + 120);
+
+            for (let p = 0; p < chunks.length; p++) {
+                const pageNode = document.createElement('div');
+                pageNode.className = clone.className;
+                pageNode.style.cssText = 'width:794px;max-width:794px;min-width:794px;min-height:1123px;padding:34px 36px 28px;background:#ffffff;color:#000000;box-sizing:border-box;border:none;box-shadow:none;margin:0;position:relative;';
+                if (p === 0) {
+                    beforeEls.forEach(el => pageNode.appendChild(el.cloneNode(true)));
+                } else {
+                    const contNote = document.createElement('div');
+                    contNote.style.cssText = 'text-align:right;font-size:12px;color:#475569;margin-bottom:6px;font-weight:700;';
+                    contNote.textContent = `ទំព័រទី ${p + 1}`;
+                    pageNode.appendChild(contNote);
+                }
+                const tblClone = document.createElement('table');
+                tblClone.className = table.className;
+                tblClone.style.cssText = table.style.cssText;
+                if (theadEl) tblClone.appendChild(theadEl.cloneNode(true));
+                const tb = document.createElement('tbody');
+                chunks[p].forEach(tr => tb.appendChild(tr.cloneNode(true)));
+                tblClone.appendChild(tb);
+                if (p === chunks.length - 1 && tfootEl) {
+                    tblClone.appendChild(tfootEl.cloneNode(true));
+                }
+                pageNode.appendChild(tblClone);
+                if (p === chunks.length - 1 && !footerNeedsOwnPage) {
+                    afterEls.forEach(el => pageNode.appendChild(el.cloneNode(true)));
+                }
+                host.innerHTML = '';
+                host.appendChild(pageNode);
+                const canvas = await html2canvas(pageNode, {
+                    scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 794, windowWidth: 820
+                });
+                addCanvasFitPage(canvas, p === 0);
+            }
+            if (footerNeedsOwnPage) {
+                const tailNode = document.createElement('div');
+                tailNode.className = clone.className;
+                tailNode.style.cssText = 'width:794px;max-width:794px;min-width:794px;min-height:1123px;padding:34px 36px 28px;background:#ffffff;color:#000000;box-sizing:border-box;border:none;box-shadow:none;margin:0;position:relative;';
+                afterEls.forEach(el => tailNode.appendChild(el.cloneNode(true)));
+                host.innerHTML = '';
+                host.appendChild(tailNode);
+                const canvas = await html2canvas(tailNode, {
+                    scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 794, windowWidth: 820
+                });
+                addCanvasFitPage(canvas, false);
+            }
+        }
+
+        pdf.save(opts.filename || `Document_A4_${HR.className || 'Class'}.pdf`);
+    } catch (err) {
+        console.error('A4 Portrait PDF export error:', err);
+        printA4PortraitDocument();
     } finally {
-        replaced.forEach(({ sel, span }) => {
-            sel.style.display = '';
-            span.remove();
-        });
-        hiddenEls.forEach(({ el, prev }) => { el.style.display = prev; });
-        if (btn) { btn.disabled = false; btn.innerHTML = origText; }
+        host.remove();
+        if (btn) { btn.disabled = false; btn.innerHTML = origBtnHtml; }
     }
+}
+
+async function downloadSeatingPdf() {
+    const sheet = document.getElementById('seatingPrintSheet');
+    await downloadA4PortraitSheetPdf(sheet, {
+        buttonId: 'btnAdminSeatingPdf',
+        singlePage: true,
+        filename: `Seating_Map_A4_${HR.className || 'Class'}_${HR.academicYear || ''}.pdf`
+    });
+}
+
+async function downloadAdminSubTabPdf() {
+    const sub = document.getElementById('adminSubTab')?.value || 'CLEANING';
+    if (sub === 'SEATING') {
+        await downloadSeatingPdf();
+        return;
+    }
+    const sheet = document.getElementById('adminPrintSheet') || document.querySelector('#adminSubTabArea .print-sheet');
+    const prefix = (sub === 'CLEANING') ? 'Cleaning_Schedule_A4' : 'Youth_Council_A4';
+    await downloadA4PortraitSheetPdf(sheet, {
+        buttonId: 'btnAdminSeatingPdf',
+        singlePage: false,
+        filename: `${prefix}_${HR.className || 'Class'}_${HR.academicYear || ''}.pdf`
+    });
+}
+
+async function downloadAssetSubTabPdf() {
+    const sub = document.getElementById('assetSubTab')?.value || 'INVENTORY';
+    const sheet = document.getElementById('assetPrintSheet') || document.querySelector('#assetSubTabArea .print-sheet');
+    const prefix = (sub === 'INVENTORY') ? 'Inventory_A4' : 'Textbook_Loans_A4';
+    await downloadA4PortraitSheetPdf(sheet, {
+        buttonId: 'btnAssetSubTabPdf',
+        singlePage: false,
+        filename: `${prefix}_${HR.className || 'Class'}_${HR.academicYear || ''}.pdf`
+    });
 }
 
 async function saveCurrentAdminSubTab() {
@@ -3702,6 +3908,25 @@ async function saveCurrentAdminSubTab() {
 }
 
 // ==================== TAB 8: INVENTORY & TEXTBOOK LOANS ====================
+function updateAssetSummaryTotals() {
+    const sub = document.getElementById('assetSubTab')?.value;
+    if (sub === 'INVENTORY' && Array.isArray(HR.admin.inventory)) {
+        const t = HR.admin.inventory.reduce((s, it) => s + (Number(it.total) || 0), 0);
+        const g = HR.admin.inventory.reduce((s, it) => s + (Number(it.good) || 0), 0);
+        const b = HR.admin.inventory.reduce((s, it) => s + (Number(it.broken) || 0), 0);
+        const elT = document.getElementById('invSumTotal');
+        const elG = document.getElementById('invSumGood');
+        const elB = document.getElementById('invSumBroken');
+        if (elT) elT.textContent = t;
+        if (elG) elG.textContent = g;
+        if (elB) elB.textContent = b;
+    } else if (sub === 'BOOKS' && Array.isArray(HR.admin.books)) {
+        const c = HR.admin.books.reduce((s, b) => s + (Number(b.bookCount) || 0), 0);
+        const elC = document.getElementById('booksSumCount');
+        if (elC) elC.textContent = c;
+    }
+}
+
 function renderAssetSubTab() {
     const sub = document.getElementById('assetSubTab').value;
     const area = document.getElementById('assetSubTabArea');
@@ -3718,23 +3943,49 @@ function renderAssetSubTab() {
                 { item: 'កន្ត្រកសម្រាម និងអំបោស', total: 2, good: 2, broken: 0, note: '' }
             ];
         }
+        const sumTotal = HR.admin.inventory.reduce((s, it) => s + (Number(it.total) || 0), 0);
+        const sumGood = HR.admin.inventory.reduce((s, it) => s + (Number(it.good) || 0), 0);
+        const sumBroken = HR.admin.inventory.reduce((s, it) => s + (Number(it.broken) || 0), 0);
         area.innerHTML = `
-            <div class="print-sheet">
+            <div class="no-print" style="max-width:210mm;margin:0 auto 8px;display:flex;justify-content:flex-end;">
+                <span style="font-size:0.82rem;color:#475569;font-weight:600;">📄 ទម្រង់ស្តង់ដា A4 បញ្ឈរ (២១០ × ២៩៧ ម.ម)</span>
+            </div>
+            <div id="assetPrintSheet" class="print-sheet hr-a4-portrait-sheet">
                 ${getOfficialHeader('បញ្ជីសារពើភ័ណ្ឌសម្ភារៈក្នុងថ្នាក់រៀន', `ថ្នាក់ទី ${HR.className}`)}
-                <table class="hr-table">
-                    <thead><tr><th>ល.រ</th><th>ឈ្មោះសម្ភារៈ</th><th>ចំនួនសរុប</th><th>ល្អ</th><th>ខូច</th><th>កំណត់ចំណាំ</th><th class="no-print">លុប</th></tr></thead>
+                <table class="hr-table" style="margin-top:8px;">
+                    <thead>
+                        <tr>
+                            <th style="width:7%;">ល.រ</th>
+                            <th style="width:33%;">ឈ្មោះសម្ភារៈ</th>
+                            <th style="width:12%;">ចំនួនសរុប</th>
+                            <th style="width:10%;">ល្អ</th>
+                            <th style="width:10%;">ខូច</th>
+                            <th style="width:22%;">កំណត់ចំណាំ</th>
+                            <th class="no-print" style="width:6%;">លុប</th>
+                        </tr>
+                    </thead>
                     <tbody>
                         ${HR.admin.inventory.map((it, i) => `
                             <tr>
-                                <td>${i + 1}</td>
-                                <td><input type="text" class="form-control" value="${esc(it.item)}" oninput="HR.admin.inventory[${i}].item=this.value"></td>
-                                <td><input type="number" class="form-control" value="${it.total}" oninput="HR.admin.inventory[${i}].total=Number(this.value)"></td>
-                                <td><input type="number" class="form-control" value="${it.good}" oninput="HR.admin.inventory[${i}].good=Number(this.value)"></td>
-                                <td><input type="number" class="form-control" value="${it.broken}" oninput="HR.admin.inventory[${i}].broken=Number(this.value)"></td>
+                                <td style="text-align:center;font-weight:700;">${i + 1}</td>
+                                <td><input type="text" class="form-control" style="font-weight:600;" value="${esc(it.item)}" oninput="HR.admin.inventory[${i}].item=this.value"></td>
+                                <td><input type="number" class="form-control" style="text-align:center;font-weight:700;" value="${it.total}" oninput="HR.admin.inventory[${i}].total=Number(this.value);updateAssetSummaryTotals()"></td>
+                                <td><input type="number" class="form-control" style="text-align:center;font-weight:700;" value="${it.good}" oninput="HR.admin.inventory[${i}].good=Number(this.value);updateAssetSummaryTotals()"></td>
+                                <td><input type="number" class="form-control" style="text-align:center;font-weight:700;" value="${it.broken}" oninput="HR.admin.inventory[${i}].broken=Number(this.value);updateAssetSummaryTotals()"></td>
                                 <td><input type="text" class="form-control" value="${esc(it.note)}" oninput="HR.admin.inventory[${i}].note=this.value"></td>
-                                <td class="no-print"><button class="btn btn-danger btn-sm" onclick="HR.admin.inventory.splice(${i},1);renderAssetSubTab()">✕</button></td>
+                                <td class="no-print" style="text-align:center;"><button class="btn btn-danger btn-sm" onclick="HR.admin.inventory.splice(${i},1);renderAssetSubTab()">✕</button></td>
                             </tr>`).join('')}
                     </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" style="text-align:center;">សរុបរួម</td>
+                            <td id="invSumTotal" style="text-align:center;">${sumTotal}</td>
+                            <td id="invSumGood" style="text-align:center;">${sumGood}</td>
+                            <td id="invSumBroken" style="text-align:center;">${sumBroken}</td>
+                            <td></td>
+                            <td class="no-print"></td>
+                        </tr>
+                    </tfoot>
                 </table>
                 ${getOfficialFooter()}
             </div>`;
@@ -3745,21 +3996,34 @@ function renderAssetSubTab() {
     if (!HR.admin.books) {
         HR.admin.books = HR.students.map(s => ({ studentName: s.name, bookCount: 0, bookList: '', borrowDate: '', status: 'កំពុងខ្ចី' }));
     }
+    const sumBooks = HR.admin.books.reduce((s, b) => s + (Number(b.bookCount) || 0), 0);
     area.innerHTML = `
-        <div class="print-sheet">
+        <div class="no-print" style="max-width:210mm;margin:0 auto 8px;display:flex;justify-content:flex-end;">
+            <span style="font-size:0.82rem;color:#475569;font-weight:600;">📄 ទម្រង់ស្តង់ដា A4 បញ្ឈរ (២១០ × ២៩៧ ម.ម)</span>
+        </div>
+        <div id="assetPrintSheet" class="print-sheet hr-a4-portrait-sheet">
             ${getOfficialHeader('បញ្ជីខ្ចី-សងសៀវភៅពុម្ពសិស្ស', `ថ្នាក់ទី ${HR.className}`)}
-            <table class="hr-table">
-                <thead><tr><th>ល.រ</th><th>គោត្តនាម-នាមសិស្ស</th><th>ចំនួនក្បាល</th><th>មុខវិជ្ជា / ឈ្មោះសៀវភៅ</th><th>ថ្ងៃខ្ចី</th><th>ស្ថានភាព</th></tr></thead>
+            <table class="hr-table" style="margin-top:8px;">
+                <thead>
+                    <tr>
+                        <th style="width:7%;">ល.រ</th>
+                        <th style="width:23%;">គោត្តនាម-នាមសិស្ស</th>
+                        <th style="width:11%;">ចំនួនក្បាល</th>
+                        <th style="width:29%;">មុខវិជ្ជា / ឈ្មោះសៀវភៅ</th>
+                        <th style="width:14%;">ថ្ងៃខ្ចី</th>
+                        <th style="width:16%;">ស្ថានភាព</th>
+                    </tr>
+                </thead>
                 <tbody>
                     ${HR.admin.books.map((b, i) => `
                         <tr>
-                            <td>${i + 1}</td>
-                            <td><input type="text" class="form-control" value="${esc(b.studentName)}" oninput="HR.admin.books[${i}].studentName=this.value"></td>
-                            <td><input type="number" class="form-control" style="width:72px;" value="${b.bookCount}" oninput="HR.admin.books[${i}].bookCount=Number(this.value)"></td>
+                            <td style="text-align:center;font-weight:700;">${i + 1}</td>
+                            <td><input type="text" class="form-control" style="font-weight:600;" value="${esc(b.studentName)}" oninput="HR.admin.books[${i}].studentName=this.value"></td>
+                            <td><input type="number" class="form-control" style="text-align:center;font-weight:700;" value="${b.bookCount}" oninput="HR.admin.books[${i}].bookCount=Number(this.value);updateAssetSummaryTotals()"></td>
                             <td><input type="text" class="form-control" value="${esc(b.bookList)}" placeholder="ឧ. ខ្មែរ, គណិត, អង់គ្លេស..." oninput="HR.admin.books[${i}].bookList=this.value"></td>
-                            <td><input type="text" class="form-control" value="${esc(b.borrowDate)}" placeholder="dd/mm/yyyy" oninput="HR.admin.books[${i}].borrowDate=this.value"></td>
+                            <td><input type="text" class="form-control" style="text-align:center;" value="${esc(b.borrowDate)}" placeholder="dd/mm/yyyy" oninput="HR.admin.books[${i}].borrowDate=this.value"></td>
                             <td>
-                                <select class="form-control" onchange="HR.admin.books[${i}].status=this.value">
+                                <select class="form-control" style="text-align:center;" onchange="HR.admin.books[${i}].status=this.value">
                                     <option value="កំពុងខ្ចី" ${b.status === 'កំពុងខ្ចី' ? 'selected' : ''}>កំពុងខ្ចី</option>
                                     <option value="សងរួចរាល់" ${b.status === 'សងរួចរាល់' ? 'selected' : ''}>សងរួចរាល់</option>
                                     <option value="បាត់/ខូច" ${b.status === 'បាត់/ខូច' ? 'selected' : ''}>បាត់/ខូច</option>
@@ -3767,6 +4031,13 @@ function renderAssetSubTab() {
                             </td>
                         </tr>`).join('')}
                 </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2" style="text-align:center;">សរុបសៀវភៅពុម្ព</td>
+                        <td id="booksSumCount" style="text-align:center;">${sumBooks}</td>
+                        <td colspan="3" style="text-align:left;padding-left:10px;">សិស្សសរុប៖ ${HR.admin.books.length} នាក់</td>
+                    </tr>
+                </tfoot>
             </table>
             ${getOfficialFooter()}
         </div>`;

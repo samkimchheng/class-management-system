@@ -168,6 +168,83 @@
             background: #fff; border: 1px solid #cbd5e1; border-radius: 12px;
             padding: 24px 28px; margin-bottom: 20px; color: #0f172a;
         }
+        /* Standard A4 Portrait Official Sheet (210mm x 297mm) for Tab 7 & Tab 8 */
+        .hr-a4-portrait-sheet {
+            width: 210mm;
+            max-width: 100%;
+            min-height: 297mm;
+            margin: 10px auto 22px;
+            padding: 13mm 14mm 12mm;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+            box-sizing: border-box;
+            color: #000000;
+            position: relative;
+        }
+        .hr-a4-portrait-sheet.seating-kbach-sheet {
+            padding: 14mm 12mm 12mm !important;
+        }
+        .hr-a4-portrait-sheet .hr-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+            color: #000000;
+            border: 1.4px solid #000000;
+        }
+        .hr-a4-portrait-sheet .hr-table th {
+            background: #f1f5f9;
+            color: #000000;
+            border: 1px solid #000000;
+            padding: 7px 6px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 13.5px;
+        }
+        .hr-a4-portrait-sheet .hr-table td {
+            border: 1px solid #000000;
+            padding: 5px 6px;
+            color: #000000;
+            vertical-align: middle;
+        }
+        .hr-a4-portrait-sheet .hr-table tfoot td {
+            background: #f8fafc;
+            font-weight: 800;
+            border-top: 1.5px solid #000000;
+        }
+        .hr-a4-portrait-sheet .form-control {
+            font-size: 13.5px;
+            padding: 5px 7px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            color: #0f172a;
+            background: #ffffff;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .hr-a4-portrait-sheet.seating-kbach-sheet .seating-columns-grid {
+            gap: 6px;
+        }
+        .hr-a4-portrait-sheet.seating-kbach-sheet .seating-col-wrap {
+            padding: 5px 4px;
+            gap: 4px;
+        }
+        .hr-a4-portrait-sheet.seating-kbach-sheet .seating-col-head {
+            font-size: 0.72rem;
+            padding: 4px 5px;
+        }
+        .hr-a4-portrait-sheet.seating-kbach-sheet .seating-desk-card {
+            padding: 3px 3px 4px;
+        }
+        .hr-a4-portrait-sheet.seating-kbach-sheet .seating-desk-label {
+            font-size: 0.66rem;
+            margin-bottom: 2px;
+        }
+        .hr-a4-portrait-sheet.seating-kbach-sheet .seating-desk-slot select {
+            font-size: 0.7rem;
+            padding: 2px 1px;
+        }
         .moeys-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; font-size: 0.9rem; }
         .moeys-kingdom { text-align: center; flex: 1; }
         .moeys-kingdom .moul { font-size: 1rem; color: #0f172a; }
@@ -1220,6 +1297,26 @@
             .tab-pane.active { display: block !important; }
             .panel { border: none !important; box-shadow: none !important; padding: 0 !important; }
             .print-sheet { border: none !important; padding: 4px !important; }
+            .hr-a4-portrait-sheet {
+                width: 100% !important;
+                min-height: auto !important;
+                margin: 0 auto !important;
+                padding: 8mm 8mm 6mm !important;
+                border: none !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+            .hr-a4-portrait-sheet.seating-kbach-sheet {
+                padding: 10mm 9mm 8mm !important;
+            }
+            .hr-a4-portrait-sheet .form-control {
+                border: none !important;
+                background: transparent !important;
+                padding: 1px 2px !important;
+                appearance: none !important;
+                -webkit-appearance: none !important;
+                resize: none !important;
+            }
             .att-scroll-wrap { overflow: visible !important; max-height: none !important; border: none !important; }
             .att-scroll-inner { display: block !important; width: 100% !important; }
             .att-scroll-spacer { display: none !important; }
@@ -1821,8 +1918,8 @@
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
                             <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(5)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៥"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៥)</button>
                             <button class="btn btn-success btn-sm" onclick="saveCurrentAdminSubTab()">💾 រក្សាទុក</button>
-                            <button id="btnAdminSeatingPdf" class="btn btn-primary btn-sm" style="display:none;" onclick="downloadSeatingPdf()">📥 ដោនឡូត PDF</button>
-                            <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ ព្រីនតារាង</button>
+                            <button id="btnAdminSeatingPdf" class="btn btn-primary btn-sm" onclick="downloadAdminSubTabPdf()">📥 ដោនឡូត PDF (A4 បញ្ឈរ)</button>
+                            <button class="btn btn-outline btn-sm" onclick="printA4PortraitDocument()">🖨️ ព្រីនតារាង (A4 បញ្ឈរ)</button>
                         </div>
                     </div>
                     <div id="adminSubTabArea"></div>
@@ -1844,7 +1941,8 @@
                             <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(6)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៦"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៦)</button>
                             <button class="btn btn-outline btn-sm" onclick="addAssetRow()">➕ បន្ថែមជួរ</button>
                             <button class="btn btn-success btn-sm" onclick="saveCurrentAssetSubTab()">💾 រក្សាទុក</button>
-                            <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ ព្រីនបញ្ជី</button>
+                            <button id="btnAssetSubTabPdf" class="btn btn-primary btn-sm" onclick="downloadAssetSubTabPdf()">📥 ដោនឡូត PDF (A4 បញ្ឈរ)</button>
+                            <button class="btn btn-outline btn-sm" onclick="printA4PortraitDocument()">🖨️ ព្រីនបញ្ជី (A4 បញ្ឈរ)</button>
                         </div>
                     </div>
                     <div id="assetSubTabArea"></div>
@@ -2197,6 +2295,6 @@
     </div>
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
-    <script src="/js/homeroom.js?v=20261204sigall"></script>
+    <script src="/js/homeroom.js?v=20261204a4pdf"></script>
 </body>
 </html>
