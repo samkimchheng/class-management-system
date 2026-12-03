@@ -1,0 +1,105 @@
+package com.nubb.classroom;
+
+import com.nubb.classroom.model.Account;
+import com.nubb.classroom.model.HomeroomClassAdmin;
+import com.nubb.classroom.repository.AccountRepository;
+import com.nubb.classroom.repository.HomeroomClassAdminRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class HomeroomGeipPlanTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private AccountRepository accountRepository;
+
+    @Autowired
+    private HomeroomClassAdminRepository homeroomClassAdminRepository;
+
+    @Test
+    void testTab9LabelAndStudentDraftPlansZeroDataLoss() throws Exception {
+        long accountsBefore = accountRepository.count();
+        Account teacher = accountRepository.findAll().stream()
+                .filter(a -> Boolean.TRUE.equals(a.getHomeroomPermission()) || "ADMIN".equalsIgnoreCase(a.getRole()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(teacher, "Expected at least one ADMIN or Homeroom-permitted account to exist");
+
+        // 1. Verify /homeroom renders renamed Tab 9 label & student draft plan selector
+        mockMvc.perform(get("/homeroom")
+                        .sessionAttr("ACCOUNT_ID", teacher.getId())
+                        .sessionAttr("ACCOUNT_ROLE", teacher.getRole())
+                        .sessionAttr("ACCOUNT_NAME", teacher.getFullName())
+                        .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("៩. ផែនការ (GEIP/ជីព)")))
+                .andExpect(content().string(containsString("PLAN_PRENG_ONE")))
+                .andExpect(content().string(containsString("PLAN_PRENG_ALL")))
+                .andExpect(content().string(containsString("ផែនការរៀនសូត្រប្រចាំឆ្នាំសិស្សម្នាក់ៗ")));
+
+        // 2. Verify saving studentDraftPlansJson preserves existing geipPlanJson & meetingLogsJson 100%
+        String testClass = "__GEIP_TEST_CLASS__";
+        String testYear = "២០២៦-២០២៧";
+        homeroomClassAdminRepository.findByAccountIdAndClassNameAndAcademicYear(teacher.getId(), testClass, testYear)
+                .ifPresent(homeroomClassAdminRepository::delete);
+
+        try {
+            // Seed existing GEIP + meetings data
+            String seedPayload = "{\"className\":\"" + testClass + "\",\"academicYear\":\"" + testYear + "\","
+                    + "\"geipPlanJson\":\"[{\\\"goal\\\":\\\"Existing GEIP Goal\\\"}]\","
+                    + "\"meetingLogsJson\":\"[{\\\"topic\\\":\\\"Existing Meeting\\\"}]\"}";
+
+            mockMvc.perform(post("/api/homeroom/admin/save")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(seedPayload)
+                            .sessionAttr("ACCOUNT_ID", teacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", teacher.getRole()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            // Save ONLY studentDraftPlansJson (like clicking Save on new sub-tab)
+            String draftPayload = "{\"className\":\"" + testClass + "\",\"academicYear\":\"" + testYear + "\","
+                    + "\"studentDraftPlansJson\":\"{\\\"101\\\":{\\\"khmer\\\":{\\\"baseScore\\\":\\\"85\\\",\\\"baseGrade\\\":\\\"B\\\",\\\"M1\\\":\\\"A\\\"}}}\"}";
+
+            mockMvc.perform(post("/api/homeroom/admin/save")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(draftPayload)
+                            .sessionAttr("ACCOUNT_ID", teacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", teacher.getRole()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            // Verify bootstrap returns BOTH the new studentDraftPlansJson AND untouched existing GEIP + meeting logs
+            mockMvc.perform(get("/api/homeroom/bootstrap")
+                            .param("className", testClass)
+                            .param("academicYear", testYear)
+                            .sessionAttr("ACCOUNT_ID", teacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", teacher.getRole()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.admin.geipPlanJson").value("[{\"goal\":\"Existing GEIP Goal\"}]"))
+                    .andExpect(jsonPath("$.admin.meetingLogsJson").value("[{\"topic\":\"Existing Meeting\"}]"))
+                    .andExpect(jsonPath("$.admin.studentDraftPlansJson").value("{\"101\":{\"khmer\":{\"baseScore\":\"85\",\"baseGrade\":\"B\",\"M1\":\"A\"}}}"));
+
+            // Double-check DB account count unchanged
+            assertEquals(accountsBefore, accountRepository.count(), "Account count must remain 100% unchanged");
+        } finally {
+            // Clean up isolated test row so local DB remains completely pristine
+            homeroomClassAdminRepository.findByAccountIdAndClassNameAndAcademicYear(teacher.getId(), testClass, testYear)
+                    .ifPresent(homeroomClassAdminRepository::delete);
+        }
+    }
+}

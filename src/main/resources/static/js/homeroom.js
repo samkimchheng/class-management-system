@@ -31,6 +31,7 @@ let HR = {
         inventory: null,
         books: null,
         geip: null,
+        studentDraftPlans: {},
         meetings: null,
         monthlyAtt: {},
         config: {}
@@ -106,6 +107,10 @@ async function loadHomeroomData() {
         HR.admin.inventory = parseJsonSafe(adm.inventoryJson, null);
         HR.admin.books = parseJsonSafe(adm.textbookLoansJson, null);
         HR.admin.geip = parseJsonSafe(adm.geipPlanJson, null);
+        HR.admin.studentDraftPlans = parseJsonSafe(adm.studentDraftPlansJson, {});
+        if (!HR.admin.studentDraftPlans || typeof HR.admin.studentDraftPlans !== 'object' || Array.isArray(HR.admin.studentDraftPlans)) {
+            HR.admin.studentDraftPlans = {};
+        }
         HR.admin.meetings = parseJsonSafe(adm.meetingLogsJson, null);
 
         populateConfigInputs();
@@ -142,7 +147,7 @@ function populateConfigInputs() {
 
 function populateStudentSelectors() {
     const opts = HR.students.map((s, i) => `<option value="${s.id}">${i + 1}. ${esc(s.name)} (${esc(s.gender)})</option>`).join('');
-    ['certStudentSelect', 'reportStudentSelect', 'salakabatStudentSelect'].forEach(id => {
+    ['certStudentSelect', 'reportStudentSelect', 'salakabatStudentSelect', 'geipPlanStudentSelect'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = opts || '<option value="">គ្មានសិស្ស</option>';
     });
@@ -3350,10 +3355,444 @@ async function saveCurrentAssetSubTab() {
     else await saveAdminField('textbookLoansJson', JSON.stringify(HR.admin.books));
 }
 
-// ==================== TAB 9: GEIP PLANS & MEETING LOGS ====================
+// ==================== TAB 9: GEIP PLANS (ផែនការ GEIP/ជីព) ====================
+const STANDARD_GEIP_PLAN_SUBJECTS = [
+    { key: 'dictation', label: 'សរសេរតាមអាន', defaultMax: 50, keys: ['សរសេរតាមអាន', 'dictation'] },
+    { key: 'essay', label: 'តែងសេចក្តី', defaultMax: 50, keys: ['តែងសេចក្តី', 'តែងសេចក្ដី', 'essay'] },
+    { key: 'reading', label: 'ល្បឿនអំណាន', defaultMax: 50, keys: ['ល្បឿនអំណាន', 'អំណាន', 'reading'] },
+    { key: 'khmer', label: 'ភាសាខ្មែរ', defaultMax: 100, keys: ['ភាសាខ្មែរ', 'ខ្មែរ', 'khmer'] },
+    { key: 'math', label: 'គណិតវិទ្យា', defaultMax: 100, keys: ['គណិតវិទ្យា', 'គណិត', 'math'] },
+    { key: 'physics', label: 'រូបវិទ្យា', defaultMax: 50, keys: ['រូបវិទ្យា', 'រូប', 'physics'] },
+    { key: 'chemistry', label: 'គីមីវិទ្យា', defaultMax: 50, keys: ['គីមីវិទ្យា', 'គីមី', 'chem'] },
+    { key: 'biology', label: 'ជីវវិទ្យា', defaultMax: 50, keys: ['ជីវវិទ្យា', 'ជីវ', 'bio'] },
+    { key: 'history', label: 'ប្រវត្តិវិទ្យា', defaultMax: 50, keys: ['ប្រវត្តិវិទ្យា', 'ប្រវត្តិ', 'history'] },
+    { key: 'ict', label: 'ព័ត៌មានវិទ្យា', defaultMax: 50, keys: ['ព័ត៌មានវិទ្យា', 'ict', 'computer'] },
+    { key: 'civics', label: 'សីល-ពលរដ្ឋ', defaultMax: 50, keys: ['សីល', 'ពលរដ្ឋ', 'civic', 'moral'] },
+    { key: 'earth', label: 'ផែនដីវិទ្យា', defaultMax: 50, keys: ['ផែនដី', 'បរិស្ថាន', 'earth'] },
+    { key: 'geography', label: 'ភូមិវិទ្យា', defaultMax: 50, keys: ['ភូមិវិទ្យា', 'ភូមិ', 'geo'] },
+    { key: 'home_ec', label: 'គេហវិទ្យា', defaultMax: 50, keys: ['គេហវិទ្យា', 'គេហ', 'home'] },
+    { key: 'pe', label: 'អប់រំកាយ', defaultMax: 50, keys: ['អប់រំកាយ', 'កីឡា', 'sport', 'pe'] },
+    { key: 'life_skills', label: 'បំណិនជីវិត', defaultMax: 50, keys: ['បំណិនជីវិត', 'បំណិន', 'life'] },
+    { key: 'economics', label: 'សេដ្ឋកិច្ច', defaultMax: 50, keys: ['សេដ្ឋកិច្ច', 'econ'] },
+    { key: 'arts', label: 'សិល្បៈ', defaultMax: 50, keys: ['សិល្បៈ', 'art'] },
+    { key: 'agriculture', label: 'កសិកម្ម', defaultMax: 50, keys: ['កសិកម្ម', 'agri'] },
+    { key: 'foreign_lang', label: 'ភាសាបរទេស', defaultMax: 50, keys: ['ភាសាអង់គ្លេស', 'អង់គ្លេស', 'បារាំង', 'ភាសាបរទេស', 'english', 'french'] }
+];
+
+const GEIP_PLAN_COLUMNS = [
+    { key: 'M1', label: 'ខែវិច្ឆិកា', isSem: false },
+    { key: 'M2', label: 'ខែធ្នូ', isSem: false },
+    { key: 'M3', label: 'ខែមករា', isSem: false },
+    { key: 'M4', label: 'ខែកុម្ភៈ', isSem: false },
+    { key: 'M5', label: 'ខែមីនា', isSem: false },
+    { key: 'S1', label: 'ឆមាសទី១', isSem: true },
+    { key: 'M6', label: 'ខែមេសា', isSem: false },
+    { key: 'M7', label: 'ខែឧសភា', isSem: false },
+    { key: 'M8', label: 'ខែមិថុនា', isSem: false },
+    { key: 'M9', label: 'ខែកក្កដា', isSem: false },
+    { key: 'M10', label: 'ខែសីហា', isSem: false },
+    { key: 'S2', label: 'ឆមាសទី២', isSem: true }
+];
+
+function getGeipSubjectMention(score, maxScore) {
+    if (score === null || score === undefined || score === '' || isNaN(Number(score))) return '';
+    const max = Number(maxScore || 50);
+    if (max <= 0) return '';
+    const ratio = Number(score) / max;
+    if (ratio >= 0.9) return 'A';
+    if (ratio >= 0.8) return 'B';
+    if (ratio >= 0.7) return 'C';
+    if (ratio >= 0.6) return 'D';
+    if (ratio >= 0.5) return 'E';
+    return 'F';
+}
+
+function getGeipDraftSubjects(mode) {
+    if (mode === 'CLASS' && HR.subjects && HR.subjects.length > 0) {
+        return HR.subjects.map(sub => ({
+            rowKey: `SUB_${sub.id}`,
+            label: sub.subjectName,
+            matchedSubject: sub,
+            maxScore: Number(sub.maxScore || 50)
+        }));
+    }
+    return STANDARD_GEIP_PLAN_SUBJECTS.map(std => {
+        const matched = findMatchingSubject(std);
+        return {
+            rowKey: std.key,
+            label: std.label,
+            matchedSubject: matched,
+            maxScore: matched ? Number(matched.maxScore || std.defaultMax) : std.defaultMax
+        };
+    });
+}
+
+function getGeipStudentDraftCell(studentId, rowKey, fieldKey) {
+    const store = HR.admin.studentDraftPlans || {};
+    const stuObj = store[String(studentId)];
+    if (!stuObj || !stuObj[rowKey]) return undefined;
+    return stuObj[rowKey][fieldKey];
+}
+
+function onGeipDraftCellInput(studentId, rowKey, fieldKey, value, maxScore, inputEl) {
+    if (!HR.admin.studentDraftPlans || typeof HR.admin.studentDraftPlans !== 'object' || Array.isArray(HR.admin.studentDraftPlans)) {
+        HR.admin.studentDraftPlans = {};
+    }
+    const sid = String(studentId);
+    if (!HR.admin.studentDraftPlans[sid]) HR.admin.studentDraftPlans[sid] = {};
+    if (!HR.admin.studentDraftPlans[sid][rowKey]) HR.admin.studentDraftPlans[sid][rowKey] = {};
+    HR.admin.studentDraftPlans[sid][rowKey][fieldKey] = value;
+
+    if (fieldKey === 'baseScore' && inputEl) {
+        const trimmed = String(value || '').trim();
+        const tr = inputEl.closest('tr');
+        const gradeInp = tr ? tr.querySelector('input[data-gp-field="baseGrade"]') : null;
+        if (trimmed === '') {
+            HR.admin.studentDraftPlans[sid][rowKey].baseGrade = '';
+            if (gradeInp) gradeInp.value = '';
+        } else if (!isNaN(Number(trimmed))) {
+            const autoGrade = getGeipSubjectMention(Number(trimmed), maxScore);
+            HR.admin.studentDraftPlans[sid][rowKey].baseGrade = autoGrade;
+            if (gradeInp) gradeInp.value = autoGrade;
+        }
+    }
+}
+
+function makeGeipVerticalHeaderImg(text, color = '#1d4ed8', isBold = true, heightPx = 76, widthPx = 28, fontSizePx = 13) {
+    const scale = 3;
+    const c = document.createElement('canvas');
+    c.width = widthPx * scale;
+    c.height = heightPx * scale;
+    const ctx = c.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.fillStyle = color;
+    ctx.font = `${isBold ? '700' : '500'} ${fontSizePx}px "Battambang", "Kantumruy Pro", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.translate(widthPx / 2, heightPx / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(String(text || ''), 0, 0, heightPx - 6);
+    return `<img src="${c.toDataURL('image/png')}" alt="${esc(text)}" style="width:${widthPx}px;height:${heightPx}px;display:block;margin:0 auto;">`;
+}
+
+function renderGeipStudentDraftPlanPages(singleStudentId) {
+    const area = document.getElementById('geipSubTabArea');
+    const baselineSrc = (document.getElementById('geipPlanBaselineSource')?.value) || 'SEC';
+    const subjectMode = (document.getElementById('geipPlanSubjectMode')?.value) || 'STD20';
+
+    const targetStudents = singleStudentId
+        ? HR.students.filter(s => String(s.id) === String(singleStudentId))
+        : HR.students;
+
+    if (targetStudents.length === 0) {
+        area.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px;">គ្មានទិន្នន័យសិស្សនៅក្នុងថ្នាក់នេះទេ</div>';
+        return;
+    }
+
+    const cfg = HR.admin.config || {};
+    const ministry = cfg.ministry || (HR.teacher.province ? `មន្ទីរអប់រំយុវជន និងកីឡា ${HR.teacher.province}` : 'មន្ទីរអប់រំយុវជន និងកីឡា');
+    const rawSchool = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
+    const schoolWithGeip = /geip/i.test(rawSchool) ? rawSchool : `${rawSchool} (GEIP)`;
+    const teacherName = HR.teacher.fullName || '.........................';
+    const lunarDate = cfg.lunarDate || 'ថ្ងៃ............ ....កើត/រោច ខែ............ ឆ្នាំ............ ព.ស. ២៥៦៩';
+    const solarDate = getDefaultSolarDate(cfg, rawSchool);
+    const academicYearDisplay = String(HR.academicYear || '២០២៦-២០២៧').replace(/\s*-\s*/g, ' - ');
+
+    const rowsDef = getGeipDraftSubjects(subjectMode);
+    const rowH = rowsDef.length >= 20 ? 31 : Math.min(40, Math.max(30, Math.floor(620 / Math.max(rowsDef.length, 1))));
+
+    const colHeadersHtml = GEIP_PLAN_COLUMNS.map(col => `
+        <th style="width:4.3%;padding:3px 1px;vertical-align:middle;" data-gp-vcol="1" data-gp-vtext="${esc(col.label)}" data-gp-vcolor="${col.isSem ? '#dc2626' : '#1d4ed8'}">
+            <div class="geip-plan-vhead ${col.isSem ? 'gp-red' : ''}">${esc(col.label)}</div>
+        </th>
+    `).join('');
+
+    area.innerHTML = targetStudents.map((st, idx) => {
+        const bodyRowsHtml = rowsDef.map(rDef => {
+            const savedScore = getGeipStudentDraftCell(st.id, rDef.rowKey, 'baseScore');
+            const savedGrade = getGeipStudentDraftCell(st.id, rDef.rowKey, 'baseGrade');
+
+            let baseScoreVal = '';
+            let baseGradeVal = '';
+
+            if (savedScore !== undefined && savedScore !== null && String(savedScore).trim() !== '') {
+                baseScoreVal = String(savedScore);
+                baseGradeVal = (savedGrade !== undefined && savedGrade !== null)
+                    ? String(savedGrade)
+                    : getGeipSubjectMention(baseScoreVal, rDef.maxScore);
+            } else if (savedScore === undefined && baselineSrc !== 'EMPTY' && rDef.matchedSubject) {
+                const autoVal = HR.scoreMap[`${baselineSrc}_${st.id}_${rDef.matchedSubject.id}`];
+                if (autoVal !== undefined && autoVal !== null) {
+                    const numV = Number(autoVal);
+                    baseScoreVal = Number.isInteger(numV) ? String(numV) : String(Number(numV.toFixed(2)));
+                    baseGradeVal = getGeipSubjectMention(autoVal, rDef.maxScore);
+                }
+            }
+            if (savedGrade !== undefined && savedGrade !== null && String(savedGrade).trim() !== '') {
+                baseGradeVal = String(savedGrade);
+            }
+
+            const planCellsHtml = GEIP_PLAN_COLUMNS.map(col => {
+                const cellVal = getGeipStudentDraftCell(st.id, rDef.rowKey, col.key);
+                const disp = (cellVal !== undefined && cellVal !== null) ? String(cellVal) : '';
+                return `
+                    <td style="height:${rowH}px;">
+                        <input type="text" class="geip-plan-inp ${col.isSem ? 'gp-red' : ''}" data-gp-field="${col.key}" value="${esc(disp)}"
+                               oninput="onGeipDraftCellInput(${st.id}, '${esc(rDef.rowKey)}', '${col.key}', this.value, ${rDef.maxScore}, this)">
+                    </td>
+                `;
+            }).join('');
+
+            return `
+                <tr style="height:${rowH}px;">
+                    <td class="gp-sub" style="height:${rowH}px;">${esc(rDef.label)}</td>
+                    <td style="height:${rowH}px;">
+                        <input type="text" class="geip-plan-inp" data-gp-field="baseScore" value="${esc(baseScoreVal)}"
+                               oninput="onGeipDraftCellInput(${st.id}, '${esc(rDef.rowKey)}', 'baseScore', this.value, ${rDef.maxScore}, this)">
+                    </td>
+                    <td style="height:${rowH}px;">
+                        <input type="text" class="geip-plan-inp gp-red" data-gp-field="baseGrade" value="${esc(baseGradeVal)}"
+                               oninput="onGeipDraftCellInput(${st.id}, '${esc(rDef.rowKey)}', 'baseGrade', this.value, ${rDef.maxScore}, this)">
+                    </td>
+                    ${planCellsHtml}
+                    <td style="height:${rowH}px;"></td>
+                </tr>
+            `;
+        }).join('');
+
+        return `
+            <div class="geip-plan-a4-page ${idx < targetStudents.length - 1 ? 'page-break' : ''}">
+                <!-- TOP HEADER & TABLE -->
+                <div>
+                    <div style="text-align:center;line-height:1.7;">
+                        <div class="moul" style="font-size:18px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul" style="font-size:16px;color:#1d4ed8;margin-top:2px;">ជាតិ &nbsp;&nbsp; សាសនា &nbsp;&nbsp; ព្រះមហាក្សត្រ</div>
+                    </div>
+                    <div style="text-align:left;margin-top:4px;line-height:1.7;">
+                        <div class="moul" style="font-size:14.5px;color:#1d4ed8;">${esc(ministry)}</div>
+                        <div class="moul" style="font-size:14.5px;color:#1d4ed8;margin-top:1px;">${esc(schoolWithGeip)}</div>
+                    </div>
+                    <div style="text-align:center;margin-top:6px;line-height:1.75;">
+                        <div class="moul" style="font-size:16.5px;color:#dc2626;">ផែនការរៀនសូត្រប្រចាំឆ្នាំរបស់សិស្សម្នាក់ៗ (សម្រាប់សិស្សព្រៀង)</div>
+                        <div class="moul" style="font-size:14.5px;color:#1d4ed8;margin-top:3px;">ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
+                    </div>
+
+                    <!-- STUDENT INFO LINE -->
+                    <div style="display:flex;justify-content:center;align-items:baseline;gap:38px;margin-top:8px;margin-bottom:10px;font-size:15px;color:#1d4ed8;flex-wrap:wrap;">
+                        <div>ឈ្មោះសិស្ស៖ <span class="moul" style="color:#dc2626;font-size:15.5px;margin-left:12px;">${esc(st.name)}</span></div>
+                        <div>រៀនថ្នាក់ទី៖ <span style="color:#dc2626;font-weight:700;font-size:15.5px;margin-left:10px;">${esc(HR.className)}</span></div>
+                    </div>
+
+                    <!-- MAIN 16-COLUMN GEIP PLAN TABLE -->
+                    <table class="geip-plan-table">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" style="width:17%;font-size:14.5px;padding:6px 4px;">មុខវិជ្ជា</th>
+                                <th colspan="2" style="width:12%;font-size:14px;padding:5px 2px;">ដើមឆ្នាំ</th>
+                                <th colspan="12" style="width:52%;font-size:14px;padding:5px 2px;">ផែនការសម្រាប់១ឆ្នាំសិក្សា</th>
+                                <th rowspan="2" style="width:19%;font-size:13.5px;padding:6px 4px;line-height:1.55;">ហត្ថលេខា<br>គ្រូមុខវិជ្ជា</th>
+                            </tr>
+                            <tr>
+                                <th style="width:6%;font-size:13px;padding:4px 2px;">ពិន្ទុ</th>
+                                <th style="width:6%;font-size:13px;padding:4px 2px;">និទ្ទេស</th>
+                                ${colHeadersHtml}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${bodyRowsHtml}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- BOTTOM SIGNATURES (EXACT PDF LAYOUT) -->
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:16px;padding:0 14px;color:#1d4ed8;">
+                    <div style="text-align:center;width:44%;padding-top:24px;">
+                        <div style="font-size:15px;color:#1d4ed8;">បានឃើញ &nbsp; និង ឯកភាព</div>
+                        <div class="moul" style="font-size:14.5px;color:#1d4ed8;margin-top:4px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
+                        <div style="height:64px;"></div>
+                        <div class="moul" style="font-size:15px;color:#dc2626;">${esc(teacherName)}</div>
+                    </div>
+                    <div style="text-align:center;width:54%;">
+                        <div style="font-size:14.5px;color:#1d4ed8;line-height:1.6;">${esc(lunarDate)}</div>
+                        <div style="font-size:14.5px;color:#1d4ed8;line-height:1.6;">${esc(solarDate)}</div>
+                        <div class="moul" style="font-size:14.5px;color:#1d4ed8;margin-top:4px;">ហត្ថលេខាសាម៉ីខ្លួន</div>
+                        <div style="height:64px;"></div>
+                        <div class="moul" style="font-size:15px;color:#1d4ed8;">${esc(st.name)}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function downloadGeipStudentPlanPdf(allStudents) {
+    const subSel = document.getElementById('geipSubTab');
+    if (allStudents && subSel && subSel.value !== 'PLAN_PRENG_ALL') {
+        subSel.value = 'PLAN_PRENG_ALL';
+        renderGeipSubTab();
+        await new Promise(r => setTimeout(r, 120));
+    }
+
+    const area = document.getElementById('geipSubTabArea');
+    const pages = Array.from(area.querySelectorAll('.geip-plan-a4-page'));
+    if (pages.length === 0) return;
+
+    const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+    if (typeof html2canvas === 'undefined' || !JsPdfCtor) {
+        printGeipTab();
+        return;
+    }
+
+    if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+    }
+
+    Swal.fire({
+        title: 'កំពុងបង្កើតឯកសារផែនការ (GEIP/ជីព) PDF...',
+        html: `<div id="geipPdfProg">កំពុងដំណើរការទំព័រទី <b>1</b> / <b>${pages.length}</b> ...</div>`,
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+    });
+
+    try {
+        const pdf = new JsPdfCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth();   // 210mm
+        const pageH = pdf.internal.pageSize.getHeight();  // 297mm
+        const margin = 4;
+        const maxW = pageW - margin * 2;
+        const maxH = pageH - margin * 2;
+
+        // Pre-render 12 razor-sharp 3x HiDPI vertical header images once
+        const vImgCache = {};
+        GEIP_PLAN_COLUMNS.forEach(col => {
+            vImgCache[col.label] = makeGeipVerticalHeaderImg(col.label, col.isSem ? '#dc2626' : '#1d4ed8', true, 76, 28, 13.5);
+        });
+
+        for (let i = 0; i < pages.length; i++) {
+            const prog = document.getElementById('geipPdfProg');
+            if (prog) prog.innerHTML = `កំពុងដំណើរការទំព័រទី <b>${i + 1}</b> / <b>${pages.length}</b> ...`;
+
+            const el = pages[i];
+            const prevBorder = el.style.border;
+            const prevRadius = el.style.borderRadius;
+            const prevShadow = el.style.boxShadow;
+            const prevMargin = el.style.marginBottom;
+
+            el.style.border = 'none';
+            el.style.borderRadius = '0';
+            el.style.boxShadow = 'none';
+            el.style.marginBottom = '0';
+
+            // Swap CSS vertical headers with HiDPI canvas images (html2canvas safe)
+            const vCells = Array.from(el.querySelectorAll('th[data-gp-vcol="1"]'));
+            const prevVHtml = vCells.map(th => th.innerHTML);
+            vCells.forEach(th => {
+                const txt = th.getAttribute('data-gp-vtext') || '';
+                if (vImgCache[txt]) th.innerHTML = vImgCache[txt];
+            });
+
+            // Swap <input> elements with crisp centered <span> for pixel-perfect html2canvas rendering
+            const inpRestores = [];
+            Array.from(el.querySelectorAll('input.geip-plan-inp')).forEach(inp => {
+                const span = document.createElement('span');
+                span.textContent = inp.value || '';
+                span.style.cssText = `display:inline-block;width:100%;text-align:center;font-size:13.5px;font-weight:${inp.classList.contains('gp-red') ? '700' : '600'};color:${inp.classList.contains('gp-red') ? '#dc2626' : '#1d4ed8'};`;
+                const parent = inp.parentNode;
+                parent.replaceChild(span, inp);
+                inpRestores.push({ parent, span, inp });
+            });
+
+            const canvas = await html2canvas(el, {
+                scale: pages.length > 20 ? 1.5 : 2,
+                useCORS: true,
+                backgroundColor: '#ffffff',
+                logging: false,
+                width: 840,
+                windowWidth: 900
+            });
+
+            // Restore DOM immediately
+            inpRestores.forEach(r => r.parent.replaceChild(r.inp, r.span));
+            vCells.forEach((th, idx) => { th.innerHTML = prevVHtml[idx]; });
+            el.style.border = prevBorder;
+            el.style.borderRadius = prevRadius;
+            el.style.boxShadow = prevShadow;
+            el.style.marginBottom = prevMargin;
+
+            const imgData = canvas.toDataURL('image/jpeg', 0.95);
+            const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+            const drawW = canvas.width * ratio;
+            const drawH = canvas.height * ratio;
+            const offsetX = margin + (maxW - drawW) / 2;
+
+            if (i > 0) pdf.addPage('a4', 'portrait');
+            pdf.addImage(imgData, 'JPEG', offsetX, margin, drawW, drawH, undefined, 'FAST');
+            await new Promise(r => setTimeout(r, 10));
+        }
+
+        const isAll = (subSel && subSel.value === 'PLAN_PRENG_ALL');
+        pdf.save(`GEIP_Plan_${isAll ? 'ALL' : 'ONE'}_${HR.className}_${HR.academicYear}.pdf`);
+        Swal.close();
+    } catch (e) {
+        console.error('GEIP Student Plan PDF error:', e);
+        Swal.close();
+        Swal.fire({
+            icon: 'warning',
+            title: 'សូមប្រើប៊ូតុងព្រីន (Save as PDF)',
+            text: 'មានបញ្ហាក្នុងការបង្កើត PDF ដោយផ្ទាល់។ សូមចុច «🖨️ ព្រីន» រួចជ្រើស Save as PDF។'
+        });
+    }
+}
+
+function printGeipTab() {
+    const sub = document.getElementById('geipSubTab')?.value || 'PLAN_PRENG_ONE';
+    const isPortrait = (sub === 'PLAN_PRENG_ONE' || sub === 'PLAN_PRENG_ALL');
+    const oldStyle = document.getElementById('geipDynamicPrintStyle');
+    if (oldStyle) oldStyle.remove();
+    if (isPortrait) {
+        const st = document.createElement('style');
+        st.id = 'geipDynamicPrintStyle';
+        st.textContent = '@media print { @page { size: A4 portrait; margin: 5mm; } }';
+        document.head.appendChild(st);
+        const cleanup = () => {
+            const el = document.getElementById('geipDynamicPrintStyle');
+            if (el) el.remove();
+            window.removeEventListener('afterprint', cleanup);
+        };
+        window.addEventListener('afterprint', cleanup);
+    }
+    window.print();
+}
+
 function renderGeipSubTab() {
     const sub = document.getElementById('geipSubTab').value;
     const area = document.getElementById('geipSubTabArea');
+
+    const isPlanPreng = (sub === 'PLAN_PRENG_ONE' || sub === 'PLAN_PRENG_ALL');
+    const stuSel = document.getElementById('geipPlanStudentSelect');
+    const baseSel = document.getElementById('geipPlanBaselineSource');
+    const subModeSel = document.getElementById('geipPlanSubjectMode');
+    const btnAdd = document.getElementById('btnGeipAddRow');
+    const btnPdf = document.getElementById('btnGeipPlanPdf');
+    const btnAllPdf = document.getElementById('btnGeipPlanAllPdf');
+
+    if (stuSel) stuSel.style.display = (sub === 'PLAN_PRENG_ONE') ? 'inline-block' : 'none';
+    if (baseSel) baseSel.style.display = isPlanPreng ? 'inline-block' : 'none';
+    if (subModeSel) subModeSel.style.display = isPlanPreng ? 'inline-block' : 'none';
+    if (btnAdd) btnAdd.style.display = isPlanPreng ? 'none' : 'inline-flex';
+    if (btnPdf) btnPdf.style.display = isPlanPreng ? 'inline-flex' : 'none';
+    if (btnAllPdf) btnAllPdf.style.display = isPlanPreng ? 'inline-flex' : 'none';
+
+    if (sub === 'PLAN_PRENG_ONE') {
+        const selId = (stuSel && stuSel.value) ? stuSel.value : (HR.students[0] ? HR.students[0].id : null);
+        renderGeipStudentDraftPlanPages(selId);
+        return;
+    }
+
+    if (sub === 'PLAN_PRENG_ALL') {
+        renderGeipStudentDraftPlanPages(null);
+        return;
+    }
 
     if (sub === 'GEIP') {
         if (!HR.admin.geip) {
@@ -3418,14 +3857,19 @@ function renderGeipSubTab() {
 function addGeipOrMeetingRow() {
     const sub = document.getElementById('geipSubTab').value;
     if (sub === 'GEIP') HR.admin.geip.push({ goal: '', horizon: '១ឆ្នាំ', t1: '', t2: '', t3: '', t4: '', responsible: '' });
-    else HR.admin.meetings.push({ date: '', topic: '', summary: '', attendees: `${HR.students.length} នាក់` });
+    else if (sub === 'MEETINGS') HR.admin.meetings.push({ date: '', topic: '', summary: '', attendees: `${HR.students.length} នាក់` });
     renderGeipSubTab();
 }
 
 async function saveCurrentGeipSubTab() {
     const sub = document.getElementById('geipSubTab').value;
-    if (sub === 'GEIP') await saveAdminField('geipPlanJson', JSON.stringify(HR.admin.geip));
-    else await saveAdminField('meetingLogsJson', JSON.stringify(HR.admin.meetings));
+    if (sub === 'PLAN_PRENG_ONE' || sub === 'PLAN_PRENG_ALL') {
+        await saveAdminField('studentDraftPlansJson', JSON.stringify(HR.admin.studentDraftPlans || {}));
+    } else if (sub === 'GEIP') {
+        await saveAdminField('geipPlanJson', JSON.stringify(HR.admin.geip));
+    } else {
+        await saveAdminField('meetingLogsJson', JSON.stringify(HR.admin.meetings));
+    }
 }
 
 async function saveAdminField(fieldName, jsonStr) {
@@ -4903,9 +5347,9 @@ const HOMEROOM_VIDEO_GUIDES = {
         part: 6,
         videoId: '7hs4mlz79Oc',
         url: 'https://youtu.be/7hs4mlz79Oc',
-        shortLabel: 'ភាគ ៦ • សារពើភ័ណ្ឌ & GEIP',
-        title: '▶️ ភាគទី ៦៖ 📦 សារពើភ័ណ្ឌ ខ្ចីសៀវភៅ & 📈 ផែនការ GEIP កំណត់ហេតុ',
-        tabsDesc: 'គ្របដណ្តប់៖ Tab ៨ (សារពើភ័ណ្ឌ & ខ្ចីសៀវភៅពុម្ព) & Tab ៩ (ផែនការ GEIP & កំណត់ហេតុប្រជុំ)'
+        shortLabel: 'ភាគ ៦ • សារពើភ័ណ្ឌ & ផែនការ (GEIP/ជីព)',
+        title: '▶️ ភាគទី ៦៖ 📦 សារពើភ័ណ្ឌ ខ្ចីសៀវភៅ & 📈 ផែនការ (GEIP/ជីព)',
+        tabsDesc: 'គ្របដណ្តប់៖ Tab ៨ (សារពើភ័ណ្ឌ & ខ្ចីសៀវភៅពុម្ព) & Tab ៩ (ផែនការ GEIP/ជីព សម្រាប់សិស្សព្រៀង & កំណត់ហេតុប្រជុំ)'
     }
 };
 

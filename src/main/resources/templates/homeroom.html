@@ -615,11 +615,98 @@
             object-fit: cover;
         }
 
+        /* Official A4 Portrait GEIP Student Annual Draft Study Plan (ផែនការរៀនសូត្រប្រចាំឆ្នាំរបស់សិស្សម្នាក់ៗ - សម្រាប់សិស្សព្រៀង) */
+        .geip-plan-a4-page {
+            width: 840px;
+            min-height: 1172px;
+            margin: 0 auto 24px auto;
+            background: #ffffff;
+            color: #1d4ed8;
+            padding: 24px 32px 22px 32px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            page-break-inside: avoid;
+        }
+        .geip-plan-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            color: #1d4ed8;
+            border: 1.4px solid #1d4ed8;
+            font-size: 14px;
+            background: #ffffff;
+        }
+        .geip-plan-table th, .geip-plan-table td {
+            border: 1px solid #1d4ed8;
+            padding: 2px 2px;
+            text-align: center;
+            vertical-align: middle;
+            line-height: 1.25;
+            color: #1d4ed8;
+        }
+        .geip-plan-table th {
+            font-weight: 700;
+            background: #ffffff;
+        }
+        .geip-plan-table td.gp-sub {
+            text-align: left;
+            padding: 2px 7px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .geip-plan-vhead {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 700;
+            height: 76px;
+            margin: 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.1;
+            color: #1d4ed8;
+        }
+        .geip-plan-vhead.gp-red {
+            color: #dc2626 !important;
+        }
+        .geip-plan-inp {
+            width: 100%;
+            height: 100%;
+            min-height: 26px;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 13.5px !important;
+            font-weight: 600;
+            color: #1d4ed8;
+            padding: 1px 1px;
+            outline: none;
+        }
+        .geip-plan-inp:focus {
+            background: #fef9c3;
+        }
+        .geip-plan-inp.gp-red {
+            color: #dc2626 !important;
+            font-weight: 700;
+        }
+
         /* Print Mode */
         @media print {
             @page { size: A4 landscape; margin: 4mm; }
             .kearik-page { border: none !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; }
             .kearik-table { font-size: 13px !important; color: #000000 !important; }
+            .geip-plan-a4-page { border: none !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 auto !important; padding: 10px 14px !important; width: 100% !important; min-height: auto !important; }
             body { background: #fff !important; display: block !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .sidebar, .sidebar-overlay, .topbar, .hr-hero, .hr-tabs, .no-print { display: none !important; }
             .main-content { margin-left: 0 !important; width: 100% !important; }
@@ -650,7 +737,7 @@
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
         }
-        .table-wrap, .att-scroll-wrap, .hr-tabs, #honorCertArea, #ranksPreviewArea, #reportDocsArea, #cardsTabArea {
+        .table-wrap, .att-scroll-wrap, .hr-tabs, #honorCertArea, #ranksPreviewArea, #reportDocsArea, #cardsTabArea, #geipSubTabArea {
             -webkit-overflow-scrolling: touch;
             overscroll-behavior-x: contain;
             max-width: 100%;
@@ -827,7 +914,7 @@
                 <button class="hr-tab" data-tab="tab-cards" onclick="switchTab('tab-cards', this)">🪪 ៦. កាតសិស្ស &amp; សលាកបត្រ</button>
                 <button class="hr-tab" data-tab="tab-admin" onclick="switchTab('tab-admin', this)">🧹 ៧. វេនសម្អាត ប្លង់តុ &amp; យុវជន</button>
                 <button class="hr-tab" data-tab="tab-assets" onclick="switchTab('tab-assets', this)">📦 ៨. សារពើភ័ណ្ឌ &amp; ខ្ចីសៀវភៅ</button>
-                <button class="hr-tab" data-tab="tab-geip" onclick="switchTab('tab-geip', this)">📈 ៩. ផែនការ GEIP &amp; កំណត់ហេតុ</button>
+                <button class="hr-tab" data-tab="tab-geip" onclick="switchTab('tab-geip', this)">📈 ៩. ផែនការ (GEIP/ជីព)</button>
             </div>
 
             <!-- ==================== TAB 1: DASHBOARD & SUBJECTS ==================== -->
@@ -1192,25 +1279,39 @@
                 </div>
             </section>
 
-            <!-- ==================== TAB 9: GEIP PLANS & MEETING LOGS ==================== -->
+            <!-- ==================== TAB 9: GEIP PLANS (ផែនការ GEIP/ជីព) ==================== -->
             <section id="tab-geip" class="tab-pane">
                 <div class="panel">
                     <div class="panel-header no-print">
                         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                            <h3 class="panel-title">📈 ផែនការសិស្ស GEIP (ជីព) កិច្ចព្រមព្រៀង &amp; កំណត់ហេតុប្រជុំ</h3>
+                            <h3 class="panel-title">📈 ផែនការ (GEIP/ជីព)</h3>
                             <select id="geipSubTab" class="form-control" style="width:auto;font-weight:700;" onchange="renderGeipSubTab()">
+                                <option value="PLAN_PRENG_ONE" selected>📄 ផែនការរៀនសូត្រប្រចាំឆ្នាំសិស្សម្នាក់ៗ (សម្រាប់សិស្សព្រៀង - សិស្សម្នាក់)</option>
+                                <option value="PLAN_PRENG_ALL">📚 ផែនការរៀនសូត្រប្រចាំឆ្នាំសិស្សម្នាក់ៗ (សម្រាប់សិស្សព្រៀង - សិស្សទាំងអស់)</option>
                                 <option value="GEIP">📈 ផែនការ GEIP (៣ឆ្នាំ / ១ឆ្នាំ / ត្រីមាស ១-៤)</option>
                                 <option value="MEETINGS">📝 សៀវភៅកំណត់ហេតុប្រជុំជីវភាពថ្នាក់</option>
+                            </select>
+                            <select id="geipPlanStudentSelect" class="form-control" style="width:auto;" onchange="renderGeipSubTab()"></select>
+                            <select id="geipPlanBaselineSource" class="form-control" style="width:auto;" onchange="renderGeipSubTab()">
+                                <option value="SEC" selected>ដើមឆ្នាំ៖ តេស្តដើមឆ្នាំ (SEC)</option>
+                                <option value="M1">ដើមឆ្នាំ៖ ខែវិច្ឆិកា (M1)</option>
+                                <option value="EMPTY">ដើមឆ្នាំ៖ ទទេ (សរសេរដៃ)</option>
+                            </select>
+                            <select id="geipPlanSubjectMode" class="form-control" style="width:auto;" onchange="renderGeipSubTab()">
+                                <option value="STD20" selected>២០ មុខវិជ្ជាស្តង់ដារ (GEIP)</option>
+                                <option value="CLASS">មុខវិជ្ជាតាមថ្នាក់ជាក់ស្តែង</option>
                             </select>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
                             <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(6)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៦"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៦)</button>
-                            <button class="btn btn-outline btn-sm" onclick="addGeipOrMeetingRow()">➕ បន្ថែម</button>
+                            <button id="btnGeipAddRow" class="btn btn-outline btn-sm" style="display:none;" onclick="addGeipOrMeetingRow()">➕ បន្ថែម</button>
                             <button class="btn btn-success btn-sm" onclick="saveCurrentGeipSubTab()">💾 រក្សាទុក</button>
-                            <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ ព្រីន</button>
+                            <button id="btnGeipPlanPdf" class="btn btn-primary btn-sm" onclick="downloadGeipStudentPlanPdf(false)">📥 ដោនឡូត PDF</button>
+                            <button id="btnGeipPlanAllPdf" class="btn btn-warning btn-sm" onclick="downloadGeipStudentPlanPdf(true)" title="ដោនឡូតឯកសារ PDF សម្រាប់សិស្សទាំងអស់ក្នុងថ្នាក់ (១ នាក់ ១ ទំព័រ A4 បញ្ឈរ)">📚 ដោនឡូតសិស្សទាំងអស់ (PDF)</button>
+                            <button class="btn btn-outline btn-sm" onclick="printGeipTab()">🖨️ ព្រីន</button>
                         </div>
                     </div>
-                    <div id="geipSubTabArea"></div>
+                    <div id="geipSubTabArea" style="overflow-x:auto;"></div>
                 </div>
             </section>
         </main>
@@ -1517,6 +1618,6 @@
         </div>
     </div>
 
-    <script src="/js/homeroom.js?v=20261203yt"></script>
+    <script src="/js/homeroom.js?v=20261203geip"></script>
 </body>
 </html>
