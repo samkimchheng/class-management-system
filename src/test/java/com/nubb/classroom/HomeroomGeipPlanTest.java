@@ -63,6 +63,8 @@ class HomeroomGeipPlanTest {
                 .andExpect(content().string(containsString("ផែនការរៀនសូត្រប្រចាំឆ្នាំសិស្សម្នាក់ៗ")))
                 .andExpect(content().string(containsString("cfgDocDatePicker")))
                 .andExpect(content().string(containsString("cfgDocLocation")))
+                .andExpect(content().string(containsString("cfgShowSchoolStamp")))
+                .andExpect(content().string(containsString("btnAdminSeatingPdf")))
                 .andExpect(content().string(containsString("/js/khmer-lunar.js")));
 
         // Verify standalone Khmer lunar calendar script and Khmer Kbach heritage CSS serve cleanly

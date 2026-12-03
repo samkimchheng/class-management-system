@@ -171,8 +171,12 @@ function populateConfigInputs() {
     const datePicker = document.getElementById('cfgDocDatePicker');
     const locInput = document.getElementById('cfgDocLocation');
     const statusEl = document.getElementById('cfgDocDateStatus');
+    const stampCb = document.getElementById('cfgShowSchoolStamp');
+    const pSigCb = document.getElementById('cfgShowPrincipalSig');
     if (datePicker) datePicker.value = cfg.docDate || '';
     if (locInput) locInput.value = extractDefaultDocLocation(cfg);
+    if (stampCb) stampCb.checked = (cfg.showSchoolStamp !== false);
+    if (pSigCb) pSigCb.checked = (cfg.showPrincipalSig !== false);
     if (statusEl) {
         statusEl.style.color = '#334155';
         statusEl.innerHTML = '✨ គ្រាន់តែជ្រើសរើសថ្ងៃខែឆ្នាំ ប្រព័ន្ធនឹងគណនា <b>ចន្ទគតិខ្មែរ (កើត/រោច ឆ្នាំ ស័ក ព.ស.)</b> និង <b>សុរិយគតិ</b> ត្រឹមត្រូវ ១០០% ដោយស្វ័យប្រវត្តិ។';
@@ -331,27 +335,62 @@ function getOfficialFooter() {
     const solar = cfg.solarDate || 'ថ្ងៃទី...... ខែ............ ឆ្នាំ ២០២៦';
     const principal = cfg.principal || HR.teacher.principalName || '.........................';
     const teacherName = HR.teacher.fullName || '.........................';
-    const stampHtml = HR.teacher.schoolStamp ? `<img src="${esc(HR.teacher.schoolStamp)}" style="max-height:64px;opacity:0.85;margin-top:4px;">` : '';
-    const pSigHtml = HR.teacher.principalSignature ? `<img src="${esc(HR.teacher.principalSignature)}" style="max-height:54px;margin-top:4px;">` : '';
-    const tSigHtml = HR.teacher.signature ? `<img src="${esc(HR.teacher.signature)}" style="max-height:54px;margin-top:4px;">` : '';
+    const showStamp = (cfg.showSchoolStamp !== false);
+    const showPrincipalSig = (cfg.showPrincipalSig !== false);
+
+    const hasStamp = showStamp && Boolean(HR.teacher.schoolStamp);
+    const hasPSig = showPrincipalSig && Boolean(HR.teacher.principalSignature);
+    const stampHtml = hasStamp
+        ? `<img src="${esc(HR.teacher.schoolStamp)}" alt="ត្រាសាលា" class="official-stamp-img">`
+        : '';
+    const pSigHtml = hasPSig
+        ? `<img src="${esc(HR.teacher.principalSignature)}" alt="ហត្ថលេខានាយក" class="official-principal-sig-img ${hasStamp ? '' : 'no-stamp'}">`
+        : '';
+    const tSigHtml = HR.teacher.signature
+        ? `<img src="${esc(HR.teacher.signature)}" alt="ហត្ថលេខាគ្រូ" style="max-height:58px;max-width:165px;object-fit:contain;">`
+        : '';
 
     return `
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:22px;font-size:0.86rem;gap:20px;flex-wrap:wrap;">
-            <div style="text-align:center;min-width:230px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:20px;font-size:0.86rem;gap:20px;flex-wrap:wrap;position:relative;z-index:2;">
+            <div style="text-align:center;min-width:255px;">
                 <div>បានឃើញ និងឯកភាព</div>
-                <div class="moul" style="font-size:0.84rem;margin-top:2px;">នាយកសាលា</div>
-                <div style="display:flex;justify-content:center;align-items:center;gap:6px;min-height:66px;">${stampHtml}${pSigHtml}</div>
-                <div class="moul" style="padding-left:52px;font-size:0.86rem;">${esc(principal)}</div>
+                <div class="moul" style="font-size:0.86rem;margin-top:2px;">នាយកសាលា</div>
+                <div class="official-principal-sign-box">${stampHtml}${pSigHtml}</div>
+                <div class="moul" style="padding-left:${hasStamp ? '46px' : '0'};font-size:0.88rem;margin-top:2px;">${esc(principal)}</div>
             </div>
-            <div style="text-align:center;min-width:250px;">
+            <div style="text-align:center;min-width:255px;">
                 <div>${esc(lunar)}</div>
                 <div>${esc(solar)}</div>
-                <div class="moul" style="font-size:0.84rem;margin-top:4px;">គ្រូបន្ទុកថ្នាក់</div>
-                <div style="min-height:62px;display:flex;justify-content:center;align-items:center;">${tSigHtml}</div>
-                <div class="moul" style="padding-left:52px;font-size:0.86rem;">${esc(teacherName)}</div>
+                <div class="moul" style="font-size:0.86rem;margin-top:4px;">គ្រូបន្ទុកថ្នាក់</div>
+                <div style="min-height:82px;display:flex;justify-content:center;align-items:center;">${tSigHtml}</div>
+                <div class="moul" style="font-size:0.88rem;margin-top:2px;">${esc(teacherName)}</div>
             </div>
         </div>
     `;
+}
+
+async function toggleOfficialStampFromBar() {
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    const cur = (HR.admin.config.showSchoolStamp !== false);
+    HR.admin.config.showSchoolStamp = !cur;
+    const cb = document.getElementById('cfgShowSchoolStamp');
+    if (cb) cb.checked = HR.admin.config.showSchoolStamp;
+    renderAdminSubTab();
+    try {
+        await saveAdminField('configJson', JSON.stringify(HR.admin.config), true);
+    } catch (_) {}
+}
+
+async function togglePrincipalSigFromBar() {
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    const cur = (HR.admin.config.showPrincipalSig !== false);
+    HR.admin.config.showPrincipalSig = !cur;
+    const cb = document.getElementById('cfgShowPrincipalSig');
+    if (cb) cb.checked = HR.admin.config.showPrincipalSig;
+    renderAdminSubTab();
+    try {
+        await saveAdminField('configJson', JSON.stringify(HR.admin.config), true);
+    } catch (_) {}
 }
 
 // ==================== GRADING & RANKING ENGINE ====================
@@ -628,6 +667,8 @@ async function saveClassConfig() {
     const prevCfg = (HR.admin && HR.admin.config && typeof HR.admin.config === 'object') ? HR.admin.config : {};
     const datePicker = document.getElementById('cfgDocDatePicker');
     const locInput = document.getElementById('cfgDocLocation');
+    const stampCb = document.getElementById('cfgShowSchoolStamp');
+    const pSigCb = document.getElementById('cfgShowPrincipalSig');
     HR.admin.config = {
         ...prevCfg,
         ministry: document.getElementById('cfgMinistry').value.trim(),
@@ -636,7 +677,9 @@ async function saveClassConfig() {
         lunarDate: document.getElementById('cfgLunarDate').value.trim(),
         solarDate: document.getElementById('cfgSolarDate').value.trim(),
         docDate: datePicker ? datePicker.value.trim() : (prevCfg.docDate || ''),
-        docLocation: locInput ? locInput.value.trim() : (prevCfg.docLocation || '')
+        docLocation: locInput ? locInput.value.trim() : (prevCfg.docLocation || ''),
+        showSchoolStamp: stampCb ? stampCb.checked : (prevCfg.showSchoolStamp !== false),
+        showPrincipalSig: pSigCb ? pSigCb.checked : (prevCfg.showPrincipalSig !== false)
     };
     await saveAdminField('configJson', JSON.stringify(HR.admin.config));
     const statusEl = document.getElementById('cfgDocDateStatus');
@@ -3218,9 +3261,85 @@ async function uploadStuPhoto(studentId, input) {
 }
 
 // ==================== TAB 7: CLEANING, SEATING & YOUTH COUNCIL ====================
+function ensureSeatingState() {
+    if (!HR.admin.seating || typeof HR.admin.seating !== 'object') {
+        const defaultCols = 4;
+        const neededRows = Math.max(6, Math.ceil((HR.students.length || 48) / (defaultCols * 2)));
+        HR.admin.seating = {
+            rows: Math.min(15, neededRows),
+            cols: defaultCols,
+            colRows: Array(defaultCols).fill(Math.min(15, neededRows)),
+            seats: {}
+        };
+    }
+    const st = HR.admin.seating;
+    st.cols = Math.max(2, Math.min(6, Number(st.cols) || 4));
+    const fallbackRows = Math.max(1, Math.min(15, Number(st.rows) || 6));
+    if (!Array.isArray(st.colRows) || st.colRows.length === 0) {
+        st.colRows = Array(st.cols).fill(fallbackRows);
+    } else {
+        st.colRows = st.colRows.slice(0, st.cols).map(v => Math.max(1, Math.min(15, Number(v) || fallbackRows)));
+        while (st.colRows.length < st.cols) st.colRows.push(fallbackRows);
+    }
+    st.rows = Math.max(...st.colRows);
+    if (!st.seats || typeof st.seats !== 'object') st.seats = {};
+    return st;
+}
+
+function addDeskToSeatingCol(colIndex1Based) {
+    const st = ensureSeatingState();
+    const idx = colIndex1Based - 1;
+    if (idx < 0 || idx >= st.colRows.length) return;
+    if (st.colRows[idx] >= 15) {
+        Swal.fire({ icon: 'info', title: 'ដល់កម្រិតអតិបរមា (១៥ តុ/ជួរ)', timer: 1600, showConfirmButton: false });
+        return;
+    }
+    st.colRows[idx] += 1;
+    st.rows = Math.max(...st.colRows);
+    renderAdminSubTab();
+}
+
+function removeDeskFromSeatingCol(colIndex1Based) {
+    const st = ensureSeatingState();
+    const idx = colIndex1Based - 1;
+    if (idx < 0 || idx >= st.colRows.length) return;
+    if (st.colRows[idx] <= 1) return;
+    const removedRow = st.colRows[idx];
+    delete st.seats[`${removedRow}_${colIndex1Based}_L`];
+    delete st.seats[`${removedRow}_${colIndex1Based}_R`];
+    delete st.seats[`${removedRow}_${colIndex1Based}`];
+    st.colRows[idx] -= 1;
+    st.rows = Math.max(...st.colRows);
+    renderAdminSubTab();
+}
+
+function changeSeatingCols(delta) {
+    const st = ensureSeatingState();
+    const nextCols = Math.max(2, Math.min(6, st.cols + delta));
+    if (nextCols === st.cols) return;
+    const refRows = st.colRows[st.colRows.length - 1] || st.rows || 6;
+    if (nextCols > st.cols) {
+        while (st.colRows.length < nextCols) st.colRows.push(refRows);
+    } else {
+        st.colRows = st.colRows.slice(0, nextCols);
+    }
+    st.cols = nextCols;
+    st.rows = Math.max(...st.colRows);
+    renderAdminSubTab();
+}
+
+function adjustAllSeatingCols(delta) {
+    const st = ensureSeatingState();
+    st.colRows = st.colRows.map(r => Math.max(1, Math.min(15, r + delta)));
+    st.rows = Math.max(...st.colRows);
+    renderAdminSubTab();
+}
+
 function renderAdminSubTab() {
     const sub = document.getElementById('adminSubTab').value;
     const area = document.getElementById('adminSubTabArea');
+    const pdfBtn = document.getElementById('btnAdminSeatingPdf');
+    if (pdfBtn) pdfBtn.style.display = (sub === 'SEATING') ? 'inline-flex' : 'none';
 
     if (sub === 'CLEANING') {
         const days = ['ថ្ងៃចន្ទ', 'ថ្ងៃអង្គារ', 'ថ្ងៃពុធ', 'ថ្ងៃព្រហស្បតិ៍', 'ថ្ងៃសុក្រ', 'ថ្ងៃសៅរ៍'];
@@ -3256,51 +3375,99 @@ function renderAdminSubTab() {
     }
 
     if (sub === 'SEATING') {
-        if (!HR.admin.seating) {
-            HR.admin.seating = { rows: 6, cols: 4, seats: {} };
-        }
-        const { rows, cols, seats } = HR.admin.seating;
-        let cells = '';
-        for (let r = 1; r <= rows; r++) {
-            for (let c = 1; c <= cols; c++) {
+        const st = ensureSeatingState();
+        const { cols, colRows, seats } = st;
+        const totalDesks = colRows.reduce((sum, n) => sum + n, 0);
+        const totalSeats = totalDesks * 2;
+        const stuCount = HR.students.length;
+        const enoughSeats = totalSeats >= stuCount;
+        const cfg = HR.admin.config || {};
+        const showStamp = (cfg.showSchoolStamp !== false);
+        const showPrincipalSig = (cfg.showPrincipalSig !== false);
+
+        let columnsHtml = '';
+        for (let c = 1; c <= cols; c++) {
+            const cRows = colRows[c - 1];
+            let desksHtml = '';
+            for (let r = 1; r <= cRows; r++) {
                 const keyL = `${r}_${c}_L`;
                 const keyR = `${r}_${c}_R`;
                 const valL = (seats[keyL] !== undefined) ? seats[keyL] : (seats[`${r}_${c}`] || '');
                 const valR = seats[keyR] || '';
                 const optsL = HR.students.map(s => `<option value="${esc(s.name)}" ${valL === s.name ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
                 const optsR = HR.students.map(s => `<option value="${esc(s.name)}" ${valR === s.name ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
-                cells += `
-                    <div class="seat-box" style="padding:7px 6px;border:1.5px solid #475569;border-radius:8px;background:#f8fafc;">
-                        <div style="font-size:0.78rem;color:#1e293b;font-weight:800;text-align:center;margin-bottom:5px;border-bottom:1px dashed #cbd5e1;padding-bottom:3px;">ជួរ ${r} - តុ ${c} (២ នាក់)</div>
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
-                            <div>
-                                <div style="font-size:0.68rem;color:#64748b;text-align:center;margin-bottom:2px;">១. ឆ្វេង</div>
-                                <select style="width:100%;font-size:0.82rem;padding:4px 3px;font-weight:600;border:1px solid #cbd5e1;border-radius:5px;background:#fff;" onchange="HR.admin.seating.seats['${keyL}']=this.value">
-                                    <option value="">-- ទំនេរ --</option>
+                desksHtml += `
+                    <div class="seating-desk-card">
+                        <div class="seating-desk-label">
+                            <span>តុទី ${r}</span>
+                            <span style="font-size:0.66rem;color:#64748b;font-weight:600;">២ នាក់</span>
+                        </div>
+                        <div class="seating-desk-pair">
+                            <div class="seating-desk-slot">
+                                <select onchange="HR.admin.seating.seats['${keyL}']=this.value">
+                                    <option value="">-- ឆ្វេង --</option>
                                     ${optsL}
                                 </select>
                             </div>
-                            <div style="border-left:1px dashed #cbd5e1;padding-left:5px;">
-                                <div style="font-size:0.68rem;color:#64748b;text-align:center;margin-bottom:2px;">២. ស្តាំ</div>
-                                <select style="width:100%;font-size:0.82rem;padding:4px 3px;font-weight:600;border:1px solid #cbd5e1;border-radius:5px;background:#fff;" onchange="HR.admin.seating.seats['${keyR}']=this.value">
-                                    <option value="">-- ទំនេរ --</option>
+                            <div class="seating-desk-slot">
+                                <select onchange="HR.admin.seating.seats['${keyR}']=this.value">
+                                    <option value="">-- ស្តាំ --</option>
                                     ${optsR}
                                 </select>
                             </div>
                         </div>
                     </div>`;
             }
+            columnsHtml += `
+                <div class="seating-col-wrap">
+                    <div class="seating-col-head">
+                        <span>ជួរទី ${c} (${cRows} តុ • ${cRows * 2} នាក់)</span>
+                        <span class="seating-col-ctrl no-print">
+                            <button type="button" class="seating-col-btn" onclick="addDeskToSeatingCol(${c})" title="បន្ថែម ១ តុ (+២ កន្លែង) ក្នុងជួរទី ${c}">➕</button>
+                            <button type="button" class="seating-col-btn btn-del" onclick="removeDeskFromSeatingCol(${c})" title="លុប ១ តុចុងក្រោយក្នុងជួរទី ${c}" ${cRows <= 1 ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>➖</button>
+                        </span>
+                    </div>
+                    ${desksHtml}
+                    <div class="seating-col-foot no-print">
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:0.74rem;flex:1;" onclick="addDeskToSeatingCol(${c})">➕ បន្ថែមតុ</button>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:0.74rem;color:#dc2626;border-color:#fca5a5;" onclick="removeDeskFromSeatingCol(${c})" ${cRows <= 1 ? 'disabled' : ''}>➖ លុបតុ</button>
+                    </div>
+                </div>`;
         }
+
         area.innerHTML = `
-            <div class="print-sheet">
-                ${getOfficialHeader('ប្លង់តុអង្គុយរបស់សិស្សប្រចាំថ្នាក់', `ថ្នាក់ទី ${HR.className} (១ តុ អង្គុយ ២ នាក់)`)}
-                <div class="no-print" style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
-                    <label>ចំនួនជួរ៖ <input type="number" min="2" max="15" value="${rows}" style="width:60px;" onchange="HR.admin.seating.rows=Number(this.value);renderAdminSubTab()"></label>
-                    <label>ចំនួនតុ/ជួរ៖ <input type="number" min="2" max="6" value="${cols}" style="width:60px;" onchange="HR.admin.seating.cols=Number(this.value);renderAdminSubTab()"></label>
-                    <button class="btn btn-outline btn-sm" onclick="autoFillSeating()">⚡ រៀបតុសិស្សស្វ័យប្រវត្តិ (២ នាក់/តុ)</button>
+            <div class="no-print" style="background:linear-gradient(135deg,#eff6ff,#fffbeb);border:1.5px solid #cbd5e1;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <span style="padding:4px 10px;border-radius:999px;font-size:0.82rem;font-weight:800;background:${enoughSeats ? '#dcfce7' : '#fef3c7'};color:${enoughSeats ? '#166534' : '#92400e'};border:1px solid ${enoughSeats ? '#86efac' : '#fcd34d'};">
+                        👥 សិស្ស៖ ${stuCount} នាក់ | 🪑 តុសរុប៖ ${totalDesks} តុ (${totalSeats} កន្លែង)
+                    </span>
+                    <div style="display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:3px 8px;font-size:0.82rem;font-weight:700;">
+                        <span>ជួរឈរ៖</span>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 7px;" onclick="changeSeatingCols(-1)" ${cols <= 2 ? 'disabled' : ''}>➖</button>
+                        <span style="min-width:44px;text-align:center;">${cols} ជួរ</span>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 7px;" onclick="changeSeatingCols(1)" ${cols >= 6 ? 'disabled' : ''}>➕</button>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="adjustAllSeatingCols(1)" title="បន្ថែម ១ តុគ្រប់ជួរទាំងអស់ (+${cols * 2} កន្លែង)">➕ បន្ថែម ១ ជួរដេក</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="adjustAllSeatingCols(-1)" title="លុប ១ តុគ្រប់ជួរទាំងអស់">➖ លុប ១ ជួរដេក</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="autoFillSeating()">⚡ រៀបតុសិស្សស្វ័យប្រវត្តិ (២ នាក់/តុ)</button>
                 </div>
-                <div class="seating-board">ក្តារខៀន (WHITEBOARD / តុគ្រូ)</div>
-                <div class="seating-grid" style="grid-template-columns:repeat(${cols}, 1fr);gap:10px;">${cells}</div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" id="btnToggleSeatingStamp" class="btn btn-sm" onclick="toggleOfficialStampFromBar()"
+                            style="font-weight:700;border:1.5px solid ${showStamp ? '#dc2626' : '#64748b'};background:${showStamp ? '#fef2f2' : '#f8fafc'};color:${showStamp ? '#991b1b' : '#334155'};"
+                            title="ចុចដើម្បីដក ឬបង្ហាញត្រាសាលាឌីជីថល (ទុកកន្លែងឱ្យនាយកបោះត្រាផ្ទាល់)">
+                        ${showStamp ? '🔴 ត្រាសាលា៖ បង្ហាញ (ចុចដកត្រា)' : '⬜ ត្រាសាលា៖ បានដកចេញ (នាយកបោះត្រាផ្ទាល់)'}
+                    </button>
+                    <button type="button" id="btnToggleSeatingPSig" class="btn btn-sm" onclick="togglePrincipalSigFromBar()"
+                            style="font-weight:700;border:1.5px solid ${showPrincipalSig ? '#1d4ed8' : '#64748b'};background:${showPrincipalSig ? '#eff6ff' : '#f8fafc'};color:${showPrincipalSig ? '#1e3a8a' : '#334155'};"
+                            title="ចុចដើម្បីលាក់ ឬបង្ហាញហត្ថលេខានាយកឌីជីថល">
+                        ${showPrincipalSig ? '✍️ ហត្ថលេខានាយក៖ បង្ហាញ' : '⬜ ហត្ថលេខានាយក៖ ទំនេរ (ចុះផ្ទាល់)'}
+                    </button>
+                </div>
+            </div>
+            <div id="seatingPrintSheet" class="print-sheet seating-kbach-sheet">
+                ${getOfficialHeader('ប្លង់តុអង្គុយរបស់សិស្សប្រចាំថ្នាក់', `ថ្នាក់ទី ${HR.className} (១ តុ អង្គុយ ២ នាក់ • សរុប ${totalDesks} តុ)`)}
+                <div class="seating-kbach-board">✦ ក្តារខៀន (WHITEBOARD / តុគ្រូបង្រៀន) ✦</div>
+                <div class="seating-columns-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${columnsHtml}</div>
                 ${getOfficialFooter()}
             </div>`;
         return;
@@ -3358,16 +3525,21 @@ function autoDistributeCleaning() {
 }
 
 function autoFillSeating() {
-    let { rows, cols } = HR.admin.seating;
-    const neededRows = Math.ceil(HR.students.length / (cols * 2));
-    if (neededRows > rows) {
-        rows = neededRows;
-        HR.admin.seating.rows = rows;
+    const st = ensureSeatingState();
+    const { cols } = st;
+    const totalDesksNeeded = Math.ceil(HR.students.length / 2);
+    let totalSeats = st.colRows.reduce((s, n) => s + n, 0) * 2;
+    if (totalSeats < HR.students.length) {
+        const minRows = Math.min(15, Math.ceil(totalDesksNeeded / cols));
+        st.colRows = st.colRows.map(r => Math.max(r, minRows));
+        st.rows = Math.max(...st.colRows);
     }
+    const maxR = Math.max(...st.colRows);
     const seats = {};
     let idx = 0;
-    for (let r = 1; r <= rows; r++) {
+    for (let r = 1; r <= maxR; r++) {
         for (let c = 1; c <= cols; c++) {
+            if (r > st.colRows[c - 1]) continue;
             if (idx < HR.students.length) {
                 seats[`${r}_${c}_L`] = HR.students[idx++].name;
             }
@@ -3376,8 +3548,62 @@ function autoFillSeating() {
             }
         }
     }
-    HR.admin.seating.seats = seats;
+    st.seats = seats;
     renderAdminSubTab();
+}
+
+async function downloadSeatingPdf() {
+    const sheet = document.getElementById('seatingPrintSheet');
+    if (!sheet || typeof html2canvas === 'undefined' || !window.jspdf) {
+        window.print();
+        return;
+    }
+    const btn = document.getElementById('btnAdminSeatingPdf');
+    const origText = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ កំពុងបង្កើត PDF...'; }
+
+    // Temporarily hide .no-print controls inside sheet & replace <select> with clean <span>
+    const hiddenEls = [];
+    sheet.querySelectorAll('.no-print').forEach(el => {
+        hiddenEls.push({ el, prev: el.style.display });
+        el.style.display = 'none';
+    });
+    const replaced = [];
+    sheet.querySelectorAll('select').forEach(sel => {
+        const span = document.createElement('div');
+        span.textContent = sel.value || '';
+        span.style.cssText = 'font-size:0.78rem;font-weight:700;color:#0f172a;text-align:center;padding:3px 2px;min-height:22px;line-height:1.25;';
+        sel.parentNode.insertBefore(span, sel);
+        sel.style.display = 'none';
+        replaced.push({ sel, span });
+    });
+
+    try {
+        const canvas = await html2canvas(sheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const isLandscape = canvas.width > canvas.height;
+        const pdf = new jsPDF({ orientation: isLandscape ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+        const margin = 8;
+        const maxW = pageW - margin * 2;
+        const maxH = pageH - margin * 2;
+        const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+        const drawW = canvas.width * ratio;
+        const drawH = canvas.height * ratio;
+        const offsetX = (pageW - drawW) / 2;
+        const offsetY = (pageH - drawH) / 2;
+        pdf.addImage(imgData, 'PNG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
+        pdf.save(`Seating_Map_${HR.className || 'Class'}_${HR.academicYear || ''}.pdf`);
+    } finally {
+        replaced.forEach(({ sel, span }) => {
+            sel.style.display = '';
+            span.remove();
+        });
+        hiddenEls.forEach(({ el, prev }) => { el.style.display = prev; });
+        if (btn) { btn.disabled = false; btn.innerHTML = origText; }
+    }
 }
 
 async function saveCurrentAdminSubTab() {
@@ -5835,7 +6061,7 @@ async function saveCurrentGeipSubTab() {
     }
 }
 
-async function saveAdminField(fieldName, jsonStr) {
+async function saveAdminField(fieldName, jsonStr, silent = false) {
     const payload = { className: HR.className, academicYear: HR.academicYear };
     payload[fieldName] = jsonStr;
     const res = await fetch('/api/homeroom/admin/save', {
@@ -5843,8 +6069,8 @@ async function saveAdminField(fieldName, jsonStr) {
     });
     const data = await res.json();
     if (data.success) {
-        Swal.fire({ icon: 'success', title: 'រក្សាទុកជោគជ័យ!', timer: 1200, showConfirmButton: false });
-    } else {
+        if (!silent) Swal.fire({ icon: 'success', title: 'រក្សាទុកជោគជ័យ!', timer: 1200, showConfirmButton: false });
+    } else if (!silent) {
         Swal.fire('បរាជ័យ', data.error || 'មិនអាចរក្សាទុកបានទេ', 'error');
     }
 }

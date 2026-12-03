@@ -415,7 +415,228 @@ body.kbach-login-page {
 }
 
 /* ==========================================================================
-   8. PRINT SAFETY — Keep Official MoEYS Tables/PDFs 100% Clean & Uncluttered
+   8. SEATING CHART KHMER KBACH FRAME (.seating-kbach-sheet) & OFFICIAL SEAL
+   ========================================================================== */
+.seating-kbach-sheet {
+    position: relative;
+    background-color: #ffffff !important;
+    background-image:
+        var(--kbach-corner-gold),
+        var(--kbach-corner-gold-bl),
+        var(--kbach-phka-chan-light) !important;
+    background-position: top 10px left 10px, bottom 10px left 10px, center !important;
+    background-size: 62px 62px, 62px 62px, 76px 76px !important;
+    background-repeat: no-repeat, no-repeat, repeat !important;
+    border: 5px double #b48327 !important;
+    border-radius: 12px !important;
+    padding: 24px 28px 22px !important;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08), inset 0 0 0 1px rgba(212, 166, 74, 0.35) !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+
+.seating-kbach-sheet::before,
+.seating-kbach-sheet::after {
+    content: '';
+    position: absolute;
+    width: 62px;
+    height: 62px;
+    background-image: var(--kbach-corner-gold);
+    background-size: contain;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 1;
+}
+.seating-kbach-sheet::before {
+    top: 10px;
+    right: 10px;
+    transform: scaleX(-1);
+}
+.seating-kbach-sheet::after {
+    bottom: 10px;
+    right: 10px;
+    transform: scale(-1, -1);
+}
+
+.seating-kbach-board {
+    position: relative;
+    background: linear-gradient(135deg, #064e3b 0%, #14532d 55%, #065f46 100%);
+    color: #fef3c7;
+    text-align: center;
+    padding: 11px 22px 15px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.96rem;
+    max-width: 480px;
+    margin: 0 auto 16px;
+    border: 2.5px solid #d4a64a;
+    box-shadow: 0 4px 12px rgba(20, 83, 45, 0.25);
+    letter-spacing: 0.4px;
+    overflow: hidden;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+.seating-kbach-board::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 9px;
+    background-image: var(--kbach-lotus-frieze-gold);
+    background-repeat: repeat-x;
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+.seating-columns-grid {
+    display: grid;
+    gap: 12px;
+    align-items: start;
+    position: relative;
+    z-index: 2;
+}
+
+.seating-col-wrap {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid rgba(180, 131, 39, 0.42);
+    border-radius: 10px;
+    padding: 8px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.seating-col-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+    color: #fef3c7;
+    padding: 5px 8px;
+    border-radius: 7px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    border-bottom: 2px solid #d4a64a;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+
+.seating-col-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.seating-col-btn {
+    border: 1px solid rgba(254, 243, 199, 0.55);
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1.2;
+    font-family: inherit;
+    transition: background 0.15s;
+}
+.seating-col-btn:hover { background: rgba(255, 255, 255, 0.30); }
+.seating-col-btn.btn-del:hover { background: #dc2626; border-color: #fca5a5; }
+
+.seating-desk-card {
+    border: 1.3px solid #94a3b8;
+    border-top: 2.5px solid #b48327;
+    border-radius: 7px;
+    padding: 5px 5px 6px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.seating-desk-label {
+    font-size: 0.72rem;
+    color: #1e3a8a;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 4px;
+    border-bottom: 1px dashed #cbd5e1;
+    padding-bottom: 2px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.seating-desk-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+}
+.seating-desk-slot {
+    min-width: 0;
+}
+.seating-desk-slot + .seating-desk-slot {
+    border-left: 1px dashed #cbd5e1;
+    padding-left: 4px;
+}
+.seating-desk-slot select {
+    width: 100%;
+    font-size: 0.78rem;
+    padding: 3px 2px;
+    font-weight: 600;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #f8fafc;
+    font-family: inherit;
+    text-overflow: ellipsis;
+}
+.seating-desk-slot select:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+.seating-col-foot {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    padding-top: 2px;
+}
+
+/* Official Cambodian School Stamp & Principal Signature Block (National Standard ~38mm / 122px) */
+.official-principal-sign-box {
+    position: relative;
+    width: 255px;
+    min-height: 92px;
+    margin: 4px auto 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.official-stamp-img {
+    position: absolute;
+    left: 14px;
+    top: -16px;
+    width: 118px;
+    height: 118px;
+    object-fit: contain;
+    opacity: 0.90;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 1;
+}
+.official-principal-sig-img {
+    position: relative;
+    z-index: 2;
+    max-height: 64px;
+    max-width: 155px;
+    object-fit: contain;
+    margin-left: 56px;
+}
+.official-principal-sig-img.no-stamp {
+    margin-left: 0;
+}
+
+/* ==========================================================================
+   9. PRINT SAFETY — Keep Official MoEYS Tables/PDFs 100% Clean & Uncluttered
    ========================================================================== */
 @media print {
     .sidebar,
@@ -427,8 +648,34 @@ body.kbach-login-page {
     }
     .cert-frame,
     .cert-frame::before,
-    .cert-frame::after {
+    .cert-frame::after,
+    .seating-kbach-sheet,
+    .seating-kbach-sheet::before,
+    .seating-kbach-sheet::after,
+    .seating-kbach-board,
+    .seating-col-head {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
+    }
+    .seating-kbach-sheet {
+        padding: 14px 16px 12px !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+    }
+    .seating-desk-slot select {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        border: none !important;
+        background: transparent !important;
+        padding: 1px 0 !important;
+        text-align: center !important;
+        font-size: 0.74rem !important;
+    }
+    .seating-col-wrap {
+        padding: 5px 4px !important;
+        gap: 4px !important;
+    }
+    .seating-desk-card {
+        padding: 3px 3px 4px !important;
     }
 }
