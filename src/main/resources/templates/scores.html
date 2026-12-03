@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>បញ្ជីស្រង់ពិន្ទុ - ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន</title>
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Battambang:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/style.css?v=20261124a}" href="../static/css/style.css?v=20261124a">
+    <link rel="stylesheet" th:href="@{/css/style.css?v=20261203a}" href="../static/css/style.css?v=20261203a">
     <style>
         .scrollable-table-wrapper {
             overflow-x: auto;
@@ -130,7 +130,8 @@
             }
         }
     </style>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/xlsx.full.min.js"></script>
     <!-- CMS Progressive Web App (Installable App on Android, iOS & Desktop) -->
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
@@ -292,6 +293,7 @@
                     <div class="scores-actions-bar">
                         <div class="scores-btn-group">
                             <button type="button" class="btn btn-secondary btn-print-score" onclick="window.print()">🖨️ បោះពុម្ពរបាយការណ៍</button>
+                            <button type="button" id="btnExportScoresExcel" class="btn btn-excel-score" onclick="window.exportScoresToExcel()" title="ទាញទិន្នន័យពិន្ទុបច្ចុប្បន្នចេញជាឯកសារ Excel (.xlsx)">📊 ទាញទិន្នន័យExcel</button>
                             <button type="button" id="btnSaveScores" class="btn btn-primary btn-save-score" onclick="window.submitScoresForm()">💾 រក្សាទុកពិន្ទុ</button>
                             <span id="draftNotice" style="display: none; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 6px 14px; border-radius: 8px; font-weight: bold; font-size: 0.88rem; align-items: center; gap: 6px;"></span>
                         </div>
@@ -742,6 +744,120 @@
                 }
             }
 
+            window.exportScoresToExcel = function() {
+                if (typeof XLSX === 'undefined') {
+                    Swal.fire('កំហុស', 'កំពុងផ្ទុកបណ្ណាល័យ Excel សូមសាកល្បងម្តងទៀតក្នុងពេលបន្តិច!', 'warning');
+                    return;
+                }
+
+                const studentRows = Array.from(document.querySelectorAll('tbody tr[data-student-id]'));
+                if (studentRows.length === 0) {
+                    Swal.fire('គ្មានទិន្នន័យ', 'មិនទាន់មានឈ្មោះសិស្សនៅក្នុងតារាងសម្រាប់ទាញចេញជា Excel ទេ!', 'info');
+                    return;
+                }
+
+                const monthVal = monthSelect ? monthSelect.value : '';
+                const classVal = classSelect ? classSelect.value : '';
+                const subjectVal = subjectSelect ? subjectSelect.value : '';
+                const academicYear = document.getElementById('academicYearSelect')?.value || '';
+                const teacherName = document.getElementById('sidebarTeacherName')?.textContent?.trim() || '';
+
+                const maxMonthly = parseFloat(currentScoreRule.maxMonthlyScore || 0) || 0;
+                const maxAtt = parseFloat(currentScoreRule.maxAttendanceScore || 0) || 0;
+                const maxAssign = parseFloat(currentScoreRule.maxAssignmentScore || 0) || 0;
+                const maxTotal = (maxMonthly + maxAtt + maxAssign) > 0 ? (maxMonthly + maxAtt + maxAssign) : 100;
+
+                const totalHeader = subjectVal ? `${subjectVal} (សរុប)` : 'ពិន្ទុសរុប';
+                const aoa = [
+                    [`បញ្ជីពិន្ទុសិស្ស — មុខវិជ្ជា៖ ${subjectVal} | ថ្នាក់៖ ${classVal} | ${monthVal}`],
+                    [`ឆ្នាំសិក្សា៖ ${academicYear} | ពិន្ទុពេញ៖ ${maxTotal} (ប្រចាំខែ៖ ${maxMonthly}, វត្តមាន៖ ${maxAtt}, កិច្ចការ៖ ${maxAssign})${teacherName ? ' | គ្រូមុខវិជ្ជា៖ ' + teacherName : ''}`],
+                    [],
+                    ['ល.រ', 'ឈ្មោះសិស្ស', 'ភេទ', 'ពិន្ទុប្រចាំខែ', 'ពិន្ទុវត្តមាន', 'កិច្ចការស្រាវជ្រាវ', totalHeader, 'និទ្ទេស', 'ចំណាត់ថ្នាក់']
+                ];
+
+                let scoredCount = 0;
+                let femaleCount = 0;
+                let passCount = 0;
+                let failCount = 0;
+
+                studentRows.forEach((row, idx) => {
+                    const cells = row.querySelectorAll('td');
+                    const stuName = (cells[1]?.textContent || '').trim();
+                    const gender = (cells[2]?.textContent || '').trim();
+                    if (gender === 'ស្រី' || gender === 'ស' || gender.toUpperCase() === 'F') femaleCount++;
+
+                    const inputs = row.querySelectorAll('.score-input');
+                    const mRaw = inputs[0]?.value.trim() ?? '';
+                    const attRaw = inputs[1]?.value.trim() ?? '';
+                    const asgRaw = inputs[2]?.value.trim() ?? '';
+                    const hasScore = (mRaw !== '' || attRaw !== '' || asgRaw !== '');
+
+                    let mVal = '', attVal = '', asgVal = '', totalVal = '', gradeVal = '-', rankVal = '-';
+                    if (hasScore) {
+                        scoredCount++;
+                        mVal = mRaw !== '' ? parseFloat(mRaw) : 0;
+                        attVal = attRaw !== '' ? parseFloat(attRaw) : 0;
+                        asgVal = asgRaw !== '' ? parseFloat(asgRaw) : 0;
+                        const totText = (row.querySelector('.score-total')?.textContent || '').trim();
+                        const parsedTot = parseFloat(totText);
+                        totalVal = Number.isFinite(parsedTot) ? parsedTot : Number((mVal + attVal + asgVal).toFixed(1));
+                        gradeVal = (row.querySelector('.score-grade')?.textContent || '-').trim();
+                        const rankText = (row.querySelector('.score-rank')?.textContent || '-').trim();
+                        rankVal = /^\d+$/.test(rankText) ? parseInt(rankText, 10) : rankText;
+                        if (/^F\b/i.test(gradeVal) || gradeVal.includes('ធ្លាក់')) failCount++;
+                        else passCount++;
+                    }
+
+                    aoa.push([idx + 1, stuName, gender, mVal, attVal, asgVal, totalVal, gradeVal, rankVal]);
+                });
+
+                aoa.push([]);
+                aoa.push([
+                    '',
+                    `សរុបសិស្ស៖ ${studentRows.length} នាក់ (ស្រី ${femaleCount} នាក់)`,
+                    '',
+                    `មានពិន្ទុ៖ ${scoredCount} នាក់`,
+                    '',
+                    `ជាប់ (A-E)៖ ${passCount} នាក់`,
+                    `ធ្លាក់ (F)៖ ${failCount} នាក់`,
+                    '',
+                    ''
+                ]);
+
+                const ws = XLSX.utils.aoa_to_sheet(aoa);
+                ws['!merges'] = [
+                    { s: { r: 0, c: 0 }, e: { r: 0, c: 8 } },
+                    { s: { r: 1, c: 0 }, e: { r: 1, c: 8 } }
+                ];
+                ws['!cols'] = [
+                    { wch: 7 },
+                    { wch: 28 },
+                    { wch: 8 },
+                    { wch: 15 },
+                    { wch: 14 },
+                    { wch: 18 },
+                    { wch: 20 },
+                    { wch: 16 },
+                    { wch: 13 }
+                ];
+
+                const wb = XLSX.utils.book_new();
+                const safeSheetName = (classVal || 'Scores').replace(/[\\/?*[\]:]/g, '').trim().slice(0, 31) || 'Scores';
+                XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
+
+                const sanitizePart = (s) => String(s || '').replace(/[\\/:*?"<>|]+/g, '-').trim();
+                const fileName = `ពិន្ទុ_${sanitizePart(classVal || 'Class')}_${sanitizePart(subjectVal || 'Subject')}_${sanitizePart(monthVal || 'Month')}.xlsx`;
+                XLSX.writeFile(wb, fileName);
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'ទាញទិន្នន័យ Excel ជោគជ័យ!',
+                    html: `<div style="line-height:1.65;">បានទាញចេញឯកសារ <b>${fileName.replace(/</g, '&lt;')}</b><br>សិស្សសរុប <b>${studentRows.length}</b> នាក់ (មានពិន្ទុ <b>${scoredCount}</b> នាក់)<br><span style="color:#047857;font-size:0.9rem;">💡 អាចផ្ញើឯកសារនេះឱ្យគ្រូបន្ទុកថ្នាក់បញ្ចូលក្នុង «បញ្ចូលពិន្ទុពីExcel» ដោយស្វ័យប្រវត្តិ!</span></div>`,
+                    timer: 3200,
+                    showConfirmButton: false
+                });
+            };
+
             window.submitScoresForm = async function() {
                 const btn = document.getElementById('btnSaveScores');
                 const origText = btn ? btn.innerHTML : '💾 រក្សាទុកពិន្ទុ';

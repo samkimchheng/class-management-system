@@ -1099,9 +1099,11 @@ th.last-sticky {
     display: flex;
     gap: 10px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .btn-print-score,
+.btn-excel-score,
 .btn-save-score {
     white-space: nowrap !important;
     display: inline-flex !important;
@@ -1113,6 +1115,25 @@ th.last-sticky {
     border-radius: 8px !important;
     height: 42px !important;
     box-sizing: border-box !important;
+}
+
+.btn-excel-score {
+    background: linear-gradient(135deg, #059669, #047857) !important;
+    color: #ffffff !important;
+    border: 1.5px solid #047857 !important;
+    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+    cursor: pointer !important;
+    transition: all 0.2s ease;
+}
+
+.btn-excel-score:hover {
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(5, 150, 105, 0.34);
+}
+
+.btn-excel-score:active {
+    transform: scale(0.98);
 }
 
 .scores-max-config-group {
@@ -1202,15 +1223,26 @@ th.last-sticky {
     .scores-btn-group {
         display: flex !important;
         flex-direction: row !important;
+        flex-wrap: wrap !important;
         gap: 8px !important;
         width: 100% !important;
     }
 
-    .btn-print-score,
+    .btn-print-score {
+        flex: 1 1 100% !important;
+        font-size: 0.84rem !important;
+        padding: 8px 10px !important;
+        white-space: nowrap !important;
+        text-align: center !important;
+        justify-content: center !important;
+        height: 40px !important;
+    }
+
+    .btn-excel-score,
     .btn-save-score {
-        flex: 1 1 0 !important;
+        flex: 1 1 calc(50% - 4px) !important;
         font-size: 0.82rem !important;
-        padding: 8px 4px !important;
+        padding: 8px 6px !important;
         white-space: nowrap !important;
         text-align: center !important;
         justify-content: center !important;
