@@ -7900,11 +7900,11 @@ function initExcelScoreDropzone() {
 const HOMEROOM_VIDEO_GUIDES = {
     1: {
         part: 1,
-        videoId: '3g6IWFfhV6k',
-        url: 'https://youtu.be/3g6IWFfhV6k',
+        videoId: 'NKM5R8PkFLs',
+        url: 'https://youtu.be/NKM5R8PkFLs',
         shortLabel: 'ភាគ ១ • រៀបចំថ្នាក់',
-        title: '▶️ ភាគទី ១៖ 🏠 រៀបចំថ្នាក់ & មុខវិជ្ជា',
-        tabsDesc: 'គ្របដណ្តប់៖ Tab ១ (បង្កើតមុខវិជ្ជា គំរូក្រសួង កំណត់ឈ្មោះសាលា & នាយកសាលា)'
+        title: '▶️ ភាគទី ១៖ 🏠 រៀបចំថ្នាក់ & មុខវិជ្ជា (កំណែថ្មី ២០២៧)',
+        tabsDesc: 'គ្របដណ្តប់៖ Tab ១ (គំរូមុខវិជ្ជាក្រសួង ចន្ទគតិស្វ័យប្រវត្តិ & ធីកត្រាសាលា ៣៨mm ហត្ថលេខានាយក-គ្រូ)'
     },
     2: {
         part: 2,
