@@ -47,6 +47,8 @@ public class DataInitializer {
         try { stmt.execute("ALTER TABLE IF EXISTS \"ACCOUNT\" ADD COLUMN IF NOT EXISTS \"VOCABULARY_PERMISSION\" BOOLEAN DEFAULT FALSE"); } catch (Exception ignored) {}
         try { stmt.execute("UPDATE account SET vocabulary_permission = TRUE WHERE role = 'ADMIN' OR (username = 'samkimchheng' AND vocabulary_permission IS NULL)"); } catch (Exception ignored) {}
         try { stmt.execute("UPDATE \"ACCOUNT\" SET \"VOCABULARY_PERMISSION\" = TRUE WHERE \"ROLE\" = 'ADMIN' OR (\"USERNAME\" = 'samkimchheng' AND \"VOCABULARY_PERMISSION\" IS NULL)"); } catch (Exception ignored) {}
+        try { stmt.execute("ALTER TABLE IF EXISTS account ADD COLUMN IF NOT EXISTS homeroom_assigned_class VARCHAR(255)"); } catch (Exception ignored) {}
+        try { stmt.execute("ALTER TABLE IF EXISTS \"ACCOUNT\" ADD COLUMN IF NOT EXISTS \"HOMEROOM_ASSIGNED_CLASS\" VARCHAR(255)"); } catch (Exception ignored) {}
         try { stmt.execute("ALTER TABLE IF EXISTS students ADD COLUMN IF NOT EXISTS english_access_allowed BOOLEAN DEFAULT FALSE"); } catch (Exception ignored) {}
         try { stmt.execute("ALTER TABLE IF EXISTS \"STUDENTS\" ADD COLUMN IF NOT EXISTS \"ENGLISH_ACCESS_ALLOWED\" BOOLEAN DEFAULT FALSE"); } catch (Exception ignored) {}
         try { stmt.execute("ALTER TABLE IF EXISTS students ADD COLUMN IF NOT EXISTS vocabulary_access_allowed BOOLEAN DEFAULT FALSE"); } catch (Exception ignored) {}

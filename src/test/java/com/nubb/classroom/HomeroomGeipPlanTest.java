@@ -1,8 +1,10 @@
 package com.nubb.classroom;
 
 import com.nubb.classroom.model.Account;
+import com.nubb.classroom.model.Classroom;
 import com.nubb.classroom.model.HomeroomClassAdmin;
 import com.nubb.classroom.repository.AccountRepository;
+import com.nubb.classroom.repository.ClassroomRepository;
 import com.nubb.classroom.repository.HomeroomClassAdminRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -26,6 +29,9 @@ class HomeroomGeipPlanTest {
 
     @Autowired
     private AccountRepository accountRepository;
+
+    @Autowired
+    private ClassroomRepository classroomRepository;
 
     @Autowired
     private HomeroomClassAdminRepository homeroomClassAdminRepository;
@@ -172,6 +178,126 @@ class HomeroomGeipPlanTest {
             // Clean up isolated test row so local DB remains completely pristine
             homeroomClassAdminRepository.findByAccountIdAndClassNameAndAcademicYear(teacher.getId(), testClass, testYear)
                     .ifPresent(homeroomClassAdminRepository::delete);
+        }
+    }
+
+    @Test
+    void testHomeroomSingleClassLockAndAdminResetZeroDataLoss() throws Exception {
+        long accountsBefore = accountRepository.count();
+        long classroomsBefore = classroomRepository.count();
+
+        Account admin = accountRepository.findAll().stream()
+                .filter(a -> "ADMIN".equalsIgnoreCase(a.getRole()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(admin, "Expected an ADMIN account to exist");
+
+        Account tempTeacher = new Account("__hr_lock_test_teacher__", "testpass123", "TEACHER", "គ្រូតេស្តចាក់សោថ្នាក់");
+        tempTeacher.setHomeroomPermission(true);
+        tempTeacher.setActive(true);
+        tempTeacher.setCurrentAcademicYear("២០២៦-២០២៧");
+        tempTeacher = accountRepository.save(tempTeacher);
+
+        Classroom clsA = new Classroom();
+        clsA.setClassName("__LOCK_CLS_A__");
+        clsA.setAccountId(tempTeacher.getId());
+        clsA.setAcademicYear("២០២៦-២០២៧");
+        clsA = classroomRepository.save(clsA);
+
+        Classroom clsB = new Classroom();
+        clsB.setClassName("__LOCK_CLS_B__");
+        clsB.setAccountId(tempTeacher.getId());
+        clsB.setAcademicYear("២០២៦-២០២៧");
+        clsB = classroomRepository.save(clsB);
+
+        try {
+            // 1. Before choosing: teacher sees prompt label + BOTH classes
+            mockMvc.perform(get("/homeroom")
+                            .sessionAttr("ACCOUNT_ID", tempTeacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", "TEACHER")
+                            .sessionAttr("ACCOUNT_NAME", tempTeacher.getFullName())
+                            .sessionAttr("HOMEROOM_PERMISSION", true)
+                            .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("សូមជ្រើសរើសថ្នាក់ដែលលោក/អ្នកគ្រូកាន់បន្ទុកតែ១គត់")))
+                    .andExpect(content().string(containsString("__LOCK_CLS_A__")))
+                    .andExpect(content().string(containsString("__LOCK_CLS_B__")));
+
+            // 2. Teacher chooses __LOCK_CLS_A__ -> locks to 1 class
+            mockMvc.perform(post("/api/homeroom/select-homeroom-class")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"className\":\"__LOCK_CLS_A__\"}")
+                            .sessionAttr("ACCOUNT_ID", tempTeacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", "TEACHER")
+                            .sessionAttr("HOMEROOM_PERMISSION", true))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.assignedClass").value("__LOCK_CLS_A__"))
+                    .andExpect(jsonPath("$.locked").value(true));
+
+            // 3. After locking: /homeroom shows ONLY __LOCK_CLS_A__, hides __LOCK_CLS_B__ completely
+            mockMvc.perform(get("/homeroom")
+                            .sessionAttr("ACCOUNT_ID", tempTeacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", "TEACHER")
+                            .sessionAttr("ACCOUNT_NAME", tempTeacher.getFullName())
+                            .sessionAttr("HOMEROOM_PERMISSION", true)
+                            .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("__LOCK_CLS_A__")))
+                    .andExpect(content().string(not(containsString("__LOCK_CLS_B__"))))
+                    .andExpect(content().string(containsString("btnContactAdminHomeroomClass")));
+
+            // 4. Attempting to pick another class or fetch another class bootstrap is blocked (403 + Admin Telegram)
+            mockMvc.perform(post("/api/homeroom/select-homeroom-class")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"className\":\"__LOCK_CLS_B__\"}")
+                            .sessionAttr("ACCOUNT_ID", tempTeacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", "TEACHER")
+                            .sessionAttr("HOMEROOM_PERMISSION", true))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.adminTelegram").value("https://t.me/Kimchheng12"));
+
+            mockMvc.perform(get("/api/homeroom/bootstrap")
+                            .param("className", "__LOCK_CLS_B__")
+                            .param("academicYear", "២០២៦-២០២៧")
+                            .sessionAttr("ACCOUNT_ID", tempTeacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", "TEACHER")
+                            .sessionAttr("HOMEROOM_PERMISSION", true))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.adminTelegram").value("https://t.me/Kimchheng12"));
+
+            // 5. Locked teacher CAN still load their own assigned class cleanly
+            mockMvc.perform(get("/api/homeroom/bootstrap")
+                            .param("className", "__LOCK_CLS_A__")
+                            .param("academicYear", "២០២៦-២០២៧")
+                            .sessionAttr("ACCOUNT_ID", tempTeacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", "TEACHER")
+                            .sessionAttr("HOMEROOM_PERMISSION", true))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.className").value("__LOCK_CLS_A__"));
+
+            // 6. Admin sees locked class on /admin/accounts and unlocks in 1 click
+            mockMvc.perform(get("/admin/accounts")
+                            .sessionAttr("ACCOUNT_ID", admin.getId())
+                            .sessionAttr("ACCOUNT_ROLE", "ADMIN")
+                            .sessionAttr("ACCOUNT_NAME", admin.getFullName()))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("__LOCK_CLS_A__")))
+                    .andExpect(content().string(containsString("reset-homeroom-class")));
+
+            mockMvc.perform(post("/admin/accounts/reset-homeroom-class/" + tempTeacher.getId())
+                            .sessionAttr("ACCOUNT_ID", admin.getId())
+                            .sessionAttr("ACCOUNT_ROLE", "ADMIN"))
+                    .andExpect(status().is3xxRedirection());
+
+            Account afterReset = accountRepository.findById(tempTeacher.getId()).orElseThrow();
+            assertNull(afterReset.getHomeroomAssignedClass(), "Admin reset must unlock homeroomAssignedClass cleanly");
+        } finally {
+            classroomRepository.deleteById(clsA.getId());
+            classroomRepository.deleteById(clsB.getId());
+            accountRepository.deleteById(tempTeacher.getId());
+            assertEquals(accountsBefore, accountRepository.count(), "Original account count must be 100% preserved");
+            assertEquals(classroomsBefore, classroomRepository.count(), "Original classroom count must be 100% preserved");
         }
     }
 }

@@ -254,6 +254,7 @@ public class AdminController {
             @RequestParam(value = "telegram", required = false) String telegram,
             @RequestParam(value = "vocabularyPermission", required = false) Boolean vocabularyPermission,
             @RequestParam(value = "homeroomPermission", required = false) Boolean homeroomPermission,
+            @RequestParam(value = "homeroomAssignedClass", required = false) String homeroomAssignedClass,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
@@ -291,6 +292,10 @@ public class AdminController {
             if (telegram != null) acc.setTelegram(cleanStr(telegram));
             acc.setVocabularyPermission(Boolean.TRUE.equals(vocabularyPermission));
             acc.setHomeroomPermission(Boolean.TRUE.equals(homeroomPermission));
+            if (homeroomAssignedClass != null) {
+                String cleanedHrClass = cleanStr(homeroomAssignedClass);
+                acc.setHomeroomAssignedClass(cleanedHrClass.isEmpty() ? null : cleanedHrClass);
+            }
             if (acc.getActive() == null) acc.setActive(true);
             accountRepository.save(acc);
 
@@ -399,6 +404,19 @@ public class AdminController {
             accountRepository.save(acc);
             String state = !current ? "បានបើកសិទ្ធិគ្រូបន្ទុកថ្នាក់" : "បានបិទសិទ្ធិគ្រូបន្ទុកថ្នាក់";
             redirectAttributes.addFlashAttribute("successMessage", state + " សម្រាប់ «" + acc.getFullName() + "» ដោយជោគជ័យ!");
+        }
+        return "redirect:/admin/accounts";
+    }
+
+    @PostMapping("/accounts/reset-homeroom-class/{id}")
+    public String resetHomeroomAssignedClass(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        Optional<Account> accOpt = accountRepository.findById(id);
+        if (accOpt.isPresent()) {
+            Account acc = accOpt.get();
+            acc.setHomeroomAssignedClass(null);
+            accountRepository.save(acc);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "🔓 បានដោះសោថ្នាក់កាន់បន្ទុកសម្រាប់ «" + acc.getFullName() + "» រួចរាល់ — គ្រូអាចចូលជ្រើសរើសថ្នាក់កាន់បន្ទុកថ្មីបានហើយ!");
         }
         return "redirect:/admin/accounts";
     }

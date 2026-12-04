@@ -77,11 +77,171 @@ function parseJsonSafe(raw, fallback) {
     try { return JSON.parse(raw); } catch (e) { return fallback; }
 }
 
+function showContactAdminHomeroomClassModal() {
+    const assigned = (document.getElementById('hrAssignedClass')?.value || HR.className || '').trim();
+    Swal.fire({
+        icon: 'info',
+        title: '🔒 ថ្នាក់កាន់បន្ទុកត្រូវបានកំណត់រួចហើយ',
+        html: `
+            <div style="text-align:left;line-height:1.75;font-size:0.95rem;color:#1e293b;">
+                <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:10px 14px;margin-bottom:12px;text-align:center;">
+                    ថ្នាក់កាន់បន្ទុកបច្ចុប្បន្នរបស់លោក/អ្នកគ្រូ៖ <strong style="color:#1d4ed8;font-size:1.08rem;">${esc(assigned || '—')}</strong>
+                </div>
+                <p style="margin:0 0 10px;">
+                    ប្រព័ន្ធបានបិទថ្នាក់ដទៃទៀត និងបង្ហាញតែថ្នាក់បន្ទុកនេះតែ <b>១ គត់</b> ដើម្បីឱ្យលោក/អ្នកគ្រូងាយស្រួលចូលប្រើប្រាស់ ដោយមិនពិបាកជ្រើសរើសថ្នាក់រាល់ពេល។
+                </p>
+                <p style="margin:0 0 14px;">
+                    ប្រសិនបើលោក/អ្នកគ្រូចង់ <b>ផ្លាស់ប្តូរ</b> ឬ <b>បន្ថែមថ្នាក់កាន់បន្ទុកផ្សេងទៀត</b> សូមទាក់ទងទៅកាន់ Telegram របស់ Admin ដើម្បីដោះសោ ឬបើកសិទ្ធិថ្នាក់បន្ថែម (ទិន្នន័យចាស់ទាំងអស់មិនបាត់បង់ ១០០%)។
+                </p>
+                <div style="text-align:center;">
+                    <a href="https://t.me/Kimchheng12" target="_blank" rel="noopener noreferrer"
+                       style="display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#0284c7,#1d4ed8);color:#fff;padding:11px 22px;border-radius:10px;text-decoration:none;font-weight:800;font-size:0.96rem;box-shadow:0 6px 16px rgba(2,132,199,0.32);">
+                        ✈️ ទាក់ទង Telegram របស់ Admin (@Kimchheng12)
+                    </a>
+                </div>
+            </div>
+        `,
+        confirmButtonText: 'យល់ព្រម / បិទ',
+        confirmButtonColor: '#334155'
+    });
+}
+
+function renderHomeroomClassSelectionPrompt() {
+    const clsSel = document.getElementById('hrClassSelect');
+    const options = clsSel ? Array.from(clsSel.options).filter(o => o.value && o.value.trim() !== '') : [];
+    const kpiGrid = document.getElementById('hrKpiGrid');
+    if (!kpiGrid) return;
+
+    if (options.length === 0) {
+        kpiGrid.innerHTML =
+            '<div class="panel" style="grid-column:1/-1;text-align:center;">សូមបង្កើតថ្នាក់រៀននៅក្នុងម៉ឺនុយ «បញ្ជីថ្នាក់រៀនខ្ញុំ» ជាមុនសិន។</div>';
+        return;
+    }
+
+    const buttonsHtml = options.map(o => `
+        <button type="button" class="btn btn-primary"
+                style="padding:11px 22px;font-size:1rem;border-radius:12px;box-shadow:0 4px 12px rgba(37,99,235,0.22);"
+                onclick="confirmAndLockHomeroomClass('${esc(o.value).replace(/'/g, "\\'")}')">
+            🏫 ជ្រើសរើសថ្នាក់ ${esc(o.text)}
+        </button>
+    `).join('');
+
+    kpiGrid.innerHTML = `
+        <div class="panel" style="grid-column:1/-1;border:2px solid #93c5fd;background:linear-gradient(135deg,#eff6ff 0%,#ffffff 55%,#fffbeb 100%);text-align:center;padding:24px 20px;">
+            <div style="font-size:1.22rem;font-weight:800;color:#1e3a8a;margin-bottom:8px;">
+                🎓 សូមជ្រើសរើសថ្នាក់ដែលលោក/អ្នកគ្រូកាន់បន្ទុកតែ១គត់
+            </div>
+            <p style="margin:0 auto 16px;max-width:760px;font-size:0.92rem;color:#334155;line-height:1.65;">
+                បន្ទាប់ពីជ្រើសរើសរួច ប្រព័ន្ធនឹងបិទមិនបង្ហាញថ្នាក់ដទៃទៀតឡើយ គឺបង្ហាញតែថ្នាក់បន្ទុករបស់លោក/អ្នកគ្រូ <b>តែ ១ គត់</b> ដើម្បីងាយស្រួលប្រើប្រាស់ មិនពិបាកជ្រើសរើសរាល់ពេល។
+                <br><span style="color:#0369a1;font-weight:700;">💡 បើចង់ផ្លាស់ប្តូរ ឬបន្ថែមថ្នាក់កាន់បន្ទុកផ្សេងទៀត ត្រូវទាក់ទងទៅកាន់ Telegram របស់ Admin (@Kimchheng12)។</span>
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+                ${buttonsHtml}
+            </div>
+        </div>
+    `;
+}
+
+async function confirmAndLockHomeroomClass(className) {
+    const clsSel = document.getElementById('hrClassSelect');
+    const chosen = (className || '').trim();
+    if (!chosen) return;
+
+    const confirmRes = await Swal.fire({
+        icon: 'question',
+        title: `🔒 បញ្ជាក់ជ្រើសរើសថ្នាក់ «${chosen}»`,
+        html: `
+            <div style="text-align:left;line-height:1.75;font-size:0.94rem;color:#1e293b;">
+                <p style="margin:0 0 10px;">
+                    តើលោក/អ្នកគ្រូពិតជាជ្រើសរើសថ្នាក់ <strong style="color:#1d4ed8;font-size:1.05rem;">${esc(chosen)}</strong> ជាថ្នាក់កាន់បន្ទុកតែ <b>១ គត់</b> មែនទេ?
+                </p>
+                <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:10px 12px;font-size:0.88rem;color:#92400e;">
+                    ⚠️ បន្ទាប់ពីចុចបញ្ជាក់ ប្រព័ន្ធនឹង <b>បិទថ្នាក់ដទៃទៀត</b> ហើយបង្ហាញតែថ្នាក់ <b>${esc(chosen)}</b> តែមួយគត់ (រាល់ពេលចូលមកមិនពិបាកជ្រើសរើសទៀតទេ)។
+                    ប្រសិនបើចង់ប្តូរ ឬបន្ថែមថ្នាក់កាន់បន្ទុកផ្សេងទៀត សូមទាក់ទង Telegram Admin (<b>@Kimchheng12</b>)។
+                </div>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: `✅ បញ្ជាក់យកថ្នាក់ «${chosen}»`,
+        cancelButtonText: 'បោះបង់ (ជ្រើសរើសម្តងទៀត)',
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#64748b'
+    });
+
+    if (!confirmRes.isConfirmed) {
+        if (clsSel) clsSel.value = '';
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/homeroom/select-homeroom-class', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ className: chosen })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            if (res.status === 403 && data.adminTelegram) {
+                showContactAdminHomeroomClassModal();
+            } else {
+                Swal.fire('កំហុស', data.error || 'មិនអាចកំណត់ថ្នាក់កាន់បន្ទុកបានទេ', 'error');
+            }
+            if (clsSel) clsSel.value = '';
+            return;
+        }
+
+        const lockedClass = data.assignedClass || chosen;
+        if (clsSel) {
+            clsSel.innerHTML = `<option value="${esc(lockedClass)}" selected>${esc(lockedClass)}</option>`;
+            clsSel.value = lockedClass;
+        }
+        const needsInp = document.getElementById('hrNeedsClassLock');
+        const lockedInp = document.getElementById('hrIsClassLocked');
+        const assignedInp = document.getElementById('hrAssignedClass');
+        const lbl = document.getElementById('hrClassBarLabel');
+        const tgBtn = document.getElementById('btnContactAdminHomeroomClass');
+        if (needsInp) needsInp.value = 'false';
+        if (lockedInp) lockedInp.value = 'true';
+        if (assignedInp) assignedInp.value = lockedClass;
+        if (lbl) lbl.textContent = '🔒 ថ្នាក់កាន់បន្ទុក៖';
+        if (tgBtn) tgBtn.style.display = 'inline-flex';
+
+        Swal.fire({
+            icon: 'success',
+            title: `✅ បានកំណត់ថ្នាក់កាន់បន្ទុក «${lockedClass}» រួចរាល់!`,
+            text: 'រាល់ពេលចូលប្រើ ប្រព័ន្ធនឹងបើកថ្នាក់នេះដោយស្វ័យប្រវត្តិ។ ទិន្នន័យចាស់ទាំងអស់រក្សាសុវត្ថិភាព ១០០%។',
+            timer: 2600,
+            showConfirmButton: false
+        });
+        await loadHomeroomData();
+    } catch (err) {
+        console.error(err);
+        Swal.fire('កំហុស', 'មានបញ្ហាក្នុងការភ្ជាប់ទៅប្រព័ន្ធ សូមព្យាយាមម្តងទៀត', 'error');
+    }
+}
+
+function onHomeroomClassSelectChange() {
+    const clsSel = document.getElementById('hrClassSelect');
+    const needsLock = (document.getElementById('hrNeedsClassLock')?.value === 'true');
+    if (needsLock) {
+        if (clsSel && clsSel.value) {
+            confirmAndLockHomeroomClass(clsSel.value);
+        }
+        return;
+    }
+    loadHomeroomData();
+}
+
 async function loadHomeroomData() {
     const clsSel = document.getElementById('hrClassSelect');
+    const needsLock = (document.getElementById('hrNeedsClassLock')?.value === 'true');
     if (!clsSel || !clsSel.value) {
-        document.getElementById('hrKpiGrid').innerHTML =
-            '<div class="panel" style="grid-column:1/-1;text-align:center;">សូមបង្កើតថ្នាក់រៀននៅក្នុងម៉ឺនុយ «បញ្ជីថ្នាក់រៀនខ្ញុំ» ជាមុនសិន។</div>';
+        if (needsLock) {
+            renderHomeroomClassSelectionPrompt();
+        } else {
+            document.getElementById('hrKpiGrid').innerHTML =
+                '<div class="panel" style="grid-column:1/-1;text-align:center;">សូមបង្កើតថ្នាក់រៀននៅក្នុងម៉ឺនុយ «បញ្ជីថ្នាក់រៀនខ្ញុំ» ជាមុនសិន។</div>';
+        }
         return;
     }
     HR.className = clsSel.value;
@@ -89,6 +249,13 @@ async function loadHomeroomData() {
 
     try {
         const res = await fetch(`/api/homeroom/bootstrap?className=${encodeURIComponent(HR.className)}&academicYear=${encodeURIComponent(HR.academicYear)}`);
+        if (res.status === 403) {
+            const errData = await res.json().catch(() => ({}));
+            if (errData.adminTelegram) {
+                showContactAdminHomeroomClassModal();
+                return;
+            }
+        }
         if (!res.ok) throw new Error('Failed to load homeroom data');
         const data = await res.json();
         HR.teacher = data.teacher || {};

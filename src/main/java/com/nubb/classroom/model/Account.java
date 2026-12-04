@@ -43,6 +43,9 @@ public class Account {
     private Boolean vocabularyPermission = false;
     private Boolean homeroomPermission = false;
 
+    @jakarta.persistence.Column(name = "homeroom_assigned_class", length = 255)
+    private String homeroomAssignedClass; // Locked Homeroom class(es): null=not chosen yet, "10F"=locked to 1 class, "10F,11A"=admin-allowed list, "ALL"=unrestricted
+
     public Account() {}
 
     public Account(String username, String password, String role, String fullName) {
@@ -131,4 +134,7 @@ public class Account {
 
     public Boolean getHomeroomPermission() { return homeroomPermission != null ? homeroomPermission : false; }
     public void setHomeroomPermission(Boolean homeroomPermission) { this.homeroomPermission = homeroomPermission; }
+
+    public String getHomeroomAssignedClass() { return homeroomAssignedClass; }
+    public void setHomeroomAssignedClass(String homeroomAssignedClass) { this.homeroomAssignedClass = homeroomAssignedClass; }
 }

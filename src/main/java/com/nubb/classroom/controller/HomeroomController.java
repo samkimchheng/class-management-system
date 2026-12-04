@@ -55,8 +55,61 @@ public class HomeroomController {
         return (Long) session.getAttribute("ACCOUNT_ID");
     }
 
+    private boolean isAdminAccount(Account acc) {
+        return acc != null && "ADMIN".equalsIgnoreCase(acc.getRole());
+    }
+
     private boolean hasHomeroomAccess(Account acc) {
-        return acc != null && (Boolean.TRUE.equals(acc.getHomeroomPermission()) || "ADMIN".equalsIgnoreCase(acc.getRole()));
+        return acc != null && (Boolean.TRUE.equals(acc.getHomeroomPermission()) || isAdminAccount(acc));
+    }
+
+    /**
+     * Parses a teacher's locked/assigned Homeroom class list.
+     * - returns null when unrestricted (ADMIN role or explicit "ALL" set by Admin)
+     * - returns empty list when non-admin teacher has not yet chosen their 1 Homeroom class
+     * - returns non-empty list when locked to 1 class (e.g. ["10F"]) or Admin-assigned classes (e.g. ["10F", "11A"])
+     */
+    private List<String> parseAllowedHomeroomClasses(Account acc) {
+        if (isAdminAccount(acc)) {
+            return null;
+        }
+        String raw = acc != null ? acc.getHomeroomAssignedClass() : null;
+        if (raw == null || raw.trim().isEmpty()) {
+            return Collections.emptyList();
+        }
+        String trimmed = raw.trim();
+        if ("ALL".equalsIgnoreCase(trimmed) || "*".equals(trimmed)) {
+            return null;
+        }
+        List<String> list = new ArrayList<>();
+        for (String part : trimmed.split("[,，]")) {
+            String p = part.trim();
+            if (!p.isEmpty() && list.stream().noneMatch(x -> x.equalsIgnoreCase(p))) {
+                list.add(p);
+            }
+        }
+        return list;
+    }
+
+    private boolean isHomeroomClassAllowed(Account acc, String className) {
+        if (acc == null || className == null || className.trim().isEmpty()) {
+            return false;
+        }
+        List<String> allowed = parseAllowedHomeroomClasses(acc);
+        if (allowed == null || allowed.isEmpty()) {
+            return true;
+        }
+        String target = className.trim();
+        return allowed.stream().anyMatch(a -> a.equalsIgnoreCase(target));
+    }
+
+    private ResponseEntity<?> homeroomClassLockedError(Account acc) {
+        String assigned = acc != null && acc.getHomeroomAssignedClass() != null ? acc.getHomeroomAssignedClass().trim() : "";
+        return ResponseEntity.status(403).body(Map.of(
+                "error", "លោក/អ្នកគ្រូបានជ្រើសរើសថ្នាក់កាន់បន្ទុករួចហើយ (" + assigned + ")។ ដើម្បីផ្លាស់ប្តូរ ឬបន្ថែមថ្នាក់បន្ទុកផ្សេងទៀត សូមទាក់ទង Telegram របស់ Admin (@Kimchheng12)!",
+                "assignedClass", assigned,
+                "adminTelegram", "https://t.me/Kimchheng12"
+        ));
     }
 
     private String resolveAcademicYear(Account acc, String requestedYear) {
@@ -87,22 +140,108 @@ public class HomeroomController {
         }
 
         String activeYear = resolveAcademicYear(acc, academicYear);
-        List<Classroom> classrooms = classroomRepository.findByAccountIdAndAcademicYear(accountId, activeYear);
-        if (classrooms.isEmpty()) {
-            classrooms = classroomRepository.findByAccountId(accountId);
+        List<Classroom> allClassrooms = classroomRepository.findByAccountIdAndAcademicYear(accountId, activeYear);
+        if (allClassrooms.isEmpty()) {
+            allClassrooms = classroomRepository.findByAccountId(accountId);
         }
 
-        String selectedClass = className;
-        if ((selectedClass == null || selectedClass.trim().isEmpty()) && !classrooms.isEmpty()) {
-            selectedClass = classrooms.get(0).getClassName();
+        List<String> allowedClasses = parseAllowedHomeroomClasses(acc);
+        boolean isAdminRole = isAdminAccount(acc);
+        boolean isClassLocked = (allowedClasses != null && !allowedClasses.isEmpty());
+        boolean needsClassSelection = (allowedClasses != null && allowedClasses.isEmpty() && !allClassrooms.isEmpty());
+
+        List<Classroom> visibleClassrooms;
+        String selectedClass = className != null ? className.trim() : "";
+
+        if (isClassLocked) {
+            visibleClassrooms = new ArrayList<>();
+            for (String allowedName : allowedClasses) {
+                Classroom match = allClassrooms.stream()
+                        .filter(c -> c.getClassName() != null && c.getClassName().trim().equalsIgnoreCase(allowedName))
+                        .findFirst()
+                        .orElse(null);
+                if (match != null) {
+                    visibleClassrooms.add(match);
+                } else {
+                    // Keep assigned class accessible even across academic year switches (zero data loss)
+                    Classroom synthetic = new Classroom();
+                    synthetic.setClassName(allowedName);
+                    synthetic.setAcademicYear(activeYear);
+                    visibleClassrooms.add(synthetic);
+                }
+            }
+            final String reqClass = selectedClass;
+            if (reqClass.isEmpty() || visibleClassrooms.stream().noneMatch(c -> c.getClassName().equalsIgnoreCase(reqClass))) {
+                selectedClass = visibleClassrooms.isEmpty() ? "" : visibleClassrooms.get(0).getClassName();
+            }
+        } else if (needsClassSelection) {
+            visibleClassrooms = allClassrooms;
+            selectedClass = ""; // Prompt teacher explicitly to pick their 1 Homeroom class
+        } else {
+            visibleClassrooms = allClassrooms;
+            if (selectedClass.isEmpty() && !visibleClassrooms.isEmpty()) {
+                selectedClass = visibleClassrooms.get(0).getClassName();
+            }
         }
 
         model.addAttribute("account", acc);
         model.addAttribute("fullName", acc.getFullName() != null ? acc.getFullName() : acc.getUsername());
-        model.addAttribute("classrooms", classrooms);
-        model.addAttribute("selectedClass", selectedClass != null ? selectedClass : "");
+        model.addAttribute("classrooms", visibleClassrooms);
+        model.addAttribute("selectedClass", selectedClass);
         model.addAttribute("academicYear", activeYear);
+        model.addAttribute("isHomeroomAdmin", isAdminRole);
+        model.addAttribute("isHomeroomClassLocked", isClassLocked);
+        model.addAttribute("needsHomeroomClassSelection", needsClassSelection);
+        model.addAttribute("assignedHomeroomClass", isClassLocked ? String.join(", ", allowedClasses) : "");
         return "homeroom";
+    }
+
+    @PostMapping("/api/homeroom/select-homeroom-class")
+    @ResponseBody
+    @Transactional
+    public ResponseEntity<?> selectHomeroomClass(@RequestBody Map<String, Object> payload) {
+        Long accountId = getAccountId();
+        if (accountId == null) {
+            return ResponseEntity.status(401).body(Map.of("error", "Unauthorized"));
+        }
+        Account acc = accountRepository.findById(accountId).orElse(null);
+        if (acc == null || !hasHomeroomAccess(acc)) {
+            return ResponseEntity.status(403).body(Map.of("error", "អ្នកមិនមានសិទ្ធិចូលប្រើផ្ទាំងគ្រូបន្ទុកថ្នាក់ទេ"));
+        }
+
+        String chosen = String.valueOf(payload.getOrDefault("className", "")).trim();
+        if (chosen.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "សូមជ្រើសរើសថ្នាក់ដែលលោក/អ្នកគ្រូកាន់បន្ទុកតែ១គត់"));
+        }
+
+        List<String> allowed = parseAllowedHomeroomClasses(acc);
+        if (!isAdminAccount(acc) && allowed != null && !allowed.isEmpty()) {
+            return homeroomClassLockedError(acc);
+        }
+
+        // Validate chosen class belongs to this teacher's classrooms (preserving exact stored name)
+        List<Classroom> teacherClassrooms = classroomRepository.findByAccountId(accountId);
+        String canonicalName = teacherClassrooms.stream()
+                .map(Classroom::getClassName)
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(n -> n.equalsIgnoreCase(chosen))
+                .findFirst()
+                .orElse(null);
+        if (canonicalName == null && !isAdminAccount(acc)) {
+            return ResponseEntity.badRequest().body(Map.of("error", "មិនមានថ្នាក់រៀន «" + chosen + "» នៅក្នុងបញ្ជីថ្នាក់របស់លោក/អ្នកគ្រូទេ"));
+        }
+        String finalClassName = canonicalName != null ? canonicalName : chosen;
+
+        if (!isAdminAccount(acc)) {
+            acc.setHomeroomAssignedClass(finalClassName);
+            accountRepository.save(acc);
+        }
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "assignedClass", finalClassName,
+                "locked", !isAdminAccount(acc)
+        ));
     }
 
     @GetMapping("/api/homeroom/bootstrap")
@@ -120,6 +259,9 @@ public class HomeroomController {
         }
         if (!hasHomeroomAccess(acc)) {
             return ResponseEntity.status(403).body(Map.of("error", "អ្នកមិនទាន់មានសិទ្ធិចូលប្រើផ្ទាំងគ្រូបន្ទុកថ្នាក់ទេ (សូមទាក់ទង Admin)"));
+        }
+        if (!isHomeroomClassAllowed(acc, className)) {
+            return homeroomClassLockedError(acc);
         }
         String activeYear = resolveAcademicYear(acc, academicYear);
 
@@ -275,6 +417,10 @@ public class HomeroomController {
         if (className.isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("error", "សូមជ្រើសរើសថ្នាក់រៀនជាមុនសិន"));
         }
+        Account acc = accountRepository.findById(accountId).orElse(null);
+        if (acc == null || !isHomeroomClassAllowed(acc, className)) {
+            return homeroomClassLockedError(acc);
+        }
 
         // Only add preset subjects that don't already exist by name, to avoid wiping existing scores
         List<HomeroomSubject> existing = homeroomSubjectRepository
@@ -379,6 +525,10 @@ public class HomeroomController {
         if (className.isEmpty() || subjectName.isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("error", "សូមបញ្ចូលឈ្មោះមុខវិជ្ជា"));
         }
+        Account acc = accountRepository.findById(accountId).orElse(null);
+        if (acc == null || !isHomeroomClassAllowed(acc, className)) {
+            return homeroomClassLockedError(acc);
+        }
 
         HomeroomSubject sub;
         if (payload.get("id") != null && !String.valueOf(payload.get("id")).isEmpty()) {
@@ -441,6 +591,10 @@ public class HomeroomController {
 
         if (className.isEmpty() || entries == null) {
             return ResponseEntity.badRequest().body(Map.of("error", "Invalid payload"));
+        }
+        Account acc = accountRepository.findById(accountId).orElse(null);
+        if (acc == null || !isHomeroomClassAllowed(acc, className)) {
+            return homeroomClassLockedError(acc);
         }
 
         // Load existing scores for this period into a fast lookup map
@@ -566,6 +720,10 @@ public class HomeroomController {
         String academicYear = String.valueOf(payload.getOrDefault("academicYear", "២០២៦-២០២៧")).trim();
         if (className.isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("error", "className required"));
+        }
+        Account acc = accountRepository.findById(accountId).orElse(null);
+        if (acc == null || !isHomeroomClassAllowed(acc, className)) {
+            return homeroomClassLockedError(acc);
         }
 
         HomeroomClassAdmin admin = homeroomClassAdminRepository

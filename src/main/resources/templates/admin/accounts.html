@@ -306,7 +306,7 @@
                                     <span th:if="${acc.role == 'ADMIN'}" style="background: #ede9fe; color: #6d28d9; padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 0.82rem; border: 1px solid #ddd6fe; display: inline-flex; align-items: center; gap: 4px;">
                                         👑 ពេញលេញ
                                     </span>
-                                    <span th:if="${acc.role != 'ADMIN'}">
+                                    <span th:if="${acc.role != 'ADMIN'}" style="display:inline-flex;flex-direction:column;align-items:center;gap:4px;">
                                         <form th:action="@{/admin/accounts/toggle-homeroom/{id}(id=${acc.id})}" method="post" style="display:inline; margin:0;">
                                             <button th:if="${acc.homeroomPermission == true}" type="submit" class="btn" style="background: #dcfce7; color: #166534; padding: 3px 8px; font-size: 0.8rem; border-radius: 20px; font-weight: 700; cursor: pointer; border: 1px solid #86efac;" title="ចុចដើម្បីបិទសិទ្ធិគ្រូបន្ទុកថ្នាក់">
                                                 🟢 បើកសិទ្ធិ
@@ -315,6 +315,19 @@
                                                 ⚪ គ្មានសិទ្ធិ
                                             </button>
                                         </form>
+                                        <div th:if="${acc.homeroomPermission == true and acc.homeroomAssignedClass != null and !acc.homeroomAssignedClass.isEmpty()}"
+                                             style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;">
+                                            <span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:2px 7px;border-radius:12px;font-size:0.74rem;font-weight:800;"
+                                                  th:text="'🔒 ' + ${acc.homeroomAssignedClass}">🔒 10F</span>
+                                            <form th:action="@{/admin/accounts/reset-homeroom-class/{id}(id=${acc.id})}" method="post" style="display:inline;margin:0;"
+                                                  onsubmit="return confirm('តើ Admin ចង់ដោះសោថ្នាក់កាន់បន្ទុកនេះ ដើម្បីឱ្យគ្រូជ្រើសរើសថ្នាក់ផ្សេងទៀតបានមែនទេ? (ទិន្នន័យចាស់មិនបាត់បង់ទេ)');">
+                                                <button type="submit" class="btn" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:1px 6px;font-size:0.72rem;border-radius:10px;font-weight:700;cursor:pointer;" title="ដោះសោដើម្បីឱ្យគ្រូជ្រើសរើសថ្នាក់បន្ទុកថ្មី">
+                                                    🔓 ដោះសោ
+                                                </button>
+                                            </form>
+                                        </div>
+                                        <span th:if="${acc.homeroomPermission == true and (acc.homeroomAssignedClass == null or acc.homeroomAssignedClass.isEmpty())}"
+                                              style="font-size:0.72rem;color:#64748b;font-weight:600;">⏳ មិនទាន់រើសថ្នាក់</span>
                                     </span>
                                 </td>
                                 <td style="text-align: center; white-space: nowrap;">
@@ -343,7 +356,8 @@
                                              th:data-telegram="${acc.telegram}"
                                              th:data-vocabperm="${acc.vocabularyPermission}"
                                              th:data-homeroomperm="${acc.homeroomPermission}"
-                                             onclick="openEditModal(this.getAttribute('data-id'), this.getAttribute('data-fullname'), this.getAttribute('data-username'), this.getAttribute('data-password'), this.getAttribute('data-role'), this.getAttribute('data-subject'), this.getAttribute('data-teachingclasses'), this.getAttribute('data-phone'), this.getAttribute('data-telegram'), this.getAttribute('data-vocabperm'), this.getAttribute('data-homeroomperm'))"
+                                             th:data-homeroomclass="${acc.homeroomAssignedClass}"
+                                             onclick="openEditModal(this.getAttribute('data-id'), this.getAttribute('data-fullname'), this.getAttribute('data-username'), this.getAttribute('data-password'), this.getAttribute('data-role'), this.getAttribute('data-subject'), this.getAttribute('data-teachingclasses'), this.getAttribute('data-phone'), this.getAttribute('data-telegram'), this.getAttribute('data-vocabperm'), this.getAttribute('data-homeroomperm'), this.getAttribute('data-homeroomclass'))"
                                              style="background: #3b82f6; color: white; padding: 6px 12px; font-size: 0.84rem; border-radius: 6px; font-weight: 700; cursor: pointer; margin-right: 4px;">
                                         ✏️ កែប្រែ
                                     </button>
@@ -459,6 +473,18 @@
                             <span>🎓 អនុញ្ញាតឱ្យចូលប្រើផ្ទាំងគ្រូបន្ទុកថ្នាក់ (Homeroom Teacher Permission)</span>
                         </label>
                         <small style="display: block; color: #475569; margin-top: 4px; margin-left: 28px;">(បើក/បិទ សិទ្ធិឱ្យគ្រូអាចមើលឃើញ និងចូលប្រើផ្ទាំង គ្រូបន្ទុកថ្នាក់ (Homeroom) បាន)</small>
+                        <div style="margin-top: 10px; margin-left: 28px;">
+                            <label for="editHomeroomAssignedClass" style="font-size: 0.84rem; font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 4px;">
+                                🏫 ថ្នាក់កាន់បន្ទុកដែលអនុញ្ញាត (Homeroom Assigned Class)៖
+                            </label>
+                            <input type="text" id="editHomeroomAssignedClass" name="homeroomAssignedClass" class="form-control"
+                                   placeholder="ទុកទំនេរ = ឱ្យគ្រូរើស ១ ថ្នាក់ខ្លួនឯង | ឧ. 10F ឬ 10F, 11A ឬ ALL">
+                            <small style="display: block; color: #475569; margin-top: 3px;">
+                                • <b>ទុកទំនេរ</b>៖ ដោះសោឱ្យគ្រូជ្រើសរើសថ្នាក់កាន់បន្ទុកថ្មី ១ ថ្នាក់ &nbsp;|&nbsp;
+                                • <b>ឧ. 10F, 11A</b>៖ អនុញ្ញាតឱ្យកាន់បន្ទុកច្រើនថ្នាក់ &nbsp;|&nbsp;
+                                • <b>ALL</b>៖ បើកឱ្យជ្រើសគ្រប់ថ្នាក់
+                            </small>
+                        </div>
                     </div>
                 </div>
 
@@ -479,7 +505,7 @@
             });
         }
 
-        function openEditModal(id, fullName, username, password, role, subject, teachingClasses, phone, telegram, vocabPerm, homeroomPerm) {
+        function openEditModal(id, fullName, username, password, role, subject, teachingClasses, phone, telegram, vocabPerm, homeroomPerm, homeroomClass) {
             document.getElementById('editAccountId').value = id || '';
             document.getElementById('editFullName').value = fullName || '';
             document.getElementById('editUsername').value = username || '';
@@ -491,6 +517,8 @@
             document.getElementById('editTelegram').value = (telegram && telegram !== 'null') ? telegram : '';
             document.getElementById('editVocabPerm').checked = (vocabPerm === 'true' || vocabPerm === true);
             document.getElementById('editHomeroomPerm').checked = (homeroomPerm === 'true' || homeroomPerm === true);
+            const hrClsInput = document.getElementById('editHomeroomAssignedClass');
+            if (hrClsInput) hrClsInput.value = (homeroomClass && homeroomClass !== 'null') ? homeroomClass : '';
             
             // Keep password visible as text to prevent browser password-manager autofill from silently corrupting teacher credentials!
             document.getElementById('editPassword').type = 'text';

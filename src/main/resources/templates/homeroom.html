@@ -1496,12 +1496,27 @@
                 <h1 class="topbar-title">🎓 ប្រព័ន្ធការងារគ្រូបន្ទុកថ្នាក់ (ស្តង់ដារក្រសួងអប់រំ)</h1>
             </div>
             <div class="class-bar">
-                <label style="font-weight:700;font-size:0.86rem;">ថ្នាក់៖</label>
-                <select id="hrClassSelect" onchange="loadHomeroomData()">
+                <label id="hrClassBarLabel" for="hrClassSelect"
+                       style="font-weight:800;font-size:0.85rem;color:#1e3a8a;"
+                       th:text="${isHomeroomClassLocked == true} ? '🔒 ថ្នាក់កាន់បន្ទុក៖' : 'សូមជ្រើសរើសថ្នាក់ដែលលោក/អ្នកគ្រូកាន់បន្ទុកតែ១គត់៖'">សូមជ្រើសរើសថ្នាក់ដែលលោក/អ្នកគ្រូកាន់បន្ទុកតែ១គត់៖</label>
+                <select id="hrClassSelect" onchange="onHomeroomClassSelectChange()">
+                    <option th:if="${needsHomeroomClassSelection == true}" value=""
+                            th:selected="${selectedClass == null or selectedClass.isEmpty()}">-- ជ្រើសរើសថ្នាក់បន្ទុកតែ ១ គត់ --</option>
                     <option th:each="c : ${classrooms}" th:value="${c.className}" th:text="${c.className}"
                             th:selected="${c.className == selectedClass}"></option>
                 </select>
+                <button type="button" id="btnContactAdminHomeroomClass"
+                        class="btn btn-sm no-print"
+                        th:style="${isHomeroomClassLocked == true} ? 'display:inline-flex;background:#e0f2fe;color:#0369a1;border:1.5px solid #7dd3fc;font-weight:800;' : 'display:none;background:#e0f2fe;color:#0369a1;border:1.5px solid #7dd3fc;font-weight:800;'"
+                        onclick="showContactAdminHomeroomClassModal()"
+                        title="ចង់ផ្លាស់ប្តូរ ឬបន្ថែមថ្នាក់កាន់បន្ទុកផ្សេងទៀត សូមទាក់ទង Telegram Admin">
+                    ✈️ ប្តូរ/បន្ថែមថ្នាក់ (ទាក់ទង Admin)
+                </button>
                 <input type="hidden" id="hrAcademicYear" th:value="${academicYear}">
+                <input type="hidden" id="hrNeedsClassLock" th:value="${needsHomeroomClassSelection == true ? 'true' : 'false'}">
+                <input type="hidden" id="hrIsClassLocked" th:value="${isHomeroomClassLocked == true ? 'true' : 'false'}">
+                <input type="hidden" id="hrAssignedClass" th:value="${assignedHomeroomClass != null ? assignedHomeroomClass : ''}">
+                <input type="hidden" id="hrIsAdminRole" th:value="${isHomeroomAdmin == true ? 'true' : 'false'}">
                 <span class="hr-badge" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;" th:text="'ឆ្នាំសិក្សា ' + ${academicYear}">ឆ្នាំសិក្សា ២០២៦-២០២៧</span>
                 <button type="button" class="btn btn-yt-guide btn-sm no-print" onclick="openCurrentTabVideoGuide()" title="មើលវីដេអូណែនាំការប្រើប្រាស់ YouTube ទាំង ៧ ភាគ"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (៧ ភាគ)</button>
                 <a href="/homeroom/guide" class="btn btn-primary btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">📖 សៀវភៅណែនាំការប្រើប្រាស់ (.pdf)</a>
@@ -2314,6 +2329,6 @@
     </div>
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
-    <script src="/js/homeroom.js?v=20261204vid1"></script>
+    <script src="/js/homeroom.js?v=20261204classlock"></script>
 </body>
 </html>
