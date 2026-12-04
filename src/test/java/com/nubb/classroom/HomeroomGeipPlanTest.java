@@ -75,6 +75,7 @@ class HomeroomGeipPlanTest {
                 .andExpect(content().string(containsString("btnHonorPdf")))
                 .andExpect(content().string(containsString("printHonorTab")))
                 .andExpect(content().string(containsString("ផ្ទៃសទូទៅធម្មតា")))
+                .andExpect(content().string(containsString("btnHrCopyPeriodScores")))
                 .andExpect(content().string(containsString("btnAdminSeatingPdf")))
                 .andExpect(content().string(containsString("btnAssetSubTabPdf")))
                 .andExpect(content().string(containsString("downloadAdminSubTabPdf")))
@@ -115,6 +116,15 @@ class HomeroomGeipPlanTest {
                         .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("buildExamOfficialFooter")));
+
+        mockMvc.perform(get("/scores")
+                        .sessionAttr("ACCOUNT_ID", teacher.getId())
+                        .sessionAttr("ACCOUNT_ROLE", teacher.getRole())
+                        .sessionAttr("ACCOUNT_NAME", teacher.getFullName())
+                        .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("btnCopyScoresFromMonth")))
+                .andExpect(content().string(containsString("copyScoresFromAnotherMonth")));
 
         // 2. Verify saving studentDraftPlansJson preserves existing geipPlanJson & meetingLogsJson 100%
         String testClass = "__GEIP_TEST_CLASS__";

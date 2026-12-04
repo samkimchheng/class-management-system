@@ -1310,6 +1310,177 @@ async function saveCurrentPeriodScores() {
     }
 }
 
+async function openCopyHomeroomPeriodScoresModal() {
+    const periodSel = document.getElementById('scorePeriodSelect');
+    if (!periodSel) return;
+    const targetPeriod = periodSel.value;
+    const targetLabel = PERIOD_LABELS[targetPeriod] || targetPeriod;
+
+    if (!HR.students.length || !HR.subjects.length) {
+        Swal.fire('គ្មានទិន្នន័យ', 'សូមពិនិត្យបញ្ជីសិស្ស និងបញ្ជីមុខវិជ្ជានៅ Tab ១ ជាមុនសិន!', 'info');
+        return;
+    }
+
+    const allPeriods = Array.from(periodSel.options)
+        .map(o => ({ value: o.value, label: o.textContent.trim() }))
+        .filter(p => p.value !== targetPeriod);
+
+    // Smart default: prefer SEC (តេស្តដើមឆ្នាំ) when on M1 (ខែវិច្ឆិកា), else previous period
+    const curIdx = Array.from(periodSel.options).findIndex(o => o.value === targetPeriod);
+    const prevPeriod = (curIdx > 0) ? periodSel.options[curIdx - 1].value : 'SEC';
+    const defaultSrc = (targetPeriod === 'M1') ? 'SEC' : (allPeriods.some(p => p.value === prevPeriod) ? prevPeriod : allPeriods[0].value);
+
+    const periodOptsHtml = allPeriods.map(p =>
+        `<option value="${esc(p.value)}" ${p.value === defaultSrc ? 'selected' : ''}>${esc(p.label)}</option>`
+    ).join('');
+    const subOptsHtml = `<option value="ALL">📚 គ្រប់មុខវិជ្ជាទាំងអស់ (${HR.subjects.length} មុខវិជ្ជា)</option>` +
+        HR.subjects.map(s => `<option value="${s.id}">${esc(s.subjectName)} (ពេញ ${s.maxScore})</option>`).join('');
+
+    const countSourceCells = (srcPeriod, subFilter) => {
+        let count = 0;
+        const subjects = (subFilter === 'ALL') ? HR.subjects : HR.subjects.filter(s => String(s.id) === String(subFilter));
+        for (const st of HR.students) {
+            for (const sub of subjects) {
+                const v = HR.scoreMap[`${srcPeriod}_${st.id}_${sub.id}`];
+                if (v !== undefined && v !== null && !Number.isNaN(v)) count++;
+            }
+        }
+        return count;
+    };
+
+    const updateStatus = () => {
+        const srcP = document.getElementById('hrCopySourcePeriod')?.value || defaultSrc;
+        const subF = document.getElementById('hrCopySubjectFilter')?.value || 'ALL';
+        const statusEl = document.getElementById('hrCopySourceStatus');
+        const cnt = countSourceCells(srcP, subF);
+        const srcLbl = PERIOD_LABELS[srcP] || srcP;
+        if (statusEl) {
+            if (cnt > 0) {
+                statusEl.style.background = '#ecfdf5';
+                statusEl.style.color = '#065f46';
+                statusEl.style.borderColor = '#86efac';
+                statusEl.innerHTML = `✅ រកឃើញពិន្ទុ <b>${cnt} ប្រឡោះ</b> នៅក្នុង «<b>${esc(srcLbl)}</b>» — រួចរាល់សម្រាប់ទាញចូលក្នុង ១ ឃ្លីក!`;
+            } else {
+                statusEl.style.background = '#fef2f2';
+                statusEl.style.color = '#991b1b';
+                statusEl.style.borderColor = '#fecaca';
+                statusEl.innerHTML = `⚠️ មិនទាន់មានពិន្ទុដែលបានរក្សាទុកក្នុង «<b>${esc(srcLbl)}</b>» ទេ។`;
+            }
+        }
+    };
+
+    const result = await Swal.fire({
+        title: '📋 ទាញពិន្ទុពីខែផ្សេង (១ ឃ្លីក)',
+        width: 560,
+        html: `
+            <div style="text-align:left;font-size:0.93rem;line-height:1.6;">
+                <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:10px 14px;margin-bottom:12px;">
+                    <div><b>🎯 ដាក់ចូលខែបច្ចុប្បន្ន៖</b> <span style="color:#1d4ed8;font-weight:800;">${esc(targetLabel)}</span> (ថ្នាក់ ${esc(HR.className)})</div>
+                </div>
+
+                <label for="hrCopySourcePeriod" style="display:block;font-weight:800;color:#0f172a;margin-bottom:5px;">
+                    📥 ជ្រើសរើសប្រភពពិន្ទុ (ឧ. តេស្តដើមឆ្នាំ ឬខែណាមួយ)៖
+                </label>
+                <select id="hrCopySourcePeriod" class="form-control" style="width:100%;margin-bottom:10px;font-weight:700;">
+                    ${periodOptsHtml}
+                </select>
+
+                <label for="hrCopySubjectFilter" style="display:block;font-weight:800;color:#0f172a;margin-bottom:5px;">
+                    📚 មុខវិជ្ជាដែលត្រូវទាញយក៖
+                </label>
+                <select id="hrCopySubjectFilter" class="form-control" style="width:100%;margin-bottom:10px;font-weight:700;">
+                    ${subOptsHtml}
+                </select>
+
+                <div id="hrCopySourceStatus" style="padding:9px 12px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.86rem;font-weight:600;margin-bottom:12px;"></div>
+
+                <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:10px 12px;margin-bottom:10px;font-size:0.86rem;">
+                    <div style="font-weight:800;color:#92400e;margin-bottom:6px;">🛡️ ការពារទិន្នន័យចាស់ ១០០% (ប្រភពដើមមិនបាត់បង់ទេ)៖</div>
+                    <label style="display:flex;align-items:center;gap:8px;margin-bottom:5px;cursor:pointer;">
+                        <input type="radio" name="hrCopyMode" value="fill_empty" checked style="accent-color:#16a34a;width:16px;height:16px;">
+                        <span><b>បំពេញតែប្រឡោះទំនេរ</b> (រក្សាពិន្ទុចាស់ដែលវាយរួចក្នុងខែនេះ)</span>
+                    </label>
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                        <input type="radio" name="hrCopyMode" value="overwrite" style="accent-color:#2563eb;width:16px;height:16px;">
+                        <span><b>ចម្លងជំនួសទាំងអស់</b> (យកពិន្ទុពីប្រភពដាក់ជំនួសគ្រប់ប្រឡោះ)</span>
+                    </label>
+                </div>
+
+                <label style="display:flex;align-items:center;gap:8px;font-weight:700;color:#065f46;font-size:0.88rem;cursor:pointer;">
+                    <input type="checkbox" id="hrCopyAutoSave" checked style="accent-color:#059669;width:17px;height:17px;">
+                    <span>💾 រក្សាទុកចូល Database ដោយស្វ័យប្រវត្តិភ្លាមៗ (១ ឃ្លីកចប់!)</span>
+                </label>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '📋 ទាញពិន្ទុភ្លាម (១ ឃ្លីក)',
+        cancelButtonText: 'បោះបង់',
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#64748b',
+        didOpen: () => {
+            updateStatus();
+            document.getElementById('hrCopySourcePeriod')?.addEventListener('change', updateStatus);
+            document.getElementById('hrCopySubjectFilter')?.addEventListener('change', updateStatus);
+        },
+        preConfirm: () => {
+            const srcPeriod = document.getElementById('hrCopySourcePeriod')?.value || '';
+            const subFilter = document.getElementById('hrCopySubjectFilter')?.value || 'ALL';
+            const mode = document.querySelector('input[name="hrCopyMode"]:checked')?.value || 'fill_empty';
+            const autoSave = document.getElementById('hrCopyAutoSave')?.checked ?? true;
+            if (countSourceCells(srcPeriod, subFilter) === 0) {
+                Swal.showValidationMessage('មិនមានពិន្ទុនៅក្នុងប្រភពនេះទេ សូមជ្រើសរើសខែផ្សេង!');
+                return false;
+            }
+            return { srcPeriod, subFilter, mode, autoSave };
+        }
+    });
+
+    if (!result.isConfirmed || !result.value) return;
+
+    const { srcPeriod, subFilter, mode, autoSave } = result.value;
+    let copied = 0;
+    let skipped = 0;
+
+    document.querySelectorAll('#scoreEntryBody .score-input').forEach(inp => {
+        const sid = inp.getAttribute('data-sid');
+        const subId = inp.getAttribute('data-subid');
+        if (subFilter !== 'ALL' && String(subId) !== String(subFilter)) return;
+
+        const srcVal = HR.scoreMap[`${srcPeriod}_${sid}_${subId}`];
+        if (srcVal === undefined || srcVal === null || Number.isNaN(srcVal)) return;
+
+        if (mode === 'fill_empty' && inp.value.trim() !== '') {
+            skipped++;
+            return;
+        }
+        inp.value = srcVal;
+        HR.scoreMap[`${targetPeriod}_${sid}_${subId}`] = Number(srcVal);
+        copied++;
+    });
+
+    if (copied === 0) {
+        Swal.fire({
+            icon: 'info',
+            title: 'ប្រឡោះទាំងអស់មានពិន្ទុរួចហើយ!',
+            text: `បានរក្សាពិន្ទុចាស់ទាំង ${skipped} ប្រឡោះដដែល។ បើចង់ចម្លងជំនួស សូមជ្រើសរើស «ចម្លងជំនួសទាំងអស់»។`
+        });
+        return;
+    }
+
+    if (autoSave) {
+        await saveCurrentPeriodScores();
+    } else {
+        renderScoreEntryTable();
+        Swal.fire({
+            icon: 'success',
+            title: `✅ បានទាញពិន្ទុ ${copied} ប្រឡោះ!`,
+            text: 'សូមពិនិត្យ រួចចុច «💾 រក្សាទុកពិន្ទុទាំងអស់» ដើម្បីរក្សាទុកចូល Database។',
+            timer: 2600,
+            showConfirmButton: false
+        });
+    }
+}
+
 function exportScoresExcel() {
     const period = document.getElementById('scorePeriodSelect').value;
     const results = computeSinglePeriod(period);

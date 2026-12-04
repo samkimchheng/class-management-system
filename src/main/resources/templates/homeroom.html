@@ -1765,6 +1765,7 @@
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
                             <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(2)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ២"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ២)</button>
+                            <button type="button" class="btn btn-sm" id="btnHrCopyPeriodScores" onclick="openCopyHomeroomPeriodScoresModal()" style="background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(2,132,199,0.28);" title="ទាញចម្លងពិន្ទុពីតេស្តដើមឆ្នាំ (SEC) ឬខែផ្សេង មកដាក់ក្នុងខែបច្ចុប្បន្នក្នុង ១ ឃ្លីក">📋 ទាញពិន្ទុពីខែផ្សេង (១ ឃ្លីក)</button>
                             <button type="button" class="btn btn-sm" id="btnOpenExcelScoreImport" onclick="openExcelScoreImportModal()" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(79,70,229,0.28);" title="បញ្ចូលពិន្ទុសិស្សពីឯកសារ Excel ដែលគ្រូមុខវិជ្ជាផ្ញើមក ដោយស្វ័យប្រវត្តិ">📥 បញ្ចូលពិន្ទុពីExcel</button>
                             <button class="btn btn-success btn-sm" onclick="saveCurrentPeriodScores()">💾 រក្សាទុកពិន្ទុទាំងអស់</button>
                             <button class="btn btn-primary btn-sm" onclick="downloadMoeysScoreSheetPdf()">📥 ដោនឡូត PDF (A3 ផ្តេក)</button>
@@ -2329,6 +2330,6 @@
     </div>
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
-    <script src="/js/homeroom.js?v=20261204classlock"></script>
+    <script src="/js/homeroom.js?v=20261204copyscores"></script>
 </body>
 </html>

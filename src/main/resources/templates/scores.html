@@ -293,6 +293,7 @@
                     <div class="scores-actions-bar">
                         <div class="scores-btn-group">
                             <button type="button" class="btn btn-secondary btn-print-score" onclick="window.print()">🖨️ បោះពុម្ពរបាយការណ៍</button>
+                            <button type="button" id="btnCopyScoresFromMonth" class="btn btn-copy-score" onclick="window.copyScoresFromAnotherMonth()" style="background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; font-weight: 700; box-shadow: 0 2px 6px rgba(2,132,199,0.28);" title="ទាញចម្លងពិន្ទុពីតេស្តដើមឆ្នាំ ឬខែផ្សេង មកដាក់ក្នុងខែបច្ចុប្បន្នក្នុង ១ ឃ្លីក">📋 ទាញពិន្ទុពីខែផ្សេង (១ ឃ្លីក)</button>
                             <button type="button" id="btnExportScoresExcel" class="btn btn-excel-score" onclick="window.exportScoresToExcel()" title="ទាញទិន្នន័យពិន្ទុបច្ចុប្បន្នចេញជាឯកសារ Excel (.xlsx)">📊 ទាញទិន្នន័យExcel</button>
                             <button type="button" id="btnSaveScores" class="btn btn-primary btn-save-score" onclick="window.submitScoresForm()">💾 រក្សាទុកពិន្ទុ</button>
                             <span id="draftNotice" style="display: none; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 6px 14px; border-radius: 8px; font-weight: bold; font-size: 0.88rem; align-items: center; gap: 6px;"></span>
@@ -744,6 +745,195 @@
                 }
             }
 
+            window.copyScoresFromAnotherMonth = async function() {
+                const targetMonth = monthSelect.value;
+                const className = classSelect.value;
+                const subjectName = subjectSelect.value;
+                const studentRows = Array.from(document.querySelectorAll('tbody tr[data-student-id]'));
+
+                if (studentRows.length === 0) {
+                    Swal.fire('គ្មានទិន្នន័យសិស្ស', 'មិនទាន់មានឈ្មោះសិស្សនៅក្នុងថ្នាក់នេះទេ!', 'info');
+                    return;
+                }
+
+                const allMonths = Array.from(monthSelect.options)
+                    .map(o => ({ value: o.value, label: o.textContent.trim() }))
+                    .filter(m => m.value !== targetMonth && m.value !== 'ប្រចាំឆ្នាំ');
+
+                if (allMonths.length === 0) {
+                    Swal.fire('គ្មានខែប្រភព', 'មិនមានខែផ្សេងទៀតសម្រាប់ទាញពិន្ទុទេ!', 'info');
+                    return;
+                }
+
+                // Smart default: prefer តេស្តដើមឆ្នាំ if available (especially when filling ខែវិច្ឆិកា)
+                const secMonth = allMonths.find(m => m.value.includes('តេស្តដើមឆ្នាំ'));
+                const curIdx = Array.from(monthSelect.options).findIndex(o => o.value === targetMonth);
+                const prevOpt = (curIdx > 0) ? allMonths.find(m => m.value === monthSelect.options[curIdx - 1].value) : null;
+                const defaultSrc = (targetMonth.includes('វិច្ឆិកា') && secMonth)
+                    ? secMonth.value
+                    : (prevOpt ? prevOpt.value : (secMonth ? secMonth.value : allMonths[0].value));
+
+                const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                const optionsHtml = allMonths.map(m =>
+                    `<option value="${escHtml(m.value)}" ${m.value === defaultSrc ? 'selected' : ''}>${escHtml(m.label)}</option>`
+                ).join('');
+
+                let cachedSourceScores = [];
+                const fetchSourcePreview = async (srcMonth) => {
+                    const statusEl = document.getElementById('copyScoreSourceStatus');
+                    if (statusEl) {
+                        statusEl.style.background = '#f8fafc';
+                        statusEl.style.color = '#475569';
+                        statusEl.style.borderColor = '#cbd5e1';
+                        statusEl.innerHTML = '⏳ កំពុងពិនិត្យពិន្ទុក្នុង «' + escHtml(srcMonth) + '»...';
+                    }
+                    try {
+                        const res = await fetch(`/api/scores/get?month=${encodeURIComponent(srcMonth)}&className=${encodeURIComponent(className)}&subjectName=${encodeURIComponent(subjectName)}`);
+                        const list = res.ok ? await res.json() : [];
+                        const rowIds = new Set(studentRows.map(r => parseInt(r.getAttribute('data-student-id'), 10)));
+                        cachedSourceScores = (Array.isArray(list) ? list : []).filter(item => rowIds.has(Number(item.studentId)));
+                        if (statusEl) {
+                            if (cachedSourceScores.length > 0) {
+                                statusEl.style.background = '#ecfdf5';
+                                statusEl.style.color = '#065f46';
+                                statusEl.style.borderColor = '#86efac';
+                                statusEl.innerHTML = `✅ រកឃើញពិន្ទុសិស្ស <b>${cachedSourceScores.length} / ${studentRows.length} នាក់</b> នៅក្នុង «<b>${escHtml(srcMonth)}</b>» — រួចរាល់សម្រាប់ទាញចូលក្នុង ១ ឃ្លីក!`;
+                            } else {
+                                statusEl.style.background = '#fef2f2';
+                                statusEl.style.color = '#991b1b';
+                                statusEl.style.borderColor = '#fecaca';
+                                statusEl.innerHTML = `⚠️ មិនទាន់មានពិន្ទុដែលបានរក្សាទុកក្នុង «<b>${escHtml(srcMonth)}</b>» សម្រាប់ថ្នាក់/មុខវិជ្ជានេះទេ។`;
+                            }
+                        }
+                    } catch (err) {
+                        cachedSourceScores = [];
+                        if (statusEl) statusEl.innerHTML = '❌ មិនអាចទាញពិន្ទុប្រភពបានទេ សូមព្យាយាមម្តងទៀត។';
+                    }
+                };
+
+                const result = await Swal.fire({
+                    title: '📋 ទាញពិន្ទុពីខែផ្សេង (១ ឃ្លីក)',
+                    width: 560,
+                    html: `
+                        <div style="text-align:left;font-size:0.94rem;line-height:1.6;">
+                            <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:10px 14px;margin-bottom:14px;">
+                                <div><b>🎯 ដាក់ចូលខែបច្ចុប្បន្ន៖</b> <span style="color:#1d4ed8;font-weight:800;">${escHtml(targetMonth)}</span></div>
+                                <div><b>🏫 ថ្នាក់៖</b> <b>${escHtml(className)}</b> &nbsp;|&nbsp; <b>📚 មុខវិជ្ជា៖</b> <b>${escHtml(subjectName)}</b></div>
+                            </div>
+
+                            <label for="copyScoreSourceMonth" style="display:block;font-weight:800;color:#0f172a;margin-bottom:6px;">
+                                📥 ជ្រើសរើសប្រភពពិន្ទុដែលចង់ទាញយក (ឧ. តេស្តដើមឆ្នាំ ឬខែណាមួយ)៖
+                            </label>
+                            <select id="copyScoreSourceMonth" class="form-control" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #94a3b8;font-weight:700;font-size:0.96rem;margin-bottom:10px;font-family:inherit;">
+                                ${optionsHtml}
+                            </select>
+
+                            <div id="copyScoreSourceStatus" style="padding:9px 12px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.86rem;font-weight:600;margin-bottom:12px;">
+                                ⏳ កំពុងពិនិត្យពិន្ទុ...
+                            </div>
+
+                            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:10px 12px;margin-bottom:10px;font-size:0.86rem;">
+                                <div style="font-weight:800;color:#92400e;margin-bottom:6px;">🛡️ ជម្រើសការពារទិន្នន័យ (ពិន្ទុប្រភពដើមមិនបាត់បង់ ១០០%)៖</div>
+                                <label style="display:flex;align-items:center;gap:8px;margin-bottom:5px;cursor:pointer;">
+                                    <input type="radio" name="copyScoreMode" value="fill_empty" checked style="accent-color:#16a34a;width:16px;height:16px;">
+                                    <span><b>បំពេញតែសិស្សដែលមិនទាន់មានពិន្ទុ</b> (រក្សាពិន្ទុដែលវាយរួចក្នុងខែនេះ)</span>
+                                </label>
+                                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                                    <input type="radio" name="copyScoreMode" value="overwrite" style="accent-color:#2563eb;width:16px;height:16px;">
+                                    <span><b>ចម្លងជំនួសទាំងអស់</b> (យកពិន្ទុពីប្រភពដាក់ជំនួសសិស្សគ្រប់គ្នាក្នុងខែនេះ)</span>
+                                </label>
+                            </div>
+
+                            <label style="display:flex;align-items:center;gap:8px;font-weight:700;color:#065f46;font-size:0.88rem;cursor:pointer;">
+                                <input type="checkbox" id="copyScoreAutoSave" checked style="accent-color:#059669;width:17px;height:17px;">
+                                <span>💾 រក្សាទុកចូល Database ដោយស្វ័យប្រវត្តិភ្លាមៗ (១ ឃ្លីកចប់!)</span>
+                            </label>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: '📋 ទាញពិន្ទុភ្លាម (១ ឃ្លីក)',
+                    cancelButtonText: 'បោះបង់',
+                    confirmButtonColor: '#2563eb',
+                    cancelButtonColor: '#64748b',
+                    didOpen: () => {
+                        const sel = document.getElementById('copyScoreSourceMonth');
+                        if (sel) {
+                            fetchSourcePreview(sel.value);
+                            sel.addEventListener('change', () => fetchSourcePreview(sel.value));
+                        }
+                    },
+                    preConfirm: () => {
+                        const srcMonth = document.getElementById('copyScoreSourceMonth')?.value || '';
+                        const mode = document.querySelector('input[name="copyScoreMode"]:checked')?.value || 'fill_empty';
+                        const autoSave = document.getElementById('copyScoreAutoSave')?.checked ?? true;
+                        if (cachedSourceScores.length === 0) {
+                            Swal.showValidationMessage('មិនមានពិន្ទុនៅក្នុង «' + srcMonth + '» សម្រាប់ទាញយកទេ សូមជ្រើសរើសខែផ្សេង!');
+                            return false;
+                        }
+                        return { srcMonth, mode, autoSave };
+                    }
+                });
+
+                if (!result.isConfirmed || !result.value) return;
+
+                const { srcMonth, mode, autoSave } = result.value;
+                const srcMap = new Map();
+                cachedSourceScores.forEach(s => srcMap.set(Number(s.studentId), s));
+
+                let copiedCount = 0;
+                let skippedCount = 0;
+
+                studentRows.forEach(row => {
+                    const sid = parseInt(row.getAttribute('data-student-id'), 10);
+                    const srcItem = srcMap.get(sid);
+                    if (!srcItem) return;
+
+                    const inputs = row.querySelectorAll('.score-input');
+                    const alreadyHas = (inputs[0].value.trim() !== '' || inputs[1].value.trim() !== '' || inputs[2].value.trim() !== '');
+                    if (mode === 'fill_empty' && alreadyHas) {
+                        skippedCount++;
+                        return;
+                    }
+
+                    inputs[0].value = (srcItem.monthlyScore != null) ? srcItem.monthlyScore : '';
+                    inputs[1].value = (srcItem.attendanceScore != null) ? srcItem.attendanceScore : '';
+                    inputs[2].value = (srcItem.assignmentScore != null) ? srcItem.assignmentScore : '';
+                    calculateScoreForRow(row);
+                    copiedCount++;
+                });
+
+                updateAllRanks();
+                saveDraftToStorage();
+
+                if (copiedCount === 0) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'សិស្សទាំងអស់មានពិន្ទុរួចហើយ!',
+                        text: `បានរក្សាទុកពិន្ទុចាស់ទាំង ${skippedCount} នាក់ដដែល។ បើចង់ចម្លងជំនួស សូមជ្រើសរើស «ចម្លងជំនួសទាំងអស់»។`
+                    });
+                    return;
+                }
+
+                if (autoSave) {
+                    await window.submitScoresForm();
+                    Swal.fire({
+                        icon: 'success',
+                        title: '✅ ទាញពិន្ទុ & រក្សាទុកជោគជ័យ!',
+                        html: `<div style="line-height:1.65;">បានទាញពិន្ទុសិស្ស <b>${copiedCount} នាក់</b> ពី <b>«${escHtml(srcMonth)}»</b> មកដាក់ <b>«${escHtml(targetMonth)}»</b> និងរក្សាទុកចូលប្រព័ន្ធរួចរាល់!${skippedCount > 0 ? `<br><span style="color:#475569;font-size:0.88rem;">(រក្សាពិន្ទុចាស់ដែលមានស្រាប់ ${skippedCount} នាក់ដដែល)</span>` : ''}</div>`,
+                        timer: 3200,
+                        showConfirmButton: false
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'success',
+                        title: `✅ បានទាញពិន្ទុសិស្ស ${copiedCount} នាក់!`,
+                        text: 'សូមពិនិត្យ រួចចុច «💾 រក្សាទុកពិន្ទុ» ដើម្បីរក្សាទុកចូល Database។',
+                        timer: 2800,
+                        showConfirmButton: false
+                    });
+                }
+            };
+
             window.exportScoresToExcel = function() {
                 if (typeof XLSX === 'undefined') {
                     Swal.fire('កំហុស', 'កំពុងផ្ទុកបណ្ណាល័យ Excel សូមសាកល្បងម្តងទៀតក្នុងពេលបន្តិច!', 'warning');
