@@ -286,14 +286,18 @@ class HomeroomGeipPlanTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.className").value("__LOCK_CLS_A__"));
 
-            // 6. Admin sees locked class on /admin/accounts and unlocks in 1 click
+            // 6. Admin sees locked class and sticky 3-column accounts table on /admin/accounts, then unlocks in 1 click
             mockMvc.perform(get("/admin/accounts")
                             .sessionAttr("ACCOUNT_ID", admin.getId())
                             .sessionAttr("ACCOUNT_ROLE", "ADMIN")
                             .sessionAttr("ACCOUNT_NAME", admin.getFullName()))
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("__LOCK_CLS_A__")))
-                    .andExpect(content().string(containsString("reset-homeroom-class")));
+                    .andExpect(content().string(containsString("reset-homeroom-class")))
+                    .andExpect(content().string(containsString("acc-sticky-col-1")))
+                    .andExpect(content().string(containsString("acc-sticky-col-2")))
+                    .andExpect(content().string(containsString("acc-sticky-col-3")))
+                    .andExpect(content().string(containsString("syncStickyAccountCols")));
 
             mockMvc.perform(post("/admin/accounts/reset-homeroom-class/" + tempTeacher.getId())
                             .sessionAttr("ACCOUNT_ID", admin.getId())

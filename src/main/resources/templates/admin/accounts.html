@@ -28,32 +28,231 @@
         .nav-item a, .nav-link { display: block; padding: 15px 20px; color: #cbd5e1; text-decoration: none; border-radius: 0; transition: all 0.3s ease; font-weight: 600; font-size: 1rem; border-left: 4px solid transparent; }
         .nav-item a:hover, .nav-link:hover { background-color: #334155; color: white; transform: none; }
         .nav-item.active a, .nav-item.active .nav-link { background-color: #334155; color: white; border-left: 4px solid #6366f1; box-shadow: none; }
-        .main-content { margin-left: 260px; flex: 1; min-height: 100vh; }
+        .main-content { margin-left: 260px; flex: 1; min-width: 0; min-height: 100vh; overflow-x: clip; }
         .topbar { background: white; padding: 15px 30px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
         .topbar h3 { margin: 0; color: var(--dark); font-size: 1.35rem; font-weight: 800; }
         .content { padding: 30px; }
         
-        .panel { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 25px; border: 1px solid #e2e8f0; }
-        
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; min-width: 950px; }
-        th { 
-            background-color: #e2e8f0; 
-            color: #0f172a; 
-            font-size: 1.05rem; 
-            font-weight: 800; 
-            border: 1.5px solid #94a3b8; 
-            padding: 12px 10px; 
-            white-space: nowrap; 
-            vertical-align: middle;
+        .panel { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 25px; border: 1px solid #e2e8f0; min-width: 0; }
+
+        /* Sticky 3-Column Horizontal Scroll Bar & Hint */
+        .accounts-scroll-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #475569;
         }
-        td { 
-            padding: 10px 12px; 
-            text-align: left; 
-            border: 1px solid #cbd5e1; 
-            vertical-align: middle;
-            font-size: 0.95rem;
+        .accounts-scroll-hint {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
         }
-        tr:hover { background-color: #f8fafc; }
+        .accounts-scroll-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .scroll-nav-btn {
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .scroll-nav-btn:hover {
+            background: #eff6ff;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+        }
+
+        /* Frozen-Left Scrollable Accounts Table */
+        .accounts-table-wrap {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 74vh;
+            position: relative;
+            border: 1.5px solid #94a3b8;
+            border-radius: 10px;
+            background: #ffffff;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: #94a3b8 #f1f5f9;
+        }
+        .accounts-table-wrap::-webkit-scrollbar {
+            height: 10px;
+            width: 10px;
+        }
+        .accounts-table-wrap::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        .accounts-table-wrap::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 8px;
+            border: 2px solid #f1f5f9;
+        }
+        .accounts-table-wrap::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        table#accountsTable {
+            width: 100%;
+            min-width: 1680px;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 0;
+            --sticky-col-2-left: 56px;
+            --sticky-col-3-left: 231px;
+        }
+        #accountsTable th {
+            background-color: #e2e8f0;
+            color: #0f172a;
+            font-size: 1rem;
+            font-weight: 800;
+            border: none;
+            border-right: 1px solid #94a3b8;
+            border-bottom: 2px solid #94a3b8;
+            padding: 12px 10px;
+            white-space: nowrap;
+            vertical-align: middle;
+            position: sticky;
+            top: 0;
+            z-index: 4;
+            box-sizing: border-box;
+        }
+        #accountsTable td {
+            padding: 10px 12px;
+            text-align: left;
+            border: none;
+            border-right: 1px solid #cbd5e1;
+            border-bottom: 1px solid #cbd5e1;
+            vertical-align: middle;
+            font-size: 0.94rem;
+            background-color: #ffffff;
+            box-sizing: border-box;
+        }
+        #accountsTable th:last-child,
+        #accountsTable td:last-child {
+            border-right: none;
+        }
+        #accountsTable tbody tr:last-child td {
+            border-bottom: none;
+        }
+        #accountsTable tbody tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+        #accountsTable tbody tr:hover td {
+            background-color: #eff6ff !important;
+        }
+
+        /* Sticky Left Columns: 1 (ល.រ), 2 (ឈ្មោះពេញ), 3 (ឈ្មោះចូលប្រើ) */
+        #accountsTable .acc-sticky-col-1,
+        #accountsTable .acc-sticky-col-2,
+        #accountsTable .acc-sticky-col-3 {
+            position: sticky;
+            background-clip: padding-box;
+        }
+        #accountsTable thead th.acc-sticky-col-1,
+        #accountsTable thead th.acc-sticky-col-2,
+        #accountsTable thead th.acc-sticky-col-3 {
+            z-index: 12;
+            background-color: #dbeafe;
+            color: #0f172a;
+        }
+        #accountsTable tbody td.acc-sticky-col-1,
+        #accountsTable tbody td.acc-sticky-col-2,
+        #accountsTable tbody td.acc-sticky-col-3 {
+            z-index: 4;
+        }
+        #accountsTable .acc-sticky-col-1 {
+            left: 0;
+            width: 56px;
+            min-width: 56px;
+            max-width: 56px;
+        }
+        #accountsTable .acc-sticky-col-2 {
+            left: var(--sticky-col-2-left, 56px);
+            width: 175px;
+            min-width: 175px;
+            max-width: 210px;
+            word-break: break-word;
+        }
+        #accountsTable .acc-sticky-col-3 {
+            left: var(--sticky-col-3-left, 231px);
+            width: 160px;
+            min-width: 160px;
+            max-width: 185px;
+            border-right: 2px solid #94a3b8 !important;
+            box-shadow: 3px 0 6px -2px rgba(15, 23, 42, 0.12);
+            word-break: break-word;
+        }
+        #accountsTable .acc-sticky-col-3 code {
+            display: inline-block;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .accounts-table-wrap.is-scrolled-x #accountsTable .acc-sticky-col-3 {
+            border-right-color: #64748b !important;
+            box-shadow: 6px 0 12px -2px rgba(15, 23, 42, 0.24);
+        }
+
+        @media (max-width: 768px) {
+            .content { padding: 14px; }
+            .panel { padding: 14px; }
+            #accountsTable th,
+            #accountsTable td {
+                padding: 8px 6px !important;
+                font-size: 0.84rem !important;
+            }
+            #accountsTable .acc-sticky-col-1 {
+                width: 42px;
+                min-width: 42px;
+                max-width: 42px;
+            }
+            #accountsTable .acc-sticky-col-2 {
+                width: 112px;
+                min-width: 112px;
+                max-width: 128px;
+            }
+            #accountsTable .acc-sticky-col-3 {
+                width: 98px;
+                min-width: 98px;
+                max-width: 115px;
+            }
+        }
+        @media (max-width: 430px) {
+            #accountsTable .acc-sticky-col-1 {
+                width: 36px;
+                min-width: 36px;
+                max-width: 36px;
+            }
+            #accountsTable .acc-sticky-col-2 {
+                width: 96px;
+                min-width: 96px;
+                max-width: 106px;
+            }
+            #accountsTable .acc-sticky-col-3 {
+                width: 84px;
+                min-width: 84px;
+                max-width: 94px;
+            }
+        }
         
         .btn { padding: 8px 15px; border-radius: 6px; text-decoration: none; font-weight: 600; cursor: pointer; border: none; font-family: inherit; display: inline-block; transition: all 0.2s; }
         .btn-primary { background: var(--primary); color: white; }
@@ -237,32 +436,43 @@
                     </div>
                 </div>
 
-                <div style="overflow-x: auto;">
-                    <table>
+                <div class="accounts-scroll-bar">
+                    <div class="accounts-scroll-hint">
+                        <span>📌</span>
+                        <span>ជួរឈរ <b>«ល.រ • ឈ្មោះពេញ • ឈ្មោះចូលប្រើ»</b> ចាក់សោនៅជាប់ខាងឆ្វេង — អាចរំកិលពី <b>«លេខសម្ងាត់»</b> មកស្តាំ/ឆ្វេងបានយ៉ាងស្រួល</span>
+                    </div>
+                    <div class="accounts-scroll-nav">
+                        <button type="button" class="scroll-nav-btn" onclick="scrollAccountsTable(-360)" title="រំកិលតារាងទៅឆ្វេង">⬅️ ទៅឆ្វេង</button>
+                        <button type="button" class="scroll-nav-btn" onclick="scrollAccountsTable(360)" title="រំកិលតារាងទៅស្តាំ">ទៅស្តាំ ➡️</button>
+                    </div>
+                </div>
+
+                <div class="accounts-table-wrap" id="accountsTableWrap">
+                    <table id="accountsTable">
                         <thead>
                             <tr>
-                                <th style="text-align: center; width: 45px;">ល.រ</th>
-                                <th style="min-width: 130px;">ឈ្មោះពេញ</th>
-                                <th style="min-width: 120px;">ឈ្មោះចូលប្រើ</th>
-                                <th style="min-width: 110px;">លេខសម្ងាត់</th>
-                                <th style="min-width: 110px;">មុខវិជ្ជា</th>
-                                <th style="min-width: 110px;">ថ្នាក់បង្រៀន</th>
-                                <th style="min-width: 120px;">ទូរស័ព្ទ / Telegram</th>
+                                <th class="acc-sticky-col-1" style="text-align: center;">ល.រ</th>
+                                <th class="acc-sticky-col-2">ឈ្មោះពេញ</th>
+                                <th class="acc-sticky-col-3">ឈ្មោះចូលប្រើ</th>
+                                <th style="min-width: 120px;">លេខសម្ងាត់</th>
+                                <th style="min-width: 130px;">មុខវិជ្ជា</th>
+                                <th style="min-width: 125px;">ថ្នាក់បង្រៀន</th>
+                                <th style="min-width: 145px;">ទូរស័ព្ទ / Telegram</th>
                                 <th style="text-align: center; width: 95px;">តួនាទី</th>
                                 <th style="text-align: center; width: 115px;">ស្ថានភាព</th>
-                                <th style="text-align: center; width: 135px;">សិទ្ធិវាក្យសព្ទ & ប្រកប</th>
-                                <th style="text-align: center; width: 130px;">🎓 សិទ្ធិគ្រូបន្ទុក</th>
-                                <th style="text-align: center; width: 300px;">សកម្មភាព</th>
+                                <th style="text-align: center; width: 140px;">សិទ្ធិវាក្យសព្ទ & ប្រកប</th>
+                                <th style="text-align: center; width: 145px;">🎓 សិទ្ធិគ្រូបន្ទុក</th>
+                                <th style="text-align: center; min-width: 310px;">សកម្មភាព</th>
                             </tr>
                         </thead>
                         <tbody id="accountsTableBody">
                             <tr th:each="acc, iterStat : ${accounts}" class="account-row"
                                 th:data-search="${(acc.fullName ?: '') + ' ' + (acc.username ?: '') + ' ' + (acc.subject ?: '') + ' ' + (acc.teachingClasses ?: '')}">
-                                <td th:text="${iterStat.count}" style="text-align: center; font-weight: 800; color: #475569;">១</td>
-                                <td style="font-weight: 700; color: #0f172a;">
+                                <td class="acc-sticky-col-1" th:text="${iterStat.count}" style="text-align: center; font-weight: 800; color: #475569;">១</td>
+                                <td class="acc-sticky-col-2" style="font-weight: 700; color: #0f172a;">
                                     <span th:text="${acc.fullName}">ឈ្មោះ</span>
                                 </td>
-                                <td>
+                                <td class="acc-sticky-col-3">
                                     <code th:text="${acc.username}" style="background: #e2e8f0; color: #1e293b; padding: 3px 8px; border-radius: 4px; font-size: 0.92rem; font-weight: 700;">username</code>
                                 </td>
                                 <td>
@@ -497,12 +707,54 @@
     </div>
 
     <script>
+        function syncStickyAccountCols() {
+            const table = document.getElementById('accountsTable');
+            if (!table) return;
+            const col1 = table.querySelector('thead th.acc-sticky-col-1');
+            const col2 = table.querySelector('thead th.acc-sticky-col-2');
+            if (!col1 || !col2) return;
+            const w1 = col1.getBoundingClientRect().width;
+            const w2 = col2.getBoundingClientRect().width;
+            if (w1 > 0) {
+                table.style.setProperty('--sticky-col-2-left', w1 + 'px');
+                if (w2 > 0) {
+                    table.style.setProperty('--sticky-col-3-left', (w1 + w2) + 'px');
+                }
+            }
+        }
+
+        function scrollAccountsTable(deltaX) {
+            const wrap = document.getElementById('accountsTableWrap');
+            if (!wrap) return;
+            wrap.scrollBy({ left: deltaX, behavior: 'smooth' });
+        }
+
+        function updateAccountsScrollState() {
+            const wrap = document.getElementById('accountsTableWrap');
+            if (!wrap) return;
+            wrap.classList.toggle('is-scrolled-x', wrap.scrollLeft > 2);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            syncStickyAccountCols();
+            updateAccountsScrollState();
+            const wrap = document.getElementById('accountsTableWrap');
+            if (wrap) {
+                wrap.addEventListener('scroll', updateAccountsScrollState, { passive: true });
+            }
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => syncStickyAccountCols());
+            }
+        });
+        window.addEventListener('resize', syncStickyAccountCols);
+
         function filterAccountsTable(query) {
             const q = (query || '').trim().toLowerCase();
             document.querySelectorAll('#accountsTableBody tr.account-row').forEach(tr => {
                 const hay = (tr.getAttribute('data-search') || '').toLowerCase();
                 tr.style.display = (!q || hay.includes(q)) ? '' : 'none';
             });
+            requestAnimationFrame(syncStickyAccountCols);
         }
 
         function openEditModal(id, fullName, username, password, role, subject, teachingClasses, phone, telegram, vocabPerm, homeroomPerm, homeroomClass) {
