@@ -13,6 +13,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.nio.charset.StandardCharsets;
+
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.*;
@@ -90,7 +92,18 @@ class HomeroomGeipPlanTest {
 
         mockMvc.perform(get("/css/khmer-kbach.css"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("--kbach-phka-chan-gold")));
+                .andExpect(content().string(containsString("--kbach-phka-chan-gold")))
+                .andExpect(content().string(containsString("seating-theme-pure-white")))
+                .andExpect(content().string(containsString("seating-theme-white-frame")));
+
+        String homeroomJsBody = mockMvc.perform(get("/js/homeroom.js"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+        assertTrue(homeroomJsBody.contains("seatingBgThemeSelect"));
+        assertTrue(homeroomJsBody.contains("changeSeatingBgTheme"));
+        assertTrue(homeroomJsBody.contains("ក្ដារខៀន (WHITEBOARD / តុគ្រូបង្រៀន)"));
 
         // Verify Schedule, Daily Plan, and Exams templates render cleanly with official stamp/signature hooks
         mockMvc.perform(get("/schedule")

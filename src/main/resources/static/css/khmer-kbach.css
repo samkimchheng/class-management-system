@@ -413,7 +413,7 @@ body.kbach-login-page {
     padding: 3px 12px;
     border-radius: 999px;
     margin-bottom: 10px;
-    letter-spacing: 0.2px;
+    letter-spacing: 0;
 }
 
 /* ==========================================================================
@@ -497,20 +497,63 @@ body.kbach-login-page {
     transform: scale(-1, -1);
 }
 
+/* Pure White Background + Khmer Kbach Gold Frame Option (ផ្ទៃសសុទ្ធ + ស៊ុមក្បាច់ខ្មែរ) */
+.seating-kbach-sheet.seating-theme-white-frame {
+    background-color: #ffffff !important;
+    background-image:
+        var(--kbach-corner-gold),
+        var(--kbach-corner-gold-bl) !important;
+    background-position: top 10px left 10px, bottom 10px left 10px !important;
+    background-size: 62px 62px, 62px 62px !important;
+    background-repeat: no-repeat, no-repeat !important;
+    border: 5px double #b48327 !important;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08), inset 0 0 0 1px rgba(212, 166, 74, 0.35) !important;
+}
+.seating-kbach-sheet.seating-theme-white-frame .seating-col-wrap {
+    background: #ffffff !important;
+}
+
+/* Pure White Plain Sheet Option (ផ្ទៃក្រោយពណ៌សសុទ្ធ — គ្មានក្បាច់ / សន្សំទឹកថ្នាំ) */
+.seating-kbach-sheet.seating-theme-pure-white {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+}
+.seating-kbach-sheet.seating-theme-pure-white::before,
+.seating-kbach-sheet.seating-theme-pure-white::after {
+    display: none !important;
+    content: none !important;
+}
+.seating-kbach-sheet.seating-theme-pure-white .seating-col-wrap {
+    background: #ffffff !important;
+    border: 1.2px solid #94a3b8 !important;
+}
+.seating-kbach-sheet.seating-theme-pure-white .seating-desk-card {
+    background: #ffffff !important;
+    border: 1.2px solid #94a3b8 !important;
+    border-top: 2px solid #1e3a8a !important;
+    box-shadow: none !important;
+}
+
 .seating-kbach-board {
     position: relative;
     background: linear-gradient(135deg, #064e3b 0%, #14532d 55%, #065f46 100%);
     color: #fef3c7;
     text-align: center;
-    padding: 11px 22px 15px;
+    padding: 10px 22px 16px;
     border-radius: 10px;
-    font-weight: 800;
+    font-family: 'Kantumruy Pro', 'Battambang', sans-serif !important;
+    font-weight: 700;
     font-size: 0.96rem;
-    max-width: 480px;
+    line-height: 1.55;
+    max-width: 500px;
     margin: 0 auto 16px;
     border: 2.5px solid #d4a64a;
     box-shadow: 0 4px 12px rgba(20, 83, 45, 0.25);
-    letter-spacing: 0.4px;
+    letter-spacing: 0 !important;
+    font-feature-settings: "kern" 1, "liga" 1;
     overflow: hidden;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -556,7 +599,8 @@ body.kbach-login-page {
     padding: 5px 8px;
     border-radius: 7px;
     font-size: 0.8rem;
-    font-weight: 800;
+    font-weight: 700;
+    letter-spacing: 0 !important;
     border-bottom: 2px solid #d4a64a;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -595,7 +639,8 @@ body.kbach-login-page {
 .seating-desk-label {
     font-size: 0.72rem;
     color: #1e3a8a;
-    font-weight: 800;
+    font-weight: 700;
+    letter-spacing: 0 !important;
     text-align: center;
     margin-bottom: 4px;
     border-bottom: 1px dashed #cbd5e1;
@@ -703,6 +748,18 @@ body.kbach-login-page {
         padding: 14px 16px 12px !important;
         box-shadow: none !important;
         page-break-inside: avoid;
+    }
+    .seating-kbach-sheet.seating-theme-pure-white {
+        background-color: #ffffff !important;
+        background-image: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+    .seating-kbach-sheet.seating-theme-pure-white::before,
+    .seating-kbach-sheet.seating-theme-pure-white::after {
+        display: none !important;
+        content: none !important;
     }
     .seating-desk-slot select {
         appearance: none !important;

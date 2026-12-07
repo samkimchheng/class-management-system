@@ -3750,7 +3750,20 @@ function ensureSeatingState() {
     }
     st.rows = Math.max(...st.colRows);
     if (!st.seats || typeof st.seats !== 'object') st.seats = {};
+    if (!st.bgTheme || !['kbach-gold', 'white-frame', 'pure-white'].includes(st.bgTheme)) {
+        let savedTheme = '';
+        try { savedTheme = localStorage.getItem('hr_seating_bg_theme') || ''; } catch (_) {}
+        st.bgTheme = ['kbach-gold', 'white-frame', 'pure-white'].includes(savedTheme) ? savedTheme : 'kbach-gold';
+    }
     return st;
+}
+
+function changeSeatingBgTheme(theme) {
+    const st = ensureSeatingState();
+    const valid = ['kbach-gold', 'white-frame', 'pure-white'].includes(theme) ? theme : 'kbach-gold';
+    st.bgTheme = valid;
+    try { localStorage.setItem('hr_seating_bg_theme', valid); } catch (_) {}
+    renderAdminSubTab();
 }
 
 function addDeskToSeatingCol(colIndex1Based) {
@@ -3845,6 +3858,12 @@ function renderAdminSubTab() {
     if (sub === 'SEATING') {
         const st = ensureSeatingState();
         const { cols, colRows, seats } = st;
+        const bgTheme = st.bgTheme || 'kbach-gold';
+        const bgThemeClass = bgTheme === 'pure-white'
+            ? 'seating-theme-pure-white'
+            : bgTheme === 'white-frame'
+                ? 'seating-theme-white-frame'
+                : '';
         const totalDesks = colRows.reduce((sum, n) => sum + n, 0);
         const totalSeats = totalDesks * 2;
         const stuCount = HR.students.length;
@@ -3868,7 +3887,7 @@ function renderAdminSubTab() {
                 desksHtml += `
                     <div class="seating-desk-card">
                         <div class="seating-desk-label">
-                            <span>តុទី ${r}</span>
+                            <span>តុទី ${toKhmerNum(r)}</span>
                             <span style="font-size:0.66rem;color:#64748b;font-weight:600;">២ នាក់</span>
                         </div>
                         <div class="seating-desk-pair">
@@ -3890,7 +3909,7 @@ function renderAdminSubTab() {
             columnsHtml += `
                 <div class="seating-col-wrap">
                     <div class="seating-col-head">
-                        <span>ជួរទី ${c} (${cRows} តុ • ${cRows * 2} នាក់)</span>
+                        <span>ជួរទី ${toKhmerNum(c)} (${toKhmerNum(cRows)} តុ • ${toKhmerNum(cRows * 2)} នាក់)</span>
                         <span class="seating-col-ctrl no-print">
                             <button type="button" class="seating-col-btn" onclick="addDeskToSeatingCol(${c})" title="បន្ថែម ១ តុ (+២ កន្លែង) ក្នុងជួរទី ${c}">➕</button>
                             <button type="button" class="seating-col-btn btn-del" onclick="removeDeskFromSeatingCol(${c})" title="លុប ១ តុចុងក្រោយក្នុងជួរទី ${c}" ${cRows <= 1 ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>➖</button>
@@ -3919,6 +3938,15 @@ function renderAdminSubTab() {
                     <button type="button" class="btn btn-outline btn-sm" onclick="adjustAllSeatingCols(1)" title="បន្ថែម ១ តុគ្រប់ជួរទាំងអស់ (+${cols * 2} កន្លែង)">➕ បន្ថែម ១ ជួរដេក</button>
                     <button type="button" class="btn btn-outline btn-sm" onclick="adjustAllSeatingCols(-1)" title="លុប ១ តុគ្រប់ជួរទាំងអស់">➖ លុប ១ ជួរដេក</button>
                     <button type="button" class="btn btn-primary btn-sm" onclick="autoFillSeating()">⚡ រៀបតុសិស្សស្វ័យប្រវត្តិ (២ នាក់/តុ)</button>
+                    <div style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #94a3b8;border-radius:8px;padding:4px 9px;font-size:0.82rem;font-weight:700;">
+                        <span>🎨 ផ្ទៃក្រោយ៖</span>
+                        <select id="seatingBgThemeSelect" onchange="changeSeatingBgTheme(this.value)"
+                                style="border:none;background:transparent;font-weight:700;font-size:0.82rem;color:#0f172a;outline:none;cursor:pointer;font-family:inherit;">
+                            <option value="pure-white" ${bgTheme === 'pure-white' ? 'selected' : ''}>🤍 ពណ៌សសុទ្ធ (គ្មានក្បាច់)</option>
+                            <option value="white-frame" ${bgTheme === 'white-frame' ? 'selected' : ''}>🖼️ ផ្ទៃសសុទ្ធ + ស៊ុមក្បាច់ខ្មែរ</option>
+                            <option value="kbach-gold" ${bgTheme === 'kbach-gold' ? 'selected' : ''}>✨ ផ្ទៃក្បាច់ខ្មែរពណ៌មាស</option>
+                        </select>
+                    </div>
                 </div>
                 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                     <button type="button" id="btnToggleSeatingStamp" class="btn btn-sm" onclick="toggleOfficialStampFromBar()"
@@ -3938,9 +3966,9 @@ function renderAdminSubTab() {
                     </button>
                 </div>
             </div>
-            <div id="seatingPrintSheet" class="print-sheet seating-kbach-sheet hr-a4-portrait-sheet">
-                ${getOfficialHeader('ប្លង់តុអង្គុយរបស់សិស្សប្រចាំថ្នាក់', `ថ្នាក់ទី ${HR.className} (១ តុ អង្គុយ ២ នាក់ • សរុប ${totalDesks} តុ)`)}
-                <div class="seating-kbach-board">✦ ក្តារខៀន (WHITEBOARD / តុគ្រូបង្រៀន) ✦</div>
+            <div id="seatingPrintSheet" class="print-sheet seating-kbach-sheet hr-a4-portrait-sheet ${bgThemeClass}">
+                ${getOfficialHeader('ប្លង់តុអង្គុយរបស់សិស្សប្រចាំថ្នាក់', `ថ្នាក់ទី ${HR.className} (១ តុ អង្គុយ ២ នាក់ • សរុប ${toKhmerNum(totalDesks)} តុ)`)}
+                <div class="seating-kbach-board">✦ ក្ដារខៀន (WHITEBOARD / តុគ្រូបង្រៀន) ✦</div>
                 <div class="seating-columns-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${columnsHtml}</div>
                 ${getOfficialFooter()}
             </div>`;
@@ -4063,13 +4091,22 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
     clone.style.margin = '0';
     clone.style.boxShadow = 'none';
     clone.style.borderRadius = '0';
-    if (!clone.classList.contains('seating-kbach-sheet')) {
-        clone.style.border = 'none';
-        clone.style.padding = '36px 38px 30px';
+    if (!clone.classList.contains('seating-kbach-sheet') || clone.classList.contains('seating-theme-pure-white')) {
+        clone.style.setProperty('border', 'none', 'important');
+        clone.style.setProperty('background-image', 'none', 'important');
+        clone.style.setProperty('box-shadow', 'none', 'important');
+        clone.style.setProperty('border-radius', '0', 'important');
+        clone.style.setProperty('padding', '36px 38px 30px', 'important');
     } else {
-        clone.style.padding = '42px 34px 30px';
+        clone.style.setProperty('box-shadow', 'none', 'important');
+        clone.style.setProperty('padding', '42px 34px 30px', 'important');
     }
-    clone.style.backgroundColor = '#ffffff';
+    clone.style.setProperty('background-color', '#ffffff', 'important');
+
+    // Safeguard Khmer OpenType shaping in html2canvas: never allow letter-spacing on Khmer headers/banners
+    clone.querySelectorAll('.seating-kbach-board, .seating-col-head, .seating-desk-label, .moul').forEach(el => {
+        el.style.letterSpacing = '0px';
+    });
 
     // Remove .no-print elements cleanly
     clone.querySelectorAll('.no-print').forEach(el => el.remove());
