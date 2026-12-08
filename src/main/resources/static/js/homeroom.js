@@ -64,6 +64,7 @@ function switchTab(tabId, btn) {
 
     if (tabId === 'tab-scores') renderScoreEntryTable();
     else if (tabId === 'tab-student-profiles') renderStudentProfilesTab();
+    else if (tabId === 'tab-sec-report') renderSecReportTab();
     else if (tabId === 'tab-monthly-att') renderMonthlyAttendance();
     else if (tabId === 'tab-ranks') renderRankingsView();
     else if (tabId === 'tab-honor') renderHonorAndCert();
@@ -4097,7 +4098,12 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
     clone.style.margin = '0';
     clone.style.boxShadow = 'none';
     clone.style.borderRadius = '0';
-    if (!clone.classList.contains('seating-kbach-sheet') || clone.classList.contains('seating-theme-pure-white')) {
+    if (clone.classList.contains('sec-a4-sheet')) {
+        clone.style.setProperty('border', 'none', 'important');
+        clone.style.setProperty('box-shadow', 'none', 'important');
+        clone.style.setProperty('border-radius', '0', 'important');
+        clone.style.setProperty('padding', '32px 38px 26px', 'important');
+    } else if (!clone.classList.contains('seating-kbach-sheet') || clone.classList.contains('seating-theme-pure-white')) {
         clone.style.setProperty('border', 'none', 'important');
         clone.style.setProperty('background-image', 'none', 'important');
         clone.style.setProperty('box-shadow', 'none', 'important');
@@ -4110,7 +4116,7 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
     clone.style.setProperty('background-color', '#ffffff', 'important');
 
     // Safeguard Khmer OpenType shaping in html2canvas: never allow letter-spacing on Khmer headers/banners
-    clone.querySelectorAll('.seating-kbach-board, .seating-col-head, .seating-desk-label, .moul').forEach(el => {
+    clone.querySelectorAll('.seating-kbach-board, .seating-col-head, .seating-desk-label, .moul, .sec-a4-sheet *').forEach(el => {
         el.style.letterSpacing = '0px';
     });
 
@@ -4124,20 +4130,26 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
         const orig = srcInputs[idx] || el;
         const tag = el.tagName.toLowerCase();
         const div = document.createElement('div');
-        let text = '';
-        if (tag === 'select') {
-            text = (orig.value || '').trim();
-        } else {
-            text = (orig.value || '').trim();
-        }
+        let text = (orig.value || '').trim();
         div.textContent = text;
 
+        const isSecDot = el.classList.contains('sec-dot-inp');
+        const isSecCell = el.classList.contains('sec-cell-inp');
+        const isSecMoul = el.classList.contains('sec-bold-moul');
         const isSeatingSelect = Boolean(el.closest('.seating-desk-slot'));
         const isNumberInput = (tag === 'input' && orig.type === 'number');
-        const origAlign = el.style.textAlign || (isSeatingSelect || isNumberInput ? 'center' : 'left');
-        const origWeight = el.style.fontWeight || (isSeatingSelect || isNumberInput ? '700' : '500');
-        const origFontSize = isSeatingSelect ? '11.5px' : (el.style.fontSize || '13.5px');
-        div.style.cssText = `font-size:${origFontSize};font-weight:${origWeight};color:#000000;text-align:${origAlign};padding:${isSeatingSelect ? '2px 1px' : '2px 3px'};min-height:${isSeatingSelect ? '18px' : '19px'};line-height:1.45;white-space:${tag === 'textarea' ? 'pre-wrap' : 'normal'};word-break:break-word;`;
+        if (isSecDot) {
+            div.style.cssText = `flex:1;min-width:80px;border-bottom:1.2px dotted #000000;font-family:'Moul','Kantumruy Pro',serif;font-weight:400;font-size:12px;color:#000000;padding:0 8px 1px;min-height:19px;line-height:1.45;letter-spacing:0px;`;
+        } else if (isSecCell) {
+            const fam = isSecMoul ? "'Moul','Kantumruy Pro',serif" : "'Battambang','Kantumruy Pro',sans-serif";
+            const fs = isSecMoul ? '11px' : '11.5px';
+            div.style.cssText = `font-family:${fam};font-size:${fs};font-weight:400;color:#000000;text-align:center;padding:1px 3px;min-height:17px;line-height:1.35;letter-spacing:0px;`;
+        } else {
+            const origAlign = el.style.textAlign || (isSeatingSelect || isNumberInput ? 'center' : 'left');
+            const origWeight = el.style.fontWeight || (isSeatingSelect || isNumberInput ? '700' : '500');
+            const origFontSize = isSeatingSelect ? '11.5px' : (el.style.fontSize || '13.5px');
+            div.style.cssText = `font-size:${origFontSize};font-weight:${origWeight};color:#000000;text-align:${origAlign};padding:${isSeatingSelect ? '2px 1px' : '2px 3px'};min-height:${isSeatingSelect ? '18px' : '19px'};line-height:1.45;white-space:${tag === 'textarea' ? 'pre-wrap' : 'normal'};word-break:break-word;`;
+        }
         el.parentNode.replaceChild(div, el);
     });
     return clone;
@@ -9088,9 +9100,500 @@ window.addEventListener('resize', () => {
     }
 });
 
+// ==================== TAB: SEC BEGINNING-OF-YEAR REPORT (តារាងSECដើមឆ្នាំ — A4 PORTRAIT) ====================
+function secToAsciiDigits(str) {
+    const kh = '០១២៣៤៥៦៧៨៩';
+    return String(str || '').replace(/[០-៩]/g, ch => String(kh.indexOf(ch)));
+}
+
+function getDefaultSecAgeRefYear() {
+    const asciiYear = secToAsciiDigits(HR.academicYear || '');
+    const m = asciiYear.match(/(20\d{2})/);
+    if (m) return parseInt(m[1], 10);
+    return new Date().getFullYear();
+}
+
+function inferCommonStudentDistrict() {
+    const counts = {};
+    let best = '';
+    let bestN = 0;
+    (HR.students || []).forEach(stu => {
+        const p = getStudentProfileObj(stu);
+        const d = String(p.addrDistrict || p.pobDistrict || stu.district || '').trim();
+        if (!d) return;
+        counts[d] = (counts[d] || 0) + 1;
+        if (counts[d] > bestN) { bestN = counts[d]; best = d; }
+    });
+    if (!best) return '';
+    return /^(ស្រុក|ក្រុង|ខណ្ឌ)/.test(best) ? best : `ស្រុក${best}`;
+}
+
+function getSecReportConfig() {
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    if (!HR.admin.config.secReport || typeof HR.admin.config.secReport !== 'object') {
+        HR.admin.config.secReport = {};
+    }
+    const sec = HR.admin.config.secReport;
+    const cfg = HR.admin.config;
+    const rawProv = (HR.teacher && HR.teacher.province) || extractDefaultDocLocation(cfg) || '';
+    const defaultProv = rawProv
+        ? (/^(ខេត្ត|រាជធានី)/.test(rawProv.trim()) ? rawProv.trim() : `ខេត្ត${rawProv.trim()}`)
+        : '';
+    const defaultSchool = cfg.school || (HR.teacher && HR.teacher.schoolName) || '';
+    const defaultTeacherName = (HR.teacher && HR.teacher.fullName) || '';
+    const rawGender = String((HR.teacher && HR.teacher.gender) || '').trim().toLowerCase();
+    const defaultGender = rawGender === 'female' || rawGender === 'f' || rawGender === 'ស្រី' || rawGender === 'ស'
+        ? 'ស្រី'
+        : (rawGender ? 'ប្រុស' : '');
+    const defaultSubj = (HR.teacher && HR.teacher.subject) || '';
+
+    return {
+        province: sec.province !== undefined ? sec.province : defaultProv,
+        district: sec.district !== undefined ? sec.district : inferCommonStudentDistrict(),
+        school: sec.school !== undefined ? sec.school : defaultSchool,
+        teacherName: sec.teacherName !== undefined ? sec.teacherName : defaultTeacherName,
+        teacherGender: sec.teacherGender !== undefined ? sec.teacherGender : defaultGender,
+        teacherAge: sec.teacherAge !== undefined ? sec.teacherAge : '',
+        teacherEthnic: sec.teacherEthnic !== undefined ? sec.teacherEthnic : 'ទេ',
+        teacherEdu: sec.teacherEdu !== undefined ? sec.teacherEdu : '',
+        teacherExpYears: sec.teacherExpYears !== undefined ? sec.teacherExpYears : '',
+        teacherSalaryRank: sec.teacherSalaryRank !== undefined ? sec.teacherSalaryRank : '',
+        teacherMajor: sec.teacherMajor !== undefined ? sec.teacherMajor : defaultSubj,
+        teacherSubject: sec.teacherSubject !== undefined ? sec.teacherSubject : defaultSubj,
+        ageRefYear: Number(sec.ageRefYear) || getDefaultSecAgeRefYear()
+    };
+}
+
+function updateSecConfigField(field, value) {
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    if (!HR.admin.config.secReport || typeof HR.admin.config.secReport !== 'object') {
+        HR.admin.config.secReport = {};
+    }
+    HR.admin.config.secReport[field] = value;
+    if (field === 'teacherName') {
+        const sigName = document.getElementById('secFooterTeacherName');
+        if (sigName) sigName.textContent = value;
+    }
+}
+
+function onSecAgeRefYearChange(val) {
+    const yr = parseInt(val, 10);
+    if (!isNaN(yr) && yr >= 2020 && yr <= 2035) {
+        updateSecConfigField('ageRefYear', yr);
+        renderSecReportTab();
+    }
+}
+
+function extractBirthYearForSec(dobStr) {
+    if (!dobStr) return null;
+    const s = secToAsciiDigits(String(dobStr).trim());
+    const iso = s.match(/^(\d{4})[\/\-]\d{1,2}[\/\-]\d{1,2}/);
+    if (iso) return parseInt(iso[1], 10);
+    const dmy = s.match(/^\d{1,2}[\/\-]\d{1,2}[\/\-](\d{4})$/);
+    if (dmy) return parseInt(dmy[1], 10);
+    const yrOnly = s.match(/\b(19\d{2}|20\d{2})\b/);
+    if (yrOnly) return parseInt(yrOnly[1], 10);
+    return null;
+}
+
+function computeSecReportData(refYear) {
+    const ageKeys = ['12', '13', '14', '15', '16', '17', '18', '19', '20', '21+'];
+    const ages = {};
+    ageKeys.forEach(k => {
+        ages[k] = { newTot: 0, newFem: 0, repTot: 0, repFem: 0, allTot: 0, allFem: 0 };
+    });
+    const ageTotals = { newTot: 0, newFem: 0, repTot: 0, repFem: 0, allTot: 0, allFem: 0 };
+
+    const ethnic = {
+        '12-14': { tot: 0, fem: 0 },
+        '15-17': { tot: 0, fem: 0 },
+        '18+':   { tot: 0, fem: 0 },
+        total:   { tot: 0, fem: 0 }
+    };
+
+    const disItems = SP_CHECK_FIELDS.filter(f => f.group === 'dis');
+    const healthItems = SP_CHECK_FIELDS.filter(f => f.group === 'health');
+    const vulnItems = SP_CHECK_FIELDS.filter(f => f.group === 'vuln');
+
+    const groupUnique = {
+        dis: { tot: 0, fem: 0 },
+        health: { tot: 0, fem: 0 },
+        vuln: { tot: 0, fem: 0 }
+    };
+    const itemCounts = {};
+    SP_CHECK_FIELDS.forEach(f => { itemCounts[f.key] = { tot: 0, fem: 0 }; });
+
+    let missingDobCount = 0;
+
+    (HR.students || []).forEach(stu => {
+        const p = getStudentProfileObj(stu);
+        const isFem = (p.gender === 'ស');
+        const repStr = String(p.newOrRepeat || '').trim();
+        const repGrade = String(p.repeatGrade || '').trim();
+        const isRepeater = repStr.includes('ត្រួត') || (repGrade !== '' && repGrade !== '0' && repGrade !== '-' && repGrade !== 'ទេ');
+
+        // Age & Section 2
+        const birthYear = extractBirthYearForSec(p.dob);
+        let age = null;
+        if (birthYear && birthYear >= 1980 && birthYear <= refYear) {
+            age = refYear - birthYear;
+            const bucket = age <= 12 ? '12' : (age >= 21 ? '21+' : String(age));
+            const row = ages[bucket];
+            if (isRepeater) {
+                row.repTot++;
+                if (isFem) row.repFem++;
+                ageTotals.repTot++;
+                if (isFem) ageTotals.repFem++;
+            } else {
+                row.newTot++;
+                if (isFem) row.newFem++;
+                ageTotals.newTot++;
+                if (isFem) ageTotals.newFem++;
+            }
+            row.allTot++;
+            if (isFem) row.allFem++;
+            ageTotals.allTot++;
+            if (isFem) ageTotals.allFem++;
+        } else {
+            missingDobCount++;
+        }
+
+        // Section 4: Ethnic minority
+        const ethRaw = String(p.ethnicMinority || '').trim().toLowerCase();
+        const isEthnic = ethRaw !== '' && !['ទេ', 'គ្មាន', '0', '-', 'no', 'none'].includes(ethRaw);
+        if (isEthnic) {
+            ethnic.total.tot++;
+            if (isFem) ethnic.total.fem++;
+            if (age !== null) {
+                const eg = age <= 14 ? '12-14' : (age <= 17 ? '15-17' : '18+');
+                ethnic[eg].tot++;
+                if (isFem) ethnic[eg].fem++;
+            }
+        }
+
+        // Section 3: Disabilities, Health, Vulnerability
+        let hasDis = false, hasHealth = false, hasVuln = false;
+        disItems.forEach(f => {
+            if (p[f.key]) {
+                hasDis = true;
+                itemCounts[f.key].tot++;
+                if (isFem) itemCounts[f.key].fem++;
+            }
+        });
+        healthItems.forEach(f => {
+            if (p[f.key]) {
+                hasHealth = true;
+                itemCounts[f.key].tot++;
+                if (isFem) itemCounts[f.key].fem++;
+            }
+        });
+        vulnItems.forEach(f => {
+            if (p[f.key]) {
+                hasVuln = true;
+                itemCounts[f.key].tot++;
+                if (isFem) itemCounts[f.key].fem++;
+            }
+        });
+        if (hasDis) { groupUnique.dis.tot++; if (isFem) groupUnique.dis.fem++; }
+        if (hasHealth) { groupUnique.health.tot++; if (isFem) groupUnique.health.fem++; }
+        if (hasVuln) { groupUnique.vuln.tot++; if (isFem) groupUnique.vuln.fem++; }
+    });
+
+    return { ageKeys, ages, ageTotals, ethnic, disItems, healthItems, vulnItems, groupUnique, itemCounts, missingDobCount };
+}
+
+function renderSecReportTab() {
+    const area = document.getElementById('secReportArea');
+    if (!area) return;
+
+    const sec = getSecReportConfig();
+    const refInput = document.getElementById('secAgeRefYearInput');
+    if (refInput) refInput.value = sec.ageRefYear;
+
+    const data = computeSecReportData(sec.ageRefYear);
+    const cfg = HR.admin.config || {};
+    const lunar = cfg.lunarDate || 'ថ្ងៃ............ ទី...... ខែ............ ឆ្នាំ............ ព.ស. ២៥......';
+    const solar = cfg.solarDate || 'ថ្ងៃទី...... ខែ............ ឆ្នាំ ២០២៦';
+    const academicYearDisplay = String(HR.academicYear || '២០២៦-២០២៧').replace(/\s*-\s*/g, ' - ');
+    const classKhDisplay = toKhmerNum(HR.className || '');
+
+    // Notice banner (no-print)
+    const noticeBar = document.getElementById('secAutoNoticeBar');
+    if (noticeBar) {
+        if (data.missingDobCount > 0) {
+            noticeBar.innerHTML = `
+                <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:9px;padding:9px 14px;margin-bottom:12px;font-size:0.83rem;color:#92400e;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <span>⚠️ <b>សម្គាល់៖</b> មានសិស្ស <b>${data.missingDobCount} នាក់</b> (ក្នុងចំណោម ${HR.students.length} នាក់) មិនទាន់បានបំពេញ <b>«ថ្ងៃខែឆ្នាំកំណើត»</b> ក្នុងផ្ទាំង <b>«បំពេញប្រវត្តិរូបសិស្ស»</b> នៅឡើយទេ — សូមបំពេញដើម្បីឱ្យតារាងអាយុផ្នែកទី ២ រាប់ចំនួនសិស្សគ្រប់ ១០០%!</span>
+                    <button type="button" class="btn btn-sm" style="background:#f59e0b;color:#fff;" onclick="switchTab('tab-student-profiles', document.querySelector('.hr-tab[data-tab=&quot;tab-student-profiles&quot;]'))">📋 ទៅបំពេញប្រវត្តិរូបសិស្ស</button>
+                </div>`;
+        } else {
+            noticeBar.innerHTML = `
+                <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:9px;padding:8px 14px;margin-bottom:12px;font-size:0.82rem;color:#166534;font-weight:600;">
+                    ✅ តារាង SEC ត្រូវបានគណនាដោយស្វ័យប្រវត្តិ ១០០% ពីផ្ទាំង «បំពេញប្រវត្តិរូបសិស្ស» (${HR.students.length} នាក់ • ទម្រង់ A4 បញ្ឈរ) — លោកគ្រូអាចកែប្រែព័ត៌មានសាវតាគ្រូខាងក្រោម រួចចុច «💾 រក្សាទុកព័ត៌មានគ្រូ» ឬ «📥 ដោនឡូត PDF»។
+                </div>`;
+        }
+    }
+
+    // Build Section 2 age rows
+    const ageRowsHtml = data.ageKeys.map(k => {
+        const r = data.ages[k];
+        return `<tr>
+            <td style="font-weight:600;">${esc(k)}</td>
+            <td>${r.newTot}</td>
+            <td>${r.newFem}</td>
+            <td>${r.repTot}</td>
+            <td>${r.repFem}</td>
+            <td style="font-weight:600;">${r.allTot}</td>
+            <td style="font-weight:600;">${r.allFem}</td>
+        </tr>`;
+    }).join('');
+
+    // Build Section 3 group rows helper
+    const buildSec3GroupRows = (groupTitle, uniqueStat, items) => {
+        const firstRow = `<tr>
+            <td colspan="2" class="sec-subhdr">${esc(groupTitle)}</td>
+            <td style="font-weight:700;">${uniqueStat.tot}</td>
+            <td style="font-weight:700;">${uniqueStat.fem}</td>
+        </tr>`;
+        const detailRows = items.map((f, idx) => {
+            const c = data.itemCounts[f.key] || { tot: 0, fem: 0 };
+            const smCls = items.length <= 2 ? ' sec-vtext-sm' : '';
+            const rowPad = items.length <= 2 ? ' style="padding:5px 4px 5px 6px;"' : '';
+            const vCell = idx === 0
+                ? `<td rowspan="${items.length}" class="sec-vcol"><span class="sec-vtext${smCls}">ប្រភេទ**</span></td>`
+                : '';
+            return `<tr>
+                ${vCell}
+                <td class="sec-lbl"${rowPad}>${esc(f.label)}</td>
+                <td>${c.tot}</td>
+                <td>${c.fem}</td>
+            </tr>`;
+        }).join('');
+        return firstRow + detailRows;
+    };
+
+    area.innerHTML = `
+        <div id="secReportSheet" class="sec-a4-sheet">
+            <div class="sec-badge-circle">SEC</div>
+
+            <div style="text-align:center;line-height:1.8;margin-bottom:8px;">
+                <div class="moul" style="font-size:15.5px;color:#000;">តារាងចំនួនសិស្សតាមថ្នាក់(សម្រាប់គ្រូ)</div>
+                <div class="moul" style="font-size:14.5px;color:#000;">ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
+            </div>
+
+            <div style="margin-top:6px;margin-bottom:8px;">
+                <div class="sec-dot-row">
+                    <span style="white-space:nowrap;">រាជធានី/ខេត្ត៖</span>
+                    <input type="text" class="sec-dot-inp" value="${esc(sec.province)}" oninput="updateSecConfigField('province',this.value)" placeholder="ខេត្ត...">
+                    <span style="white-space:nowrap;margin-left:10px;">ក្រុង/ស្រុក/ខណ្ឌ៖</span>
+                    <input type="text" class="sec-dot-inp" value="${esc(sec.district)}" oninput="updateSecConfigField('district',this.value)" placeholder="ស្រុក...">
+                </div>
+                <div class="sec-dot-row">
+                    <span style="white-space:nowrap;">សាលាមធ្យមសិក្សា៖</span>
+                    <input type="text" class="sec-dot-inp" value="${esc(sec.school)}" oninput="updateSecConfigField('school',this.value)" placeholder="ឈ្មោះសាលា...">
+                </div>
+            </div>
+
+            <div class="sec-section-title" style="display:flex;align-items:center;gap:28px;margin-bottom:6px;">
+                <span>១. ព័ត៌មានសាវតាគ្រូបន្ទុកថ្នាក់ទី</span>
+                <span style="font-weight:700;font-size:13px;">${esc(classKhDisplay)}</span>
+            </div>
+
+            <div class="sec-grid-2">
+                <table class="sec-tbl">
+                    <tbody>
+                        <tr>
+                            <td class="sec-lbl" style="width:46%;">ឈ្មោះជាអក្សរខ្មែរ</td>
+                            <td><input type="text" class="sec-cell-inp sec-bold-moul" value="${esc(sec.teacherName)}" oninput="updateSecConfigField('teacherName',this.value)"></td>
+                        </tr>
+                        <tr>
+                            <td class="sec-lbl">ភេទ</td>
+                            <td><input type="text" class="sec-cell-inp" value="${esc(sec.teacherGender)}" oninput="updateSecConfigField('teacherGender',this.value)" placeholder="ប្រុស / ស្រី"></td>
+                        </tr>
+                        <tr>
+                            <td class="sec-lbl">អាយុ</td>
+                            <td><input type="text" class="sec-cell-inp" value="${esc(sec.teacherAge)}" oninput="updateSecConfigField('teacherAge',this.value)" placeholder="ឧ. ៣៤"></td>
+                        </tr>
+                        <tr>
+                            <td class="sec-lbl">ជនជាតិដើមភាគតិច</td>
+                            <td><input type="text" class="sec-cell-inp" value="${esc(sec.teacherEthnic)}" oninput="updateSecConfigField('teacherEthnic',this.value)" placeholder="ទេ"></td>
+                        </tr>
+                        <tr>
+                            <td class="sec-lbl">កម្រិតវប្បធម៌</td>
+                            <td><input type="text" class="sec-cell-inp" value="${esc(sec.teacherEdu)}" oninput="updateSecConfigField('teacherEdu',this.value)" placeholder="ឧ. បរិញ្ញាបត្រ"></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="sec-tbl">
+                    <tbody>
+                        <tr>
+                            <td class="sec-lbl" style="width:52%;">ចំនួនឆ្នាំបម្រើការងារអប់រំ</td>
+                            <td><input type="text" class="sec-cell-inp" value="${esc(sec.teacherExpYears)}" oninput="updateSecConfigField('teacherExpYears',this.value)" placeholder="ឧ. ១២ឆ្នាំ"></td>
+                        </tr>
+                        <tr>
+                            <td class="sec-lbl">កម្រិតកាំប្រាក់</td>
+                            <td><input type="text" class="sec-cell-inp" value="${esc(sec.teacherSalaryRank)}" oninput="updateSecConfigField('teacherSalaryRank',this.value)" placeholder="ឧ. ក ៣.១"></td>
+                        </tr>
+                        <tr>
+                            <td class="sec-lbl">មុខជំនាញដើម</td>
+                            <td><input type="text" class="sec-cell-inp" value="${esc(sec.teacherMajor)}" oninput="updateSecConfigField('teacherMajor',this.value)" placeholder="ឧ. អក្សរសាស្ត្រខ្មែរ"></td>
+                        </tr>
+                        <tr>
+                            <td class="sec-lbl">មុខវិជ្ជាបង្រៀន</td>
+                            <td><input type="text" class="sec-cell-inp" value="${esc(sec.teacherSubject)}" oninput="updateSecConfigField('teacherSubject',this.value)" placeholder="ឧ. អក្សរសាស្ត្រខ្មែរ"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="sec-main-split">
+                <!-- LEFT COLUMN: Section 2 + Section 4 + Teacher Signature -->
+                <div>
+                    <div class="sec-section-title" style="margin-top:4px;">
+                        ២.(ខ)សិស្សថ្មី សិស្សឡើងថ្នាក់ និងសិស្សត្រួតថ្នាក់<br>
+                        <span style="font-weight:700;">សម្រាប់ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</span>
+                    </div>
+                    <table class="sec-tbl">
+                        <thead>
+                            <tr>
+                                <th rowspan="3" style="width:18%;">អាយុ(ឆ្នាំ)</th>
+                                <th colspan="6">ចំនួនសិស្ស</th>
+                            </tr>
+                            <tr>
+                                <th colspan="2">សិស្សថ្មី</th>
+                                <th colspan="2">សិស្សត្រួតថ្នាក់</th>
+                                <th colspan="2">សរុប</th>
+                            </tr>
+                            <tr>
+                                <th>សរុប</th>
+                                <th>ស្រី</th>
+                                <th>សរុប</th>
+                                <th>ស្រី</th>
+                                <th>សរុប</th>
+                                <th>ស្រី</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${ageRowsHtml}
+                            <tr style="font-weight:700;">
+                                <td>សរុប</td>
+                                <td>${data.ageTotals.newTot}</td>
+                                <td>${data.ageTotals.newFem}</td>
+                                <td>${data.ageTotals.repTot}</td>
+                                <td>${data.ageTotals.repFem}</td>
+                                <td>${data.ageTotals.allTot}</td>
+                                <td>${data.ageTotals.allFem}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="sec-section-title" style="margin-top:10px;">៤.សិស្សតាមជនជាតិដើមភាគតិច</div>
+                    <table class="sec-tbl">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" style="width:36%;">ក្រុមអាយុ</th>
+                                <th colspan="2">សិស្សជនជាតិដើមភាគតិច</th>
+                            </tr>
+                            <tr>
+                                <th>សរុប</th>
+                                <th>ស្រី</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>12-14</td>
+                                <td>${data.ethnic['12-14'].tot}</td>
+                                <td>${data.ethnic['12-14'].fem}</td>
+                            </tr>
+                            <tr>
+                                <td>15-17</td>
+                                <td>${data.ethnic['15-17'].tot}</td>
+                                <td>${data.ethnic['15-17'].fem}</td>
+                            </tr>
+                            <tr>
+                                <td>18+</td>
+                                <td>${data.ethnic['18+'].tot}</td>
+                                <td>${data.ethnic['18+'].fem}</td>
+                            </tr>
+                            <tr style="font-weight:700;">
+                                <td>សរុប</td>
+                                <td>${data.ethnic.total.tot}</td>
+                                <td>${data.ethnic.total.fem}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div style="text-align:center;margin-top:14px;font-size:11.5px;line-height:1.6;color:#000;">
+                        <div>${esc(lunar)}</div>
+                        <div>${esc(solar)}</div>
+                        <div style="margin-top:4px;font-weight:700;">គ្រូបន្ទុកថ្នាក់</div>
+                        ${renderTeacherSigHtml({ height: 52, sigHeight: 46, sigMaxW: 145 })}
+                        <div id="secFooterTeacherName" class="moul" style="font-size:12px;margin-top:2px;color:#000;">${esc(sec.teacherName || '.........................')}</div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Section 3 + Footnotes -->
+                <div>
+                    <div class="sec-section-title" style="margin-top:4px;font-size:11.3px;line-height:1.45;">
+                        ៣.ចំនួនសិស្សជួបការលំបាកតាមកម្រិតថ្នាក់(សិស្សម្នាក់អាចរាប់បានច្រើន<br>
+                        តាមភាពជាក់ស្ដែងបើសិស្សនោះពិការ ឬមានប៉ះពាល់ចំណុចច្រើនក្នុងបរិយាយ
+                    </div>
+                    <table class="sec-tbl">
+                        <thead>
+                            <tr>
+                                <th colspan="2" rowspan="2" style="width:68%;">បរិយាយ</th>
+                                <th colspan="2">ចំនួនសិស្សជួបការលំបាក</th>
+                            </tr>
+                            <tr>
+                                <th style="width:16%;">សរុប</th>
+                                <th style="width:16%;">ស្រី</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${buildSec3GroupRows('សិស្សពិការ*', data.groupUnique.dis, data.disItems)}
+                            ${buildSec3GroupRows('សិស្សជួបការលំបាកផ្នែកសុខភាព*', data.groupUnique.health, data.healthItems)}
+                            ${buildSec3GroupRows('សិស្សជួបការលំបាក*', data.groupUnique.vuln, data.vulnItems)}
+                        </tbody>
+                    </table>
+
+                    <div class="sec-footnote">
+                        <div style="margin-bottom:6px;">*សំដៅលើចំនួនសិស្សសរុប(ដោយរាប់ចំនួនសិស្សតែម្ដងគត់ទោះបីសិស្សនោះមានពិការភាពច្រើនប្រភេទក៏ដោយ</div>
+                        <div>**សំដៅលើចំនួនសិស្សសរុបតាមប្រភេទ(ដោយរាប់សិស្សម្នាក់បានច្រើនដងតាមប្រភេទពិការភាពជាក់ស្ដែងរបស់សិស្សនោះប្រសិនបើសិស្សនោះមានពិការភាពច្រើនប្រភេទ)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+async function saveSecTeacherInfo() {
+    const btn = document.getElementById('btnSaveSecInfo');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ កំពុងរក្សាទុក...'; }
+    try {
+        // Ensure defaults are materialized into HR.admin.config.secReport before saving
+        HR.admin.config.secReport = getSecReportConfig();
+        await saveAdminField('configJson', JSON.stringify(HR.admin.config));
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+    }
+}
+
+async function downloadSecReportA4Pdf() {
+    const sheet = document.getElementById('secReportSheet');
+    if (!sheet) return;
+    await downloadA4PortraitSheetPdf(sheet, {
+        buttonId: 'btnDownloadSecPdf',
+        singlePage: true,
+        filename: `SEC_Report_A4_${HR.className || 'Class'}_${HR.academicYear || ''}.pdf`
+    });
+}
+
 const HOMEROOM_TAB_TO_VIDEO_PART = {
     'tab-setup': 1,
     'tab-student-profiles': 1,
+    'tab-sec-report': 1,
     'tab-monthly-att': 5,
     'tab-scores': 2,
     'tab-ranks': 3,

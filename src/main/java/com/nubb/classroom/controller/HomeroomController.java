@@ -269,6 +269,7 @@ public class HomeroomController {
         Map<String, Object> teacherInfo = new LinkedHashMap<>();
         teacherInfo.put("fullName", acc.getFullName() != null ? acc.getFullName() : acc.getUsername());
         teacherInfo.put("gender", acc.getGender() != null ? acc.getGender() : "");
+        teacherInfo.put("subject", acc.getSubject() != null ? acc.getSubject() : "");
         teacherInfo.put("schoolName", acc.getSchoolName() != null ? acc.getSchoolName() : "វិទ្យាល័យ");
         teacherInfo.put("province", acc.getProvince() != null ? acc.getProvince() : "");
         teacherInfo.put("principalName", acc.getPrincipalName() != null ? acc.getPrincipalName() : "");

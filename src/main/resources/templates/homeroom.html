@@ -1563,6 +1563,196 @@
             .sp-print-header { display: block !important; margin-bottom: 8px; }
         }
 
+        .hr-tab-sec {
+            border-color: #7c3aed;
+            color: #6d28d9;
+        }
+        .hr-tab-sec:hover {
+            border-color: #7c3aed;
+            color: #6d28d9;
+            background: #f5f3ff;
+        }
+        .hr-tab-sec.active {
+            background: #6d28d9;
+            color: #fff;
+            border-color: #6d28d9;
+            box-shadow: 0 4px 12px rgba(109, 40, 217, 0.28);
+        }
+
+        /* Official MoEYS SEC Beginning-of-Year A4 Portrait Form (210mm x 297mm) */
+        .sec-a4-sheet {
+            width: 210mm;
+            max-width: 100%;
+            min-height: 297mm;
+            margin: 8px auto 20px;
+            padding: 10mm 11mm 10mm;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+            box-sizing: border-box;
+            color: #000000;
+            position: relative;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            letter-spacing: 0 !important;
+        }
+        .sec-a4-sheet * {
+            letter-spacing: 0 !important;
+        }
+        .sec-badge-circle {
+            position: absolute;
+            top: 9mm;
+            right: 13mm;
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            border: 1.8px solid #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Kantumruy Pro', Arial, sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            color: #000000;
+            background: #ffffff;
+        }
+        .sec-dot-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            font-size: 12.5px;
+            color: #000000;
+            margin-bottom: 5px;
+            flex-wrap: nowrap;
+        }
+        .sec-dot-inp {
+            flex: 1;
+            min-width: 80px;
+            border: none;
+            border-bottom: 1.2px dotted #000000;
+            background: transparent;
+            font-family: 'Moul', 'Kantumruy Pro', serif;
+            font-weight: 400;
+            font-size: 12px;
+            color: #000000;
+            padding: 0 8px 1px;
+            outline: none;
+        }
+        .sec-dot-inp:focus {
+            background: #f5f3ff;
+        }
+        .sec-section-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #000000;
+            margin: 6px 0 4px;
+            line-height: 1.4;
+        }
+        .sec-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+        .sec-main-split {
+            display: grid;
+            grid-template-columns: 45.5% 52.5%;
+            gap: 2%;
+            align-items: start;
+            margin-top: 6px;
+        }
+        table.sec-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+            color: #000000;
+            background: #ffffff;
+        }
+        table.sec-tbl th,
+        table.sec-tbl td {
+            border: 1.1px solid #000000;
+            padding: 3px 4px;
+            text-align: center;
+            vertical-align: middle;
+            line-height: 1.32;
+            color: #000000;
+        }
+        table.sec-tbl th {
+            font-weight: 700;
+            background: #ffffff;
+        }
+        table.sec-tbl td.sec-lbl {
+            text-align: left;
+            padding-left: 6px;
+            font-weight: 500;
+        }
+        table.sec-tbl td.sec-subhdr {
+            text-align: left;
+            padding-left: 6px;
+            font-weight: 700;
+        }
+        table.sec-tbl td.sec-vcol {
+            width: 24px;
+            min-width: 24px;
+            max-width: 24px;
+            padding: 0;
+            position: relative;
+        }
+        .sec-vtext {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            white-space: nowrap;
+            transform: translate(-50%, -50%) rotate(-90deg);
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #000000;
+            line-height: 1;
+        }
+        .sec-vtext.sec-vtext-sm {
+            font-size: 9px;
+        }
+        .sec-cell-inp {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 11.5px;
+            color: #000000;
+            padding: 1px 3px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .sec-cell-inp:focus {
+            background: #f5f3ff;
+        }
+        .sec-cell-inp.sec-bold-moul {
+            font-family: 'Moul', 'Kantumruy Pro', serif;
+            font-weight: 400;
+            font-size: 11px;
+        }
+        .sec-footnote {
+            font-size: 10.2px;
+            line-height: 1.5;
+            color: #000000;
+            margin-top: 8px;
+        }
+        @media print {
+            .sec-a4-sheet {
+                width: 100% !important;
+                min-height: auto !important;
+                margin: 0 auto !important;
+                padding: 6mm 7mm 6mm !important;
+                border: none !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+            .sec-dot-inp, .sec-cell-inp {
+                background: transparent !important;
+            }
+        }
+
         /* Print Mode */
         @media print {
             @page { size: A4 landscape; margin: 4mm; }
@@ -1801,10 +1991,11 @@
                 </div>
             </div>
 
-            <!-- 11 Tabs -->
+            <!-- 12 Tabs -->
             <div class="hr-tabs" id="hrTabs">
                 <button class="hr-tab active" data-tab="tab-setup" onclick="switchTab('tab-setup', this)">🏠 ១. រៀបចំថ្នាក់ &amp; មុខវិជ្ជា</button>
                 <button class="hr-tab hr-tab-profiles" data-tab="tab-student-profiles" onclick="switchTab('tab-student-profiles', this)">📋 បំពេញប្រវត្តិរូបសិស្ស</button>
+                <button class="hr-tab hr-tab-sec" data-tab="tab-sec-report" onclick="switchTab('tab-sec-report', this)">📊 តារាងSECដើមឆ្នាំ</button>
                 <button class="hr-tab" data-tab="tab-monthly-att" onclick="switchTab('tab-monthly-att', this)" style="border-color:#dc2626;color:#b91c1c;">📅 ស្រង់អវត្តមានតាមខែ</button>
                 <button class="hr-tab" data-tab="tab-scores" onclick="switchTab('tab-scores', this)">📝 ២. ស្រង់ពិន្ទុគ្រប់មុខវិជ្ជា</button>
                 <button class="hr-tab" data-tab="tab-ranks" onclick="switchTab('tab-ranks', this)">🏆 ៣. ចំណាត់ថ្នាក់ ឆមាស &amp; ប្រចាំឆ្នាំ</button>
@@ -2014,6 +2205,33 @@
 
                     <div id="spPrintHeader" class="sp-print-header"></div>
                     <div id="studentProfilesArea"></div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB: SEC BEGINNING-OF-YEAR REPORT (A4 PORTRAIT PDF) ==================== -->
+            <section id="tab-sec-report" class="tab-pane">
+                <div class="panel">
+                    <div class="panel-header no-print">
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <h3 class="panel-title">📊 តារាង SEC ដើមឆ្នាំ (តារាងចំនួនសិស្សតាមថ្នាក់ — A4 បញ្ឈរ)</h3>
+                            <div style="display:inline-flex;align-items:center;gap:6px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:4px 10px;font-size:0.8rem;font-weight:700;color:#5b21b6;">
+                                <span>📅 ឆ្នាំគណនាអាយុ៖</span>
+                                <input type="number" id="secAgeRefYearInput" min="2020" max="2035"
+                                       style="width:68px;border:1px solid #c4b5fd;border-radius:5px;padding:2px 6px;font-weight:800;text-align:center;color:#4c1d95;background:#fff;"
+                                       onchange="onSecAgeRefYearChange(this.value)" title="អាយុសិស្ស = ឆ្នាំគណនាអាយុ − ឆ្នាំកំណើត">
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('tab-student-profiles', document.querySelector('.hr-tab[data-tab=&quot;tab-student-profiles&quot;]'))" title="ទៅកែប្រែ ឬបំពេញប្រវត្តិរូបសិស្ស">📋 បំពេញប្រវត្តិរូបសិស្ស</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="renderSecReportTab()" title="គណនាតារាង SEC ឡើងវិញពីប្រវត្តិរូបសិស្ស">🔄 គណនាឡើងវិញ</button>
+                            <button type="button" class="btn btn-success btn-sm" id="btnSaveSecInfo" onclick="saveSecTeacherInfo()">💾 រក្សាទុកព័ត៌មានគ្រូ</button>
+                            <button type="button" class="btn btn-primary btn-sm" id="btnDownloadSecPdf" onclick="downloadSecReportA4Pdf()">📥 ដោនឡូត PDF (A4 បញ្ឈរ)</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="printA4PortraitDocument()">🖨️ ព្រីន (A4 បញ្ឈរ)</button>
+                        </div>
+                    </div>
+
+                    <div id="secAutoNoticeBar" class="no-print"></div>
+                    <div id="secReportArea"></div>
                 </div>
             </section>
 
@@ -2666,6 +2884,6 @@
     </div>
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
-    <script src="/js/homeroom.js?v=20261208profiles"></script>
+    <script src="/js/homeroom.js?v=20261208sec"></script>
 </body>
 </html>
