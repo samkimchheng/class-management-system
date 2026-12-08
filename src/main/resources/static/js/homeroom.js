@@ -3838,6 +3838,137 @@ function adjustCleaningHalfRows(half, delta) {
     renderAdminSubTab();
 }
 
+function ensureClassStructureState() {
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    const defaultRoleForRow = (idx) => (idx === 0 ? 'ប្រធាន' : idx === 1 ? 'អនុប្រធាន' : 'សមាជិក');
+    const branchTitles = ['អនុសាខាទី១', 'អនុសាខាទី២', 'អនុសាខាទី៣', 'អនុសាខាទី៤', 'អនុសាខាទី៥', 'អនុសាខាទី៦'];
+
+    if (!HR.admin.config.classStructure || typeof HR.admin.config.classStructure !== 'object') {
+        // Smart initial default: pull advisor from teacher name + leaders & 6 branches from Cleaning/Youth if present
+        const cln = ensureCleaningGridState();
+        const defaultAdvisor = (HR.teacher && HR.teacher.fullName) ? String(HR.teacher.fullName).trim() : '';
+        const branches = branchTitles.map((title, bi) => {
+            const srcItems = (cln.days && cln.days[bi] && Array.isArray(cln.days[bi].items))
+                ? cln.days[bi].items.map(it => ({ name: it.name || '', role: it.role || '' }))
+                : [];
+            return { title, items: srcItems };
+        });
+        const maxRows = Math.max(6, ...branches.map(b => b.items.length));
+        branches.forEach(b => {
+            while (b.items.length < maxRows) {
+                b.items.push({ name: '', role: defaultRoleForRow(b.items.length) });
+            }
+        });
+        HR.admin.config.classStructure = {
+            advisor: defaultAdvisor,
+            president: (cln.leaders && cln.leaders[0]) || '',
+            vice1: (cln.leaders && cln.leaders[1]) || '',
+            vice2: (cln.leaders && cln.leaders[2]) || '',
+            rows: Math.min(12, maxRows),
+            branches
+        };
+    }
+
+    const cs = HR.admin.config.classStructure;
+    cs.rows = Math.max(1, Math.min(12, Number(cs.rows) || 7));
+    if (!Array.isArray(cs.branches) || cs.branches.length !== 6) {
+        cs.branches = branchTitles.map(title => ({ title, items: [] }));
+    }
+    cs.branches.forEach((b, bi) => {
+        b.title = branchTitles[bi];
+        if (!Array.isArray(b.items)) b.items = [];
+        while (b.items.length < cs.rows) {
+            b.items.push({ name: '', role: defaultRoleForRow(b.items.length) });
+        }
+    });
+    return cs;
+}
+
+function updateClassStructureHeader(field, val) {
+    const cs = ensureClassStructureState();
+    cs[field] = val;
+    if (field === 'advisor') {
+        const el = document.getElementById('cstrFooterAdvisorName');
+        if (el) el.textContent = val;
+    } else if (field === 'president') {
+        const el = document.getElementById('cstrFooterPresidentName');
+        if (el) el.textContent = val;
+    }
+}
+
+function updateClassStructureCell(branchIdx, rowIdx, field, val) {
+    const cs = ensureClassStructureState();
+    const b = cs.branches[branchIdx];
+    if (!b) return;
+    while (b.items.length <= rowIdx) {
+        b.items.push({ name: '', role: rowIdx === 0 ? 'ប្រធាន' : rowIdx === 1 ? 'អនុប្រធាន' : 'សមាជិក' });
+    }
+    b.items[rowIdx][field] = val;
+}
+
+function adjustClassStructureRows(delta) {
+    const cs = ensureClassStructureState();
+    cs.rows = Math.max(1, Math.min(12, cs.rows + delta));
+    renderAdminSubTab();
+}
+
+function syncClassStructureFromCleaning() {
+    const cln = ensureCleaningGridState();
+    const cs = ensureClassStructureState();
+    if (cln.leaders) {
+        if (cln.leaders[0]) cs.president = cln.leaders[0];
+        if (cln.leaders[1]) cs.vice1 = cln.leaders[1];
+        if (cln.leaders[2]) cs.vice2 = cln.leaders[2];
+    }
+    const maxLen = Math.max(1, ...cln.days.map(d => d.items.filter(it => (it.name || '').trim()).length));
+    cs.rows = Math.min(12, Math.max(6, maxLen));
+    cs.branches.forEach((b, bi) => {
+        const src = (cln.days[bi] && Array.isArray(cln.days[bi].items)) ? cln.days[bi].items : [];
+        b.items = [];
+        for (let r = 0; r < cs.rows; r++) {
+            const it = src[r];
+            b.items.push({
+                name: it ? (it.name || '') : '',
+                role: (it && it.name) ? (it.role || (r === 0 ? 'ប្រធាន' : r === 1 ? 'អនុប្រធាន' : 'សមាជិក')) : ''
+            });
+        }
+    });
+    renderAdminSubTab();
+    Swal.fire({ icon: 'success', title: 'បានទាញទិន្នន័យពី «វេនសម្អាត» ជោគជ័យ!', timer: 1400, showConfirmButton: false });
+}
+
+function autoDistributeClassStructure() {
+    const cs = ensureClassStructureState();
+    const leaderSet = new Set(
+        [cs.president, cs.vice1, cs.vice2]
+            .map(n => normalizeKhmerMatchKey(n))
+            .filter(Boolean)
+    );
+    const pool = (HR.students || []).filter(s => !leaderSet.has(normalizeKhmerMatchKey(s.name)));
+    const total = pool.length;
+    const base = Math.floor(total / 6);
+    const rem = total % 6;
+    const counts = [0, 1, 2, 3, 4, 5].map(i => base + (i >= (6 - rem) ? 1 : 0));
+    const maxRows = Math.max(1, ...counts);
+    cs.rows = Math.min(12, maxRows);
+
+    let cursor = 0;
+    cs.branches.forEach((b, bi) => {
+        const cnt = counts[bi];
+        b.items = [];
+        for (let r = 0; r < cs.rows; r++) {
+            if (r < cnt) {
+                const stu = pool[cursor++];
+                const role = r === 0 ? 'ប្រធាន' : (r === 1 && cnt >= 3 ? 'អនុប្រធាន' : 'សមាជិក');
+                b.items.push({ name: stu ? stu.name : '', role });
+            } else {
+                b.items.push({ name: '', role: '' });
+            }
+        }
+    });
+    renderAdminSubTab();
+}
+
 function ensureSeatingState() {
     if (!HR.admin.seating || typeof HR.admin.seating !== 'object') {
         const defaultCols = 4;
@@ -3929,7 +4060,15 @@ function renderAdminSubTab() {
     const sub = document.getElementById('adminSubTab').value;
     const area = document.getElementById('adminSubTabArea');
     const pdfBtn = document.getElementById('btnAdminSeatingPdf');
-    if (pdfBtn) pdfBtn.style.display = 'inline-flex';
+    const printBtn = document.getElementById('btnAdminPrint');
+    const isLandscapeSub = (sub === 'STRUCTURE');
+    if (pdfBtn) {
+        pdfBtn.style.display = 'inline-flex';
+        pdfBtn.innerHTML = isLandscapeSub ? '📥 ដោនឡូត PDF (A4 ផ្តេក)' : '📥 ដោនឡូត PDF (A4 បញ្ឈរ)';
+    }
+    if (printBtn) {
+        printBtn.innerHTML = isLandscapeSub ? '🖨️ ព្រីនតារាង (A4 ផ្តេក)' : '🖨️ ព្រីនតារាង (A4 បញ្ឈរ)';
+    }
 
     if (sub === 'CLEANING') {
         const cln = ensureCleaningGridState();
@@ -4187,6 +4326,190 @@ function renderAdminSubTab() {
                 <div class="seating-kbach-board">✦ ក្ដារខៀន (WHITEBOARD / តុគ្រូបង្រៀន) ✦</div>
                 <div class="seating-columns-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${columnsHtml}</div>
                 ${getOfficialFooter()}
+            </div>`;
+        return;
+    }
+
+    if (sub === 'STRUCTURE') {
+        const cs = ensureClassStructureState();
+        const cfg = HR.admin.config || {};
+        const { showStamp, showPrincipalSig, showTeacherSig } = getDocSignatureSettings();
+        const ministry = cfg.ministry || (HR.teacher.province ? `មន្ទីរអប់រំយុវជន និងកីឡា ${HR.teacher.province}` : 'មន្ទីរអប់រំយុវជន និងកីឡា');
+        const school = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
+        const lunar = cfg.lunarDate || 'ថ្ងៃ............ ទី...... ខែ............ ឆ្នាំ............ ព.ស. ២៥......';
+        const solar = cfg.solarDate || 'ថ្ងៃទី...... ខែ............ ឆ្នាំ ២០២៦';
+        const principal = cfg.principal || HR.teacher.principalName || '';
+        const academicYearDisplay = String(HR.academicYear || '២០២៦-២០២៧').replace(/\s*-\s*/g, ' - ');
+        const classKhDisplay = toKhmerNum(HR.className || '');
+        const hasStamp = showStamp && Boolean(HR.teacher && HR.teacher.schoolStamp);
+        const stuDatalistOpts = (HR.students || []).map(s => `<option value="${esc(s.name)}"></option>`).join('');
+
+        let tableRowsHtml = '';
+        for (let r = 0; r < cs.rows; r++) {
+            let tds = '';
+            for (let b = 0; b < 6; b++) {
+                const it = (cs.branches[b] && cs.branches[b].items[r]) ? cs.branches[b].items[r] : { name: '', role: '' };
+                const sepCls = b > 0 ? ' class="cstr-br-sep"' : '';
+                tds += `
+                    <td${sepCls}><input type="text" class="cstr-name-inp" list="hrStructStudentsList" value="${esc(it.name || '')}" oninput="updateClassStructureCell(${b},${r},'name',this.value)"></td>
+                    <td><input type="text" class="cstr-role-inp" list="hrStructRoleList" value="${esc(it.role || '')}" oninput="updateClassStructureCell(${b},${r},'role',this.value)"></td>
+                `;
+            }
+            tableRowsHtml += `<tr>${tds}</tr>`;
+        }
+
+        area.innerHTML = `
+            <datalist id="hrStructStudentsList">${stuDatalistOpts}</datalist>
+            <datalist id="hrStructRoleList">
+                <option value="ប្រធាន"></option>
+                <option value="អនុប្រធាន"></option>
+                <option value="សមាជិក"></option>
+            </datalist>
+            <div class="no-print" style="max-width:297mm;margin:0 auto 10px;background:linear-gradient(135deg,#eff6ff,#f0fdfa);border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="autoDistributeClassStructure()">⚡ ចែកអនុសាខា ១–៦ ស្វ័យប្រវត្តិគ្រប់សិស្ស</button>
+                    <button type="button" class="btn btn-sm" style="background:#0f766e;color:#fff;" onclick="syncClassStructureFromCleaning()">🔄 ទាញឈ្មោះពី «វេនសម្អាត»</button>
+                    <div style="display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid #cbd5e1;border-radius:7px;padding:2px 6px;font-size:0.78rem;font-weight:700;">
+                        <span>ចំនួនជួរ៖</span>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 6px;" onclick="adjustClassStructureRows(-1)">➖</button>
+                        <span>${cs.rows}</span>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 6px;" onclick="adjustClassStructureRows(1)">➕</button>
+                    </div>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" onclick="toggleOfficialStampFromBar()"
+                            style="font-weight:700;border:1.5px solid ${showStamp ? '#dc2626' : '#64748b'};background:${showStamp ? '#fef2f2' : '#f8fafc'};color:${showStamp ? '#991b1b' : '#334155'};">
+                        ${showStamp ? '🔴 ត្រាសាលា' : '⬜ ត្រា៖ ទំនេរ'}
+                    </button>
+                    <button type="button" class="btn btn-sm" onclick="togglePrincipalSigFromBar()"
+                            style="font-weight:700;border:1.5px solid ${showPrincipalSig ? '#1d4ed8' : '#64748b'};background:${showPrincipalSig ? '#eff6ff' : '#f8fafc'};color:${showPrincipalSig ? '#1e3a8a' : '#334155'};">
+                        ${showPrincipalSig ? '✍️ នាយក' : '⬜ នាយក៖ ទំនេរ'}
+                    </button>
+                    <button type="button" class="btn btn-sm" onclick="toggleTeacherSigFromBar()"
+                            style="font-weight:700;border:1.5px solid ${showTeacherSig ? '#0f766e' : '#64748b'};background:${showTeacherSig ? '#f0fdfa' : '#f8fafc'};color:${showTeacherSig ? '#0f766e' : '#334155'};">
+                        ${showTeacherSig ? '🖋️ គ្រូ' : '⬜ គ្រូ៖ ទំនេរ'}
+                    </button>
+                </div>
+            </div>
+
+            <div style="overflow-x:auto;">
+                <div id="classStructureSheet" class="cstr-a4-land-sheet">
+                    <div class="cstr-header-top">
+                        <div style="text-align:left;line-height:1.75;padding-top:10px;">
+                            <div class="moul" style="font-size:13px;color:#000;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:13px;color:#000;">${esc(school)}</div>
+                        </div>
+                        <div style="text-align:center;line-height:1.75;min-width:255px;">
+                            <div class="moul" style="font-size:15px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                            <div class="moul" style="font-size:13.5px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                            <div style="font-size:12px;color:#000;margin-top:-3px;">~❖~</div>
+                        </div>
+                    </div>
+
+                    <div style="text-align:center;margin:0 0 6px;">
+                        <div class="moul" style="font-size:14px;color:#000;">រចនាសម្ព័ន្ធថ្នាក់រៀន ថ្នាក់ទី ${esc(classKhDisplay)} ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
+                    </div>
+
+                    <!-- Hierarchical Org-Chart Boxes & Vector Connectors -->
+                    <div class="cstr-org-wrap">
+                        <!-- Row 1: Advisor <-> President -->
+                        <div style="display:grid;grid-template-columns:19% 21% 20% 40%;align-items:center;">
+                            <div class="cstr-box">
+                                <div class="cstr-box-title">ទីប្រឹក្សា</div>
+                                <input type="text" class="cstr-box-inp" value="${esc(cs.advisor || '')}" placeholder="ឈ្មោះគ្រូបន្ទុក..." oninput="updateClassStructureHeader('advisor',this.value)">
+                            </div>
+                            <div style="padding:0 2px;">
+                                <svg viewBox="0 0 200 20" style="width:100%;height:18px;display:block;">
+                                    <line x1="10" y1="10" x2="190" y2="10" stroke="#000" stroke-width="1.8"/>
+                                    <polygon points="0,10 12,5 12,15" fill="#000"/>
+                                    <polygon points="200,10 188,5 188,15" fill="#000"/>
+                                </svg>
+                            </div>
+                            <div class="cstr-box">
+                                <div class="cstr-box-title">ប្រធាន</div>
+                                <input type="text" class="cstr-box-inp" list="hrStructStudentsList" value="${esc(cs.president || '')}" placeholder="ឈ្មោះប្រធានថ្នាក់..." oninput="updateClassStructureHeader('president',this.value)">
+                            </div>
+                            <div></div>
+                        </div>
+
+                        <!-- Connector: President down to Vice 1 & Vice 2 -->
+                        <svg viewBox="0 0 1000 24" preserveAspectRatio="none" style="width:100%;height:22px;display:block;">
+                            <line x1="500" y1="0" x2="500" y2="12" stroke="#000" stroke-width="1.8"/>
+                            <line x1="265" y1="12" x2="735" y2="12" stroke="#000" stroke-width="1.8"/>
+                            <line x1="265" y1="12" x2="265" y2="24" stroke="#000" stroke-width="1.8"/>
+                            <line x1="735" y1="12" x2="735" y2="24" stroke="#000" stroke-width="1.8"/>
+                        </svg>
+
+                        <!-- Row 2: Vice President 1 & Vice President 2 -->
+                        <div style="display:grid;grid-template-columns:16.5% 20% 27% 20% 16.5%;align-items:center;">
+                            <div></div>
+                            <div class="cstr-box">
+                                <div class="cstr-box-title">អនុប្រធានទី១</div>
+                                <input type="text" class="cstr-box-inp" list="hrStructStudentsList" value="${esc(cs.vice1 || '')}" placeholder="ឈ្មោះអនុ.ទី១..." oninput="updateClassStructureHeader('vice1',this.value)">
+                            </div>
+                            <div></div>
+                            <div class="cstr-box">
+                                <div class="cstr-box-title">អនុប្រធានទី២</div>
+                                <input type="text" class="cstr-box-inp" list="hrStructStudentsList" value="${esc(cs.vice2 || '')}" placeholder="ឈ្មោះអនុ.ទី២..." oninput="updateClassStructureHeader('vice2',this.value)">
+                            </div>
+                            <div></div>
+                        </div>
+
+                        <!-- Connector: Vice 1 & Vice 2 down to 6 Sub-Branches Table -->
+                        <svg viewBox="0 0 1000 20" preserveAspectRatio="none" style="width:100%;height:18px;display:block;">
+                            <line x1="265" y1="0" x2="265" y2="20" stroke="#000" stroke-width="1.8"/>
+                            <line x1="735" y1="0" x2="735" y2="20" stroke="#000" stroke-width="1.8"/>
+                        </svg>
+                    </div>
+
+                    <!-- 6 Sub-Branches Table (អនុសាខាទី១ -> អនុសាខាទី៦) -->
+                    <table class="cstr-tbl">
+                        <colgroup>
+                            <col style="width:10.6%;"><col style="width:6.06%;">
+                            <col style="width:10.6%;"><col style="width:6.06%;">
+                            <col style="width:10.6%;"><col style="width:6.06%;">
+                            <col style="width:10.6%;"><col style="width:6.06%;">
+                            <col style="width:10.6%;"><col style="width:6.06%;">
+                            <col style="width:10.6%;"><col style="width:6.1%;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th colspan="2">អនុសាខាទី១</th>
+                                <th colspan="2" class="cstr-br-sep">អនុសាខាទី២</th>
+                                <th colspan="2" class="cstr-br-sep">អនុសាខាទី៣</th>
+                                <th colspan="2" class="cstr-br-sep">អនុសាខាទី៤</th>
+                                <th colspan="2" class="cstr-br-sep">អនុសាខាទី៥</th>
+                                <th colspan="2" class="cstr-br-sep">អនុសាខាទី៦</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tableRowsHtml}
+                        </tbody>
+                    </table>
+
+                    <!-- 3-Column Official Footer (Principal | Homeroom Teacher/Advisor | Class President) -->
+                    <div class="cstr-footer-3">
+                        <div style="padding-top:24px;">
+                            <div>បានឃើញ និងឯកភាព</div>
+                            <div class="moul" style="font-size:12px;margin-top:2px;">នាយកសាលា</div>
+                            ${renderPrincipalStampAndSigHtml({ height: 66, stampSize: 102, sigHeight: 50, sigMaxW: 138, width: 230, stampLeft: 12, stampTop: -12, sigMarginLeft: 48 })}
+                            ${principal ? `<div class="moul" style="padding-left:${hasStamp ? '40px' : '0'};font-size:11.5px;margin-top:2px;">${esc(principal)}</div>` : ''}
+                        </div>
+                        <div style="padding-top:16px;">
+                            <div>បានឃើញ និងឯកភាព</div>
+                            <div class="moul" style="font-size:12px;margin-top:2px;">គ្រូបន្ទុកថ្នាក់ហើយក៏ជាទីប្រឹក្សា</div>
+                            ${renderTeacherSigHtml({ height: 62, sigHeight: 50, sigMaxW: 145 })}
+                            <div id="cstrFooterAdvisorName" class="moul" style="font-size:12px;margin-top:2px;">${esc(cs.advisor || '')}</div>
+                        </div>
+                        <div>
+                            <div>${esc(lunar)}</div>
+                            <div>${esc(solar)}</div>
+                            <div class="moul" style="font-size:12px;margin-top:3px;">ប្រធាន</div>
+                            <div style="height:56px;"></div>
+                            <div id="cstrFooterPresidentName" class="moul" style="font-size:12px;margin-top:2px;">${esc(cs.president || '')}</div>
+                        </div>
+                    </div>
+                </div>
             </div>`;
         return;
     }
@@ -4571,10 +4894,116 @@ async function downloadSeatingPdf() {
     });
 }
 
+function printA4LandscapeDocument() {
+    const oldStyle = document.getElementById('hrDynamicPortraitPrintStyle');
+    if (oldStyle) oldStyle.remove();
+    const st = document.createElement('style');
+    st.id = 'hrDynamicPortraitPrintStyle';
+    st.textContent = '@media print { @page { size: A4 landscape; margin: 5mm; } }';
+    document.head.appendChild(st);
+    const cleanup = () => {
+        const el = document.getElementById('hrDynamicPortraitPrintStyle');
+        if (el) el.remove();
+        window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.print();
+}
+
+function printCurrentAdminSubTab() {
+    const sub = document.getElementById('adminSubTab')?.value || 'CLEANING';
+    if (sub === 'STRUCTURE') {
+        printA4LandscapeDocument();
+    } else {
+        printA4PortraitDocument();
+    }
+}
+
+async function downloadClassStructureA4LandscapePdf() {
+    const sheet = document.getElementById('classStructureSheet');
+    const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+    if (!sheet || typeof html2canvas === 'undefined' || !JsPdfCtor) {
+        printA4LandscapeDocument();
+        return;
+    }
+    const btn = document.getElementById('btnAdminSeatingPdf');
+    const origBtnHtml = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ កំពុងបង្កើត PDF...'; }
+
+    if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+    }
+
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:1122px;z-index:-1;background:#ffffff;';
+    document.body.appendChild(host);
+
+    try {
+        const clone = sheet.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.style.setProperty('width', '1122px', 'important');
+        clone.style.setProperty('max-width', '1122px', 'important');
+        clone.style.setProperty('min-width', '1122px', 'important');
+        clone.style.setProperty('min-height', '793px', 'important');
+        clone.style.setProperty('margin', '0', 'important');
+        clone.style.setProperty('padding', '28px 34px 24px', 'important');
+        clone.style.setProperty('border', 'none', 'important');
+        clone.style.setProperty('box-shadow', 'none', 'important');
+        clone.style.setProperty('border-radius', '0', 'important');
+        clone.style.setProperty('background-color', '#ffffff', 'important');
+        clone.querySelectorAll('.no-print').forEach(el => el.remove());
+        clone.querySelectorAll('*').forEach(el => { el.style.letterSpacing = '0px'; });
+
+        const srcInputs = sheet.querySelectorAll('input');
+        const clnInputs = clone.querySelectorAll('input');
+        clnInputs.forEach((el, idx) => {
+            const orig = srcInputs[idx] || el;
+            const div = document.createElement('div');
+            div.textContent = (orig.value || '').trim();
+            if (el.classList.contains('cstr-box-inp')) {
+                div.style.cssText = "font-family:'Moul','Kantumruy Pro',serif;font-weight:400;font-size:11.5px;color:#000000;text-align:center;padding:1px 4px;min-height:18px;line-height:1.45;letter-spacing:0px;";
+            } else if (el.classList.contains('cstr-name-inp')) {
+                div.style.cssText = "font-family:'Battambang','Kantumruy Pro',sans-serif;font-weight:500;font-size:10.5px;color:#000000;text-align:left;padding:1px 3px;min-height:16px;line-height:1.3;letter-spacing:0px;word-break:break-word;";
+            } else {
+                div.style.cssText = "font-family:'Battambang','Kantumruy Pro',sans-serif;font-weight:500;font-size:10px;color:#000000;text-align:center;padding:1px 1px;min-height:16px;line-height:1.3;letter-spacing:0px;";
+            }
+            el.parentNode.replaceChild(div, el);
+        });
+
+        host.appendChild(clone);
+        const canvas = await html2canvas(clone, {
+            scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 1122, windowWidth: 1160
+        });
+        const pdf = new JsPdfCtor({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth();  // 297mm
+        const pageH = pdf.internal.pageSize.getHeight(); // 210mm
+        const margin = 4;
+        const maxW = pageW - margin * 2;
+        const maxH = pageH - margin * 2;
+        const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+        const drawW = canvas.width * ratio;
+        const drawH = canvas.height * ratio;
+        const offsetX = margin + (maxW - drawW) / 2;
+        const offsetY = margin + (maxH - drawH) / 2;
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
+        pdf.save(`Class_Structure_A4_Landscape_${HR.className || 'Class'}_${HR.academicYear || ''}.pdf`);
+    } catch (err) {
+        console.error('Class Structure A4 Landscape PDF error:', err);
+        printA4LandscapeDocument();
+    } finally {
+        host.remove();
+        if (btn) { btn.disabled = false; btn.innerHTML = origBtnHtml; }
+    }
+}
+
 async function downloadAdminSubTabPdf() {
     const sub = document.getElementById('adminSubTab')?.value || 'CLEANING';
     if (sub === 'SEATING') {
         await downloadSeatingPdf();
+        return;
+    }
+    if (sub === 'STRUCTURE') {
+        await downloadClassStructureA4LandscapePdf();
         return;
     }
     const sheet = document.getElementById('adminPrintSheet') || document.querySelector('#adminSubTabArea .print-sheet');
@@ -4601,6 +5030,10 @@ async function saveCurrentAdminSubTab() {
     const sub = document.getElementById('adminSubTab').value;
     if (sub === 'CLEANING') await saveAdminField('cleaningScheduleJson', JSON.stringify(HR.admin.cleaning));
     else if (sub === 'SEATING') await saveAdminField('seatingLayoutJson', JSON.stringify(HR.admin.seating));
+    else if (sub === 'STRUCTURE') {
+        HR.admin.config.classStructure = ensureClassStructureState();
+        await saveAdminField('configJson', JSON.stringify(HR.admin.config));
+    }
     else if (sub === 'YOUTH') await saveAdminField('youthCouncilJson', JSON.stringify(HR.admin.youth));
 }
 

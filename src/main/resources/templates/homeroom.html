@@ -2000,6 +2000,149 @@
             }
         }
 
+        /* Official MoEYS Class Structure Org-Chart (A4 Landscape 297mm x 210mm -> 1122px x 793px) */
+        .cstr-a4-land-sheet {
+            width: 297mm;
+            max-width: 100%;
+            min-height: 210mm;
+            margin: 8px auto 20px;
+            padding: 8mm 10mm 8mm;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+            box-sizing: border-box;
+            color: #000000;
+            position: relative;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            letter-spacing: 0 !important;
+        }
+        .cstr-a4-land-sheet * {
+            letter-spacing: 0 !important;
+        }
+        .cstr-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 2px;
+        }
+        .cstr-org-wrap {
+            position: relative;
+            width: 100%;
+            margin: 4px 0 6px;
+        }
+        .cstr-box {
+            border: 1.6px solid #000000;
+            background: #ffffff;
+            text-align: center;
+            padding: 4px 8px 5px;
+            box-sizing: border-box;
+        }
+        .cstr-box-title {
+            font-family: 'Moul', 'Kantumruy Pro', serif;
+            font-weight: 400;
+            font-size: 11.5px;
+            color: #000000;
+            line-height: 1.5;
+        }
+        .cstr-box-inp {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: 'Moul', 'Kantumruy Pro', serif;
+            font-weight: 400;
+            font-size: 11.5px;
+            color: #000000;
+            padding: 1px 4px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .cstr-box-inp:focus { background: #eff6ff; border-radius: 3px; }
+        table.cstr-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            border: 1.5px solid #000000;
+            background: #ffffff;
+            color: #000000;
+            font-size: 10.5px;
+        }
+        table.cstr-tbl th,
+        table.cstr-tbl td {
+            border: 1.1px solid #000000;
+            padding: 2px 2px;
+            vertical-align: middle;
+            color: #000000;
+            line-height: 1.3;
+            box-sizing: border-box;
+        }
+        table.cstr-tbl thead th {
+            font-family: 'Moul', 'Kantumruy Pro', serif;
+            font-weight: 400;
+            font-size: 11px;
+            padding: 4px 2px;
+            text-align: center;
+            background: #ffffff;
+        }
+        table.cstr-tbl th.cstr-br-sep,
+        table.cstr-tbl td.cstr-br-sep {
+            border-left: 1.5px solid #000000;
+        }
+        .cstr-name-inp {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: left;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 10.5px;
+            font-weight: 500;
+            color: #000000;
+            padding: 1px 3px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .cstr-role-inp {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 10px;
+            font-weight: 500;
+            color: #000000;
+            padding: 1px 1px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .cstr-name-inp:hover, .cstr-role-inp:hover { background: #f8fafc; }
+        .cstr-name-inp:focus, .cstr-role-inp:focus { background: #eff6ff; border-radius: 2px; }
+        .cstr-footer-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+            font-size: 11.5px;
+            color: #000000;
+            text-align: center;
+            align-items: start;
+        }
+        @media print {
+            .cstr-a4-land-sheet {
+                width: 100% !important;
+                min-height: auto !important;
+                margin: 0 auto !important;
+                padding: 5mm 6mm 4mm !important;
+                border: none !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+            .cstr-box-inp, .cstr-name-inp, .cstr-role-inp {
+                background: transparent !important;
+            }
+        }
+
         /* Print Mode */
         @media print {
             @page { size: A4 landscape; margin: 4mm; }
@@ -2773,6 +2916,7 @@
                             <select id="adminSubTab" class="form-control" style="width:auto;font-weight:700;" onchange="renderAdminSubTab()">
                                 <option value="CLEANING">🧹 វេនសម្អាតថ្នាក់ (ចន្ទ-សៅរ៍)</option>
                                 <option value="SEATING">🪑 ប្លង់តុអង្គុយសិស្ស (Seating Map)</option>
+                                <option value="STRUCTURE">🏛️ រចនាសម្ព័ន្ធថ្នាក់រៀន (A4 ផ្តេក)</option>
                                 <option value="YOUTH">🎖️ ក្រុមប្រឹក្សាយុវជន / គណៈកម្មការថ្នាក់</option>
                             </select>
                         </div>
@@ -2780,7 +2924,7 @@
                             <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(5)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៥"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៥)</button>
                             <button class="btn btn-success btn-sm" onclick="saveCurrentAdminSubTab()">💾 រក្សាទុក</button>
                             <button id="btnAdminSeatingPdf" class="btn btn-primary btn-sm" onclick="downloadAdminSubTabPdf()">📥 ដោនឡូត PDF (A4 បញ្ឈរ)</button>
-                            <button class="btn btn-outline btn-sm" onclick="printA4PortraitDocument()">🖨️ ព្រីនតារាង (A4 បញ្ឈរ)</button>
+                            <button id="btnAdminPrint" class="btn btn-outline btn-sm" onclick="printCurrentAdminSubTab()">🖨️ ព្រីនតារាង (A4 បញ្ឈរ)</button>
                         </div>
                     </div>
                     <div id="adminSubTabArea"></div>
@@ -3156,6 +3300,6 @@
     </div>
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
-    <script src="/js/homeroom.js?v=20261208cleaning"></script>
+    <script src="/js/homeroom.js?v=20261208structure"></script>
 </body>
 </html>

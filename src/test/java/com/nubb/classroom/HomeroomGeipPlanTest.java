@@ -79,6 +79,7 @@ class HomeroomGeipPlanTest {
                 .andExpect(content().string(containsString("ផ្ទៃសទូទៅធម្មតា")))
                 .andExpect(content().string(containsString("btnHrCopyPeriodScores")))
                 .andExpect(content().string(containsString("btnAdminSeatingPdf")))
+                .andExpect(content().string(containsString("រចនាសម្ព័ន្ធថ្នាក់រៀន")))
                 .andExpect(content().string(containsString("btnAssetSubTabPdf")))
                 .andExpect(content().string(containsString("downloadAdminSubTabPdf")))
                 .andExpect(content().string(containsString("downloadAssetSubTabPdf")))
@@ -127,6 +128,8 @@ class HomeroomGeipPlanTest {
         assertTrue(homeroomJsBody.contains("changeSeatingBgTheme"));
         assertTrue(homeroomJsBody.contains("ensureCleaningGridState"));
         assertTrue(homeroomJsBody.contains("cln-grid-tbl"));
+        assertTrue(homeroomJsBody.contains("ensureClassStructureState"));
+        assertTrue(homeroomJsBody.contains("downloadClassStructureA4LandscapePdf"));
         assertTrue(homeroomJsBody.contains("ក្ដារខៀន (WHITEBOARD / តុគ្រូបង្រៀន)"));
 
         // Verify Schedule, Daily Plan, and Exams templates render cleanly with official stamp/signature hooks
