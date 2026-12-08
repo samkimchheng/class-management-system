@@ -638,6 +638,7 @@
             width: 100%;
             max-width: 100%;
             min-width: 0;
+            box-sizing: border-box;
         }
 
         .timeline-section-title {
@@ -664,6 +665,7 @@
             gap: 6px;
             width: 100%;
             min-width: 0;
+            box-sizing: border-box;
         }
 
         .day-slot-item:last-child {
@@ -705,6 +707,7 @@
             margin: 10px 0;
             width: 100%;
             min-width: 0;
+            box-sizing: border-box;
         }
 
         /* Printable Official Layout (Hidden on Screen) */
@@ -877,10 +880,110 @@
             }
         }
 
+        /* Touch & Mobile Optimizations (Android & iOS) */
+        html, body {
+            -webkit-text-size-adjust: 100%;
+            max-width: 100vw;
+            overflow-x: clip;
+        }
+        button, a, select, input, .day-tab-pill, .stamp-chip, .view-switch-btn, .editing-cell, .day-slot-item {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .day-slot-item.is-editing-day {
+            background: #ffffff;
+            border-color: #93c5fd;
+        }
+        .day-slot-item.is-editing-day.stamp-ready {
+            background: #eff6ff;
+            border-color: #2563eb;
+            cursor: pointer;
+        }
+        .day-slot-badge.is-editing-badge {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            justify-content: flex-end;
+            box-sizing: border-box;
+        }
+        .day-slot-edit-input {
+            width: 100%;
+            min-width: 0;
+            max-width: 240px;
+            min-height: 40px;
+            padding: 6px 10px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        /* Mobile Adjustments (Android & iOS <= 768px) */
+        @media screen and (max-width: 768px) {
+            /* Prevent iOS Safari auto-zoom on inputs & selects */
+            input, select, textarea, .cell-input {
+                font-size: 16px !important;
+            }
+            #officialPrintDocument input,
+            #officialPrintDocument select {
+                font-size: inherit !important;
+            }
+            .content {
+                padding: 12px 10px calc(32px + env(safe-area-inset-bottom));
+            }
+            .view-switch-btn, .btn-sched {
+                min-height: 42px;
+            }
+            .day-tab-pill {
+                min-height: 40px;
+                padding: 8px 14px;
+                font-size: 0.88rem;
+            }
+            .stamp-chips-container {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 4px;
+            }
+            .stamp-chip {
+                flex-shrink: 0;
+                min-height: 38px;
+                padding: 7px 12px;
+                font-size: 0.86rem;
+            }
+            .schedule-table th.th-time,
+            .schedule-table td.td-time {
+                width: 120px;
+                min-width: 116px;
+                font-size: 12.5px;
+                white-space: normal;
+                line-height: 1.3;
+                padding: 6px 4px;
+            }
+            .cell-input {
+                min-height: 40px;
+                padding: 6px 6px;
+                box-sizing: border-box;
+            }
+            .day-slot-item {
+                padding: 8px 9px;
+                min-height: 54px;
+                gap: 8px;
+            }
+            .day-slot-time {
+                font-size: 0.74rem;
+                flex-shrink: 0;
+            }
+            .day-slot-edit-input {
+                max-width: none;
+                min-height: 42px;
+                width: 100%;
+                min-width: 0;
+            }
+        }
+
         /* Mobile Adjustments (< 600px) */
         @media (max-width: 600px) {
             .content {
-                padding: 10px;
+                padding: 10px 10px calc(32px + env(safe-area-inset-bottom));
             }
             .schedule-hero {
                 padding: 14px;
@@ -923,19 +1026,25 @@
             .view-switch-btn {
                 flex: 1;
                 justify-content: center;
-                font-size: 0.82rem;
-                padding: 6px 4px;
+                font-size: 0.84rem;
+                padding: 8px 6px;
             }
             .toolbar-action-buttons {
                 width: 100%;
-                display: flex;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 6px;
+                align-items: stretch;
             }
             .toolbar-action-buttons .btn-sched {
-                flex: 1;
-                font-size: 0.78rem;
-                padding: 7px 4px;
+                width: 100%;
+                box-sizing: border-box;
+                min-height: 42px;
+                font-size: 0.8rem;
+                padding: 8px 6px;
                 justify-content: center;
+                line-height: 1.25;
+                margin: 0;
             }
         }
     </style>
@@ -1310,6 +1419,7 @@
         let isEditing = false;
         let activeStampValue = null;
         let selectedDayIndex = 0;
+        let currentViewMode = 'grid';
 
         // Dynamic Badge Palette
         function getBadgeClass(val) {
@@ -1383,11 +1493,13 @@
                 activeStampValue = val;
                 if (chipElement) chipElement.classList.add('active');
             }
+            if (isEditing && currentViewMode === 'day') renderDayView();
         }
 
         function clearActiveStamp() {
             activeStampValue = null;
             document.querySelectorAll('.stamp-chip').forEach(c => c.classList.remove('active'));
+            if (isEditing && currentViewMode === 'day') renderDayView();
         }
 
         // Fetch & Load Schedule
@@ -1463,7 +1575,7 @@
             }
         }
 
-        // Render Day-by-Day View
+        // Render Day-by-Day View (supports both Viewing and Direct Mobile Editing!)
         function renderDayView() {
             const morningContainer = document.getElementById('dayMorningSlotsContainer');
             const afternoonContainer = document.getElementById('dayAfternoonSlotsContainer');
@@ -1477,6 +1589,15 @@
             const dayName = DAYS_KH[selectedDayIndex];
             titleText.textContent = 'កាលវិភាគថ្ងៃ' + dayName;
 
+            const refreshDayCountBadge = () => {
+                let hrs = 0;
+                for (let s = 0; s < TIME_SLOTS.length; s++) {
+                    const v = scheduleData[(s * 6) + selectedDayIndex];
+                    if (v && v !== '-' && v.trim() !== '') hrs++;
+                }
+                statsBadge.textContent = 'សរុប ' + hrs + ' ម៉ោង';
+            };
+
             let dayHours = 0;
 
             TIME_SLOTS.forEach((slot, slotIdx) => {
@@ -1487,22 +1608,73 @@
                 if (hasClass) dayHours++;
 
                 const slotEl = document.createElement('div');
-                slotEl.className = 'day-slot-item ' + (hasClass ? 'has-class' : '');
+                slotEl.className = 'day-slot-item '
+                    + (hasClass ? 'has-class ' : '')
+                    + (isEditing ? 'is-editing-day ' : '')
+                    + (isEditing && activeStampValue !== null ? 'stamp-ready' : '');
 
-                let contentHtml = '<div class="day-slot-time">';
-                contentHtml += '<span class="time-slot-num">' + slot.num + '</span>';
-                contentHtml += '<span>' + slot.time + '</span>';
-                contentHtml += '</div>';
+                const timeDiv = document.createElement('div');
+                timeDiv.className = 'day-slot-time';
+                timeDiv.innerHTML = '<span class="time-slot-num">' + slot.num + '</span><span>' + slot.time + '</span>';
+                slotEl.appendChild(timeDiv);
 
-                contentHtml += '<div class="day-slot-badge">';
-                if (hasClass) {
-                    contentHtml += '<div class="subject-pill ' + getBadgeClass(val) + '">' + val + '</div>';
+                const badgeDiv = document.createElement('div');
+                badgeDiv.className = 'day-slot-badge' + (isEditing ? ' is-editing-badge' : '');
+
+                if (isEditing) {
+                    const inp = document.createElement('input');
+                    inp.type = 'text';
+                    inp.className = 'cell-input day-slot-edit-input';
+                    inp.value = hasClass ? val : '';
+                    inp.placeholder = activeStampValue !== null ? '👆 ចុចដើម្បីដាក់ថ្នាក់' : 'វាយឈ្មោះថ្នាក់...';
+                    inp.setAttribute('data-block', String(blockIdx));
+                    if (activeStampValue !== null) {
+                        inp.readOnly = true;
+                    }
+                    inp.oninput = (e) => {
+                        const v = e.target.value.trim();
+                        scheduleData[blockIdx] = v || '-';
+                        slotEl.classList.toggle('has-class', Boolean(v));
+                        updateKPIStatistics();
+                        refreshDayCountBadge();
+                    };
+                    inp.onclick = (e) => {
+                        if (activeStampValue !== null) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            scheduleData[blockIdx] = activeStampValue;
+                            inp.value = activeStampValue === '-' ? '' : activeStampValue;
+                            slotEl.classList.toggle('has-class', activeStampValue !== '-');
+                            updateKPIStatistics();
+                            refreshDayCountBadge();
+                        } else {
+                            e.stopPropagation();
+                        }
+                    };
+                    slotEl.onclick = () => {
+                        if (activeStampValue !== null) {
+                            scheduleData[blockIdx] = activeStampValue;
+                            inp.value = activeStampValue === '-' ? '' : activeStampValue;
+                            slotEl.classList.toggle('has-class', activeStampValue !== '-');
+                            updateKPIStatistics();
+                            refreshDayCountBadge();
+                        } else {
+                            inp.focus();
+                        }
+                    };
+                    badgeDiv.appendChild(inp);
                 } else {
-                    contentHtml += '<span style="color: #94a3b8; font-size: 0.8rem;">☕ ម៉ោងទំនេរ</span>';
+                    if (hasClass) {
+                        const pill = document.createElement('div');
+                        pill.className = 'subject-pill ' + getBadgeClass(val);
+                        pill.textContent = val;
+                        badgeDiv.appendChild(pill);
+                    } else {
+                        badgeDiv.innerHTML = '<span style="color: #94a3b8; font-size: 0.8rem;">☕ ម៉ោងទំនេរ</span>';
+                    }
                 }
-                contentHtml += '</div>';
 
-                slotEl.innerHTML = contentHtml;
+                slotEl.appendChild(badgeDiv);
 
                 if (slot.shift === 'morning') {
                     morningContainer.appendChild(slotEl);
@@ -1573,18 +1745,20 @@
             }
         }
 
-        // View Mode Switcher
+        // View Mode Switcher (works seamlessly in both View & Edit modes!)
         function switchScheduleView(mode) {
+            currentViewMode = (mode === 'day') ? 'day' : 'grid';
             const btnGrid = document.getElementById('btnViewGrid');
             const btnDay = document.getElementById('btnViewDay');
             const gridView = document.getElementById('gridScheduleView');
             const dayView = document.getElementById('dayScheduleView');
 
-            if (mode === 'grid') {
+            if (currentViewMode === 'grid') {
                 btnGrid.classList.add('active');
                 btnDay.classList.remove('active');
                 gridView.style.display = 'block';
                 dayView.style.display = 'none';
+                renderGridTable();
             } else {
                 btnDay.classList.add('active');
                 btnGrid.classList.remove('active');
@@ -1602,10 +1776,9 @@
             const quickBar = document.getElementById('quickStampBar');
 
             if (!isEditing) {
-                // Switch to edit mode
+                // Switch to edit mode (keep user's current Day or Grid view on mobile & desktop!)
                 isEditing = true;
-                switchScheduleView('grid'); // Always edit in grid view
-                document.getElementById('btnViewDay').disabled = true;
+                document.getElementById('btnViewDay').disabled = false;
 
                 editBtn.className = 'btn-sched btn-sched-success';
                 icon.textContent = '💾';
@@ -1613,11 +1786,12 @@
 
                 quickBar.style.display = 'block';
                 renderGridTable();
+                renderDayView();
 
                 Swal.fire({
                     icon: 'info',
                     title: 'របៀបកែប្រែកាលវិភាគ',
-                    text: 'លោកគ្រូ អ្នកគ្រូអាចជ្រើសរើសថ្នាក់រហ័សខាងលើ រួចចុចលើក្រឡាក្នុងតារាង ឬវាយបញ្ចូលដោយផ្ទាល់!',
+                    text: 'លោកគ្រូ អ្នកគ្រូអាចជ្រើសរើសថ្នាក់រហ័សខាងលើ រួចចុចលើម៉ោង/ក្រឡា ឬវាយបញ្ចូលដោយផ្ទាល់!',
                     timer: 3000,
                     showConfirmButton: false,
                     toast: true,
@@ -1636,11 +1810,14 @@
             const text = document.getElementById('editBtnText');
             const quickBar = document.getElementById('quickStampBar');
 
-            // Collect all inputs from the table
-            document.querySelectorAll('.cell-input').forEach(input => {
+            // Collect inputs only from the currently active view so stale hidden inputs cannot overwrite edits
+            const activeContainerSelector = currentViewMode === 'day' ? '#dayScheduleView' : '#gridScheduleView';
+            document.querySelectorAll(activeContainerSelector + ' .cell-input').forEach(input => {
                 const blockIdx = parseInt(input.getAttribute('data-block'), 10);
-                const val = input.value.trim();
-                scheduleData[blockIdx] = val || '-';
+                if (!isNaN(blockIdx) && blockIdx >= 0 && blockIdx < 48) {
+                    const val = input.value.trim();
+                    scheduleData[blockIdx] = val || '-';
+                }
             });
 
             editBtn.disabled = true;
@@ -1709,6 +1886,7 @@
                 if (result.isConfirmed) {
                     scheduleData.fill('-');
                     renderGridTable();
+                    renderDayView();
                     updateKPIStatistics();
                 }
             });
@@ -1737,10 +1915,34 @@
             if (tSigEl) tSigEl.style.display = prefs.showTeacherSig ? '' : 'none';
         }
 
+        // Build clean read-only table clone for Print & PDF (safe even during Edit or Day mode)
+        function buildCleanPrintTableClone() {
+            const tableClone = document.querySelector('#gridScheduleView .schedule-table').cloneNode(true);
+            tableClone.querySelectorAll('tbody tr[data-slot]').forEach(row => {
+                const slotIndex = parseInt(row.getAttribute('data-slot'), 10);
+                for (let col = 0; col < 6; col++) {
+                    const blockIdx = (slotIndex * 6) + col;
+                    const cell = row.cells[col + 1];
+                    const val = scheduleData[blockIdx] || '-';
+                    cell.classList.remove('editing-cell');
+                    if (val && val !== '-') {
+                        cell.innerHTML = '';
+                        const pill = document.createElement('div');
+                        pill.className = 'subject-pill ' + getBadgeClass(val);
+                        pill.textContent = val;
+                        cell.appendChild(pill);
+                    } else {
+                        cell.innerHTML = '<span class="empty-dash">—</span>';
+                    }
+                }
+            });
+            return tableClone;
+        }
+
         // Prepare Print Table
         window.onbeforeprint = function() {
             applyDocSignaturePrefs();
-            const tableClone = document.querySelector('#gridScheduleView .schedule-table').cloneNode(true);
+            const tableClone = buildCleanPrintTableClone();
             const container = document.getElementById('printTableContainer');
             container.innerHTML = '';
             container.appendChild(tableClone);
@@ -1750,7 +1952,7 @@
         async function downloadSchedulePdf() {
             applyDocSignaturePrefs();
             const printDoc = document.getElementById('officialPrintDocument');
-            const tableClone = document.querySelector('#gridScheduleView .schedule-table').cloneNode(true);
+            const tableClone = buildCleanPrintTableClone();
             const container = document.getElementById('printTableContainer');
             container.innerHTML = '';
             container.appendChild(tableClone);

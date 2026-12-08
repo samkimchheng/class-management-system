@@ -76,13 +76,124 @@
             background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0ea5e9 100%);
             border-radius: 16px; padding: 18px 22px; color: #fff; margin-bottom: 18px;
             box-shadow: 0 10px 25px rgba(37,99,235,0.22);
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; gap: 18px;
+        }
+        .hr-hero-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .hr-hero-badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
         }
         .hr-hero h1 { margin: 0; font-size: 1.32rem; font-weight: 800; }
-        .hr-hero p { margin: 4px 0 0; font-size: 0.88rem; opacity: 0.92; }
+        .hr-hero p { margin: 4px 0 0; font-size: 0.88rem; opacity: 0.92; line-height: 1.5; }
         .hr-badge {
             background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35);
             padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+        }
+        /* Teacher 4x6 Portrait Photo Frame (Right Corner of Hero Banner, exact 2:3 ratio) */
+        .hr-hero-photo-wrap {
+            position: relative;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .hr-hero-photo-4x6 {
+            width: 86px;
+            height: 129px;
+            border-radius: 10px;
+            border: 2.5px solid rgba(243, 210, 122, 0.9);
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.34);
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+        .hr-hero-photo-4x6:hover {
+            transform: translateY(-2px);
+            border-color: #fde68a;
+            background: rgba(255, 255, 255, 0.22);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.42);
+        }
+        .hr-hero-photo-4x6 img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+        .hr-hero-photo-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            text-align: center;
+            color: #f8fafc;
+            font-size: 0.74rem;
+            line-height: 1.35;
+            padding: 6px;
+            user-select: none;
+            pointer-events: none;
+        }
+        .hr-hero-photo-overlay {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.72);
+            color: #ffffff;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 3px 4px;
+            opacity: 0;
+            transition: opacity 0.16s ease;
+            pointer-events: none;
+        }
+        .hr-hero-photo-4x6:hover .hr-hero-photo-overlay {
+            opacity: 1;
+        }
+        .hr-hero-photo-del {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 1.5px solid #ffffff;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            opacity: 0;
+            transition: opacity 0.16s ease, transform 0.15s ease;
+            z-index: 3;
+        }
+        .hr-hero-photo-wrap:hover .hr-hero-photo-del,
+        .hr-hero-photo-del:focus {
+            opacity: 1;
+        }
+        .hr-hero-photo-del:hover {
+            transform: scale(1.1);
+            background: #b91c1c;
         }
 
         /* Tabs */
@@ -2822,16 +2933,539 @@
 
         /* Mobile Responsive (Android & iOS Optimized) */
         html, body { -webkit-text-size-adjust: 100%; max-width: 100vw; overflow-x: clip; }
-        button, a, select, input, .hr-tab, .att-cell {
+        button, a, select, input, .hr-tab, .att-cell, .sp-chk-cell, .sp-mchk-chip, .hsch-mday-pill, .hsch-mstamp-chip, .sec-subtab-btn {
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
         }
-        .table-wrap, .att-scroll-wrap, .hr-tabs, #honorCertArea, #ranksPreviewArea, #reportDocsArea, #cardsTabArea, #geipSubTabArea {
+        .table-wrap, .att-scroll-wrap, .hr-tabs, #honorCertArea, #ranksPreviewArea, #reportDocsArea, #cardsTabArea, #geipSubTabArea, .sec-tbl-scroll, .sec-end-tbl-scroll, .hsch-sheet-scroll-wrap {
             -webkit-overflow-scrolling: touch;
             overscroll-behavior-x: contain;
             max-width: 100%;
             overflow-x: auto;
         }
+        .sec-end-tbl-scroll { overflow-x: visible; }
+        .sec-end-mobile-hint, .hsch-mobile-swipe-hint { display: none; }
+
+        /* Shared View Mode Switcher (Student Profiles & Weekly Schedule) */
+        .sp-view-switch, .hsch-view-switch {
+            display: inline-flex;
+            gap: 6px;
+            padding: 5px;
+            background: #f1f5f9;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 11px;
+            margin-bottom: 10px;
+            width: fit-content;
+            max-width: 100%;
+        }
+        .sp-view-btn, .hsch-view-btn {
+            border: 1.5px solid transparent;
+            background: transparent;
+            color: #475569;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+        .sp-view-btn.active {
+            background: #0f766e;
+            color: #ffffff;
+            border-color: #0f766e;
+            box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
+        }
+        .hsch-view-btn.active {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #0284c7;
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
+        }
+
+        /* Student Profiles — Mobile Card Editor (Android & iOS) */
+        .sp-mobile-cards-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .sp-mobile-filter-bar {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 2px;
+        }
+        .sp-mfilter-pill {
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            min-height: 36px;
+        }
+        .sp-mfilter-pill.active {
+            background: #0f766e;
+            border-color: #0f766e;
+            color: #ffffff;
+        }
+        .sp-mcard {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 13px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+        .sp-mcard.is-open {
+            border-color: #0f766e;
+            box-shadow: 0 6px 18px rgba(15, 118, 110, 0.14);
+        }
+        .sp-mcard-head {
+            width: 100%;
+            border: none;
+            background: #f8fafc;
+            padding: 11px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+            min-height: 58px;
+        }
+        .sp-mcard.is-open .sp-mcard-head {
+            background: linear-gradient(135deg, #f0fdfa, #ecfeff);
+            border-bottom: 1.5px solid #99f6e4;
+        }
+        .sp-mcard-idx {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: #0f766e;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.82rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .sp-mcard-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .sp-mcard-name {
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.35;
+        }
+        .sp-mcard-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+            font-size: 0.74rem;
+            color: #475569;
+        }
+        .sp-mgender-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.72rem;
+        }
+        .sp-mgender-pill.is-f { background: #fce7f3; color: #9d174d; }
+        .sp-mgender-pill.is-m { background: #e0f2fe; color: #075985; }
+        .sp-mprog-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .sp-mprog-pill.is-done { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .sp-mprog-pill.is-part { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .sp-mcard-chev {
+            font-size: 1rem;
+            color: #64748b;
+            transition: transform 0.18s ease;
+            flex-shrink: 0;
+        }
+        .sp-mcard.is-open .sp-mcard-chev {
+            transform: rotate(180deg);
+            color: #0f766e;
+        }
+        .sp-mcard-body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #ffffff;
+        }
+        .sp-mcard-sec {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px;
+            background: #f8fafc;
+        }
+        .sp-mcard-sec-hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #0f766e;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+        .sp-mcard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .sp-mcard-grid .sp-mfield-full {
+            grid-column: 1 / -1;
+        }
+        .sp-mfield label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 3px;
+        }
+        .sp-mfield input,
+        .sp-mfield select {
+            width: 100%;
+            min-height: 42px;
+            padding: 8px 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 16px;
+            color: #0f172a;
+            box-sizing: border-box;
+        }
+        .sp-mfield input:focus,
+        .sp-mfield select:focus {
+            outline: none;
+            border-color: #0f766e;
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+        }
+        .sp-mchk-group {
+            margin-top: 8px;
+        }
+        .sp-mchk-group:first-child { margin-top: 0; }
+        .sp-mchk-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+        .sp-mchk-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .sp-mchk-chip {
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            border-radius: 9px;
+            padding: 7px 10px;
+            min-height: 38px;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-align: left;
+            transition: all 0.15s ease;
+        }
+        .sp-mchk-chip.is-checked {
+            background: #0f766e;
+            border-color: #0f766e;
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+        }
+        .sp-mchk-chip.grp-dis.is-checked { background: #be123c; border-color: #be123c; }
+        .sp-mchk-chip.grp-health.is-checked { background: #047857; border-color: #047857; }
+        .sp-mchk-chip.grp-vuln.is-checked { background: #b45309; border-color: #b45309; }
+        .sp-mchk-chip.grp-g1.is-checked { background: #4338ca; border-color: #4338ca; }
+        .sp-mcard-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Homeroom Weekly Schedule — Mobile Day-by-Day Editor (Android & iOS) */
+        .hsch-mobile-day-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .hsch-mday-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 2px 0 6px;
+            scroll-snap-type: x proximity;
+        }
+        .hsch-mday-pill {
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            border-radius: 999px;
+            padding: 8px 14px;
+            min-height: 42px;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            scroll-snap-align: start;
+        }
+        .hsch-mday-pill.active {
+            background: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
+        }
+        .hsch-mday-cnt {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: #e2e8f0;
+            color: #334155;
+        }
+        .hsch-mday-pill.active .hsch-mday-cnt {
+            background: rgba(255, 255, 255, 0.26);
+            color: #ffffff;
+        }
+        .hsch-mstamp-bar {
+            background: linear-gradient(135deg, #eff6ff, #f0f9ff);
+            border: 1.5px solid #bae6fd;
+            border-radius: 11px;
+            padding: 9px 10px;
+        }
+        .hsch-mstamp-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #0369a1;
+            margin-bottom: 6px;
+        }
+        .hsch-mstamp-chips {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 2px;
+        }
+        .hsch-mstamp-chip {
+            border: 1.5px solid #93c5fd;
+            background: #ffffff;
+            color: #1e3a8a;
+            border-radius: 999px;
+            padding: 6px 12px;
+            min-height: 36px;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .hsch-mstamp-chip.active {
+            background: #0284c7;
+            border-color: #0369a1;
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.32);
+        }
+        .hsch-mstamp-chip.is-clear {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #b91c1c;
+        }
+        .hsch-mstamp-chip.is-clear.active {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+        }
+        .hsch-msession-card {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 13px;
+            padding: 11px 10px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .hsch-msession-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.92rem;
+            font-weight: 800;
+            padding-bottom: 7px;
+            margin-bottom: 8px;
+            border-bottom: 1.5px solid #e2e8f0;
+        }
+        .hsch-mslot-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            margin-bottom: 7px;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .hsch-mslot-row:last-child { margin-bottom: 0; }
+        .hsch-mslot-row.has-val {
+            background: #ffffff;
+            border-color: #7dd3fc;
+        }
+        .hsch-mslot-row.stamp-ready {
+            border-color: #0284c7;
+            background: #f0f9ff;
+            cursor: pointer;
+        }
+        .hsch-mslot-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            color: #334155;
+            font-size: 0.76rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .hsch-mslot-time {
+            width: 78px;
+            min-width: 72px;
+            min-height: 42px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            text-align: center;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: #0f172a;
+            padding: 6px 4px;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+        .hsch-mslot-subj-wrap {
+            flex: 1;
+            min-width: 0;
+        }
+        .hsch-mslot-subj {
+            width: 100%;
+            min-height: 42px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 16px;
+            color: #0f172a;
+            padding: 6px 10px;
+            box-sizing: border-box;
+        }
+        .hsch-mslot-time:focus, .hsch-mslot-subj:focus {
+            outline: none;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+        }
+        .hsch-mslot-del {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .hsch-mday-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .hsch-sheet-hidden-screen {
+            display: none !important;
+        }
+        @media print {
+            .sp-mobile-cards-wrap,
+            .sp-view-switch,
+            .hsch-mobile-day-wrap,
+            .hsch-view-switch,
+            .sec-end-mobile-hint,
+            .hsch-mobile-swipe-hint {
+                display: none !important;
+            }
+            .sp-table-wrap,
+            .hsch-sheet-hidden-screen,
+            .hsch-sheet-scroll-wrap {
+                display: block !important;
+                overflow: visible !important;
+            }
+            .sec-end-tbl-scroll {
+                overflow: visible !important;
+            }
+        }
+
         @media screen and (max-width: 992px) {
             .sidebar {
                 transform: translateX(-100%);
@@ -2857,11 +3491,16 @@
             .topbar-title { font-size: 0.94rem; line-height: 1.3; white-space: normal !important; }
         }
         @media screen and (max-width: 768px) {
-            /* Prevent iOS Safari auto-zoom on form controls */
+            /* Prevent iOS Safari auto-zoom on form controls (exempt off-screen PDF clones) */
             input, select, textarea, .form-control, .class-bar select {
                 font-size: 16px !important;
             }
-            .topbar { flex-direction: column; align-items: stretch; gap: 8px; }
+            .pdf-export-clone input,
+            .pdf-export-clone select,
+            .pdf-export-clone textarea {
+                font-size: inherit !important;
+            }
+            .topbar { position: static !important; flex-direction: column; align-items: stretch; gap: 8px; }
             .topbar-left { justify-content: flex-start; gap: 8px; width: 100%; }
             .class-bar {
                 width: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
@@ -2873,9 +3512,12 @@
             .kpi-val { font-size: 1.15rem !important; }
             .kpi-lbl { font-size: 0.74rem !important; }
 
-            .hr-hero { padding: 12px 14px; border-radius: 12px; margin-bottom: 12px; gap: 8px; }
-            .hr-hero h1 { font-size: 1.05rem; }
-            .hr-hero p { font-size: 0.8rem; line-height: 1.4; }
+            .hr-hero { padding: 12px 14px; border-radius: 12px; margin-bottom: 12px; gap: 10px; }
+            .hr-hero h1 { font-size: 1.02rem; }
+            .hr-hero p { font-size: 0.78rem; line-height: 1.4; }
+            .hr-hero-photo-4x6 { width: 68px; height: 102px; border-width: 2px; }
+            .hr-hero-photo-placeholder { font-size: 0.66rem; }
+            .hr-hero-photo-del { opacity: 0.92; }
 
             .hr-tabs {
                 gap: 6px; padding: 2px 0 8px; margin-bottom: 12px;
@@ -2914,6 +3556,444 @@
             .moeys-sig-row { flex-direction: column; align-items: center; gap: 20px; padding: 0; }
             .att-holiday-toggle { width: 18px; height: 18px; }
             .att-summary-bar { font-size: 0.82rem; gap: 8px; }
+
+            /* ===== 1. STUDENT PROFILES MOBILE OPTIMIZATION (Android & iOS) ===== */
+            #tab-student-profiles .panel-header > div:last-child {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px !important;
+            }
+            #tab-student-profiles .panel-header > div:last-child .btn {
+                width: 100%;
+                justify-content: center;
+                padding: 8px 6px;
+                font-size: 0.78rem;
+                min-height: 42px;
+            }
+            #tab-student-profiles #btnSaveStudentProfiles {
+                order: -1;
+                grid-column: 1 / -1;
+                font-size: 0.88rem;
+                font-weight: 800;
+            }
+            #tab-student-profiles .panel-header > div:last-child > button:last-child {
+                grid-column: 1 / -1;
+            }
+            .sp-view-switch, .hsch-view-switch {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                width: 100%;
+                gap: 5px;
+            }
+            .sp-view-btn, .hsch-view-btn {
+                width: 100%;
+                min-height: 42px;
+                padding: 8px 6px;
+                font-size: 0.8rem;
+                white-space: normal;
+                line-height: 1.25;
+                text-align: center;
+            }
+            .sp-kpi-strip {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 4px;
+                gap: 6px;
+            }
+            .sp-kpi-pill {
+                flex-shrink: 0;
+                white-space: nowrap;
+                font-size: 0.76rem;
+                padding: 4px 10px;
+            }
+            .sp-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 8px;
+                gap: 8px;
+            }
+            .sp-toolbar > div:first-child {
+                width: 100%;
+            }
+            #spSearchInput {
+                width: 100% !important;
+                min-height: 42px;
+                padding: 8px 12px !important;
+            }
+            .sp-jump-group {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 3px;
+                width: 100%;
+            }
+            .sp-jump-group > span {
+                flex-shrink: 0;
+                white-space: nowrap;
+            }
+            .sp-jump-btn {
+                flex-shrink: 0;
+                white-space: nowrap;
+                min-height: 36px;
+                padding: 6px 10px;
+                font-size: 0.76rem;
+            }
+            /* On mobile Excel table: un-stick #1 & #2, pin ONLY Student Name (#3) at left:0 so 2-3 fields stay visible */
+            .sp-table-wrap { max-height: 68vh; }
+            table.sp-excel-table .sp-sticky-1,
+            table.sp-excel-table .sp-sticky-2 {
+                position: static !important;
+                left: auto !important;
+                z-index: auto !important;
+            }
+            table.sp-excel-table thead .sp-sticky-1,
+            table.sp-excel-table thead .sp-sticky-2 {
+                position: sticky !important;
+                top: 0;
+                z-index: 6 !important;
+            }
+            table.sp-excel-table .sp-sticky-3 {
+                left: 0 !important;
+                width: 124px;
+                min-width: 120px;
+                max-width: 132px;
+            }
+            table.sp-excel-table .sp-sticky-3 .sp-inp {
+                min-width: 108px;
+            }
+            .sp-inp, .sp-sel {
+                min-height: 40px;
+                padding: 6px 8px;
+            }
+            .sp-chk-cell {
+                min-width: 52px;
+                height: 42px;
+                font-size: 16px;
+            }
+
+            /* ===== 2. SEC REPORT MOBILE OPTIMIZATION (Beginning & End, PDF-clone safe) ===== */
+            .sec-subtabs {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                padding: 6px;
+            }
+            .sec-subtab-btn {
+                width: 100%;
+                min-height: 44px;
+                padding: 8px 6px;
+                font-size: 0.78rem;
+                justify-content: center;
+                text-align: center;
+                line-height: 1.3;
+            }
+            #secBeginningActions,
+            #secEndActions {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px !important;
+                width: 100%;
+            }
+            #secBeginningActions[style*="display:none"],
+            #secBeginningActions[style*="display: none"],
+            #secEndActions[style*="display:none"],
+            #secEndActions[style*="display: none"] {
+                display: none !important;
+            }
+            #secBeginningActions .btn,
+            #secEndActions .btn {
+                width: 100%;
+                justify-content: center;
+                padding: 8px 6px;
+                font-size: 0.78rem;
+                min-height: 42px;
+            }
+            #btnSaveSecInfo, #btnSaveSecEndInfo {
+                order: -1;
+                grid-column: 1 / -1;
+                font-size: 0.86rem;
+                font-weight: 800;
+            }
+            #secEndActions > button:last-child {
+                grid-column: 1 / -1;
+            }
+            #secAgeRefYearWrap {
+                width: 100%;
+                justify-content: space-between;
+                padding: 6px 10px !important;
+            }
+            #secAgeRefYearInput {
+                width: 86px !important;
+                min-height: 36px;
+            }
+
+            /* SEC Beginning-of-Year Sheet on Phone (excludes off-screen PDF clone) */
+            .sec-a4-sheet:not(.pdf-export-clone) {
+                width: 100%;
+                min-height: auto;
+                padding: 14px 10px 18px;
+                margin: 4px auto 12px;
+                border-radius: 10px;
+            }
+            .sec-a4-sheet:not(.pdf-export-clone) .sec-badge-circle {
+                width: 42px;
+                height: 42px;
+                top: 8px;
+                right: 8px;
+                font-size: 11px;
+                border-width: 1.5px;
+            }
+            .sec-a4-sheet:not(.pdf-export-clone) .sec-dot-row {
+                flex-wrap: wrap;
+                gap: 6px 8px;
+                margin-bottom: 8px;
+                font-size: 13.5px;
+            }
+            .sec-a4-sheet:not(.pdf-export-clone) .sec-dot-row > span[style*="margin-left"] {
+                margin-left: 0 !important;
+            }
+            .sec-a4-sheet:not(.pdf-export-clone) .sec-dot-inp {
+                min-width: 130px;
+                min-height: 38px;
+                border-bottom: 1.5px solid #94a3b8;
+                background: #f8fafc;
+                border-radius: 6px 6px 0 0;
+                padding: 5px 8px;
+            }
+            .sec-a4-sheet:not(.pdf-export-clone) .sec-grid-2 {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .sec-a4-sheet:not(.pdf-export-clone) .sec-main-split {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            .sec-a4-sheet:not(.pdf-export-clone) table.sec-tbl {
+                font-size: 13px;
+            }
+            .sec-a4-sheet:not(.pdf-export-clone) table.sec-tbl th,
+            .sec-a4-sheet:not(.pdf-export-clone) table.sec-tbl td {
+                padding: 5px 4px;
+            }
+            .sec-a4-sheet:not(.pdf-export-clone) .sec-cell-inp {
+                min-height: 38px;
+                padding: 5px 8px;
+                background: #f8fafc;
+                border-radius: 5px;
+            }
+            .sec-a4-sheet:not(.pdf-export-clone) #secFooterTeacherName {
+                padding-left: 0 !important;
+                text-align: center !important;
+            }
+
+            /* SEC End-of-Year Sheet on Phone (excludes off-screen PDF clone) */
+            .sec-end-scroll-wrap {
+                overflow-x: visible;
+                padding-bottom: 0;
+            }
+            .sec-end-mobile-hint {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                background: #f5f3ff;
+                border: 1px solid #ddd6fe;
+                color: #5b21b6;
+                border-radius: 8px;
+                padding: 7px 10px;
+                margin: 8px 0 6px;
+                font-size: 0.78rem;
+                font-weight: 700;
+                line-height: 1.4;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) {
+                width: 100%;
+                min-width: 0;
+                min-height: auto;
+                padding: 14px 10px 18px;
+                margin: 4px auto 12px;
+                border-radius: 10px;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) .sec-end-meta-grid {
+                grid-template-columns: 1fr;
+                gap: 6px;
+                margin: 8px 0 10px;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) table.sec-end-meta-tbl colgroup {
+                display: none;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) table.sec-end-meta-tbl td {
+                white-space: normal;
+                padding: 3px 3px;
+                font-size: 13px;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) .sec-end-meta-inp {
+                min-height: 38px;
+                padding: 5px 8px;
+                background: #f8fafc;
+                border: 1px solid #cbd5e1;
+                border-radius: 7px;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) .sec-end-tbl-scroll {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                border: 1.5px solid #475569;
+                border-radius: 8px;
+                margin-top: 6px;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) table.sec-end-tbl {
+                width: 994px;
+                min-width: 994px;
+                table-layout: fixed;
+                border-collapse: separate;
+                border-spacing: 0;
+                border: none;
+                margin-top: 0;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) table.sec-end-tbl col:nth-child(1) {
+                width: 86px !important;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) table.sec-end-tbl col:nth-child(2) {
+                width: 44px !important;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) table.sec-end-tbl col:nth-child(n+3) {
+                width: 48px !important;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) table.sec-end-tbl th,
+            .sec-end-a4-sheet:not(.pdf-export-clone) table.sec-end-tbl td {
+                border: none;
+                border-right: 1px solid #475569;
+                border-bottom: 1px solid #475569;
+                padding: 4px 2px;
+                box-sizing: border-box;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) table.sec-end-tbl tr.sec-end-row-m td,
+            .sec-end-a4-sheet:not(.pdf-export-clone) table.sec-end-tbl td.sec-end-subj {
+                border-bottom: 1.5px solid #0f172a;
+            }
+            /* Pin Subject + Gender columns cleanly on left while swiping across 16 score bins */
+            .sec-end-a4-sheet:not(.pdf-export-clone) table.sec-end-tbl .sec-end-sticky-subj {
+                position: sticky;
+                left: 0;
+                width: 86px;
+                min-width: 86px;
+                max-width: 86px;
+                background: #f8fafc;
+                z-index: 5;
+                font-weight: 700;
+                font-size: 12.5px;
+                padding: 4px 3px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) table.sec-end-tbl .sec-end-sticky-gen {
+                position: sticky;
+                left: 86px;
+                width: 44px;
+                min-width: 44px;
+                max-width: 44px;
+                background: #ffffff;
+                z-index: 5;
+                border-right: 2px solid #334155;
+                box-shadow: 4px 0 8px -3px rgba(15, 23, 42, 0.22);
+                font-size: 12.5px;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) table.sec-end-tbl thead .sec-end-sticky-subj,
+            .sec-end-a4-sheet:not(.pdf-export-clone) table.sec-end-tbl thead .sec-end-sticky-gen {
+                background: #ede9fe;
+                z-index: 7;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) .sec-end-num-inp {
+                width: 100%;
+                min-width: 0;
+                min-height: 36px;
+                padding: 4px 1px;
+                box-sizing: border-box;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) .sec-end-footer {
+                justify-content: flex-start;
+                padding-right: 0;
+                margin-top: 12px;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) .sec-end-footer-box {
+                min-width: 0;
+                width: 100%;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) .sec-end-dot-sm {
+                width: 58px;
+                min-height: 36px;
+                background: #f8fafc;
+                border-radius: 5px 5px 0 0;
+            }
+            .sec-end-a4-sheet:not(.pdf-export-clone) .sec-end-filler-inp {
+                min-width: 0;
+                flex: 1;
+                min-height: 38px;
+                background: #f8fafc;
+                border: 1px solid #cbd5e1;
+                border-radius: 7px;
+                padding: 5px 8px;
+            }
+
+            /* ===== 3. WEEKLY CLASS SCHEDULE MOBILE OPTIMIZATION (PDF-clone safe) ===== */
+            #tab-class-schedule .panel-header > div:last-child {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px !important;
+            }
+            #tab-class-schedule .panel-header > div:last-child .btn {
+                width: 100%;
+                justify-content: center;
+                padding: 8px 6px;
+                font-size: 0.78rem;
+                min-height: 42px;
+            }
+            #btnSaveClassSchedule {
+                order: -1;
+                grid-column: 1 / -1;
+                font-size: 0.88rem;
+                font-weight: 800;
+            }
+            #tab-class-schedule .panel-header > div:last-child > button:last-child {
+                grid-column: 1 / -1;
+            }
+            #hschToolbar {
+                padding: 10px !important;
+                gap: 8px !important;
+            }
+            #hschToolbar > div:last-child {
+                width: 100%;
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px !important;
+            }
+            #hschToolbar > div:last-child .btn {
+                width: 100%;
+                justify-content: center;
+                font-size: 0.76rem;
+                min-height: 38px;
+            }
+            .hsch-mobile-swipe-hint {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                background: #f0f9ff;
+                border: 1px solid #bae6fd;
+                color: #0369a1;
+                border-radius: 8px;
+                padding: 7px 10px;
+                margin-bottom: 8px;
+                font-size: 0.78rem;
+                font-weight: 700;
+            }
+            .hsch-a4-sheet:not(.pdf-export-clone) {
+                width: 720px;
+                min-width: 720px;
+                max-width: none;
+                min-height: auto;
+                padding: 18px 14px 16px;
+                margin: 4px 0 12px;
+            }
 
             /* Allow A4 print previews (Kearik, Reports, Honor Roll) to pan smoothly on mobile */
             .print-sheet, #kearikPreviewArea { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -2996,32 +4076,44 @@
         <main class="content">
             <!-- Hero -->
             <div class="hr-hero">
-                <div>
-                    <h1>ប្រព័ន្ធគ្រប់គ្រងថ្នាក់សម្រាប់គ្រូបន្ទុកថ្នាក់ (Homeroom Teacher Suite)</h1>
-                    <p>រក្សាទុកទិន្នន័យដាច់ដោយឡែក ១០០% — មិនប៉ះពាល់ទិន្នន័យពិន្ទុ ឬមេរៀនចាស់របស់លោកគ្រូឡើយ ហើយទាញឈ្មោះសិស្ស និងអវត្តមានមកប្រើដោយស្វ័យប្រវត្តិ។</p>
+                <div class="hr-hero-main">
+                    <div>
+                        <h1>ប្រព័ន្ធគ្រប់គ្រងថ្នាក់សម្រាប់គ្រូបន្ទុកថ្នាក់ (Homeroom Teacher Suite)</h1>
+                        <p>រក្សាទុកទិន្នន័យដាច់ដោយឡែក ១០០% — មិនប៉ះពាល់ទិន្នន័យពិន្ទុ ឬមេរៀនចាស់របស់លោកគ្រូឡើយ ហើយទាញឈ្មោះសិស្ស និងអវត្តមានមកប្រើដោយស្វ័យប្រវត្តិ។</p>
+                    </div>
+                    <div class="hr-hero-badges">
+                        <span class="hr-badge">✅ ពិន្ទុគ្រប់មុខវិជ្ជា ១២ខែ + ឆមាស</span>
+                        <span class="hr-badge">✅ ប័ណ្ណសរសើរ &amp; កិត្តិយស</span>
+                        <span class="hr-badge">✅ រដ្ឋបាលថ្នាក់ &amp; GEIP</span>
+                    </div>
                 </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <span class="hr-badge">✅ ពិន្ទុគ្រប់មុខវិជ្ជា ១២ខែ + ឆមាស</span>
-                    <span class="hr-badge">✅ ប័ណ្ណសរសើរ &amp; កិត្តិយស</span>
-                    <span class="hr-badge">✅ រដ្ឋបាលថ្នាក់ &amp; GEIP</span>
+                <div class="hr-hero-photo-wrap no-print">
+                    <input type="file" id="hrTeacherPhotoInput" accept="image/*" style="display:none;" onchange="handleHeroTeacherPhotoUpload(this)">
+                    <div id="hrHeroTeacherPhotoBox" class="hr-hero-photo-4x6" onclick="document.getElementById('hrTeacherPhotoInput').click()" title="ចុចដើម្បីបញ្ចូល ឬប្ដូររូបថតគ្រូ ទម្រង់ 4×6">
+                        <div class="hr-hero-photo-placeholder">
+                            <span style="font-size:22px;line-height:1;">📷</span>
+                            <span>រូបថតគ្រូ<br><b>4×6</b></span>
+                        </div>
+                    </div>
+                    <button type="button" id="hrHeroTeacherPhotoRemoveBtn" class="hr-hero-photo-del" style="display:none;" onclick="removeHeroTeacherPhoto(event)" title="ដករូបថតចេញ">✕</button>
                 </div>
             </div>
 
             <!-- 13 Tabs -->
             <div class="hr-tabs" id="hrTabs">
-                <button class="hr-tab active" data-tab="tab-setup" onclick="switchTab('tab-setup', this)">🏠 ១. រៀបចំថ្នាក់ &amp; មុខវិជ្ជា</button>
+                <button class="hr-tab active" data-tab="tab-setup" onclick="switchTab('tab-setup', this)">🏠 រៀបចំថ្នាក់ &amp; មុខវិជ្ជា</button>
                 <button class="hr-tab hr-tab-profiles" data-tab="tab-student-profiles" onclick="switchTab('tab-student-profiles', this)">📋 បំពេញប្រវត្តិរូបសិស្ស</button>
                 <button class="hr-tab hr-tab-sec" data-tab="tab-sec-report" onclick="switchTab('tab-sec-report', this)">📊 តារាងSEC</button>
                 <button class="hr-tab hr-tab-schedule" data-tab="tab-class-schedule" onclick="switchTab('tab-class-schedule', this)">🗓️ កាលវិភាគ</button>
                 <button class="hr-tab" data-tab="tab-monthly-att" onclick="switchTab('tab-monthly-att', this)" style="border-color:#dc2626;color:#b91c1c;">📅 ស្រង់អវត្តមានតាមខែ</button>
-                <button class="hr-tab" data-tab="tab-scores" onclick="switchTab('tab-scores', this)">📝 ២. ស្រង់ពិន្ទុគ្រប់មុខវិជ្ជា</button>
-                <button class="hr-tab" data-tab="tab-ranks" onclick="switchTab('tab-ranks', this)">🏆 ៣. ចំណាត់ថ្នាក់ ឆមាស &amp; ប្រចាំឆ្នាំ</button>
-                <button class="hr-tab" data-tab="tab-honor" onclick="switchTab('tab-honor', this)">🌟 ៤. តារាងកិត្តិយស &amp; ប័ណ្ណសរសើរ</button>
-                <button class="hr-tab" data-tab="tab-reports" onclick="switchTab('tab-reports', this)">📋 ៥. ព្រឹត្តិបត្រពិន្ទុ &amp; តាមដាន</button>
-                <button class="hr-tab" data-tab="tab-cards" onclick="switchTab('tab-cards', this)">🪪 ៦. កាតសិស្ស &amp; សលាកបត្រ</button>
-                <button class="hr-tab" data-tab="tab-admin" onclick="switchTab('tab-admin', this)">🧹 ៧. វេនសម្អាត ប្លង់តុ &amp; យុវជន</button>
-                <button class="hr-tab" data-tab="tab-assets" onclick="switchTab('tab-assets', this)">📦 ៨. សារពើភ័ណ្ឌ &amp; ខ្ចីសៀវភៅ</button>
-                <button class="hr-tab" data-tab="tab-geip" onclick="switchTab('tab-geip', this)">📈 ៩. ផែនការ (GEIP/ជីព)</button>
+                <button class="hr-tab" data-tab="tab-scores" onclick="switchTab('tab-scores', this)">📝 ស្រង់ពិន្ទុគ្រប់មុខវិជ្ជា</button>
+                <button class="hr-tab" data-tab="tab-ranks" onclick="switchTab('tab-ranks', this)">🏆 ចំណាត់ថ្នាក់ ឆមាស &amp; ប្រចាំឆ្នាំ</button>
+                <button class="hr-tab" data-tab="tab-honor" onclick="switchTab('tab-honor', this)">🌟 តារាងកិត្តិយស &amp; ប័ណ្ណសរសើរ</button>
+                <button class="hr-tab" data-tab="tab-reports" onclick="switchTab('tab-reports', this)">📋 ព្រឹត្តិបត្រពិន្ទុ &amp; តាមដាន</button>
+                <button class="hr-tab" data-tab="tab-cards" onclick="switchTab('tab-cards', this)">🪪 កាតសិស្ស &amp; សលាកបត្រ</button>
+                <button class="hr-tab" data-tab="tab-admin" onclick="switchTab('tab-admin', this)">🧹 វេនសម្អាត ប្លង់តុ &amp; យុវជន</button>
+                <button class="hr-tab" data-tab="tab-assets" onclick="switchTab('tab-assets', this)">📦 សារពើភ័ណ្ឌ &amp; ខ្ចីសៀវភៅ</button>
+                <button class="hr-tab" data-tab="tab-geip" onclick="switchTab('tab-geip', this)">📈 ផែនការ (GEIP/ជីព)</button>
             </div>
 
             <!-- ==================== TAB 1: DASHBOARD & SUBJECTS ==================== -->
@@ -3174,13 +4266,22 @@
 
                     <div id="spKpiStrip" class="sp-kpi-strip no-print"></div>
 
+                    <div id="spViewSwitchBar" class="sp-view-switch no-print">
+                        <button type="button" id="spBtnViewCards" class="sp-view-btn" onclick="setStudentProfilesViewMode('CARDS')">
+                            <span>📱</span> <span>ទម្រង់ទូរស័ព្ទ (ងាយបំពេញ)</span>
+                        </button>
+                        <button type="button" id="spBtnViewTable" class="sp-view-btn active" onclick="setStudentProfilesViewMode('TABLE')">
+                            <span>📊</span> <span>តារាង Excel (ទាំងអស់)</span>
+                        </button>
+                    </div>
+
                     <div class="sp-toolbar no-print">
                         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                             <input type="text" id="spSearchInput" class="form-control" style="width:220px;padding:5px 10px;font-size:0.82rem;"
                                    placeholder="🔍 ស្វែងរកឈ្មោះ ឬ អត្តលេខសិស្ស..." oninput="filterStudentProfilesRows(this.value)">
-                            <span style="font-size:0.78rem;color:#475569;font-weight:600;">📌 ជួរឈរ «ល-រ • អត្តលេខ • គោត្តនាម-នាម» ចាក់សោនៅខាងឆ្វេង — ចុចប្រឡោះខាងស្តាំដើម្បីធីក <b>✓</b></span>
+                            <span id="spTableHintText" style="font-size:0.78rem;color:#475569;font-weight:600;">📌 ជួរឈរ «ល-រ • អត្តលេខ • គោត្តនាម-នាម» ចាក់សោនៅខាងឆ្វេង — ចុចប្រឡោះខាងស្តាំដើម្បីធីក <b>✓</b></span>
                         </div>
-                        <div class="sp-jump-group">
+                        <div id="spJumpGroup" class="sp-jump-group">
                             <span style="font-size:0.76rem;font-weight:700;color:#475569;">ទៅកាន់ផ្នែក៖</span>
                             <button type="button" class="sp-jump-btn" onclick="jumpToStudentProfileCol('spColBirth')">📍 ទីកន្លែងកំណើត</button>
                             <button type="button" class="sp-jump-btn" onclick="jumpToStudentProfileCol('spColParents')">👨‍👩‍👧 ឪពុកម្ដាយ &amp; ទីលំនៅ</button>
@@ -3292,6 +4393,15 @@
                             <button type="button" class="btn btn-outline btn-sm" onclick="exportClassScheduleExcel()">📊 Export Excel</button>
                             <button type="button" class="btn btn-outline btn-sm" onclick="printA4PortraitDocument()">🖨️ ព្រីន (A4 បញ្ឈរ)</button>
                         </div>
+                    </div>
+
+                    <div id="hschViewSwitchBar" class="hsch-view-switch no-print">
+                        <button type="button" id="hschBtnViewDay" class="hsch-view-btn" onclick="setClassScheduleViewMode('DAY')">
+                            <span>📱</span> <span>កែតាមថ្ងៃ (ងាយស្រួលទូរស័ព្ទ)</span>
+                        </button>
+                        <button type="button" id="hschBtnViewSheet" class="hsch-view-btn active" onclick="setClassScheduleViewMode('SHEET')">
+                            <span>📄</span> <span>តារាងពេញ A4</span>
+                        </button>
                     </div>
 
                     <div id="hschToolbar" class="no-print" style="background:linear-gradient(135deg,#f0f9ff,#f8fafc);border:1.5px solid #bae6fd;border-radius:10px;padding:9px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;"></div>
@@ -3956,6 +5066,6 @@
     </div>
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
-    <script src="/js/homeroom.js?v=20261208honorphoto"></script>
+    <script src="/js/homeroom.js?v=20261208mobile"></script>
 </body>
 </html>

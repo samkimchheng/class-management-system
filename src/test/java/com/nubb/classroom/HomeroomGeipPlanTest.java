@@ -54,7 +54,10 @@ class HomeroomGeipPlanTest {
                         .sessionAttr("ACCOUNT_NAME", teacher.getFullName())
                         .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("៩. ផែនការ (GEIP/ជីព)")))
+                .andExpect(content().string(containsString("📈 ផែនការ (GEIP/ជីព)")))
+                .andExpect(content().string(not(containsString("៩. ផែនការ (GEIP/ជីព)"))))
+                .andExpect(content().string(containsString("spViewSwitchBar")))
+                .andExpect(content().string(containsString("hschViewSwitchBar")))
                 .andExpect(content().string(containsString("PLAN_PRENG_ONE")))
                 .andExpect(content().string(containsString("PLAN_PRENG_ALL")))
                 .andExpect(content().string(containsString("STUDY_PLAN_ONE")))
@@ -139,7 +142,8 @@ class HomeroomGeipPlanTest {
                         .sessionAttr("ACCOUNT_NAME", teacher.getFullName())
                         .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("applyDocSignaturePrefs")));
+                .andExpect(content().string(containsString("applyDocSignaturePrefs")))
+                .andExpect(content().string(containsString("day-slot-edit-input")));
 
         mockMvc.perform(get("/daily-plan")
                         .sessionAttr("ACCOUNT_ID", teacher.getId())

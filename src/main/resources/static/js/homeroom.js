@@ -294,6 +294,7 @@ async function loadHomeroomData() {
         HR.admin.meetings = parseJsonSafe(adm.meetingLogsJson, null);
 
         populateConfigInputs();
+        renderHeroTeacherPhoto();
         populateStudentSelectors();
         renderDashboardAndSubjects();
 
@@ -314,6 +315,109 @@ function rebuildScoreMap() {
             HR.scoreMap[`${sc.period}_${sc.studentId}_${sc.subjectId}`] = Number(sc.score);
         }
     }
+}
+
+function renderHeroTeacherPhoto() {
+    const box = document.getElementById('hrHeroTeacherPhotoBox');
+    const delBtn = document.getElementById('hrHeroTeacherPhotoRemoveBtn');
+    if (!box) return;
+    const photo = (HR.admin && HR.admin.config && typeof HR.admin.config.teacherPhoto === 'string')
+        ? HR.admin.config.teacherPhoto.trim()
+        : '';
+    if (photo) {
+        box.innerHTML = `<img src="${esc(photo)}" alt="រូបថតគ្រូ 4x6"><div class="hr-hero-photo-overlay">📷 ប្ដូរ 4×6</div>`;
+        if (delBtn) delBtn.style.display = 'flex';
+    } else {
+        box.innerHTML = `<div class="hr-hero-photo-placeholder"><span style="font-size:22px;line-height:1;">📷</span><span>រូបថតគ្រូ<br><b>4×6</b></span></div>`;
+        if (delBtn) delBtn.style.display = 'none';
+    }
+}
+
+function compressImageTo4x6DataUrl(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('File read failed'));
+        reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Invalid image'));
+            img.onload = () => {
+                // Exact 4x6 (2:3) portrait crop — top-biased so teacher's head/face is always framed nicely
+                const targetW = 240;
+                const targetH = 360;
+                const targetRatio = targetW / targetH;
+                const srcRatio = img.width / img.height;
+
+                let sx = 0, sy = 0, sw = img.width, sh = img.height;
+                if (srcRatio > targetRatio) {
+                    sw = img.height * targetRatio;
+                    sx = (img.width - sw) / 2;
+                } else {
+                    sh = img.width / targetRatio;
+                    sy = Math.min((img.height - sh) * 0.2, img.height - sh);
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = targetW;
+                canvas.height = targetH;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, targetW, targetH);
+                ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+                resolve(canvas.toDataURL('image/jpeg', 0.88));
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+async function handleHeroTeacherPhotoUpload(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const box = document.getElementById('hrHeroTeacherPhotoBox');
+    const prevHtml = box ? box.innerHTML : '';
+    if (box) {
+        box.innerHTML = '<div class="hr-hero-photo-placeholder"><span style="font-size:20px;">⏳</span><span>កំពុងរក្សាទុក...</span></div>';
+    }
+    try {
+        const dataUrl = await compressImageTo4x6DataUrl(file);
+        if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+        HR.admin.config.teacherPhoto = dataUrl;
+        await saveAdminField('configJson', JSON.stringify(HR.admin.config), true);
+        renderHeroTeacherPhoto();
+        Swal.fire({
+            icon: 'success',
+            title: 'បានរក្សាទុករូបថត 4×6 ជោគជ័យ!',
+            timer: 1300,
+            showConfirmButton: false,
+            toast: true,
+            position: 'top-end'
+        });
+    } catch (err) {
+        console.error('Hero teacher 4x6 photo upload error:', err);
+        if (box) box.innerHTML = prevHtml;
+        Swal.fire('បរាជ័យ', 'មិនអាចបញ្ចូលរូបថតបានទេ សូមជ្រើសរើសឯកសាររូបភាព (.jpg, .png)!', 'error');
+    } finally {
+        input.value = '';
+    }
+}
+
+async function removeHeroTeacherPhoto(ev) {
+    if (ev) ev.stopPropagation();
+    const res = await Swal.fire({
+        icon: 'question',
+        title: 'ដករូបថត 4×6 ចេញ?',
+        text: 'តើលោកគ្រូពិតជាចង់ដករូបថតចេញពីផ្ទាំងខាងលើមែនទេ?',
+        showCancelButton: true,
+        confirmButtonText: 'ដកចេញ',
+        cancelButtonText: 'បោះបង់',
+        confirmButtonColor: '#dc2626'
+    });
+    if (!res.isConfirmed) return;
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    delete HR.admin.config.teacherPhoto;
+    await saveAdminField('configJson', JSON.stringify(HR.admin.config), true);
+    renderHeroTeacherPhoto();
 }
 
 function extractDefaultDocLocation(cfg) {
@@ -5543,6 +5647,9 @@ function printA4PortraitDocument() {
 function prepareSheetCloneForA4Pdf(sourceSheet) {
     const clone = sourceSheet.cloneNode(true);
     clone.removeAttribute('id');
+    clone.classList.add('pdf-export-clone');
+    clone.classList.remove('hsch-sheet-hidden-screen');
+    clone.style.setProperty('display', 'block', 'important');
     clone.style.width = '794px';
     clone.style.maxWidth = '794px';
     clone.style.minWidth = '794px';
@@ -5834,6 +5941,7 @@ async function downloadClassStructureA4LandscapePdf() {
     try {
         const clone = sheet.cloneNode(true);
         clone.removeAttribute('id');
+        clone.classList.add('pdf-export-clone');
         clone.style.setProperty('width', '1122px', 'important');
         clone.style.setProperty('max-width', '1122px', 'important');
         clone.style.setProperty('min-width', '1122px', 'important');
@@ -10527,8 +10635,9 @@ function updateStudentProfileField(studentId, field, value) {
     }
     map[key][field] = value;
     setStudentProfileDirty(true);
-    if (field === 'gender' || field === 'dob' || field === 'pobVillage' || field === 'fatherName') {
+    if (field === 'gender' || field === 'dob' || field === 'pobVillage' || field === 'pobCommune' || field === 'fatherName' || field === 'motherName' || field === 'addrVillage' || field === 'phone' || field === 'name' || field === 'studentCode') {
         refreshStudentProfileSummary();
+        refreshStudentProfileMobileCardHeader(studentId);
     }
 }
 
@@ -10543,8 +10652,14 @@ function toggleStudentProfileCheck(studentId, field, cellEl) {
     const nextVal = !Boolean(map[key][field]);
     map[key][field] = nextVal;
     if (cellEl) {
-        cellEl.textContent = nextVal ? '✓' : '';
-        cellEl.classList.toggle('is-checked', nextVal);
+        if (cellEl.classList.contains('sp-mchk-chip')) {
+            cellEl.classList.toggle('is-checked', nextVal);
+            const icon = cellEl.querySelector('.sp-mchk-ico');
+            if (icon) icon.textContent = nextVal ? '✓' : '○';
+        } else {
+            cellEl.textContent = nextVal ? '✓' : '';
+            cellEl.classList.toggle('is-checked', nextVal);
+        }
     }
     setStudentProfileDirty(true);
     refreshStudentProfileSummary();
@@ -10617,12 +10732,310 @@ function refreshStudentProfileSummary() {
     });
 }
 
+let SP_VIEW_MODE_USER = null; // null = auto (CARDS on <=768px, TABLE on desktop)
+let SP_MOBILE_FILTER = 'ALL'; // 'ALL' | 'INCOMPLETE' | 'COMPLETE'
+let SP_EXPANDED_STUDENT_ID = null;
+
+function getEffectiveStudentProfilesViewMode() {
+    if (SP_VIEW_MODE_USER === 'CARDS' || SP_VIEW_MODE_USER === 'TABLE') return SP_VIEW_MODE_USER;
+    return (typeof window !== 'undefined' && window.innerWidth <= 768) ? 'CARDS' : 'TABLE';
+}
+
+function setStudentProfilesViewMode(mode) {
+    SP_VIEW_MODE_USER = (mode === 'CARDS') ? 'CARDS' : 'TABLE';
+    renderStudentProfilesTab();
+}
+
+function syncStudentProfilesViewChrome(mode) {
+    const btnCards = document.getElementById('spBtnViewCards');
+    const btnTable = document.getElementById('spBtnViewTable');
+    const hintEl = document.getElementById('spTableHintText');
+    const jumpEl = document.getElementById('spJumpGroup');
+    if (btnCards) btnCards.classList.toggle('active', mode === 'CARDS');
+    if (btnTable) btnTable.classList.toggle('active', mode === 'TABLE');
+    if (hintEl) hintEl.style.display = (mode === 'TABLE') ? '' : 'none';
+    if (jumpEl) jumpEl.style.display = (mode === 'TABLE') ? '' : 'none';
+}
+
+function computeStudentProfileCompletion(p) {
+    let filled = 0;
+    if (String(p.studentCode || '').trim()) filled++;
+    if (String(p.dob || '').trim()) filled++;
+    if (String(p.pobVillage || p.pobCommune || p.pobDistrict || p.pobProvince || '').trim()) filled++;
+    if (String(p.fatherName || p.motherName || '').trim()) filled++;
+    if (String(p.addrVillage || p.addrCommune || p.addrDistrict || p.addrProvince || '').trim()) filled++;
+    if (String(p.phone || '').trim()) filled++;
+    return { filled, total: 6, isComplete: filled >= 4 };
+}
+
+function refreshStudentProfileMobileCardHeader(studentId) {
+    const card = document.querySelector(`.sp-mcard[data-sid="${studentId}"]`);
+    if (!card) return;
+    const stu = (HR.students || []).find(s => String(s.id) === String(studentId));
+    if (!stu) return;
+    const p = getStudentProfileObj(stu);
+    const prog = computeStudentProfileCompletion(p);
+    card.setAttribute('data-search', `${p.name || ''} ${p.studentCode || ''} ${p.fatherName || ''} ${p.motherName || ''}`.toLowerCase());
+    card.setAttribute('data-complete', prog.isComplete ? '1' : '0');
+    const nameEl = card.querySelector('.sp-mcard-name');
+    if (nameEl) nameEl.textContent = p.name || '(គ្មានឈ្មោះ)';
+    const metaEl = card.querySelector('.sp-mcard-meta');
+    if (metaEl) {
+        const isF = p.gender === 'ស';
+        const dobTxt = normalizeSpDateString(p.dob);
+        metaEl.innerHTML = `
+            <span class="sp-mgender-pill ${isF ? 'is-f' : 'is-m'}">${isF ? '👧 ស្រី' : '👦 ប្រុស'}</span>
+            ${p.studentCode ? `<span>អត្តលេខ៖ <b>${esc(p.studentCode)}</b></span>` : ''}
+            ${dobTxt ? `<span>📅 ${esc(dobTxt)}</span>` : '<span style="color:#b45309;">⚠️ គ្មានថ្ងៃកំណើត</span>'}
+        `;
+    }
+    const progEl = card.querySelector('.sp-mprog-pill');
+    if (progEl) {
+        progEl.className = `sp-mprog-pill ${prog.isComplete ? 'is-done' : 'is-part'}`;
+        progEl.textContent = prog.isComplete ? `✓ ${prog.filled}/${prog.total}` : `${prog.filled}/${prog.total}`;
+    }
+}
+
+function buildStudentProfileMobileCardBodyHtml(stu) {
+    const p = getStudentProfileObj(stu);
+    const sid = stu.id;
+    const renderCheckGroup = (groupKey, title, colorHex) => {
+        const items = SP_CHECK_FIELDS.filter(f => f.group === groupKey);
+        return `
+            <div class="sp-mchk-group">
+                <div class="sp-mchk-title" style="color:${colorHex};">${esc(title)}</div>
+                <div class="sp-mchk-grid">
+                    ${items.map(f => {
+                        const on = Boolean(p[f.key]);
+                        return `<button type="button" class="sp-mchk-chip grp-${groupKey} ${on ? 'is-checked' : ''}" onclick="toggleStudentProfileCheck(${sid}, '${f.key}', this)">
+                            <span class="sp-mchk-ico">${on ? '✓' : '○'}</span>
+                            <span>${esc(f.label)}</span>
+                        </button>`;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    };
+
+    return `
+        <div class="sp-mcard-sec">
+            <div class="sp-mcard-sec-hdr"><span>👤 ព័ត៌មានទូទៅ</span></div>
+            <div class="sp-mcard-grid">
+                <div class="sp-mfield sp-mfield-full">
+                    <label>គោត្តនាម-នាម (អក្សរខ្មែរ)</label>
+                    <input type="text" value="${esc(p.name)}" oninput="updateStudentProfileField(${sid},'name',this.value)">
+                </div>
+                <div class="sp-mfield">
+                    <label>អត្តលេខសិស្ស</label>
+                    <input type="text" value="${esc(p.studentCode)}" oninput="updateStudentProfileField(${sid},'studentCode',this.value)">
+                </div>
+                <div class="sp-mfield">
+                    <label>ភេទ</label>
+                    <select onchange="updateStudentProfileField(${sid},'gender',this.value)">
+                        <option value="ប" ${p.gender !== 'ស' ? 'selected' : ''}>ប (ប្រុស)</option>
+                        <option value="ស" ${p.gender === 'ស' ? 'selected' : ''}>ស (ស្រី)</option>
+                    </select>
+                </div>
+                <div class="sp-mfield">
+                    <label>ថ្ងៃខែឆ្នាំកំណើត</label>
+                    <input type="date" value="${esc(normalizeSpDateString(p.dob))}" oninput="updateStudentProfileField(${sid},'dob',this.value)">
+                </div>
+                <div class="sp-mfield">
+                    <label>ផ្សេងៗ</label>
+                    <input type="text" value="${esc(p.otherNote)}" oninput="updateStudentProfileField(${sid},'otherNote',this.value)">
+                </div>
+            </div>
+        </div>
+
+        <div class="sp-mcard-sec">
+            <div class="sp-mcard-sec-hdr">
+                <span>📍 ទីកន្លែងកំណើត</span>
+                <button type="button" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 8px;font-size:0.74rem;" onclick="copyBirthplaceToAddressForStudent(${sid})">📋 ចម្លង→ទីលំនៅ</button>
+            </div>
+            <div class="sp-mcard-grid">
+                <div class="sp-mfield"><label>ភូមិ</label><input type="text" value="${esc(p.pobVillage)}" oninput="updateStudentProfileField(${sid},'pobVillage',this.value)"></div>
+                <div class="sp-mfield"><label>ឃុំ/សង្កាត់</label><input type="text" value="${esc(p.pobCommune)}" oninput="updateStudentProfileField(${sid},'pobCommune',this.value)"></div>
+                <div class="sp-mfield"><label>ស្រុក/ក្រុង</label><input type="text" value="${esc(p.pobDistrict)}" oninput="updateStudentProfileField(${sid},'pobDistrict',this.value)"></div>
+                <div class="sp-mfield"><label>ខេត្ត/រាជធានី</label><input type="text" value="${esc(p.pobProvince)}" oninput="updateStudentProfileField(${sid},'pobProvince',this.value)"></div>
+            </div>
+        </div>
+
+        <div class="sp-mcard-sec">
+            <div class="sp-mcard-sec-hdr"><span>👨‍👩‍👧 ព័ត៌មានឪពុកម្ដាយ</span></div>
+            <div class="sp-mcard-grid">
+                <div class="sp-mfield"><label>ឈ្មោះឪពុក</label><input type="text" value="${esc(p.fatherName)}" oninput="updateStudentProfileField(${sid},'fatherName',this.value)"></div>
+                <div class="sp-mfield"><label>មុខរបរឪពុក</label><input type="text" list="spJobSuggestions" value="${esc(p.fatherJob)}" oninput="updateStudentProfileField(${sid},'fatherJob',this.value)"></div>
+                <div class="sp-mfield"><label>ឈ្មោះម្ដាយ</label><input type="text" value="${esc(p.motherName)}" oninput="updateStudentProfileField(${sid},'motherName',this.value)"></div>
+                <div class="sp-mfield"><label>មុខរបរម្ដាយ</label><input type="text" list="spJobSuggestions" value="${esc(p.motherJob)}" oninput="updateStudentProfileField(${sid},'motherJob',this.value)"></div>
+            </div>
+        </div>
+
+        <div class="sp-mcard-sec">
+            <div class="sp-mcard-sec-hdr"><span>🏠 ទីលំនៅបច្ចុប្បន្ន</span></div>
+            <div class="sp-mcard-grid">
+                <div class="sp-mfield"><label>ភូមិ</label><input type="text" value="${esc(p.addrVillage)}" oninput="updateStudentProfileField(${sid},'addrVillage',this.value)"></div>
+                <div class="sp-mfield"><label>ឃុំ/សង្កាត់</label><input type="text" value="${esc(p.addrCommune)}" oninput="updateStudentProfileField(${sid},'addrCommune',this.value)"></div>
+                <div class="sp-mfield"><label>ស្រុក/ក្រុង</label><input type="text" value="${esc(p.addrDistrict)}" oninput="updateStudentProfileField(${sid},'addrDistrict',this.value)"></div>
+                <div class="sp-mfield"><label>ខេត្ត/រាជធានី</label><input type="text" value="${esc(p.addrProvince)}" oninput="updateStudentProfileField(${sid},'addrProvince',this.value)"></div>
+            </div>
+        </div>
+
+        <div class="sp-mcard-sec">
+            <div class="sp-mcard-sec-hdr"><span>🏫 ការសិក្សា &amp; ទំនាក់ទំនង</span></div>
+            <div class="sp-mcard-grid">
+                <div class="sp-mfield"><label>សិស្សថ្មី/ត្រួត</label><input type="text" list="spStatusSuggestions" value="${esc(p.newOrRepeat)}" oninput="updateStudentProfileField(${sid},'newOrRepeat',this.value)"></div>
+                <div class="sp-mfield"><label>ត្រួតថ្នាក់ទី</label><input type="text" value="${esc(p.repeatGrade)}" oninput="updateStudentProfileField(${sid},'repeatGrade',this.value)"></div>
+                <div class="sp-mfield"><label>ជនជាតិភាគតិច</label><input type="text" list="spEthnicSuggestions" value="${esc(p.ethnicMinority)}" oninput="updateStudentProfileField(${sid},'ethnicMinority',this.value)"></div>
+                <div class="sp-mfield"><label>ឡើងមកពីថ្នាក់ទី</label><input type="text" value="${esc(p.promotedFromGrade)}" oninput="updateStudentProfileField(${sid},'promotedFromGrade',this.value)"></div>
+                <div class="sp-mfield"><label>ឡើងមកពីសាលា</label><input type="text" value="${esc(p.promotedFromSchool)}" oninput="updateStudentProfileField(${sid},'promotedFromSchool',this.value)"></div>
+                <div class="sp-mfield"><label>ផ្ទេរមកពី</label><input type="text" value="${esc(p.transferredFrom)}" oninput="updateStudentProfileField(${sid},'transferredFrom',this.value)"></div>
+                <div class="sp-mfield"><label>លេខទូរសព្ទ</label><input type="tel" inputmode="tel" value="${esc(p.phone)}" oninput="updateStudentProfileField(${sid},'phone',this.value)"></div>
+                <div class="sp-mfield"><label>ស្ថានភាពគ្រួសារ</label><input type="text" list="spFamilySuggestions" value="${esc(p.familyStatus)}" oninput="updateStudentProfileField(${sid},'familyStatus',this.value)"></div>
+            </div>
+        </div>
+
+        <div class="sp-mcard-sec">
+            <div class="sp-mcard-sec-hdr"><span>✅ ស្ថានភាពពិសេស (ចុចដើម្បីធីក ✓)</span></div>
+            ${renderCheckGroup('dis', '♿ សិស្សពិការ', '#9f1239')}
+            ${renderCheckGroup('health', '🏥 ផ្នែកសុខភាព', '#065f46')}
+            ${renderCheckGroup('vuln', '🤝 សិស្សជួបការលំបាក', '#92400e')}
+            ${renderCheckGroup('g1', '🎒 សម្រាប់ថ្នាក់ទី១', '#3730a3')}
+        </div>
+
+        <div class="sp-mcard-foot">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openAdjacentStudentProfileCard(${sid}, -1)">⬅️ សិស្សមុន</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="saveStudentProfiles()">💾 រក្សាទុក</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openAdjacentStudentProfileCard(${sid}, 1)">សិស្សបន្ទាប់ ➡️</button>
+        </div>
+    `;
+}
+
+function toggleStudentProfileMobileCard(studentId, forceOpen) {
+    const targetId = String(studentId);
+    const cards = document.querySelectorAll('#spMobileCardsList .sp-mcard');
+    const wasOpen = (String(SP_EXPANDED_STUDENT_ID || '') === targetId);
+    const willOpen = (forceOpen === true) ? true : !wasOpen;
+    SP_EXPANDED_STUDENT_ID = willOpen ? targetId : null;
+
+    cards.forEach(card => {
+        const cid = card.getAttribute('data-sid');
+        const body = card.querySelector('.sp-mcard-body');
+        if (cid === targetId && willOpen) {
+            card.classList.add('is-open');
+            if (body) {
+                const stu = (HR.students || []).find(s => String(s.id) === targetId);
+                if (stu) body.innerHTML = buildStudentProfileMobileCardBodyHtml(stu);
+                body.style.display = 'flex';
+            }
+        } else {
+            card.classList.remove('is-open');
+            if (body) {
+                body.style.display = 'none';
+                body.innerHTML = '';
+            }
+        }
+    });
+
+    if (willOpen) {
+        const opened = document.querySelector(`.sp-mcard[data-sid="${targetId}"]`);
+        if (opened) {
+            requestAnimationFrame(() => opened.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+        }
+    }
+}
+
+function openAdjacentStudentProfileCard(currentId, delta) {
+    const visibleCards = Array.from(document.querySelectorAll('#spMobileCardsList .sp-mcard'))
+        .filter(c => c.style.display !== 'none');
+    if (visibleCards.length === 0) return;
+    const idx = visibleCards.findIndex(c => c.getAttribute('data-sid') === String(currentId));
+    const nextIdx = Math.max(0, Math.min(visibleCards.length - 1, (idx < 0 ? 0 : idx) + delta));
+    const nextSid = visibleCards[nextIdx].getAttribute('data-sid');
+    toggleStudentProfileMobileCard(nextSid, true);
+}
+
+function copyBirthplaceToAddressForStudent(studentId) {
+    const stu = (HR.students || []).find(s => String(s.id) === String(studentId));
+    if (!stu) return;
+    const map = ensureStudentProfilesMap();
+    const p = getStudentProfileObj(stu);
+    p.addrVillage = p.pobVillage || p.addrVillage;
+    p.addrCommune = p.pobCommune || p.addrCommune;
+    p.addrDistrict = p.pobDistrict || p.addrDistrict;
+    p.addrProvince = p.pobProvince || p.addrProvince;
+    map[String(studentId)] = p;
+    setStudentProfileDirty(true);
+    refreshStudentProfileSummary();
+    refreshStudentProfileMobileCardHeader(studentId);
+    toggleStudentProfileMobileCard(studentId, true);
+}
+
+function setStudentProfilesMobileFilter(filter) {
+    SP_MOBILE_FILTER = filter || 'ALL';
+    document.querySelectorAll('.sp-mfilter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-filter') === SP_MOBILE_FILTER);
+    });
+    const q = document.getElementById('spSearchInput')?.value || '';
+    filterStudentProfilesRows(q);
+}
+
+function renderStudentProfilesMobileCards(area) {
+    let completeCount = 0;
+    let incompleteCount = 0;
+    const cardsHtml = HR.students.map((stu, idx) => {
+        const p = getStudentProfileObj(stu);
+        const prog = computeStudentProfileCompletion(p);
+        if (prog.isComplete) completeCount++; else incompleteCount++;
+        const isOpen = String(SP_EXPANDED_STUDENT_ID || '') === String(stu.id);
+        const isF = p.gender === 'ស';
+        const dobTxt = normalizeSpDateString(p.dob);
+        const searchStr = `${p.name || ''} ${p.studentCode || ''} ${p.fatherName || ''} ${p.motherName || ''}`.toLowerCase();
+        return `
+            <div class="sp-mcard ${isOpen ? 'is-open' : ''}" data-sid="${stu.id}" data-search="${esc(searchStr)}" data-complete="${prog.isComplete ? '1' : '0'}">
+                <button type="button" class="sp-mcard-head" onclick="toggleStudentProfileMobileCard(${stu.id})">
+                    <span class="sp-mcard-idx">${idx + 1}</span>
+                    <span class="sp-mcard-info">
+                        <span class="sp-mcard-name" style="display:block;">${esc(p.name || '(គ្មានឈ្មោះ)')}</span>
+                        <span class="sp-mcard-meta">
+                            <span class="sp-mgender-pill ${isF ? 'is-f' : 'is-m'}">${isF ? '👧 ស្រី' : '👦 ប្រុស'}</span>
+                            ${p.studentCode ? `<span>អត្តលេខ៖ <b>${esc(p.studentCode)}</b></span>` : ''}
+                            ${dobTxt ? `<span>📅 ${esc(dobTxt)}</span>` : '<span style="color:#b45309;">⚠️ គ្មានថ្ងៃកំណើត</span>'}
+                        </span>
+                    </span>
+                    <span class="sp-mprog-pill ${prog.isComplete ? 'is-done' : 'is-part'}">${prog.isComplete ? '✓ ' : ''}${prog.filled}/${prog.total}</span>
+                    <span class="sp-mcard-chev">▾</span>
+                </button>
+                <div class="sp-mcard-body" style="display:${isOpen ? 'flex' : 'none'};">
+                    ${isOpen ? buildStudentProfileMobileCardBodyHtml(stu) : ''}
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    area.innerHTML = `
+        <div class="sp-mobile-cards-wrap no-print" id="spMobileCardsWrap">
+            <div class="sp-mobile-filter-bar">
+                <button type="button" class="sp-mfilter-pill ${SP_MOBILE_FILTER === 'ALL' ? 'active' : ''}" data-filter="ALL" onclick="setStudentProfilesMobileFilter('ALL')">👥 ទាំងអស់ (${HR.students.length})</button>
+                <button type="button" class="sp-mfilter-pill ${SP_MOBILE_FILTER === 'INCOMPLETE' ? 'active' : ''}" data-filter="INCOMPLETE" onclick="setStudentProfilesMobileFilter('INCOMPLETE')">⚠️ មិនទាន់គ្រប់ (${incompleteCount})</button>
+                <button type="button" class="sp-mfilter-pill ${SP_MOBILE_FILTER === 'COMPLETE' ? 'active' : ''}" data-filter="COMPLETE" onclick="setStudentProfilesMobileFilter('COMPLETE')">✅ បំពេញរួច (${completeCount})</button>
+            </div>
+            <div id="spMobileCardsList" style="display:flex;flex-direction:column;gap:8px;">
+                ${cardsHtml}
+            </div>
+        </div>
+    `;
+}
+
 function syncStudentProfileStickyCols() {
     const tbl = document.getElementById('spExcelTable');
     if (!tbl) return;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
     const c1 = tbl.querySelector('thead th.sp-sticky-1');
     const c2 = tbl.querySelector('thead th.sp-sticky-2');
-    if (c1 && c2) {
+    if (isMobile) {
+        tbl.style.setProperty('--sp-col-2-left', '0px');
+        tbl.style.setProperty('--sp-col-3-left', '0px');
+    } else if (c1 && c2) {
         const w1 = c1.getBoundingClientRect().width;
         const w2 = c2.getBoundingClientRect().width;
         if (w1 > 0) {
@@ -10649,10 +11062,13 @@ function jumpToStudentProfileCol(thId) {
     const th = document.getElementById(thId);
     if (!wrap || !th) return;
     const tbl = document.getElementById('spExcelTable');
+    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
     const c1 = tbl?.querySelector('thead th.sp-sticky-1');
     const c2 = tbl?.querySelector('thead th.sp-sticky-2');
     const c3 = tbl?.querySelector('thead th.sp-sticky-3');
-    const stickyW = (c1?.offsetWidth || 44) + (c2?.offsetWidth || 96) + (c3?.offsetWidth || 176);
+    const stickyW = isMobile
+        ? (c3?.offsetWidth || 124)
+        : ((c1?.offsetWidth || 44) + (c2?.offsetWidth || 96) + (c3?.offsetWidth || 176));
     const targetLeft = Math.max(0, th.offsetLeft - stickyW);
     wrap.scrollTo({ left: targetLeft, behavior: 'smooth' });
 }
@@ -10663,9 +11079,18 @@ function filterStudentProfilesRows(query) {
         const hay = (tr.getAttribute('data-search') || '').toLowerCase();
         tr.style.display = (!q || hay.includes(q)) ? '' : 'none';
     });
+    document.querySelectorAll('#spMobileCardsList .sp-mcard').forEach(card => {
+        const hay = (card.getAttribute('data-search') || '').toLowerCase();
+        const isComp = card.getAttribute('data-complete') === '1';
+        const matchText = !q || hay.includes(q);
+        const matchFilter = SP_MOBILE_FILTER === 'ALL'
+            || (SP_MOBILE_FILTER === 'COMPLETE' && isComp)
+            || (SP_MOBILE_FILTER === 'INCOMPLETE' && !isComp);
+        card.style.display = (matchText && matchFilter) ? '' : 'none';
+    });
 }
 
-function renderStudentProfilesTab() {
+function renderStudentProfilesTab(forceTableMode) {
     const area = document.getElementById('studentProfilesArea');
     if (!area) return;
 
@@ -10674,9 +11099,20 @@ function renderStudentProfilesTab() {
         printHdr.innerHTML = getOfficialHeader('បញ្ជីប្រវត្តិរូបសិស្សប្រចាំថ្នាក់', `ថ្នាក់ទី ${HR.className}`);
     }
 
+    const viewMode = forceTableMode ? 'TABLE' : getEffectiveStudentProfilesViewMode();
+    syncStudentProfilesViewChrome(viewMode);
+
     if (!HR.students || HR.students.length === 0) {
         area.innerHTML = `<div style="text-align:center;padding:36px;color:#64748b;font-weight:700;">មិនទាន់មានឈ្មោះសិស្សក្នុងថ្នាក់ «${esc(HR.className)}» នៅឡើយទេ — សូមបន្ថែមឈ្មោះសិស្សក្នុងម៉ឺនុយ «សិស្សានុសិស្ស» ជាមុនសិន។</div>`;
         refreshStudentProfileSummary();
+        return;
+    }
+
+    if (viewMode === 'CARDS') {
+        renderStudentProfilesMobileCards(area);
+        refreshStudentProfileSummary();
+        const searchVal = document.getElementById('spSearchInput')?.value || '';
+        filterStudentProfilesRows(searchVal);
         return;
     }
 
@@ -11569,6 +12005,7 @@ function renderSecBeginningReportTab() {
                         ២.(ខ)សិស្សថ្មី សិស្សឡើងថ្នាក់ និងសិស្សត្រួតថ្នាក់<br>
                         <span style="font-weight:700;">សម្រាប់ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</span>
                     </div>
+                    <div class="sec-tbl-scroll">
                     <table class="sec-tbl">
                         <thead>
                             <tr>
@@ -11602,8 +12039,10 @@ function renderSecBeginningReportTab() {
                             </tr>
                         </tbody>
                     </table>
+                    </div>
 
                     <div class="sec-section-title" style="margin-top:10px;">៤.សិស្សតាមជនជាតិដើមភាគតិច</div>
+                    <div class="sec-tbl-scroll">
                     <table class="sec-tbl">
                         <thead>
                             <tr>
@@ -11638,6 +12077,7 @@ function renderSecBeginningReportTab() {
                             </tr>
                         </tbody>
                     </table>
+                    </div>
 
                     <div style="text-align:center;margin-top:14px;font-size:11.5px;line-height:1.6;color:#000;">
                         <div>${esc(lunar)}</div>
@@ -11654,6 +12094,7 @@ function renderSecBeginningReportTab() {
                         ៣.ចំនួនសិស្សជួបការលំបាកតាមកម្រិតថ្នាក់(សិស្សម្នាក់អាចរាប់បានច្រើន<br>
                         តាមភាពជាក់ស្ដែងបើសិស្សនោះពិការ ឬមានប៉ះពាល់ចំណុចច្រើនក្នុងបរិយាយ
                     </div>
+                    <div class="sec-tbl-scroll">
                     <table class="sec-tbl">
                         <thead>
                             <tr>
@@ -11671,6 +12112,7 @@ function renderSecBeginningReportTab() {
                             ${buildSec3GroupRows('សិស្សជួបការលំបាក*', data.groupUnique.vuln, data.vulnItems)}
                         </tbody>
                     </table>
+                    </div>
 
                     <div class="sec-footnote">
                         <div style="margin-bottom:6px;">*សំដៅលើចំនួនសិស្សសរុប(ដោយរាប់ចំនួនសិស្សតែម្ដងគត់ទោះបីសិស្សនោះមានពិការភាពច្រើនប្រភេទក៏ដោយ</div>
@@ -11975,18 +12417,18 @@ function renderSecEndReportTab() {
             const binTds = SEC_END_BINS.map(b => {
                 const val = getSecEndEffectiveCellVal(auto, se.manualCells, spec.key, genKey, b.key);
                 rowSum += val;
-                return `<td><input type="text" inputmode="numeric" id="secEndCell_${spec.key}_${genKey}_${b.key}" class="sec-end-num-inp ${val === 0 ? 'is-zero' : ''}" value="${val}" oninput="updateSecEndCell('${spec.key}','${genKey}','${b.key}',this)"></td>`;
+                return `<td><input type="text" size="1" inputmode="numeric" id="secEndCell_${spec.key}_${genKey}_${b.key}" class="sec-end-num-inp ${val === 0 ? 'is-zero' : ''}" value="${val}" oninput="updateSecEndCell('${spec.key}','${genKey}','${b.key}',this)"></td>`;
             }).join('');
             const passVal = getSecEndEffectiveCellVal(auto, se.manualCells, spec.key, genKey, 'pass');
             const subjTd = isFirstRow
-                ? `<td rowspan="2" class="sec-end-subj">${esc(spec.label)}</td>`
+                ? `<td rowspan="2" class="sec-end-subj sec-end-sticky-subj">${esc(spec.label)}</td>`
                 : '';
             return `<tr class="${isFirstRow ? 'sec-end-row-f' : 'sec-end-row-m'}">
                 ${subjTd}
-                <td class="sec-end-gen">${genLabel}</td>
+                <td class="sec-end-gen sec-end-sticky-gen">${genLabel}</td>
                 ${binTds}
                 <td id="secEndTot_${spec.key}_${genKey}" class="sec-end-tot-cell ${rowSum === 0 ? 'is-zero' : ''}">${rowSum}</td>
-                <td><input type="text" inputmode="numeric" id="secEndCell_${spec.key}_${genKey}_pass" class="sec-end-num-inp ${passVal === 0 ? 'is-zero' : ''}" value="${passVal}" oninput="updateSecEndCell('${spec.key}','${genKey}','pass',this)"></td>
+                <td><input type="text" size="1" inputmode="numeric" id="secEndCell_${spec.key}_${genKey}_pass" class="sec-end-num-inp ${passVal === 0 ? 'is-zero' : ''}" value="${passVal}" oninput="updateSecEndCell('${spec.key}','${genKey}','pass',this)"></td>
             </tr>`;
         };
         return buildGenderRow('F', 'ស្រី', true) + buildGenderRow('M', 'ប្រុស', false);
@@ -12071,6 +12513,11 @@ function renderSecEndReportTab() {
                     <div class="moul" style="font-size:13.5px;color:#000;">លទ្ធផលសិក្សារបស់សិស្ស ថ្នាក់ទី ${esc(classKhDisplay)} ឆ្នាំសិក្សា ${esc(academicYearKh)}</div>
                 </div>
 
+                <div class="sec-end-mobile-hint no-print">
+                    <span>👆 អូសតារាងទៅឆ្វេង-ស្តាំ ដើម្បីមើល និងកែប្រែចន្លោះពិន្ទុទាំង ១៦ (ជួរ «មុខវិជ្ជា • ភេទ» ចាក់សោខាងឆ្វេង)</span>
+                </div>
+
+                <div class="sec-end-tbl-scroll">
                 <table class="sec-end-tbl">
                     <colgroup>
                         <col style="width:9.6%;">
@@ -12096,8 +12543,8 @@ function renderSecEndReportTab() {
                     </colgroup>
                     <thead>
                         <tr>
-                            <th rowspan="2">មុខវិជ្ជា</th>
-                            <th rowspan="2">ភេទ</th>
+                            <th rowspan="2" class="sec-end-sticky-subj">មុខវិជ្ជា</th>
+                            <th rowspan="2" class="sec-end-sticky-gen">ភេទ</th>
                             <th colspan="16">ពិន្ទុមធ្យម(ប្រឡងឆមាសទី១+ប្រឡងឆមាសទី២) ចែកនឹង ២</th>
                             <th rowspan="2">សរុប</th>
                             <th rowspan="2" style="line-height:1.35;">សរុប<br>សិស្សជាប់</th>
@@ -12110,6 +12557,7 @@ function renderSecEndReportTab() {
                         ${tbodyHtml}
                     </tbody>
                 </table>
+                </div>
 
                 <div class="sec-end-footer">
                     <div class="sec-end-footer-box">
@@ -12179,6 +12627,7 @@ async function downloadSecEndReportA4LandscapePdf() {
     try {
         const clone = sheet.cloneNode(true);
         clone.removeAttribute('id');
+        clone.classList.add('pdf-export-clone');
         clone.style.setProperty('width', '1122px', 'important');
         clone.style.setProperty('max-width', '1122px', 'important');
         clone.style.setProperty('min-width', '1122px', 'important');
@@ -12436,49 +12885,95 @@ function toggleScheduleOption(optKey, checked) {
     renderClassScheduleTab();
 }
 
-function renderClassScheduleTab() {
-    const area = document.getElementById('classScheduleArea');
-    if (!area) return;
-    populateScheduleSubjectSuggestions();
+let HSCH_VIEW_MODE_USER = null; // null = auto (DAY on <=768px, SHEET on desktop)
+let HSCH_MOBILE_DAY_IDX = (() => {
+    const dow = new Date().getDay();
+    return (dow >= 1 && dow <= 6) ? (dow - 1) : 0;
+})();
+let HSCH_MOBILE_STAMP_SUBJ = null; // null = typing mode, '__CLEAR__' = clear, else subject name
 
+function getEffectiveClassScheduleViewMode() {
+    if (HSCH_VIEW_MODE_USER === 'DAY' || HSCH_VIEW_MODE_USER === 'SHEET') return HSCH_VIEW_MODE_USER;
+    return (typeof window !== 'undefined' && window.innerWidth <= 768) ? 'DAY' : 'SHEET';
+}
+
+function setClassScheduleViewMode(mode) {
+    HSCH_VIEW_MODE_USER = (mode === 'DAY') ? 'DAY' : 'SHEET';
+    renderClassScheduleTab();
+}
+
+function selectClassScheduleMobileDay(dayIdx) {
+    HSCH_MOBILE_DAY_IDX = Math.max(0, Math.min(HSCH_DAYS.length - 1, Number(dayIdx) || 0));
+    renderClassScheduleTab();
+}
+
+function selectClassScheduleMobileStamp(val) {
+    if (HSCH_MOBILE_STAMP_SUBJ === val) {
+        HSCH_MOBILE_STAMP_SUBJ = null;
+    } else {
+        HSCH_MOBILE_STAMP_SUBJ = val;
+    }
+    renderClassScheduleTab();
+}
+
+function getClassScheduleSubjectChipList() {
+    const defaults = [
+        'អក្សរសាស្ត្រខ្មែរ', 'គណិតវិទ្យា', 'រូបវិទ្យា', 'គីមីវិទ្យា', 'ជីវវិទ្យា',
+        'ផែនដីវិទ្យា', 'ប្រវត្តិវិទ្យា', 'ភូមិវិទ្យា', 'សីលធម៌-ពលរដ្ឋ', 'ភាសាអង់គ្លេស',
+        'ព័ត៌មានវិទ្យា', 'អប់រំកាយ និងកីឡា', 'គេហវិទ្យា'
+    ];
+    const seen = new Set();
+    const list = [];
+    (HR.subjects || []).forEach(s => {
+        const n = String(s.subjectName || '').trim();
+        if (n && !seen.has(n)) { seen.add(n); list.push(n); }
+    });
+    if (list.length < 4) {
+        defaults.forEach(n => {
+            if (!seen.has(n)) { seen.add(n); list.push(n); }
+        });
+    }
+    return list;
+}
+
+function applyClassScheduleMobileStamp(session, rowIdx, event) {
+    if (HSCH_MOBILE_STAMP_SUBJ === null) return;
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    const val = HSCH_MOBILE_STAMP_SUBJ === '__CLEAR__' ? '' : HSCH_MOBILE_STAMP_SUBJ;
+    updateClassScheduleCell(session, rowIdx, HSCH_MOBILE_DAY_IDX, val);
+    const inp = document.getElementById(`hschMobSubj_${session}_${rowIdx}`);
+    if (inp) inp.value = val;
+    const rowEl = document.getElementById(`hschMobRow_${session}_${rowIdx}`);
+    if (rowEl) rowEl.classList.toggle('has-val', Boolean(val));
+    const subEl = document.getElementById(`hschMobTchr_${session}_${rowIdx}`);
+    if (subEl) subEl.textContent = lookupSubjectTeacherName(val);
+    refreshClassScheduleMobileDayBadges();
+}
+
+function refreshClassScheduleMobileDayBadges() {
+    const cs = getClassScheduleState();
+    HSCH_DAYS.forEach((_, dIdx) => {
+        let cnt = 0;
+        (cs.morning || []).forEach(r => { if (String(r.days[dIdx] || '').trim()) cnt++; });
+        (cs.afternoon || []).forEach(r => { if (String(r.days[dIdx] || '').trim()) cnt++; });
+        const badge = document.getElementById(`hschMDayCnt_${dIdx}`);
+        if (badge) badge.textContent = cnt;
+    });
+}
+
+function buildClassScheduleSheetHtml() {
     const cs = getClassScheduleState();
     const cfg = HR.admin.config || {};
-    const { showStamp, showPrincipalSig, showTeacherSig } = getDocSignatureSettings();
     const ministry = cfg.ministry || (HR.teacher.province ? `មន្ទីរអប់រំយុវជន និងកីឡា ${HR.teacher.province}` : 'មន្ទីរអប់រំយុវជន និងកីឡា');
     const school = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
     const lunar = cfg.lunarDate || 'ថ្ងៃ............ ទី...... ខែ............ ឆ្នាំ............ ព.ស. ២៥......';
     const solar = cfg.solarDate || 'ថ្ងៃទី...... ខែ............ ឆ្នាំ ២០២៦';
-    const principal = cfg.principal || HR.teacher.principalName || '';
     const teacherName = HR.teacher.fullName || '';
     const academicYearDisplay = String(HR.academicYear || '២០២៦-២០២៧').replace(/\s*-\s*/g, ' - ');
     const classKhDisplay = toKhmerNum(HR.className || '');
-    const hasStamp = showStamp && Boolean(HR.teacher && HR.teacher.schoolStamp);
-
-    const toolbar = document.getElementById('hschToolbar');
-    if (toolbar) {
-        toolbar.innerHTML = `
-            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:0.82rem;font-weight:700;color:#0f172a;">
-                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-                    <input type="checkbox" ${cs.showTeacherNames ? 'checked' : ''} onchange="toggleScheduleOption('showTeacherNames', this.checked)" style="width:15px;height:15px;accent-color:#0284c7;cursor:pointer;">
-                    <span>👩‍🏫 បង្ហាញឈ្មោះគ្រូមុខវិជ្ជាក្នុងប្រឡោះ</span>
-                </label>
-                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-                    <input type="checkbox" ${cs.showLeftHomeroomSig ? 'checked' : ''} onchange="toggleScheduleOption('showLeftHomeroomSig', this.checked)" style="width:15px;height:15px;accent-color:#0f766e;cursor:pointer;">
-                    <span>✍️ បន្ថែមហត្ថលេខាគ្រូបន្ទុកថ្នាក់ខាងឆ្វេង</span>
-                </label>
-            </div>
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm" onclick="toggleOfficialStampFromBar()"
-                        style="font-weight:700;border:1.5px solid ${showStamp ? '#dc2626' : '#64748b'};background:${showStamp ? '#fef2f2' : '#f8fafc'};color:${showStamp ? '#991b1b' : '#334155'};">
-                    ${showStamp ? '🔴 ត្រាសាលា៖ បង្ហាញ' : '⬜ ត្រាសាលា៖ ទំនេរ'}
-                </button>
-                <button type="button" class="btn btn-sm" onclick="togglePrincipalSigFromBar()"
-                        style="font-weight:700;border:1.5px solid ${showPrincipalSig ? '#1d4ed8' : '#64748b'};background:${showPrincipalSig ? '#eff6ff' : '#f8fafc'};color:${showPrincipalSig ? '#1e3a8a' : '#334155'};">
-                    ${showPrincipalSig ? '✍️ ហត្ថលេខានាយក៖ បង្ហាញ' : '⬜ ហត្ថលេខានាយក៖ ទំនេរ'}
-                </button>
-            </div>
-        `;
-    }
 
     const buildSessionRows = (sessionKey, rows) => {
         return rows.map((row, rIdx) => {
@@ -12513,7 +13008,7 @@ function renderClassScheduleTab() {
         </div>
     ` : '<div></div>';
 
-    area.innerHTML = `
+    return `
         <div id="classScheduleSheet" class="hsch-a4-sheet">
             <div style="margin-bottom:10px;color:#000;">
                 <div style="text-align:center;line-height:1.85;">
@@ -12573,6 +13068,155 @@ function renderClassScheduleTab() {
     `;
 }
 
+function buildClassScheduleMobileDayHtml() {
+    const cs = getClassScheduleState();
+    const dayIdx = HSCH_MOBILE_DAY_IDX;
+    const chips = getClassScheduleSubjectChipList();
+    const isStampActive = HSCH_MOBILE_STAMP_SUBJ !== null;
+
+    const dayPillsHtml = HSCH_DAYS.map((d, idx) => {
+        let cnt = 0;
+        (cs.morning || []).forEach(r => { if (String(r.days[idx] || '').trim()) cnt++; });
+        (cs.afternoon || []).forEach(r => { if (String(r.days[idx] || '').trim()) cnt++; });
+        return `<button type="button" class="hsch-mday-pill ${idx === dayIdx ? 'active' : ''}" onclick="selectClassScheduleMobileDay(${idx})">
+            <span>${esc(d)}</span>
+            <span class="hsch-mday-cnt" id="hschMDayCnt_${idx}">${cnt}</span>
+        </button>`;
+    }).join('');
+
+    const buildMobileSessionCard = (sessionKey, title, colorHex, rows) => {
+        const rowsHtml = rows.map((row, rIdx) => {
+            const val = row.days[dayIdx] || '';
+            const canDel = rows.length > 1 && ((sessionKey === 'morning' && rows.length > 5) || (sessionKey === 'afternoon' && rows.length > 4));
+            const tchr = cs.showTeacherNames ? lookupSubjectTeacherName(val) : '';
+            return `
+                <div id="hschMobRow_${sessionKey}_${rIdx}" class="hsch-mslot-row ${val ? 'has-val' : ''} ${isStampActive ? 'stamp-ready' : ''}"
+                     onclick="applyClassScheduleMobileStamp('${sessionKey}', ${rIdx}, event)">
+                    <span class="hsch-mslot-num">${rIdx + 1}</span>
+                    <input type="text" class="hsch-mslot-time" value="${esc(row.time || '')}" placeholder="ម៉ោង"
+                           onclick="event.stopPropagation()"
+                           oninput="updateClassScheduleTime('${sessionKey}', ${rIdx}, this.value)">
+                    <div class="hsch-mslot-subj-wrap">
+                        <input type="text" id="hschMobSubj_${sessionKey}_${rIdx}" class="hsch-mslot-subj"
+                               list="hrScheduleSubjectSuggestions" value="${esc(val)}"
+                               placeholder="${isStampActive ? '👆 ចុចដើម្បីដាក់មុខវិជ្ជា' : 'វាយ ឬជ្រើសមុខវិជ្ជា...'}"
+                               ${isStampActive ? 'readonly' : ''}
+                               onclick="${isStampActive ? `applyClassScheduleMobileStamp('${sessionKey}', ${rIdx}, event)` : 'event.stopPropagation()'}"
+                               oninput="updateClassScheduleCell('${sessionKey}', ${rIdx}, ${dayIdx}, this.value); this.closest('.hsch-mslot-row').classList.toggle('has-val', Boolean(this.value.trim())); const te=document.getElementById('hschMobTchr_${sessionKey}_${rIdx}'); if(te) te.textContent=lookupSubjectTeacherName(this.value); refreshClassScheduleMobileDayBadges();">
+                        ${cs.showTeacherNames ? `<div id="hschMobTchr_${sessionKey}_${rIdx}" class="hsch-teacher-sub" style="text-align:left;padding-left:4px;">${esc(tchr)}</div>` : ''}
+                    </div>
+                    ${canDel ? `<button type="button" class="hsch-mslot-del" onclick="event.stopPropagation(); removeHomeroomScheduleRow('${sessionKey}', ${rIdx})" title="លុបជួរម៉ោងនេះ">✕</button>` : ''}
+                </div>
+            `;
+        }).join('');
+
+        return `
+            <div class="hsch-msession-card">
+                <div class="hsch-msession-title" style="color:${colorHex};">
+                    <span>${title} — ថ្ងៃ${esc(HSCH_DAYS[dayIdx])}</span>
+                    <button type="button" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 9px;font-size:0.75rem;" onclick="addHomeroomScheduleRow('${sessionKey}')">➕ បន្ថែមម៉ោង</button>
+                </div>
+                ${rowsHtml}
+            </div>
+        `;
+    };
+
+    return `
+        <div class="hsch-mobile-day-wrap no-print" id="hschMobileDayWrap">
+            <div class="hsch-mday-tabs">${dayPillsHtml}</div>
+
+            <div class="hsch-mstamp-bar">
+                <div class="hsch-mstamp-head">
+                    <span>⚡ បំពេញរហ័ស (១ ឃ្លីក)៖ ${isStampActive ? `កំពុងជ្រើស «<b>${HSCH_MOBILE_STAMP_SUBJ === '__CLEAR__' ? 'សម្អាត' : esc(HSCH_MOBILE_STAMP_SUBJ)}</b>» — ចុចលើម៉ោងខាងក្រោម` : 'ចុចជ្រើសមុខវិជ្ជា ឬវាយផ្ទាល់ក្នុងប្រឡោះ'}</span>
+                    ${isStampActive ? `<button type="button" class="btn btn-outline btn-sm" style="min-height:28px;padding:2px 8px;font-size:0.74rem;" onclick="selectClassScheduleMobileStamp(null)">✕ ឈប់</button>` : ''}
+                </div>
+                <div class="hsch-mstamp-chips">
+                    ${chips.map(sub => `
+                        <button type="button" class="hsch-mstamp-chip ${HSCH_MOBILE_STAMP_SUBJ === sub ? 'active' : ''}" data-subj="${esc(sub)}" onclick="selectClassScheduleMobileStamp(this.getAttribute('data-subj'))">${esc(sub)}</button>
+                    `).join('')}
+                    <button type="button" class="hsch-mstamp-chip is-clear ${HSCH_MOBILE_STAMP_SUBJ === '__CLEAR__' ? 'active' : ''}" onclick="selectClassScheduleMobileStamp('__CLEAR__')">🧹 សម្អាត</button>
+                </div>
+            </div>
+
+            ${buildMobileSessionCard('morning', '☀️ វេនព្រឹក', '#166534', cs.morning)}
+            ${buildMobileSessionCard('afternoon', '⛅ វេនរសៀល', '#1d4ed8', cs.afternoon)}
+
+            <div class="hsch-mday-foot">
+                <button type="button" class="btn btn-outline btn-sm" ${dayIdx <= 0 ? 'disabled' : ''} onclick="selectClassScheduleMobileDay(${dayIdx - 1})">⬅️ ថ្ងៃមុន</button>
+                <button type="button" class="btn btn-success btn-sm" onclick="saveClassSchedule()">💾 រក្សាទុក</button>
+                <button type="button" class="btn btn-outline btn-sm" ${dayIdx >= HSCH_DAYS.length - 1 ? 'disabled' : ''} onclick="selectClassScheduleMobileDay(${dayIdx + 1})">ថ្ងៃបន្ទាប់ ➡️</button>
+            </div>
+        </div>
+    `;
+}
+
+function syncClassScheduleSheetFromState() {
+    const wrap = document.getElementById('classScheduleSheetWrap');
+    if (wrap) {
+        wrap.innerHTML = buildClassScheduleSheetHtml();
+    }
+}
+
+function renderClassScheduleTab() {
+    const area = document.getElementById('classScheduleArea');
+    if (!area) return;
+    populateScheduleSubjectSuggestions();
+
+    const cs = getClassScheduleState();
+    const { showStamp, showPrincipalSig } = getDocSignatureSettings();
+    const viewMode = getEffectiveClassScheduleViewMode();
+
+    const btnDay = document.getElementById('hschBtnViewDay');
+    const btnSheet = document.getElementById('hschBtnViewSheet');
+    if (btnDay) btnDay.classList.toggle('active', viewMode === 'DAY');
+    if (btnSheet) btnSheet.classList.toggle('active', viewMode === 'SHEET');
+
+    const toolbar = document.getElementById('hschToolbar');
+    if (toolbar) {
+        toolbar.innerHTML = `
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:0.82rem;font-weight:700;color:#0f172a;">
+                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input type="checkbox" ${cs.showTeacherNames ? 'checked' : ''} onchange="toggleScheduleOption('showTeacherNames', this.checked)" style="width:15px;height:15px;accent-color:#0284c7;cursor:pointer;">
+                    <span>👩‍🏫 បង្ហាញឈ្មោះគ្រូមុខវិជ្ជាក្នុងប្រឡោះ</span>
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input type="checkbox" ${cs.showLeftHomeroomSig ? 'checked' : ''} onchange="toggleScheduleOption('showLeftHomeroomSig', this.checked)" style="width:15px;height:15px;accent-color:#0f766e;cursor:pointer;">
+                    <span>✍️ បន្ថែមហត្ថលេខាគ្រូបន្ទុកថ្នាក់ខាងឆ្វេង</span>
+                </label>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" onclick="toggleOfficialStampFromBar()"
+                        style="font-weight:700;border:1.5px solid ${showStamp ? '#dc2626' : '#64748b'};background:${showStamp ? '#fef2f2' : '#f8fafc'};color:${showStamp ? '#991b1b' : '#334155'};">
+                    ${showStamp ? '🔴 ត្រាសាលា៖ បង្ហាញ' : '⬜ ត្រាសាលា៖ ទំនេរ'}
+                </button>
+                <button type="button" class="btn btn-sm" onclick="togglePrincipalSigFromBar()"
+                        style="font-weight:700;border:1.5px solid ${showPrincipalSig ? '#1d4ed8' : '#64748b'};background:${showPrincipalSig ? '#eff6ff' : '#f8fafc'};color:${showPrincipalSig ? '#1e3a8a' : '#334155'};">
+                    ${showPrincipalSig ? '✍️ ហត្ថលេខានាយក៖ បង្ហាញ' : '⬜ ហត្ថលេខានាយក៖ ទំនេរ'}
+                </button>
+            </div>
+        `;
+    }
+
+    const sheetHtml = buildClassScheduleSheetHtml();
+    if (viewMode === 'DAY') {
+        area.innerHTML = `
+            ${buildClassScheduleMobileDayHtml()}
+            <div id="classScheduleSheetWrap" class="hsch-sheet-scroll-wrap hsch-sheet-hidden-screen">
+                ${sheetHtml}
+            </div>
+        `;
+    } else {
+        area.innerHTML = `
+            <div class="hsch-mobile-swipe-hint no-print">
+                <span>👆 អូសទៅឆ្វេង-ស្តាំ ដើម្បីមើលកាលវិភាគពេញ A4 ឬចុច «📱 កែតាមថ្ងៃ» ដើម្បីបំពេញងាយស្រួលលើទូរស័ព្ទ</span>
+            </div>
+            <div id="classScheduleSheetWrap" class="hsch-sheet-scroll-wrap">
+                ${sheetHtml}
+            </div>
+        `;
+    }
+}
+
 async function saveClassSchedule() {
     const btn = document.getElementById('btnSaveClassSchedule');
     const origHtml = btn ? btn.innerHTML : '';
@@ -12587,6 +13231,7 @@ async function saveClassSchedule() {
 }
 
 async function downloadClassScheduleA4Pdf() {
+    syncClassScheduleSheetFromState();
     const sheet = document.getElementById('classScheduleSheet');
     if (!sheet) return;
     await downloadA4PortraitSheetPdf(sheet, {
@@ -12595,6 +13240,17 @@ async function downloadClassScheduleA4Pdf() {
         filename: `Weekly_Schedule_A4_${HR.className || 'Class'}_${HR.academicYear || ''}.pdf`
     });
 }
+
+window.addEventListener('beforeprint', () => {
+    const spPane = document.getElementById('tab-student-profiles');
+    if (spPane && spPane.classList.contains('active') && getEffectiveStudentProfilesViewMode() === 'CARDS') {
+        renderStudentProfilesTab(true);
+    }
+    const csPane = document.getElementById('tab-class-schedule');
+    if (csPane && csPane.classList.contains('active')) {
+        syncClassScheduleSheetFromState();
+    }
+});
 
 function exportClassScheduleExcel() {
     if (typeof XLSX === 'undefined') {
