@@ -241,7 +241,7 @@
                 display: block !important;
                 text-align: center;
                 margin-bottom: 20px;
-                font-size: 1.2rem;
+                font-size: 14px;
                 color: #000;
             }
             .sidebar {
@@ -306,7 +306,7 @@
             }
             .table-container th, .table-container td {
                 padding: 6px 2px !important;
-                font-size: 0.80rem !important;
+                font-size: 12px !important;
                 letter-spacing: normal !important;
                 word-break: normal !important;
                 white-space: nowrap !important;
@@ -498,10 +498,10 @@
             <!-- Printable & Exportable Statistics Report Area -->
             <div id="statisticsReportArea" style="background: white; border-radius: var(--radius);">
                 <div id="pdfHeader" style="display: none; text-align: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px solid #0f172a;">
-                    <div style="font-size: 1.2rem; font-weight: bold; margin-bottom: 4px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                    <div style="font-size: 1.05rem; font-weight: bold; margin-bottom: 12px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                    <h3 th:text="'របាយការណ៍ស្ថិតិសិស្ស ' + ${selectedClass} + (${selectedClassTrack != null and selectedClassTrack != 'ទូទៅ' and selectedClass != 'ថ្នាក់រៀនទាំងអស់'} ? ' (ផ្នែក' + ${selectedClassTrack} + ')' : '') + ' (' + ${selectedMonth} + ') - ' + (${selectedSubject} != null ? ${selectedSubject} : 'គ្រប់មុខវិជ្ជា')" style="font-size: 1.3rem; font-weight: bold; color: #1e3a8a; margin: 0 0 6px 0;">របាយការណ៍ស្ថិតិសិស្ស</h3>
-                    <div style="font-size: 0.95rem; color: #475569;" th:text="'ឆ្នាំសិក្សា៖ ' + (${currentAcademicYear} ?: '២០២៦-២០២៧')">ឆ្នាំសិក្សា៖ ២០២៦-២០២៧</div>
+                    <div style="font-size: 14px; font-weight: bold; margin-bottom: 4px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div style="font-size: 14px; font-weight: bold; margin-bottom: 12px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                    <h3 th:text="'របាយការណ៍ស្ថិតិសិស្ស ' + ${selectedClass} + (${selectedClassTrack != null and selectedClassTrack != 'ទូទៅ' and selectedClass != 'ថ្នាក់រៀនទាំងអស់'} ? ' (ផ្នែក' + ${selectedClassTrack} + ')' : '') + ' (' + ${selectedMonth} + ') - ' + (${selectedSubject} != null ? ${selectedSubject} : 'គ្រប់មុខវិជ្ជា')" style="font-size: 14px; font-weight: bold; color: #1e3a8a; margin: 0 0 6px 0;">របាយការណ៍ស្ថិតិសិស្ស</h3>
+                    <div style="font-size: 14px; color: #475569;" th:text="'ឆ្នាំសិក្សា៖ ' + (${currentAcademicYear} ?: '២០២៦-២០២៧')">ឆ្នាំសិក្សា៖ ២០២៦-២០២៧</div>
                 </div>
 
                 <!-- Hidden Dataset Holder for Chart.js -->

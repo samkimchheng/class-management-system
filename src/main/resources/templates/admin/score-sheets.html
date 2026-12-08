@@ -102,22 +102,22 @@
             display: flex; justify-content: space-between; align-items: flex-start;
             color: #1d4ed8; margin-bottom: 4px;
         }
-        .sheet-header-left { text-align: center; min-width: 210px; font-size: 13px; line-height: 1.65; }
-        .sheet-header-right { text-align: center; min-width: 240px; font-size: 13px; line-height: 1.65; }
+        .sheet-header-left { text-align: center; min-width: 210px; font-size: 14px; line-height: 1.65; }
+        .sheet-header-right { text-align: center; min-width: 240px; font-size: 14px; line-height: 1.65; }
         .sheet-title-center { text-align: center; color: #1d4ed8; margin: -6px 0 8px; line-height: 1.6; }
 
         .pdf-score-table {
             width: 100%; border-collapse: collapse; table-layout: fixed;
-            font-size: 14px; font-weight: 400; color: #000; background: #fff;
+            font-size: 12px; font-weight: 400; color: #000; background: #fff;
         }
         .pdf-score-table th, .pdf-score-table td {
             border: 1.15px solid #000; padding: 3px 2px; text-align: center; vertical-align: middle;
             line-height: 1.3; overflow: hidden; font-weight: 400; color: #000;
         }
         .pdf-score-table td.col-name {
-            text-align: left; padding-left: 7px; white-space: nowrap; font-size: 14.5px; font-weight: 400; color: #000;
+            text-align: left; padding-left: 7px; white-space: nowrap; font-size: 12px; font-weight: 400; color: #000;
         }
-        .pdf-score-table th.th-main { color: #1d4ed8; font-weight: 600; font-size: 13.5px; background: #fff; }
+        .pdf-score-table th.th-main { color: #1d4ed8; font-weight: 600; font-size: 12px; background: #fff; }
         .pdf-score-table th.th-period {
             background: #dbeafe !important; color: #1d4ed8; font-weight: 600; font-size: 12px;
             -webkit-print-color-adjust: exact; print-color-adjust: exact;
@@ -129,7 +129,7 @@
 
         /* Page 3 Summary Footer Block */
         .pdf-score-table td.sum-green {
-            background: #bbf7d0 !important; color: #000; font-weight: 400; font-size: 12.5px;
+            background: #bbf7d0 !important; color: #000; font-weight: 400; font-size: 12px;
             -webkit-print-color-adjust: exact; print-color-adjust: exact;
         }
         .pdf-score-table td.sum-gray {
@@ -155,14 +155,14 @@
         .att-ornament { font-size: 11px; color: #1d4ed8; letter-spacing: 2px; margin-top: 2px; font-weight: 700; }
         .pdf-att-table {
             width: 100%; border-collapse: collapse; table-layout: fixed;
-            font-size: 13.5px; font-weight: 400; color: #000; background: #fff; border: 1.4px solid #000;
+            font-size: 12px; font-weight: 400; color: #000; background: #fff; border: 1.4px solid #000;
         }
         .pdf-att-table th, .pdf-att-table td {
             border: 1.15px solid #000; padding: 2px 1px; text-align: center; vertical-align: middle;
             line-height: 1.28; overflow: hidden; font-weight: 400; color: #000;
         }
         .pdf-att-table th.att-th-blue {
-            color: #1d4ed8; font-weight: 600; font-size: 13px; background: #fff;
+            color: #1d4ed8; font-weight: 600; font-size: 12px; background: #fff;
         }
         .pdf-att-table th.att-day-num {
             font-weight: 400; font-size: 12px; color: #000; background: #fff; height: 23px;
@@ -175,7 +175,7 @@
             -webkit-print-color-adjust: exact; print-color-adjust: exact;
         }
         .pdf-att-table td.col-name {
-            text-align: left; padding-left: 7px; white-space: nowrap; font-size: 14px; font-weight: 400; color: #000;
+            text-align: left; padding-left: 7px; white-space: nowrap; font-size: 12px; font-weight: 400; color: #000;
         }
         .pdf-att-table tr.att-stu-row td { height: 27px; font-weight: 400; color: #000; }
         .att-footer-row {
@@ -893,8 +893,8 @@
                         </div>
                     </div>
                     <div class="sheet-title-center">
-                        <div class="moul" style="font-size:14.5px;">បញ្ជីស្រង់ពិន្ទុសិស្សថ្នាក់ទី${esc(CURRENT_CLASS.className)}</div>
-                        <div class="moul" style="font-size:13px;">ប្រចាំឆ្នាំសិក្សា ${esc(CURRENT_CLASS.academicYear)}</div>
+                        <div class="moul" style="font-size:14px;">បញ្ជីស្រង់ពិន្ទុសិស្សថ្នាក់ទី${esc(CURRENT_CLASS.className)}</div>
+                        <div class="moul" style="font-size:14px;">ប្រចាំឆ្នាំសិក្សា ${esc(CURRENT_CLASS.academicYear)}</div>
                     </div>` : '';
 
                 const summaryHtml = includeSummaryHere ? buildSummaryFooterRows(totalCount, femaleCount) : '';
@@ -1168,16 +1168,16 @@
                 const headerHtml = pg.isFirst ? `
                     <div class="att-header-grid">
                         <div class="att-header-left">
-                            <div class="moul" style="font-size:13.5px;">${esc(sheetClass.schoolName)}</div>
-                            <div class="moul" style="font-size:13px;margin-top:16px;">ថ្នាក់ទី${esc(sheetClass.className)}</div>
+                            <div class="moul" style="font-size:14px;">${esc(sheetClass.schoolName)}</div>
+                            <div class="moul" style="font-size:14px;margin-top:16px;">ថ្នាក់ទី${esc(sheetClass.className)}</div>
                         </div>
                         <div class="att-header-center">
-                            <div class="moul" style="font-size:14.5px;">បញ្ជីស្រង់អវត្តមានសិស្សប្រចាំខែ &nbsp;&nbsp;&nbsp;&nbsp; ${esc(monthObj.name)}</div>
-                            <div class="moul" style="font-size:13px;margin-top:4px;">ឆ្នាំសិក្សា ${esc(sheetClass.academicYear)}</div>
+                            <div class="moul" style="font-size:14px;">បញ្ជីស្រង់អវត្តមានសិស្សប្រចាំខែ &nbsp;&nbsp;&nbsp;&nbsp; ${esc(monthObj.name)}</div>
+                            <div class="moul" style="font-size:14px;margin-top:4px;">ឆ្នាំសិក្សា ${esc(sheetClass.academicYear)}</div>
                         </div>
                         <div class="att-header-right">
-                            <div class="moul" style="font-size:13.5px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                            <div class="moul" style="font-size:13px;margin-top:3px;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
+                            <div class="moul" style="font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                            <div class="moul" style="font-size:14px;margin-top:3px;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
                             <div class="att-ornament">❖ ════ ❖</div>
                         </div>
                     </div>` : '';

@@ -286,6 +286,7 @@
             .stat-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 15px; }
             .stat-box { border: 1px solid #94a3b8; box-shadow: none; padding: 10px 12px; }
             .table-card { box-shadow: none; border: 1px solid #94a3b8; }
+            .table-card th, .table-card td { font-size: 12px !important; }
             th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; }
             .motivational-card { border: 1px solid #94a3b8; background: #f8fafc !important; }
         }
@@ -304,10 +305,10 @@
     <div class="container">
         <!-- Print Header (Visible only when printed) -->
         <div class="print-header">
-            <div style="font-size: 1.2rem; font-weight: bold; margin-bottom: 3px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-            <div style="font-size: 1.05rem; font-weight: bold; margin-bottom: 12px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-            <h2 style="margin: 0 0 6px 0; font-size: 1.35rem; color: #1e3a8a;">ព្រឹត្តិបត្រពិន្ទុ និងការវាយតម្លៃលទ្ធផលសិក្សាសិស្ស</h2>
-            <div style="font-size: 0.95rem; color: #334155;">
+            <div style="font-size: 14px; font-weight: bold; margin-bottom: 3px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+            <div style="font-size: 14px; font-weight: bold; margin-bottom: 12px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+            <h2 style="margin: 0 0 6px 0; font-size: 14px; color: #1e3a8a;">ព្រឹត្តិបត្រពិន្ទុ និងការវាយតម្លៃលទ្ធផលសិក្សាសិស្ស</h2>
+            <div style="font-size: 14px; color: #334155;">
                 <span th:text="'ឈ្មោះសិស្ស៖ ' + ${student.name}">ឈ្មោះសិស្ស</span> | 
                 <span th:text="'ថ្នាក់រៀន៖ ' + ${student.className}">ថ្នាក់រៀន</span> | 
                 <span th:text="'អត្តលេខ៖ ' + ${student.studentCode}">អត្តលេខ</span> | 

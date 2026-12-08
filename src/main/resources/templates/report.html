@@ -49,7 +49,7 @@
                 display: block !important;
                 text-align: center;
                 margin-bottom: 20px;
-                font-size: 1.2rem;
+                font-size: 14px;
                 color: #000;
             }
             .sidebar { display: none !important; }
@@ -71,7 +71,7 @@
                 letter-spacing: normal !important;
                 word-break: normal !important;
                 padding: 6px 4px !important;
-                font-size: 0.82rem !important;
+                font-size: 12px !important;
             }
             th, .col-att-nowrap {
                 white-space: nowrap !important;
@@ -186,10 +186,10 @@
                 
                 <div id="reportExportArea">
                     <div id="pdfHeader" style="display: none; text-align: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px solid #0f172a;">
-                        <div style="font-size: 1.25rem; font-weight: bold; margin-bottom: 4px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                        <div style="font-size: 1.1rem; font-weight: bold; margin-bottom: 12px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                        <h3 th:text="'របាយការណ៍' + (${isAllSubjects} ? 'សរុបគ្រប់មុខវិជ្ជា' : 'មុខវិជ្ជា៖ ' + ${selectedSubject} + (${selectedMaxScore != null} ? ' (ពិន្ទុពេញ ' + (${selectedMaxScore == selectedMaxScore.longValue() ? selectedMaxScore.longValue() : selectedMaxScore}) + ')' : '')) + ' ប្រចាំខែ៖ ' + (${selectedMonth} ?: 'តេស្តដើមឆ្នាំ') + ' - ' + (${selectedClass} ?: 'ថ្នាក់រៀនទាំងអស់')" style="font-size: 1.35rem; font-weight: bold; color: #1e3a8a; margin: 0 0 6px 0;">របាយការណ៍សរុប</h3>
-                        <div style="font-size: 0.95rem; color: #475569;" th:text="'ឆ្នាំសិក្សា៖ ' + (${currentAcademicYear} ?: '២០២៦-២០២៧')">ឆ្នាំសិក្សា៖ ២០២៦-២០២៧</div>
+                        <div style="font-size: 14px; font-weight: bold; margin-bottom: 4px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div style="font-size: 14px; font-weight: bold; margin-bottom: 12px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                        <h3 th:text="'របាយការណ៍' + (${isAllSubjects} ? 'សរុបគ្រប់មុខវិជ្ជា' : 'មុខវិជ្ជា៖ ' + ${selectedSubject} + (${selectedMaxScore != null} ? ' (ពិន្ទុពេញ ' + (${selectedMaxScore == selectedMaxScore.longValue() ? selectedMaxScore.longValue() : selectedMaxScore}) + ')' : '')) + ' ប្រចាំខែ៖ ' + (${selectedMonth} ?: 'តេស្តដើមឆ្នាំ') + ' - ' + (${selectedClass} ?: 'ថ្នាក់រៀនទាំងអស់')" style="font-size: 14px; font-weight: bold; color: #1e3a8a; margin: 0 0 6px 0;">របាយការណ៍សរុប</h3>
+                        <div style="font-size: 14px; color: #475569;" th:text="'ឆ្នាំសិក្សា៖ ' + (${currentAcademicYear} ?: '២០២៦-២០២៧')">ឆ្នាំសិក្សា៖ ២០២៦-២០២៧</div>
                     </div>
                 
                 <div class="scrollable-table-wrapper">

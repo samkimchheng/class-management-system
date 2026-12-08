@@ -491,17 +491,17 @@ function getOfficialHeader(docTitle, subtitle = '') {
     return `
         <div style="margin-bottom:14px;color:#000;">
             <div style="text-align:center;line-height:1.75;">
-                <div class="moul" style="font-size:18px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                <div class="moul" style="font-size:16px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                <div style="font-size:12.5px;letter-spacing:3px;color:#000;margin-top:-2px;">~❖~</div>
+                <div class="moul" style="font-size:14px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                <div class="moul" style="font-size:14px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                <div style="font-size:12px;letter-spacing:3px;color:#000;margin-top:-2px;">~❖~</div>
             </div>
             <div style="text-align:left;margin-top:-8px;line-height:1.75;">
-                <div class="moul" style="font-size:15px;color:#000;">${esc(ministry)}</div>
-                <div class="moul" style="font-size:15px;color:#000;">${esc(school)}</div>
+                <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
+                <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
             </div>
             <div style="text-align:center;margin-top:8px;line-height:1.75;">
-                <div class="moul" style="font-size:17px;color:#000;">${esc(docTitle)}</div>
-                ${subtitle ? `<div class="moul" style="color:#1e293b;margin-top:3px;font-size:14.5px;">${esc(subtitle)} &nbsp; ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>` : ''}
+                <div class="moul" style="font-size:14px;color:#000;">${esc(docTitle)}</div>
+                ${subtitle ? `<div class="moul" style="color:#1e293b;margin-top:3px;font-size:14px;">${esc(subtitle)} &nbsp; ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>` : ''}
             </div>
         </div>
     `;
@@ -1153,30 +1153,30 @@ async function downloadMoeysScoreSheetPdf() {
     const includeFooterOnPage1 = (totalCount <= 32);
     const availRowsH = includeFooterOnPage1 ? 820 : 1140;
     const rowH = Math.max(21, Math.min(32, Math.floor(availRowsH / Math.max(totalCount, 1))));
-    const rowFont = rowH <= 22 ? 15 : 16;
+    const rowFont = 14;
     const cellPad = '1px 3px';
 
-    // Use 3x HiDPI canvas-rendered vertical Khmer labels (larger, razor-sharp)
-    const vTotalImg = makeVerticalKhmerHeaderImg('ពិន្ទុសរុប', true, 102, 34, 16);
-    const vAvgImg = makeVerticalKhmerHeaderImg('មធ្យមភាគ', true, 102, 34, 16);
-    const vRankImg = makeVerticalKhmerHeaderImg('ចំណាត់ថ្នាក់', true, 102, 34, 16);
-    const vMentionImg = makeVerticalKhmerHeaderImg('និទ្ទេស', true, 102, 34, 16);
-    const subImgs = HR.subjects.map(s => makeVerticalKhmerHeaderImg(s.subjectName, false, 98, 32, 15.5));
+    // Use 3x HiDPI canvas-rendered vertical Khmer labels (proportional to 12px on A4)
+    const vTotalImg = makeVerticalKhmerHeaderImg('ពិន្ទុសរុប', true, 102, 34, 14);
+    const vAvgImg = makeVerticalKhmerHeaderImg('មធ្យមភាគ', true, 102, 34, 14);
+    const vRankImg = makeVerticalKhmerHeaderImg('ចំណាត់ថ្នាក់', true, 102, 34, 14);
+    const vMentionImg = makeVerticalKhmerHeaderImg('និទ្ទេស', true, 102, 34, 14);
+    const subImgs = HR.subjects.map(s => makeVerticalKhmerHeaderImg(s.subjectName, false, 98, 32, 14));
 
     const theadHtml = `
         <thead>
             <tr>
-                <th rowspan="3" class="ms-shade" style="width:46px;font-size:16px;">ល.រ</th>
-                <th rowspan="3" class="ms-shade" style="width:225px;font-size:16.5px;">គោត្តនាម-នាម</th>
-                <th rowspan="3" class="ms-shade" style="width:48px;font-size:16px;">ភេទ</th>
-                <th colspan="${HR.subjects.length}" style="font-weight:700;font-size:17px;background:#fff;padding:5px;">តារាងស្រង់ពិន្ទុសម្រាប់${esc(periodKh)}</th>
+                <th rowspan="3" class="ms-shade" style="width:46px;font-size:14px;">ល.រ</th>
+                <th rowspan="3" class="ms-shade" style="width:225px;font-size:14px;">គោត្តនាម-នាម</th>
+                <th rowspan="3" class="ms-shade" style="width:48px;font-size:14px;">ភេទ</th>
+                <th colspan="${HR.subjects.length}" style="font-weight:700;font-size:14px;background:#fff;padding:5px;">តារាងស្រង់ពិន្ទុសម្រាប់${esc(periodKh)}</th>
                 <th rowspan="3" class="ms-shade" style="width:66px;padding:2px;">${vTotalImg}</th>
                 <th rowspan="3" class="ms-shade" style="width:74px;padding:2px;">${vAvgImg}</th>
                 <th rowspan="3" class="ms-shade" style="width:64px;padding:2px;">${vRankImg}</th>
                 <th rowspan="3" class="ms-shade" style="width:64px;padding:2px;">${vMentionImg}</th>
             </tr>
             <tr>
-                ${HR.subjects.map(s => `<th style="font-size:15px;background:#fff;padding:3px 2px;font-weight:400;">${s.maxScore != null ? s.maxScore : 0}</th>`).join('')}
+                ${HR.subjects.map(s => `<th style="font-size:14px;background:#fff;padding:3px 2px;font-weight:400;">${s.maxScore != null ? s.maxScore : 0}</th>`).join('')}
             </tr>
             <tr>
                 ${subImgs.map(img => `<th style="background:#fff;padding:2px 1px;">${img}</th>`).join('')}
@@ -1184,7 +1184,7 @@ async function downloadMoeysScoreSheetPdf() {
         </thead>`;
 
     const bannerHtml = `
-        <div class="moeys-top-banner" style="font-size:18px;padding:6px 14px;margin-bottom:4px;">
+        <div class="moeys-top-banner" style="font-size:16px;padding:6px 14px;margin-bottom:4px;">
             <span>តារាងស្រង់ពិន្ទុសម្រាប់${esc(periodKh)}</span>
             <span>ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</span>
             <span>-បញ្ឈប់បញ្ជីត្រឹមចំនួនសិស្ស ${totalCount}នាក់ ស្រី ${femaleCount}នាក់</span>
@@ -1734,17 +1734,17 @@ function renderRankingsView() {
             area.innerHTML = `
                 <div id="rankingA4Sheet" class="rank-a4-sheet">
                     <div style="text-align:center;color:#000;line-height:1.6;">
-                        <div class="moul" style="font-size:18px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                        <div class="moul" style="font-size:16px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                        <div style="font-size:12.5px;letter-spacing:3px;margin-top:-2px;">~❖~</div>
+                        <div class="moul" style="font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul" style="font-size:14px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                        <div style="font-size:12px;letter-spacing:3px;margin-top:-2px;">~❖~</div>
                     </div>
                     <div style="text-align:left;color:#000;margin-top:-18px;margin-bottom:6px;line-height:1.65;">
-                        <div class="moul" style="font-size:15px;">${esc(ministry)}</div>
-                        <div class="moul" style="font-size:15px;">${esc(school)}</div>
+                        <div class="moul" style="font-size:14px;">${esc(ministry)}</div>
+                        <div class="moul" style="font-size:14px;">${esc(school)}</div>
                     </div>
                     <div style="text-align:center;color:#000;margin:4px 0 10px;line-height:1.65;">
-                        <div class="moul" style="font-size:16px;">ចំណាត់ថ្នាក់សម្រាប់ ${esc(headingPeriod)}</div>
-                        <div class="moul" style="font-size:15.5px;">ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
+                        <div class="moul" style="font-size:14px;">ចំណាត់ថ្នាក់សម្រាប់ ${esc(headingPeriod)}</div>
+                        <div class="moul" style="font-size:14px;">ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
                     </div>
                     <table class="rank-a4-table">
                         ${semColgroup}
@@ -1813,17 +1813,17 @@ function renderRankingsView() {
         area.innerHTML = `
             <div id="rankingA4Sheet" class="rank-a4-sheet">
                 <div style="text-align:center;color:#000;line-height:1.6;">
-                    <div class="moul" style="font-size:18px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                    <div class="moul" style="font-size:16px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                    <div style="font-size:12.5px;letter-spacing:3px;margin-top:-2px;">~❖~</div>
+                    <div class="moul" style="font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div class="moul" style="font-size:14px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                    <div style="font-size:12px;letter-spacing:3px;margin-top:-2px;">~❖~</div>
                 </div>
                 <div style="text-align:left;color:#000;margin-top:-18px;margin-bottom:6px;line-height:1.65;">
-                    <div class="moul" style="font-size:15px;">${esc(ministry)}</div>
-                    <div class="moul" style="font-size:15px;">${esc(school)}</div>
+                    <div class="moul" style="font-size:14px;">${esc(ministry)}</div>
+                    <div class="moul" style="font-size:14px;">${esc(school)}</div>
                 </div>
                 <div style="text-align:center;color:#000;margin:4px 0 10px;line-height:1.65;">
-                    <div class="moul" style="font-size:16px;">ចំណាត់ថ្នាក់សម្រាប់ ${esc(periodKh)}</div>
-                    <div class="moul" style="font-size:15.5px;">ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
+                    <div class="moul" style="font-size:14px;">ចំណាត់ថ្នាក់សម្រាប់ ${esc(periodKh)}</div>
+                    <div class="moul" style="font-size:14px;">ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
                 </div>
                 <table class="rank-a4-table">
                     ${colgroup}
@@ -2097,17 +2097,17 @@ function renderHonorAndCert() {
                 <div id="honorA4Sheet" class="honor-a4-sheet ${themeClass}">
                     <div style="position:relative;z-index:2;">
                         <div style="text-align:center;color:#000;line-height:1.65;">
-                            <div class="moul" style="font-size:18px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                            <div class="moul" style="font-size:16px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                            <div style="font-size:13px;letter-spacing:3px;margin-top:-2px;">~❖~</div>
+                            <div class="moul" style="font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                            <div class="moul" style="font-size:14px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                            <div style="font-size:12px;letter-spacing:3px;margin-top:-2px;">~❖~</div>
                         </div>
                         <div style="text-align:left;color:#000;margin-top:-12px;margin-bottom:8px;line-height:1.7;">
-                            <div class="moul" style="font-size:14.5px;">${esc(ministry)}</div>
-                            <div class="moul" style="font-size:14.5px;">${esc(school)}</div>
+                            <div class="moul" style="font-size:14px;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:14px;">${esc(school)}</div>
                         </div>
                         <div style="text-align:center;color:${accentColor};margin:4px 0 ${withPhoto ? '8px' : '20px'};line-height:1.7;">
-                            <div class="moul" style="font-size:21px;">តារាងកិត្តិយសសម្រាប់ ${esc(periodTitle)}</div>
-                            <div class="moul" style="font-size:16px;margin-top:4px;">ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
+                            <div class="moul" style="font-size:18px;">តារាងកិត្តិយសសម្រាប់ ${esc(periodTitle)}</div>
+                            <div class="moul" style="font-size:14px;margin-top:4px;">ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
                         </div>
                     </div>
 
@@ -2450,7 +2450,7 @@ function renderTamdanPages(period, singleStudentId) {
 
     const subCount = displaySubjects.length || 1;
     const rowH = Math.min(46, Math.max(25, Math.floor(485 / subCount)));
-    const tableFont = subCount >= 18 ? '14px' : '15px';
+    const tableFont = '12px';
     const rowStyle = `height:${rowH}px;padding:2px 5px;`;
 
     area.innerHTML = list.map((r, idx) => {
@@ -2497,23 +2497,23 @@ function renderTamdanPages(period, singleStudentId) {
                 <!-- TOP HEADER & MAIN TABLE -->
                 <div>
                     <div style="text-align:center;line-height:1.55;">
-                        <div class="moul" style="font-size:18px;color:#0f172a;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                        <div class="moul" style="font-size:16px;color:#0f172a;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                        <div style="font-size:12.5px;letter-spacing:3px;color:#0f172a;">~❖~</div>
+                        <div class="moul" style="font-size:14px;color:#0f172a;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul" style="font-size:14px;color:#0f172a;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                        <div style="font-size:12px;letter-spacing:3px;color:#0f172a;">~❖~</div>
                     </div>
                     <div style="margin-top:-12px;line-height:1.55;">
-                        <div class="moul" style="font-size:15px;color:#0f172a;">${esc(school)}</div>
+                        <div class="moul" style="font-size:14px;color:#0f172a;">${esc(school)}</div>
                     </div>
 
                     <div style="text-align:center;margin-top:6px;line-height:1.85;">
-                        <div class="moul" style="font-size:20px;color:#0f172a;line-height:1.85;">សៀវភៅតាមដានការសិក្សា</div>
-                        <div class="moul" style="font-size:15.5px;color:#0f172a;margin-top:6px;line-height:1.8;">
+                        <div class="moul" style="font-size:14px;color:#0f172a;line-height:1.85;">សៀវភៅតាមដានការសិក្សា</div>
+                        <div class="moul" style="font-size:14px;color:#0f172a;margin-top:6px;line-height:1.8;">
                             លទ្ធផលសិក្សាសម្រាប់
                             <span class="moul" style="color:#dc2626;margin:0 14px;">${esc(periodShort)}</span>
                             ឆ្នាំសិក្សា
                             <span class="moul" style="color:#dc2626;margin-left:10px;">${esc(HR.academicYear)}</span>
                         </div>
-                        <div style="font-size:15px;color:#000;margin-top:6px;display:flex;justify-content:center;gap:34px;">
+                        <div style="font-size:14px;color:#000;margin-top:6px;display:flex;justify-content:center;gap:34px;">
                             <span>ថ្នាក់ទី <strong>"${esc(HR.className)}"</strong></span>
                             <span>ចំនួនសិស្សសរុប <strong>${totalStuKh} នាក់</strong></span>
                             <span>ស្រី <strong>${femaleStuKh} នាក់</strong></span>
@@ -2524,10 +2524,10 @@ function renderTamdanPages(period, singleStudentId) {
                     <table class="tamdan-a4-table" style="margin-top:8px;font-size:${tableFont};">
                         <thead>
                             <tr>
-                                <th colspan="5" style="padding:7px 8px;border-right:none;text-align:right;padding-right:16px;font-size:15px;" class="moul">លទ្ធផលនៃការសិក្សា របស់សិស្សឈ្មោះ</th>
-                                <th colspan="2" style="padding:7px 10px;border-left:none;text-align:left;color:#dc2626;font-size:16px;" class="moul">${esc(st.name)}</th>
+                                <th colspan="5" style="padding:7px 8px;border-right:none;text-align:right;padding-right:16px;font-size:12px;" class="moul">លទ្ធផលនៃការសិក្សា របស់សិស្សឈ្មោះ</th>
+                                <th colspan="2" style="padding:7px 10px;border-left:none;text-align:left;color:#dc2626;font-size:12px;" class="moul">${esc(st.name)}</th>
                             </tr>
-                            <tr style="font-size:14.5px;">
+                            <tr style="font-size:12px;">
                                 <th style="width:6%;padding:6px 4px;">ល.រ</th>
                                 <th style="width:22%;padding:6px 5px;">មុខវិជ្ជា</th>
                                 <th style="width:13%;padding:6px 4px;">ពិន្ទុអតិបរមា</th>
@@ -2541,7 +2541,7 @@ function renderTamdanPages(period, singleStudentId) {
                             ${subjectRowsHtml}
                             <!-- INTEGRATED SUMMARY ROW 1 -->
                             <tr>
-                                <td colspan="7" style="padding:7px 12px;border-top:1.5px solid #000;font-size:15px;">
+                                <td colspan="7" style="padding:7px 12px;border-top:1.5px solid #000;font-size:12px;">
                                     <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;">
                                         <span>ពិន្ទុសរុប <span class="td-red" style="margin-left:10px;">${totalScoreDisplay}</span></span>
                                         <span>មធ្យមភាគ <span class="td-red" style="margin-left:10px;">${fmtNum(r.avg)}</span></span>
@@ -2552,7 +2552,7 @@ function renderTamdanPages(period, singleStudentId) {
                             </tr>
                             <!-- INTEGRATED SUMMARY ROW 2 -->
                             <tr>
-                                <td colspan="7" style="padding:7px 12px;font-size:15px;">
+                                <td colspan="7" style="padding:7px 12px;font-size:12px;">
                                     <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;">
                                         <span>អវត្តមានមានច្បាប់ <span class="td-red" style="margin-left:14px;">${att.p}</span></span>
                                         <span>អវត្តមានឥតច្បាប់ <span class="td-red" style="margin-left:14px;">${att.u}</span></span>
@@ -2634,7 +2634,7 @@ function renderPritibatMonthPages(period, singleStudentId) {
     // Dynamically calculate exact row height so table fills A4 Portrait cleanly with zero empty gap below
     const subCount = displaySubjects.length || 1;
     const rowH = Math.min(42, Math.max(24, Math.floor(445 / subCount)));
-    const tableFont = subCount >= 18 ? '14px' : '15px';
+    const tableFont = '12px';
     const rowStyle = `height:${rowH}px;padding:2px 5px;`;
 
     area.innerHTML = list.map((r, idx) => {
@@ -2678,27 +2678,27 @@ function renderPritibatMonthPages(period, singleStudentId) {
                 <!-- TOP HEADER -->
                 <div>
                     <div style="text-align:center;line-height:1.8;">
-                        <div class="moul" style="font-size:18px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                        <div class="moul" style="font-size:16px;color:#1d4ed8;margin-top:2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                     </div>
                     <div style="margin-top:4px;line-height:1.8;">
-                        <div class="moul" style="font-size:15px;color:#1d4ed8;">${esc(ministry)}</div>
-                        <div class="moul" style="font-size:15px;color:#1d4ed8;margin-top:2px;">${esc(school)}</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:2px;">${esc(school)}</div>
                     </div>
                     <div style="text-align:center;margin-top:6px;line-height:1.85;">
-                        <div class="moul" style="font-size:20px;color:#dc2626;line-height:1.85;">ព្រឹត្តិបត្រពិន្ទុ ${esc(periodTitle)}</div>
-                        <div class="moul" style="font-size:15.5px;color:#1d4ed8;margin-top:6px;line-height:1.8;">ថ្នាក់ទី ${esc(HR.className)} &nbsp; ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
+                        <div class="moul" style="font-size:14px;color:#dc2626;line-height:1.85;">ព្រឹត្តិបត្រពិន្ទុ ${esc(periodTitle)}</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:6px;line-height:1.8;">ថ្នាក់ទី ${esc(HR.className)} &nbsp; ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
                     </div>
 
                     <!-- STUDENT INFO -->
-                    <div style="margin-top:8px;font-size:15px;color:#1d4ed8;line-height:1.75;">
+                    <div style="margin-top:8px;font-size:14px;color:#1d4ed8;line-height:1.75;">
                         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;">
-                            <div>ព្រឹត្តិបត្រពិន្ទុសិស្សឈ្មោះ <span class="moul" style="font-size:15.5px;margin-left:8px;">${esc(st.name)}</span></div>
+                            <div>ព្រឹត្តិបត្រពិន្ទុសិស្សឈ្មោះ <span class="moul" style="font-size:14px;margin-left:8px;">${esc(st.name)}</span></div>
                             <div>ភេទ <strong style="margin-left:6px;">${esc(st.gender || '-')}</strong></div>
                             <div>ថ្ងៃខែឆ្នាំកំណើត៖ <strong style="margin-left:4px;">${esc(st.dob || '-')}</strong></div>
                         </div>
                         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;">
-                            <div><strong class="moul" style="font-size:14.5px;">ថ្នាក់ទី "${esc(HR.className)}"</strong> នៃ <span>${esc(school)}</span></div>
+                            <div><strong class="moul" style="font-size:14px;">ថ្នាក់ទី "${esc(HR.className)}"</strong> នៃ <span>${esc(school)}</span></div>
                             <div>សិស្សសរុប <strong>${totalStu}</strong> នាក់</div>
                             <div>ស្រី <strong>${femaleStu}</strong> នាក់</div>
                         </div>
@@ -2707,7 +2707,7 @@ function renderPritibatMonthPages(period, singleStudentId) {
                     <!-- SUBJECT SCORE TABLE -->
                     <table class="pritibat-month-table" style="margin-top:8px;font-size:${tableFont};">
                         <thead>
-                            <tr style="font-size:14px;">
+                            <tr style="font-size:12px;">
                                 <th style="width:24%;padding:6px 5px;">មុខវិជ្ជា</th>
                                 <th style="width:11%;padding:6px 4px;">ពិន្ទុអតិបរមា</th>
                                 <th style="width:12%;padding:6px 4px;">ពិន្ទុទទួលបាន</th>
@@ -2860,7 +2860,7 @@ function renderPritibatYearPages(singleStudentId) {
     const rowH = Math.min(40, Math.max(22, Math.floor(435 / subCount)));
     const cellPad = subCount >= 18 ? '2.5px 4px' : (subCount >= 14 ? '3.5px 4px' : '4.5px 4px');
     const rowStyle = `height:${rowH}px;padding:2px 4px;`;
-    const tableFont = subCount >= 18 ? '13.5px' : '14.8px';
+    const tableFont = '12px';
 
     area.innerHTML = targetStudents.map((st, idx) => {
         const r1 = s1M[st.id] || {}, r2 = s2M[st.id] || {}, ry = yrM[st.id] || {};
@@ -2899,22 +2899,22 @@ function renderPritibatYearPages(singleStudentId) {
                 <!-- TOP HEADER & TABLE -->
                 <div>
                     <div style="text-align:center;line-height:1.5;">
-                        <div class="moul" style="font-size:18px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                        <div class="moul" style="font-size:16px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                        <div style="font-size:12.5px;letter-spacing:3px;color:#000;">~❖~</div>
+                        <div class="moul" style="font-size:14px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul" style="font-size:14px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                        <div style="font-size:12px;letter-spacing:3px;color:#000;">~❖~</div>
                     </div>
                     <div style="margin-top:-14px;line-height:1.5;">
-                        <div class="moul" style="font-size:15px;color:#000;">${esc(ministry)}</div>
-                        <div class="moul" style="font-size:15px;color:#000;">${esc(school)}</div>
+                        <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
+                        <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
                     </div>
                     <div style="text-align:center;margin-top:4px;">
-                        <div class="moul" style="font-size:18.5px;color:#000;">ព្រឹត្តិបត្រពិន្ទុ ប្រចាំឆ្នាំសិក្សា</div>
+                        <div class="moul" style="font-size:14px;color:#000;">ព្រឹត្តិបត្រពិន្ទុ ប្រចាំឆ្នាំសិក្សា</div>
                     </div>
 
                     <!-- STUDENT INFO -->
-                    <div style="margin-top:6px;font-size:15px;color:#000;line-height:1.7;">
+                    <div style="margin-top:6px;font-size:14px;color:#000;line-height:1.7;">
                         <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;">
-                            <div>ឈ្មោះសិស្ស <span class="moul" style="font-size:15.5px;margin-left:8px;">${esc(st.name)}</span></div>
+                            <div>ឈ្មោះសិស្ស <span class="moul" style="font-size:14px;margin-left:8px;">${esc(st.name)}</span></div>
                             <div>ភេទ <strong>${esc(st.gender || '-')}</strong></div>
                             <div>ថ្នាក់ទី <strong>${esc(HR.className)}</strong></div>
                             <div>ឆ្នាំសិក្សា <strong>${esc(HR.academicYear)}</strong></div>
@@ -3470,11 +3470,11 @@ function buildSingleSalakabatHalf(s, school, lunarDate, solarDate, isSecondCopy)
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
                 <div style="flex:1;">
                     <div style="text-align:center;padding-left:92px;line-height:1.65;">
-                        <div class="moul" style="font-size:17.5px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                        <div class="moul" style="font-size:15.5px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                        <div class="moul" style="font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul" style="font-size:14px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                     </div>
-                    <div class="${schoolCls}" style="font-size:15px;margin-top:1px;line-height:1.55;">${esc(school)}</div>
-                    <div class="moul" style="text-align:center;padding-left:92px;font-size:16.5px;margin-top:1px;line-height:1.65;">សលាកបត្រឯកត្តជន</div>
+                    <div class="${schoolCls}" style="font-size:14px;margin-top:1px;line-height:1.55;">${esc(school)}</div>
+                    <div class="moul" style="text-align:center;padding-left:92px;font-size:14px;margin-top:1px;line-height:1.65;">សលាកបត្រឯកត្តជន</div>
                 </div>
                 <div class="salakabat-photo-box">${photoHtml}</div>
             </div>
@@ -4141,17 +4141,17 @@ function renderAdminSubTab() {
             <div id="adminPrintSheet" class="print-sheet hr-a4-portrait-sheet cln-a4-sheet">
                 <div style="margin-bottom:6px;color:#000;">
                     <div style="text-align:center;line-height:1.75;">
-                        <div class="moul" style="font-size:16.5px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                        <div class="moul" style="font-size:15px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                        <div style="font-size:12.5px;color:#000;margin-top:-2px;">~❖~</div>
+                        <div class="moul" style="font-size:14px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul" style="font-size:14px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                        <div style="font-size:12px;color:#000;margin-top:-2px;">~❖~</div>
                     </div>
                     <div style="text-align:left;margin-top:-8px;line-height:1.75;">
-                        <div class="moul" style="font-size:13.5px;color:#000;">${esc(ministry)}</div>
-                        <div class="moul" style="font-size:13.5px;color:#000;">${esc(school)}</div>
+                        <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
+                        <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
                     </div>
                     <div style="text-align:center;margin-top:4px;line-height:1.75;">
-                        <div class="moul" style="font-size:15px;color:#000;">វេនសម្អាតថ្នាក់ប្រចាំសប្តាហ៍</div>
-                        <div class="moul" style="font-size:13.5px;color:#000;">ថ្នាក់ទី ${esc(classKhDisplay)} ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
+                        <div class="moul" style="font-size:14px;color:#000;">វេនសម្អាតថ្នាក់ប្រចាំសប្តាហ៍</div>
+                        <div class="moul" style="font-size:14px;color:#000;">ថ្នាក់ទី ${esc(classKhDisplay)} ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
                     </div>
                 </div>
 
@@ -4396,12 +4396,12 @@ function renderAdminSubTab() {
                 <div id="classStructureSheet" class="cstr-a4-land-sheet">
                     <div class="cstr-header-top">
                         <div style="text-align:left;line-height:1.75;padding-top:10px;">
-                            <div class="moul" style="font-size:13px;color:#000;">${esc(ministry)}</div>
-                            <div class="moul" style="font-size:13px;color:#000;">${esc(school)}</div>
+                            <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
                         </div>
                         <div style="text-align:center;line-height:1.75;min-width:255px;">
-                            <div class="moul" style="font-size:15px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                            <div class="moul" style="font-size:13.5px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                            <div class="moul" style="font-size:14px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                            <div class="moul" style="font-size:14px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                             <div style="font-size:12px;color:#000;margin-top:-3px;">~❖~</div>
                         </div>
                     </div>
@@ -4710,24 +4710,22 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
         const isSeatingSelect = Boolean(el.closest('.seating-desk-slot'));
         const isNumberInput = (tag === 'input' && orig.type === 'number');
         if (isSecDot) {
-            div.style.cssText = `flex:1;min-width:80px;border-bottom:1.2px dotted #000000;font-family:'Moul','Kantumruy Pro',serif;font-weight:400;font-size:12px;color:#000000;padding:0 8px 1px;min-height:19px;line-height:1.45;letter-spacing:0px;`;
+            div.style.cssText = `flex:1;min-width:80px;border-bottom:1.2px dotted #000000;font-family:'Moul','Kantumruy Pro',serif;font-weight:400;font-size:14px;color:#000000;padding:0 6px 3px;min-height:19px;line-height:1.4;letter-spacing:0px;`;
         } else if (isSecCell) {
             const fam = isSecMoul ? "'Moul','Kantumruy Pro',serif" : "'Battambang','Kantumruy Pro',sans-serif";
-            const fs = isSecMoul ? '11px' : '11.5px';
-            div.style.cssText = `font-family:${fam};font-size:${fs};font-weight:400;color:#000000;text-align:center;padding:1px 3px;min-height:17px;line-height:1.35;letter-spacing:0px;`;
+            div.style.cssText = `font-family:${fam};font-size:12px;font-weight:400;color:#000000;text-align:center;padding:1px 3px;min-height:17px;line-height:1.3;letter-spacing:0px;`;
         } else if (isHschTime || isHschSubj) {
             const fw = isHschSubj ? '700' : '600';
-            div.style.cssText = `font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:13px;font-weight:${fw};color:#000000;text-align:center;padding:2px 2px;min-height:18px;line-height:1.4;letter-spacing:0px;word-break:break-word;`;
+            div.style.cssText = `font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:12px;font-weight:${fw};color:#000000;text-align:center;padding:2px 2px;min-height:18px;line-height:1.4;letter-spacing:0px;word-break:break-word;`;
         } else if (isClnLeader) {
-            div.style.cssText = `flex:1;min-width:50px;font-family:'Moul','Kantumruy Pro',serif;font-weight:400;font-size:11.5px;color:#000000;text-align:center;padding:0 3px;min-height:18px;line-height:1.4;letter-spacing:0px;`;
+            div.style.cssText = `flex:1;min-width:50px;font-family:'Moul','Kantumruy Pro',serif;font-weight:400;font-size:13px;color:#000000;text-align:center;padding:0 3px;min-height:18px;line-height:1.4;letter-spacing:0px;`;
         } else if (isClnName || isClnRole) {
             const align = isClnName ? 'left' : 'center';
-            const fs = isClnName ? '11.5px' : '11px';
-            div.style.cssText = `font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:${fs};font-weight:500;color:#000000;text-align:${align};padding:1px ${isClnName ? '3px' : '2px'};min-height:17px;line-height:1.35;letter-spacing:0px;word-break:break-word;`;
+            div.style.cssText = `font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:12px;font-weight:500;color:#000000;text-align:${align};padding:1px ${isClnName ? '3px' : '1px'};min-height:17px;line-height:1.32;letter-spacing:0px;word-break:break-word;`;
         } else {
             const origAlign = el.style.textAlign || (isSeatingSelect || isNumberInput ? 'center' : 'left');
             const origWeight = el.style.fontWeight || (isSeatingSelect || isNumberInput ? '700' : '500');
-            const origFontSize = isSeatingSelect ? '11.5px' : (el.style.fontSize || '13.5px');
+            const origFontSize = isSeatingSelect ? '11.5px' : (el.style.fontSize || '12px');
             div.style.cssText = `font-size:${origFontSize};font-weight:${origWeight};color:#000000;text-align:${origAlign};padding:${isSeatingSelect ? '2px 1px' : '2px 3px'};min-height:${isSeatingSelect ? '18px' : '19px'};line-height:1.45;white-space:${tag === 'textarea' ? 'pre-wrap' : 'normal'};word-break:break-word;`;
         }
         el.parentNode.replaceChild(div, el);
@@ -4961,11 +4959,11 @@ async function downloadClassStructureA4LandscapePdf() {
             const div = document.createElement('div');
             div.textContent = (orig.value || '').trim();
             if (el.classList.contains('cstr-box-inp')) {
-                div.style.cssText = "font-family:'Moul','Kantumruy Pro',serif;font-weight:400;font-size:11.5px;color:#000000;text-align:center;padding:1px 4px;min-height:18px;line-height:1.45;letter-spacing:0px;";
+                div.style.cssText = "font-family:'Moul','Kantumruy Pro',serif;font-weight:400;font-size:12.5px;color:#000000;text-align:center;padding:1px 4px;min-height:18px;line-height:1.4;letter-spacing:0px;";
             } else if (el.classList.contains('cstr-name-inp')) {
-                div.style.cssText = "font-family:'Battambang','Kantumruy Pro',sans-serif;font-weight:500;font-size:10.5px;color:#000000;text-align:left;padding:1px 3px;min-height:16px;line-height:1.3;letter-spacing:0px;word-break:break-word;";
+                div.style.cssText = "font-family:'Battambang','Kantumruy Pro',sans-serif;font-weight:500;font-size:12px;color:#000000;text-align:left;padding:1px 2px;min-height:16px;line-height:1.26;letter-spacing:0px;word-break:break-word;";
             } else {
-                div.style.cssText = "font-family:'Battambang','Kantumruy Pro',sans-serif;font-weight:500;font-size:10px;color:#000000;text-align:center;padding:1px 1px;min-height:16px;line-height:1.3;letter-spacing:0px;";
+                div.style.cssText = "font-family:'Battambang','Kantumruy Pro',sans-serif;font-weight:500;font-size:12px;color:#000000;text-align:center;padding:1px 1px;min-height:16px;line-height:1.26;letter-spacing:0px;";
             }
             el.parentNode.replaceChild(div, el);
         });
@@ -5399,36 +5397,36 @@ function renderGeipStudentDraftPlanPages(singleStudentId) {
                 <!-- TOP HEADER & TABLE -->
                 <div>
                     <div style="text-align:center;line-height:1.7;">
-                        <div class="moul" style="font-size:18px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                        <div class="moul" style="font-size:16px;color:#1d4ed8;margin-top:2px;">ជាតិ &nbsp;&nbsp; សាសនា &nbsp;&nbsp; ព្រះមហាក្សត្រ</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:2px;">ជាតិ &nbsp;&nbsp; សាសនា &nbsp;&nbsp; ព្រះមហាក្សត្រ</div>
                     </div>
                     <div style="text-align:left;margin-top:4px;line-height:1.7;">
-                        <div class="moul" style="font-size:14.5px;color:#1d4ed8;">${esc(ministry)}</div>
-                        <div class="moul" style="font-size:14.5px;color:#1d4ed8;margin-top:1px;">${esc(schoolWithGeip)}</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:1px;">${esc(schoolWithGeip)}</div>
                     </div>
                     <div style="text-align:center;margin-top:6px;line-height:1.75;">
-                        <div class="moul" style="font-size:16.5px;color:#dc2626;">ផែនការរៀនសូត្រប្រចាំឆ្នាំរបស់សិស្សម្នាក់ៗ (សម្រាប់សិស្សព្រៀង)</div>
-                        <div class="moul" style="font-size:14.5px;color:#1d4ed8;margin-top:3px;">ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
+                        <div class="moul" style="font-size:14px;color:#dc2626;">ផែនការរៀនសូត្រប្រចាំឆ្នាំរបស់សិស្សម្នាក់ៗ (សម្រាប់សិស្សព្រៀង)</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:3px;">ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
                     </div>
 
                     <!-- STUDENT INFO LINE -->
-                    <div style="display:flex;justify-content:center;align-items:baseline;gap:38px;margin-top:8px;margin-bottom:10px;font-size:15px;color:#1d4ed8;flex-wrap:wrap;">
-                        <div>ឈ្មោះសិស្ស៖ <span class="moul" style="color:#dc2626;font-size:15.5px;margin-left:12px;">${esc(st.name)}</span></div>
-                        <div>រៀនថ្នាក់ទី៖ <span style="color:#dc2626;font-weight:700;font-size:15.5px;margin-left:10px;">${esc(HR.className)}</span></div>
+                    <div style="display:flex;justify-content:center;align-items:baseline;gap:38px;margin-top:8px;margin-bottom:10px;font-size:14px;color:#1d4ed8;flex-wrap:wrap;">
+                        <div>ឈ្មោះសិស្ស៖ <span class="moul" style="color:#dc2626;font-size:14px;margin-left:12px;">${esc(st.name)}</span></div>
+                        <div>រៀនថ្នាក់ទី៖ <span style="color:#dc2626;font-weight:700;font-size:14px;margin-left:10px;">${esc(HR.className)}</span></div>
                     </div>
 
                     <!-- MAIN 16-COLUMN GEIP PLAN TABLE -->
                     <table class="geip-plan-table">
                         <thead>
                             <tr>
-                                <th rowspan="2" style="width:17%;font-size:14.5px;padding:6px 4px;">មុខវិជ្ជា</th>
-                                <th colspan="2" style="width:12%;font-size:14px;padding:5px 2px;">ដើមឆ្នាំ</th>
-                                <th colspan="12" style="width:52%;font-size:14px;padding:5px 2px;">ផែនការសម្រាប់១ឆ្នាំសិក្សា</th>
-                                <th rowspan="2" style="width:19%;font-size:13.5px;padding:6px 4px;line-height:1.55;">ហត្ថលេខា<br>គ្រូមុខវិជ្ជា</th>
+                                <th rowspan="2" style="width:17%;font-size:12px;padding:6px 4px;">មុខវិជ្ជា</th>
+                                <th colspan="2" style="width:12%;font-size:12px;padding:5px 2px;">ដើមឆ្នាំ</th>
+                                <th colspan="12" style="width:52%;font-size:12px;padding:5px 2px;">ផែនការសម្រាប់១ឆ្នាំសិក្សា</th>
+                                <th rowspan="2" style="width:19%;font-size:12px;padding:6px 4px;line-height:1.55;">ហត្ថលេខា<br>គ្រូមុខវិជ្ជា</th>
                             </tr>
                             <tr>
-                                <th style="width:6%;font-size:13px;padding:4px 2px;">ពិន្ទុ</th>
-                                <th style="width:6%;font-size:13px;padding:4px 2px;">និទ្ទេស</th>
+                                <th style="width:6%;font-size:12px;padding:4px 2px;">ពិន្ទុ</th>
+                                <th style="width:6%;font-size:12px;padding:4px 2px;">និទ្ទេស</th>
                                 ${colHeadersHtml}
                             </tr>
                         </thead>
@@ -5518,7 +5516,7 @@ async function downloadGeipStudentPlanPdf(allStudents) {
         const vImgCache = {};
         if (!is3y && !isLandscape && !isAgr) {
             GEIP_PLAN_COLUMNS.forEach(col => {
-                vImgCache[col.label] = makeGeipVerticalHeaderImg(col.label, col.isSem ? '#dc2626' : '#1d4ed8', true, 76, 28, 13.5);
+                vImgCache[col.label] = makeGeipVerticalHeaderImg(col.label, col.isSem ? '#dc2626' : '#1d4ed8', true, 76, 28, 12);
             });
         }
 
@@ -5552,30 +5550,30 @@ async function downloadGeipStudentPlanPdf(allStudents) {
                 const valText = (inp.value && inp.value.trim() !== '') ? inp.value : (inp.getAttribute('placeholder') || '');
                 span.textContent = valText;
                 if (inp.classList.contains('geip-plan-inp')) {
-                    span.style.cssText = `display:inline-block;width:100%;text-align:center;font-size:13.5px;font-weight:${inp.classList.contains('gp-red') ? '700' : '600'};color:${inp.classList.contains('gp-red') ? '#dc2626' : '#1d4ed8'};`;
+                    span.style.cssText = `display:inline-block;width:100%;text-align:center;font-size:12px;font-weight:${inp.classList.contains('gp-red') ? '700' : '600'};color:${inp.classList.contains('gp-red') ? '#dc2626' : '#1d4ed8'};`;
                 } else if (inp.classList.contains('geip-study-inp')) {
                     const col = inp.classList.contains('g2-red') ? '#dc2626' : (inp.classList.contains('g2-blue') ? '#1d4ed8' : '#0f172a');
                     span.style.cssText = `display:inline-block;width:100%;text-align:center;font-size:12px;font-weight:700;color:${col};`;
                 } else if (inp.classList.contains('geip-study-meta-inp')) {
-                    span.style.cssText = 'display:inline-block;font-size:13px;font-weight:600;color:#1d4ed8;';
+                    span.style.cssText = 'display:inline-block;font-size:14px;font-weight:600;color:#1d4ed8;';
                 } else if (inp.classList.contains('geip-1y3m-inp')) {
-                    span.style.cssText = 'display:inline-block;width:100%;text-align:center;font-size:12.5px;font-weight:500;color:#000000;';
+                    span.style.cssText = 'display:inline-block;width:100%;text-align:center;font-size:12px;font-weight:500;color:#000000;';
                 } else if (inp.classList.contains('geip-1y3m-pct-inp')) {
-                    span.style.cssText = 'display:inline;font-size:12.5px;font-weight:500;color:#000000;';
+                    span.style.cssText = 'display:inline;font-size:12px;font-weight:500;color:#000000;';
                 } else if (inp.classList.contains('geip-6y-pct-inp')) {
-                    span.style.cssText = 'display:inline;font-size:15px;font-weight:600;color:#1d4ed8;';
+                    span.style.cssText = 'display:inline;font-size:12px;font-weight:600;color:#1d4ed8;';
                 } else if (inp.classList.contains('geip-6y-note-inp')) {
-                    span.style.cssText = 'display:inline-block;width:100%;text-align:left;padding:0 5px;font-size:14px;color:#000000;';
+                    span.style.cssText = 'display:inline-block;width:100%;text-align:left;padding:0 5px;font-size:12px;color:#000000;';
                 } else if (inp.classList.contains('geip-agr-inp')) {
-                    span.style.cssText = 'display:inline;font-size:12.5px;color:#000000;';
+                    span.style.cssText = 'display:inline;font-size:14px;color:#000000;';
                 } else if (inp.classList.contains('geip-agr-cell-inp')) {
-                    span.style.cssText = 'display:inline-block;width:100%;text-align:center;font-size:11.8px;color:#000000;';
+                    span.style.cssText = 'display:inline-block;width:100%;text-align:center;font-size:12px;color:#000000;';
                 } else if (inp.classList.contains('geip-agr-ta')) {
-                    span.style.cssText = 'display:block;width:100%;text-align:left;font-size:11.8px;color:#000000;white-space:pre-wrap;min-height:36px;';
+                    span.style.cssText = 'display:block;width:100%;text-align:left;font-size:12px;color:#000000;white-space:pre-wrap;min-height:36px;';
                 } else if (inp.classList.contains('geip-3y-pct-inp')) {
-                    span.style.cssText = 'display:inline;font-size:13.5px;font-weight:500;color:#000000;';
+                    span.style.cssText = 'display:inline;font-size:12px;font-weight:500;color:#000000;';
                 } else if (inp.classList.contains('geip-3y-note-inp')) {
-                    span.style.cssText = 'display:inline-block;width:100%;text-align:left;padding:0 4px;font-size:12.5px;color:#000000;';
+                    span.style.cssText = 'display:inline-block;width:100%;text-align:left;padding:0 4px;font-size:12px;color:#000000;';
                 } else {
                     span.style.cssText = `display:inline-block;font-size:14px;font-weight:600;color:#1d4ed8;${inp.classList.contains('moul') ? 'font-family:"Moul","Khmer OS Muol Light",serif;font-weight:400;' : ''}`;
                 }
@@ -5810,25 +5808,25 @@ function renderGeipStudentStudyPlanPages(singleStudentId) {
                 <div>
                     <div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:start;">
                         <div style="text-align:left;line-height:1.65;padding-top:14px;">
-                            <div class="moul" style="font-size:13.5px;color:#1d4ed8;">${esc(ministry)}</div>
-                            <div class="moul" style="font-size:13.5px;color:#1d4ed8;">${esc(rawSchool)}</div>
+                            <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(rawSchool)}</div>
                         </div>
                         <div style="text-align:center;line-height:1.55;">
-                            <div class="moul" style="font-size:16px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                            <div class="moul" style="font-size:14.5px;color:#1d4ed8;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
-                            <div style="font-size:11px;letter-spacing:3px;color:#1d4ed8;margin-top:-2px;">~❖~</div>
+                            <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                            <div class="moul" style="font-size:14px;color:#1d4ed8;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
+                            <div style="font-size:12px;letter-spacing:3px;color:#1d4ed8;margin-top:-2px;">~❖~</div>
                         </div>
                         <div></div>
                     </div>
 
                     <div style="text-align:center;margin-top:2px;">
-                        <div class="moul" style="font-size:15.5px;color:#1d4ed8;">ផែនការសិក្សារបស់សិស្ស ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;">ផែនការសិក្សារបស់សិស្ស ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
                     </div>
 
                     <!-- STUDENT & FAMILY INFO GRID (4 LINES) -->
-                    <div style="margin:6px auto 4px;max-width:94%;font-size:13px;color:#000000;line-height:1.68;">
+                    <div style="margin:6px auto 4px;max-width:94%;font-size:14px;color:#000000;line-height:1.68;">
                         <div style="display:grid;grid-template-columns:1.55fr 0.9fr 0.75fr 1.3fr;gap:8px;align-items:baseline;">
-                            <div>ឈ្មោះសិស្ស៖ <span class="moul" style="color:#1d4ed8;font-size:13.5px;margin-left:16px;">${esc(st.name)}</span></div>
+                            <div>ឈ្មោះសិស្ស៖ <span class="moul" style="color:#1d4ed8;font-size:14px;margin-left:16px;">${esc(st.name)}</span></div>
                             <div>ភេទ៖ <strong style="color:#1d4ed8;margin-left:6px;">${esc(genderDisplay)}</strong></div>
                             <div>ថ្នាក់ទី <strong style="color:#1d4ed8;margin-left:6px;">${esc(HR.className)}</strong></div>
                             <div>ស្ថានភាពគ្រួសារ ៖ <input type="text" class="geip-study-meta-inp" style="width:120px;" placeholder="................." value="${esc(familyStatusVal)}" oninput="onGeipStudyStudentMetaInput(${st.id},'familyStatus',this.value)"></div>
@@ -5863,15 +5861,15 @@ function renderGeipStudentStudyPlanPages(singleStudentId) {
                     <table class="geip-study-table">
                         <thead>
                             <tr>
-                                <th rowspan="2" class="g2-green" style="width:11%;font-size:13px;">មុខវិជ្ជា</th>
-                                <th class="g2-green" style="width:5.5%;font-size:11.5px;">កម្រិតពិន្ទុ</th>
-                                <th colspan="24" class="g2-green" style="width:76.8%;font-size:13px;">លទ្ធផលពិន្ទុតាមខែ</th>
-                                <th class="g2-green" style="width:6.7%;font-size:11.5px;">កម្រិតពិន្ទុ</th>
+                                <th rowspan="2" class="g2-green" style="width:11%;font-size:12px;">មុខវិជ្ជា</th>
+                                <th class="g2-green" style="width:5.5%;font-size:12px;">កម្រិតពិន្ទុ</th>
+                                <th colspan="24" class="g2-green" style="width:76.8%;font-size:12px;">លទ្ធផលពិន្ទុតាមខែ</th>
+                                <th class="g2-green" style="width:6.7%;font-size:12px;">កម្រិតពិន្ទុ</th>
                             </tr>
                             <tr>
-                                <th class="g2-green" style="font-size:11px;">នៅដើមឆ្នាំ</th>
+                                <th class="g2-green" style="font-size:11.5px;">នៅដើមឆ្នាំ</th>
                                 ${periodSubHeadsHtml}
-                                <th class="g2-green" style="font-size:11px;">នៅចុងឆ្នាំ</th>
+                                <th class="g2-green" style="font-size:11.5px;">នៅចុងឆ្នាំ</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -6210,22 +6208,22 @@ function renderGeip3YearPlanPages() {
     const page1HeaderHtml = `
         <div>
             <div style="text-align:center;line-height:1.65;">
-                <div class="moul" style="font-size:18px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                <div class="moul" style="font-size:15.5px;color:#1d4ed8;margin-top:1px;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
+                <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:1px;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
             </div>
             <div style="text-align:left;margin-top:2px;line-height:1.65;">
                 <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
                 <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
             </div>
             <div style="text-align:center;margin-top:6px;line-height:1.7;">
-                <div class="moul" style="font-size:16.5px;color:#1d4ed8;">
-                    ផែនការបង្រៀន ៣ឆ្នាំ ឬ ផែនការថ្នាក់រៀន ឆ្នាំ<input type="text" class="geip-3y-meta-inp moul" style="width:142px;text-align:center;font-size:16px !important;" value="${esc(yearSpanVal)}" oninput="onGeip3yMetaInput('yearSpan', this.value)">
+                <div class="moul" style="font-size:14px;color:#1d4ed8;">
+                    ផែនការបង្រៀន ៣ឆ្នាំ ឬ ផែនការថ្នាក់រៀន ឆ្នាំ<input type="text" class="geip-3y-meta-inp moul" style="width:142px;text-align:center;font-size:14px !important;" value="${esc(yearSpanVal)}" oninput="onGeip3yMetaInput('yearSpan', this.value)">
                 </div>
             </div>
 
             <!-- CLASS & LEADERSHIP INFO BLOCK -->
-            <div style="margin-top:8px;font-size:14.2px;color:#1d4ed8;line-height:1.8;">
-                <div>ឈ្មោះសាលា៖ <span class="moul" style="margin-left:56px;font-size:14.2px;color:#1d4ed8;">${esc(rawSchool)}</span></div>
+            <div style="margin-top:8px;font-size:14px;color:#1d4ed8;line-height:1.8;">
+                <div>ឈ្មោះសាលា៖ <span class="moul" style="margin-left:56px;font-size:14px;color:#1d4ed8;">${esc(rawSchool)}</span></div>
                 <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:8px;align-items:baseline;">
                     <div>ឈ្មោះនាយកសាលា៖ <input type="text" class="geip-3y-meta-inp" style="width:180px;margin-left:16px;" placeholder="................................" value="${esc(principalVal)}" oninput="onGeip3yMetaInput('principalName', this.value)"></div>
                     <div>លេខទូរស័ព្ទ <input type="text" class="geip-3y-meta-inp" style="width:170px;margin-left:8px;" placeholder="................................" value="${esc(principalPhoneVal)}" oninput="onGeip3yMetaInput('principalPhone', this.value)"></div>
@@ -6587,15 +6585,15 @@ function renderGeip1Year3MonthPlanPages() {
     const page1HeaderHtml = `
         <div>
             <div style="text-align:center;line-height:1.6;">
-                <div class="moul" style="font-size:17px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                <div class="moul" style="font-size:15px;color:#1d4ed8;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
+                <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                <div class="moul" style="font-size:14px;color:#1d4ed8;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
             </div>
             <div style="text-align:left;margin-top:-4px;line-height:1.6;">
-                <div class="moul" style="font-size:13.5px;color:#1d4ed8;">${esc(ministry)}</div>
-                <div class="moul" style="font-size:13.5px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+                <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
+                <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
             </div>
             <div style="text-align:center;margin-top:2px;">
-                <div class="moul" style="font-size:16.5px;color:#1d4ed8;">ផែនការបង្រៀន ១ឆ្នាំ និង៣ខែ ឬ ផែនការថ្នាក់រៀន</div>
+                <div class="moul" style="font-size:14px;color:#1d4ed8;">ផែនការបង្រៀន ១ឆ្នាំ និង៣ខែ ឬ ផែនការថ្នាក់រៀន</div>
             </div>
 
             <!-- METADATA BLOCK (SHARED WITH 3-YEAR PLAN) -->
@@ -6777,31 +6775,31 @@ function renderGeip6YearPlanPage() {
             <div>
                 <div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:start;">
                     <div style="text-align:left;line-height:1.7;padding-top:24px;">
-                        <div class="moul" style="font-size:14.5px;color:#1d4ed8;">${esc(ministry)}</div>
-                        <div class="moul" style="font-size:14.5px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
                     </div>
                     <div style="text-align:center;line-height:1.7;">
-                        <div class="moul" style="font-size:18px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                        <div class="moul" style="font-size:16px;color:#1d4ed8;">ជាតិ &nbsp;&nbsp; សាសនា &nbsp;&nbsp; ព្រះមហាក្សត្រ</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;">ជាតិ &nbsp;&nbsp; សាសនា &nbsp;&nbsp; ព្រះមហាក្សត្រ</div>
                     </div>
                     <div></div>
                 </div>
 
                 <div style="text-align:center;margin-top:6px;line-height:1.75;">
-                    <div class="moul" style="font-size:18.5px;color:#1d4ed8;">ផែនការបង្រៀន ៦ឆ្នាំ</div>
-                    <div class="moul" style="font-size:14.5px;color:#dc2626;margin-top:2px;">ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
+                    <div class="moul" style="font-size:14px;color:#1d4ed8;">ផែនការបង្រៀន ៦ឆ្នាំ</div>
+                    <div class="moul" style="font-size:14px;color:#dc2626;margin-top:2px;">ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
                 </div>
 
                 <!-- 2-ROW CLASS & TEACHER SUMMARY -->
-                <div style="margin:8px auto 12px;max-width:78%;font-size:15px;color:#000000;line-height:1.85;">
+                <div style="margin:8px auto 12px;max-width:78%;font-size:14px;color:#000000;line-height:1.85;">
                     <div style="display:grid;grid-template-columns:1.2fr 1.3fr 1fr;gap:12px;align-items:baseline;">
                         <div>ថ្នាក់ទី៖ <strong style="color:#dc2626;margin-left:24px;">${esc(HR.className)}</strong></div>
                         <div>សិស្សសរុប៖ <strong style="color:#dc2626;margin-left:18px;">${totalStu} នាក់</strong></div>
                         <div>ស្រី៖ <strong style="color:#dc2626;margin-left:24px;">${femaleStu} នាក់</strong></div>
                     </div>
                     <div style="display:grid;grid-template-columns:2.1fr 1.4fr;gap:12px;align-items:baseline;">
-                        <div>ឈ្មោះគ្រូទទួលបន្ទុកថ្នាក់៖ <span class="moul" style="color:#1d4ed8;font-size:15px;margin-left:24px;">${esc(teacherName)}</span></div>
-                        <div>លេខទូរស័ព្ទ៖ <input type="text" class="geip-3y-meta-inp" style="width:165px;margin-left:14px;font-size:15px !important;" placeholder="........................" value="${esc(teacherPhoneVal)}" oninput="onGeip3yMetaInput('teacherPhone', this.value)"></div>
+                        <div>ឈ្មោះគ្រូទទួលបន្ទុកថ្នាក់៖ <span class="moul" style="color:#1d4ed8;font-size:14px;margin-left:24px;">${esc(teacherName)}</span></div>
+                        <div>លេខទូរស័ព្ទ៖ <input type="text" class="geip-3y-meta-inp" style="width:165px;margin-left:14px;font-size:14px !important;" placeholder="........................" value="${esc(teacherPhoneVal)}" oninput="onGeip3yMetaInput('teacherPhone', this.value)"></div>
                     </div>
                 </div>
 
@@ -7018,21 +7016,21 @@ function renderGeipAgreementPages() {
         <div class="geip-agr-a4-page page-break">
             <div>
                 <div style="text-align:center;line-height:1.55;">
-                    <div class="moul" style="font-size:15.5px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
                     <div class="moul" style="font-size:14px;color:#1d4ed8;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
                 </div>
                 <div style="text-align:left;margin-top:-4px;line-height:1.55;">
-                    <div class="moul" style="font-size:12.5px;color:#1d4ed8;">${esc(ministry)}</div>
-                    <div class="moul" style="font-size:12.5px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+                    <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
+                    <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
                 </div>
                 <div style="text-align:center;margin-top:2px;line-height:1.6;">
-                    <div class="moul" style="font-size:14.5px;color:#1d4ed8;">កិច្ចព្រមព្រៀងលទ្ធផលការងារ និងការអភិវឌ្ឍវិជ្ជាជីវៈប្រចាំឆ្នាំ</div>
-                    <div class="moul" style="font-size:13.5px;color:#1d4ed8;">របស់គ្រូទទួលបន្ទុកកម្រិតថ្នាក់</div>
-                    <div class="moul" style="font-size:13px;color:#1d4ed8;">ពីខែវិច្ឆិកា ឆ្នាំ${esc(yrs.y1)} ដល់ ខែសីហា ឆ្នាំ${esc(yrs.y2)}</div>
+                    <div class="moul" style="font-size:14px;color:#1d4ed8;">កិច្ចព្រមព្រៀងលទ្ធផលការងារ និងការអភិវឌ្ឍវិជ្ជាជីវៈប្រចាំឆ្នាំ</div>
+                    <div class="moul" style="font-size:14px;color:#1d4ed8;">របស់គ្រូទទួលបន្ទុកកម្រិតថ្នាក់</div>
+                    <div class="moul" style="font-size:14px;color:#1d4ed8;">ពីខែវិច្ឆិកា ឆ្នាំ${esc(yrs.y1)} ដល់ ខែសីហា ឆ្នាំ${esc(yrs.y2)}</div>
                 </div>
 
                 <!-- METADATA LINES -->
-                <div style="margin-top:6px;font-size:12.5px;line-height:1.72;color:#000000;">
+                <div style="margin-top:6px;font-size:14px;line-height:1.72;color:#000000;">
                     <div>
                         សាលា <strong>${esc(rawSchool)}</strong>
                         នៅភូមិ ${agrInp('village', '92px', '................')}
@@ -7679,18 +7677,18 @@ function renderMonthlyAttendance(preserveScroll = false) {
     area.innerHTML = `
         <div class="print-sheet" style="padding:14px 16px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
-                <div style="text-align:left;font-weight:800;font-size:0.9rem;min-width:220px;">
-                    <div class="moul" style="font-size:0.9rem;">${esc(school)}</div>
+                <div style="text-align:left;font-weight:800;font-size:14px;min-width:220px;">
+                    <div class="moul" style="font-size:14px;">${esc(school)}</div>
                 </div>
                 <div style="text-align:center;flex:1;">
-                    <div class="moul" style="font-size:0.98rem;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                    <div class="moul" style="font-size:0.88rem;margin-top:2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                    <div style="letter-spacing:3px;font-size:0.8rem;">~❖~</div>
+                    <div class="moul" style="font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div class="moul" style="font-size:14px;margin-top:2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                    <div style="letter-spacing:3px;font-size:12px;">~❖~</div>
                 </div>
                 <div style="min-width:220px;"></div>
             </div>
             <div style="text-align:center;margin:4px 0 10px;">
-                <div class="moul" style="font-size:0.95rem;">
+                <div class="moul" style="font-size:14px;">
                     បញ្ជីស្រង់អវត្តមានសម្រាប់ខែ${esc(monthKh)} ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}
                 </div>
             </div>
@@ -7904,13 +7902,13 @@ async function downloadMonthlyAttendanceA3Pdf() {
     const includeFooterOnPage1 = (totalStudents <= 34);
     const availRowsH = includeFooterOnPage1 ? 820 : 1140;
     const rowH = Math.max(21, Math.min(32, Math.floor(availRowsH / Math.max(totalStudents, 1))));
-    const rowFont = rowH <= 22 ? 15 : 16;
+    const rowFont = 14;
     const cellPad = '1px 2px';
 
     // Crisp 3x HiDPI vertical Khmer headers for summary columns
-    const vPermImg = makeVerticalKhmerHeaderImg('មានច្បាប់', true, 78, 30, 15);
-    const vUnexImg = makeVerticalKhmerHeaderImg('ឥតច្បាប់', true, 78, 30, 15);
-    const vTotImg = makeVerticalKhmerHeaderImg('សរុប', true, 78, 30, 15);
+    const vPermImg = makeVerticalKhmerHeaderImg('មានច្បាប់', true, 78, 30, 14);
+    const vUnexImg = makeVerticalKhmerHeaderImg('ឥតច្បាប់', true, 78, 30, 14);
+    const vTotImg = makeVerticalKhmerHeaderImg('សរុប', true, 78, 30, 14);
 
     let grandTotalAbsent = 0;
     const rowsHtml = HR.students.map((st, idx) => {
@@ -7988,8 +7986,8 @@ async function downloadMonthlyAttendanceA3Pdf() {
                     <div class="moul" style="font-size:16px;">${esc(school)}</div>
                 </div>
                 <div style="text-align:center;flex:1;">
-                    <div class="moul" style="font-size:17px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                    <div class="moul" style="font-size:15.5px;margin-top:2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                    <div class="moul" style="font-size:16px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div class="moul" style="font-size:16px;margin-top:2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                     <div class="moul" style="font-size:16px;margin-top:4px;">
                         បញ្ជីស្រង់អវត្តមានសម្រាប់ខែ${esc(monthKh)} ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}
                     </div>
@@ -8000,10 +7998,10 @@ async function downloadMonthlyAttendanceA3Pdf() {
                 ${colgroupHtml}
                 <thead>
                     <tr>
-                        <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;font-size:16px;font-weight:700;padding:4px;">ល.រ</th>
-                        <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;font-size:16.5px;font-weight:700;padding:4px;">គោត្តនាម និងនាម</th>
-                        <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;font-size:16px;font-weight:700;padding:4px;">ភេទ</th>
-                        ${days.map(d => `<th style="border:1px solid #000;padding:3px 1px;font-size:14.5px;font-weight:700;background:${d.isHoliday ? '#ff0000' : '#fff'};color:${d.isHoliday ? '#fff' : '#000'};">${d.label}</th>`).join('')}
+                        <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;font-size:14px;font-weight:700;padding:4px;">ល.រ</th>
+                        <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;font-size:14px;font-weight:700;padding:4px;">គោត្តនាម និងនាម</th>
+                        <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;font-size:14px;font-weight:700;padding:4px;">ភេទ</th>
+                        ${days.map(d => `<th style="border:1px solid #000;padding:3px 1px;font-size:14px;font-weight:700;background:${d.isHoliday ? '#ff0000' : '#fff'};color:${d.isHoliday ? '#fff' : '#000'};">${d.label}</th>`).join('')}
                         <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;padding:2px;">${vPermImg}</th>
                         <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;padding:2px;">${vUnexImg}</th>
                         <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;padding:2px;">${vTotImg}</th>
@@ -10066,9 +10064,9 @@ function renderSecReportTab() {
         <div id="secReportSheet" class="sec-a4-sheet">
             <div class="sec-badge-circle">SEC</div>
 
-            <div style="text-align:center;line-height:1.8;margin-bottom:8px;">
-                <div class="moul" style="font-size:15.5px;color:#000;">តារាងចំនួនសិស្សតាមថ្នាក់(សម្រាប់គ្រូ)</div>
-                <div class="moul" style="font-size:14.5px;color:#000;">ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
+            <div style="text-align:center;line-height:1.75;margin-bottom:6px;">
+                <div class="moul" style="font-size:14px;color:#000;">តារាងចំនួនសិស្សតាមថ្នាក់(សម្រាប់គ្រូ)</div>
+                <div class="moul" style="font-size:14px;color:#000;">ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
             </div>
 
             <div style="margin-top:6px;margin-bottom:8px;">
@@ -10084,9 +10082,9 @@ function renderSecReportTab() {
                 </div>
             </div>
 
-            <div class="sec-section-title" style="display:flex;align-items:center;gap:28px;margin-bottom:6px;">
+            <div class="sec-section-title" style="display:flex;align-items:center;gap:28px;margin-bottom:5px;">
                 <span>១. ព័ត៌មានសាវតាគ្រូបន្ទុកថ្នាក់ទី</span>
-                <span style="font-weight:700;font-size:13px;">${esc(classKhDisplay)}</span>
+                <span style="font-weight:700;font-size:14px;">${esc(classKhDisplay)}</span>
             </div>
 
             <div class="sec-grid-2">
@@ -10489,17 +10487,17 @@ function renderClassScheduleTab() {
         <div id="classScheduleSheet" class="hsch-a4-sheet">
             <div style="margin-bottom:10px;color:#000;">
                 <div style="text-align:center;line-height:1.85;">
-                    <div class="moul" style="font-size:17px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                    <div class="moul" style="font-size:15.5px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                    <div style="font-size:13px;color:#000;margin-top:-2px;">~❖~</div>
+                    <div class="moul" style="font-size:14px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div class="moul" style="font-size:14px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                    <div style="font-size:12px;color:#000;margin-top:-2px;">~❖~</div>
                 </div>
                 <div style="text-align:left;margin-top:-6px;line-height:1.8;">
-                    <div class="moul" style="font-size:14.5px;color:#000;">${esc(ministry)}</div>
-                    <div class="moul" style="font-size:14.5px;color:#000;">${esc(school)}</div>
+                    <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
+                    <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
                 </div>
                 <div style="text-align:center;margin-top:8px;line-height:1.85;">
-                    <div class="moul" style="font-size:16px;color:#000;">កាលវិភាគប្រចាំសប្តាហ៍</div>
-                    <div class="moul" style="font-size:14.5px;color:#000;">ថ្នាក់ទី ${esc(classKhDisplay)} ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
+                    <div class="moul" style="font-size:14px;color:#000;">កាលវិភាគប្រចាំសប្តាហ៍</div>
+                    <div class="moul" style="font-size:14px;color:#000;">ថ្នាក់ទី ${esc(classKhDisplay)} ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
                 </div>
             </div>
 

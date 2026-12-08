@@ -684,13 +684,13 @@
 
             const headerHtml = `
                 <div style="text-align:center;color:#000;line-height:1.55;margin-bottom:6px;">
-                    <div style="font-family:'Moul',serif;font-size:16px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div style="font-family:'Moul',serif;font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
                     <div style="font-family:'Moul',serif;font-size:14px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                     <div style="font-size:12px;letter-spacing:3px;">~❖~</div>
                 </div>
                 <div style="text-align:center;color:#1e3a8a;margin-bottom:10px;line-height:1.6;">
-                    <div style="font-family:'Moul',serif;font-size:15.5px;">បញ្ជីឈ្មោះសិស្ស ${escHtml(classTitle)}</div>
-                    <div style="font-family:'Moul',serif;font-size:13.5px;">ឆ្នាំសិក្សា ${escHtml(yearLabel)}</div>
+                    <div style="font-family:'Moul',serif;font-size:14px;">បញ្ជីឈ្មោះសិស្ស ${escHtml(classTitle)}</div>
+                    <div style="font-family:'Moul',serif;font-size:14px;">ឆ្នាំសិក្សា ${escHtml(yearLabel)}</div>
                 </div>`;
 
             const footerHtml = `
@@ -739,7 +739,7 @@
                 return `
                     <div class="stu-pdf-page" style="width:${stageW}px;background:#fff;padding:14px 18px;box-sizing:border-box;color:#000;font-family:'Kantumruy Pro','Battambang',sans-serif;">
                         ${pg.isFirst ? headerHtml : ''}
-                        <table style="width:100%;border-collapse:collapse;font-size:${isLandscape ? 13 : 14}px;color:#000;border:1.4px solid #000;">
+                        <table style="width:100%;border-collapse:collapse;font-size:12px;color:#000;border:1.4px solid #000;">
                             ${isLandscape ? theadLandscape : theadPortrait}
                             <tbody>${rowsHtml}</tbody>
                         </table>
