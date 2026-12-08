@@ -5478,7 +5478,7 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
         clone.style.setProperty('border', 'none', 'important');
         clone.style.setProperty('box-shadow', 'none', 'important');
         clone.style.setProperty('border-radius', '0', 'important');
-        clone.style.setProperty('padding', '42px 38px 30px', 'important');
+        clone.style.setProperty('padding', '38px 28px 28px', 'important');
     } else if (!clone.classList.contains('seating-kbach-sheet') || clone.classList.contains('seating-theme-pure-white')) {
         clone.style.setProperty('border', 'none', 'important');
         clone.style.setProperty('background-image', 'none', 'important');
@@ -5525,7 +5525,7 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
             const fam = isSecMoul ? "'Moul','Kantumruy Pro',serif" : "'Battambang','Kantumruy Pro',sans-serif";
             div.style.cssText = `font-family:${fam};font-size:12px;font-weight:400;color:#000000;text-align:center;padding:1px 3px;min-height:17px;line-height:1.3;letter-spacing:0px;`;
         } else if (isHschTime || isHschSubj) {
-            div.style.cssText = `font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:12px;font-weight:400;color:#000000;text-align:center;padding:3px 3px;min-height:19px;line-height:1.5;letter-spacing:0px;word-break:break-word;`;
+            div.style.cssText = `font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:13.5px;font-weight:400;color:#000000;text-align:center;padding:3px 2px;min-height:20px;line-height:1.5;letter-spacing:0px;word-break:break-word;`;
         } else if (isClnLeader) {
             div.style.cssText = `flex:1;min-width:50px;font-family:'Moul','Kantumruy Pro',serif;font-weight:400;font-size:13px;color:#000000;text-align:center;padding:0 3px;min-height:18px;line-height:1.4;letter-spacing:0px;`;
         } else if (isClnName || isClnRole) {
@@ -11787,13 +11787,13 @@ function renderClassScheduleTab() {
 
             <table class="hsch-tbl">
                 <colgroup>
-                    <col style="width:10%;">
-                    <col style="width:15%;">
-                    <col style="width:15%;">
-                    <col style="width:15%;">
-                    <col style="width:15%;">
-                    <col style="width:15%;">
-                    <col style="width:15%;">
+                    <col style="width:8.5%;">
+                    <col style="width:15.25%;">
+                    <col style="width:15.25%;">
+                    <col style="width:15.25%;">
+                    <col style="width:15.25%;">
+                    <col style="width:15.25%;">
+                    <col style="width:15.25%;">
                 </colgroup>
                 <tbody>
                     <tr class="hsch-session-row">
@@ -11811,14 +11811,14 @@ function renderClassScheduleTab() {
                 </tbody>
             </table>
 
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:18px;font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:12.5px;font-weight:400;color:#000;gap:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:20px;font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:14px;font-weight:400;color:#000;gap:16px;">
                 ${leftSigHtml}
-                <div style="text-align:center;min-width:270px;line-height:1.75;">
-                    <div>${esc(lunar)}</div>
-                    <div>${esc(solar)}</div>
-                    <div class="moul" style="font-size:13.5px;margin-top:4px;color:#000;">នាយកសាលា</div>
+                <div style="text-align:center;min-width:300px;line-height:1.85;">
+                    <div style="font-size:14px;">${esc(lunar)}</div>
+                    <div style="font-size:14px;">${esc(solar)}</div>
+                    <div class="moul" style="font-size:14px;margin-top:4px;color:#000;">នាយកសាលា</div>
                     ${renderPrincipalStampAndSigHtml({ height: 84, stampSize: 116, sigHeight: 58, sigMaxW: 155, width: 255, stampLeft: 14, stampTop: -12, sigMarginLeft: 56 })}
-                    ${principal ? `<div class="moul" style="padding-left:${hasStamp ? '46px' : '0'};font-size:13px;color:#000;margin-top:2px;">${esc(principal)}</div>` : ''}
+                    ${principal ? `<div class="moul" style="padding-left:${hasStamp ? '46px' : '0'};font-size:13.5px;color:#000;margin-top:2px;">${esc(principal)}</div>` : ''}
                 </div>
             </div>
         </div>
