@@ -5525,8 +5525,7 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
             const fam = isSecMoul ? "'Moul','Kantumruy Pro',serif" : "'Battambang','Kantumruy Pro',sans-serif";
             div.style.cssText = `font-family:${fam};font-size:12px;font-weight:400;color:#000000;text-align:center;padding:1px 3px;min-height:17px;line-height:1.3;letter-spacing:0px;`;
         } else if (isHschTime || isHschSubj) {
-            const fw = isHschSubj ? '700' : '600';
-            div.style.cssText = `font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:12px;font-weight:${fw};color:#000000;text-align:center;padding:2px 2px;min-height:18px;line-height:1.4;letter-spacing:0px;word-break:break-word;`;
+            div.style.cssText = `font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:12px;font-weight:400;color:#000000;text-align:center;padding:3px 3px;min-height:19px;line-height:1.5;letter-spacing:0px;word-break:break-word;`;
         } else if (isClnLeader) {
             div.style.cssText = `flex:1;min-width:50px;font-family:'Moul','Kantumruy Pro',serif;font-weight:400;font-size:13px;color:#000000;text-align:center;padding:0 3px;min-height:18px;line-height:1.4;letter-spacing:0px;`;
         } else if (isClnName || isClnRole) {
@@ -11788,13 +11787,13 @@ function renderClassScheduleTab() {
 
             <table class="hsch-tbl">
                 <colgroup>
-                    <col style="width:12%;">
-                    <col style="width:14.66%;">
-                    <col style="width:14.66%;">
-                    <col style="width:14.66%;">
-                    <col style="width:14.66%;">
-                    <col style="width:14.66%;">
-                    <col style="width:14.7%;">
+                    <col style="width:10%;">
+                    <col style="width:15%;">
+                    <col style="width:15%;">
+                    <col style="width:15%;">
+                    <col style="width:15%;">
+                    <col style="width:15%;">
+                    <col style="width:15%;">
                 </colgroup>
                 <tbody>
                     <tr class="hsch-session-row">
@@ -11812,7 +11811,7 @@ function renderClassScheduleTab() {
                 </tbody>
             </table>
 
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:18px;font-size:13px;color:#000;gap:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:18px;font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:12.5px;font-weight:400;color:#000;gap:16px;">
                 ${leftSigHtml}
                 <div style="text-align:center;min-width:270px;line-height:1.75;">
                     <div>${esc(lunar)}</div>

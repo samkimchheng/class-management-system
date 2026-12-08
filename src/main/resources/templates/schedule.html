@@ -399,10 +399,21 @@
             max-width: 100%;
         }
 
+        .schedule-table,
+        .schedule-table th,
+        .schedule-table td,
+        .schedule-table input,
+        .schedule-table .subject-pill {
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            letter-spacing: 0 !important;
+        }
+
         .schedule-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.95rem;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #000000;
             table-layout: fixed;
             min-width: 780px;
         }
@@ -410,25 +421,26 @@
         .schedule-table th, .schedule-table td {
             text-align: center;
             vertical-align: middle;
-            border: 1px solid #e2e8f0;
-            padding: 10px 8px;
+            border: 1px solid #cbd5e1;
+            padding: 9px 7px;
             position: relative;
+            line-height: 1.5;
         }
 
         .schedule-table th {
             background: #f8fafc;
-            color: #1e293b;
-            font-size: 0.96rem;
+            color: #0f172a;
+            font-size: 13px;
             font-weight: 700;
-            padding: 12px 10px;
+            padding: 11px 8px;
             border-bottom: 2px solid #cbd5e1;
         }
 
         .schedule-table th.th-time {
-            width: 180px;
-            min-width: 170px;
+            width: 185px;
+            min-width: 175px;
             background: #f1f5f9;
-            color: #334155;
+            color: #0f172a;
             position: sticky;
             left: 0;
             z-index: 2;
@@ -436,9 +448,9 @@
 
         .schedule-table td.td-time {
             background: #f8fafc;
-            color: #475569;
-            font-weight: 600;
-            font-size: 0.88rem;
+            color: #1e293b;
+            font-weight: 400;
+            font-size: 12.5px;
             position: sticky;
             left: 0;
             z-index: 1;
@@ -462,7 +474,8 @@
             background: linear-gradient(90deg, #f0fdf4 0%, #dcfce7 50%, #f0fdf4 100%);
             color: #166534;
             font-weight: 700;
-            font-size: 0.92rem;
+            font-size: 13px;
+            line-height: 1.5;
             padding: 8px 12px;
             text-align: left;
             border-top: 2px solid #bbf7d0;
@@ -480,8 +493,9 @@
             background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 50%, #fffbeb 100%);
             color: #92400e;
             font-weight: 700;
-            font-size: 0.95rem;
-            padding: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            padding: 10px 12px;
             border-top: 2px solid #fde68a;
             border-bottom: 2px solid #fde68a;
         }
@@ -491,17 +505,19 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 6px 12px;
+            padding: 5px 11px;
             border-radius: 8px;
-            font-weight: 700;
-            font-size: 0.92rem;
-            letter-spacing: 0.2px;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-weight: 400;
+            font-size: 13px;
+            line-height: 1.45;
+            letter-spacing: 0 !important;
             transition: all 0.2s ease;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-            max-width: 95%;
+            max-width: 96%;
             word-break: break-word;
             cursor: default;
-            white-space: nowrap;
+            white-space: normal;
         }
 
         .subject-pill:hover {
@@ -538,17 +554,19 @@
         }
         .cell-input {
             width: 95%;
-            padding: 6px 8px;
+            padding: 5px 8px;
             text-align: center;
-            font-weight: 700;
-            font-size: 0.95rem;
-            color: #1e293b;
-            border: 2px solid #2563eb;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-weight: 400;
+            font-size: 13px;
+            line-height: 1.5;
+            letter-spacing: 0 !important;
+            color: #000000;
+            border: 1.5px solid #2563eb;
             border-radius: 8px;
             outline: none;
             background: #ffffff;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.15);
-            font-family: inherit;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
         }
         .cell-input:focus {
             border-color: #1d4ed8;
@@ -792,24 +810,32 @@
             .schedule-table {
                 min-width: 100% !important;
                 border: 1.5px solid #000000 !important;
+                font-family: 'Battambang', 'Kantumruy Pro', sans-serif !important;
             }
             .schedule-table th, .schedule-table td {
                 border: 1px solid #000000 !important;
                 padding: 6px 4px !important;
+                font-family: 'Battambang', 'Kantumruy Pro', sans-serif !important;
                 font-size: 12px !important;
+                line-height: 1.48 !important;
+                letter-spacing: 0 !important;
+                color: #000000 !important;
             }
             .schedule-table th {
                 background: #e2e8f0 !important;
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
-                font-weight: bold !important;
+                font-weight: 700 !important;
             }
             .subject-pill {
                 box-shadow: none !important;
-                border: 1px solid #000000 !important;
-                padding: 4px 8px !important;
+                border: none !important;
+                padding: 2px 4px !important;
+                font-family: 'Battambang', 'Kantumruy Pro', sans-serif !important;
                 font-size: 12px !important;
-                font-weight: bold !important;
+                font-weight: 400 !important;
+                line-height: 1.48 !important;
+                letter-spacing: 0 !important;
                 background: transparent !important;
                 color: #000000 !important;
             }
