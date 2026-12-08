@@ -65,6 +65,7 @@ function switchTab(tabId, btn) {
     if (tabId === 'tab-scores') renderScoreEntryTable();
     else if (tabId === 'tab-student-profiles') renderStudentProfilesTab();
     else if (tabId === 'tab-sec-report') renderSecReportTab();
+    else if (tabId === 'tab-class-schedule') renderClassScheduleTab();
     else if (tabId === 'tab-monthly-att') renderMonthlyAttendance();
     else if (tabId === 'tab-ranks') renderRankingsView();
     else if (tabId === 'tab-honor') renderHonorAndCert();
@@ -608,6 +609,7 @@ async function toggleOfficialStampFromBar() {
     if (cb) cb.checked = HR.admin.config.showSchoolStamp;
     syncDocSignaturePrefsToStorage();
     renderAdminSubTab();
+    if (document.getElementById('tab-class-schedule')?.classList.contains('active')) renderClassScheduleTab();
     try {
         await saveAdminField('configJson', JSON.stringify(HR.admin.config), true);
     } catch (_) {}
@@ -621,6 +623,7 @@ async function togglePrincipalSigFromBar() {
     if (cb) cb.checked = HR.admin.config.showPrincipalSig;
     syncDocSignaturePrefsToStorage();
     renderAdminSubTab();
+    if (document.getElementById('tab-class-schedule')?.classList.contains('active')) renderClassScheduleTab();
     try {
         await saveAdminField('configJson', JSON.stringify(HR.admin.config), true);
     } catch (_) {}
@@ -4103,6 +4106,11 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
         clone.style.setProperty('box-shadow', 'none', 'important');
         clone.style.setProperty('border-radius', '0', 'important');
         clone.style.setProperty('padding', '32px 38px 26px', 'important');
+    } else if (clone.classList.contains('hsch-a4-sheet')) {
+        clone.style.setProperty('border', 'none', 'important');
+        clone.style.setProperty('box-shadow', 'none', 'important');
+        clone.style.setProperty('border-radius', '0', 'important');
+        clone.style.setProperty('padding', '42px 38px 30px', 'important');
     } else if (!clone.classList.contains('seating-kbach-sheet') || clone.classList.contains('seating-theme-pure-white')) {
         clone.style.setProperty('border', 'none', 'important');
         clone.style.setProperty('background-image', 'none', 'important');
@@ -4116,7 +4124,7 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
     clone.style.setProperty('background-color', '#ffffff', 'important');
 
     // Safeguard Khmer OpenType shaping in html2canvas: never allow letter-spacing on Khmer headers/banners
-    clone.querySelectorAll('.seating-kbach-board, .seating-col-head, .seating-desk-label, .moul, .sec-a4-sheet *').forEach(el => {
+    clone.querySelectorAll('.seating-kbach-board, .seating-col-head, .seating-desk-label, .moul, .sec-a4-sheet *, .hsch-a4-sheet *').forEach(el => {
         el.style.letterSpacing = '0px';
     });
 
@@ -4136,6 +4144,8 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
         const isSecDot = el.classList.contains('sec-dot-inp');
         const isSecCell = el.classList.contains('sec-cell-inp');
         const isSecMoul = el.classList.contains('sec-bold-moul');
+        const isHschTime = el.classList.contains('hsch-time-inp');
+        const isHschSubj = el.classList.contains('hsch-subj-inp');
         const isSeatingSelect = Boolean(el.closest('.seating-desk-slot'));
         const isNumberInput = (tag === 'input' && orig.type === 'number');
         if (isSecDot) {
@@ -4144,6 +4154,9 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
             const fam = isSecMoul ? "'Moul','Kantumruy Pro',serif" : "'Battambang','Kantumruy Pro',sans-serif";
             const fs = isSecMoul ? '11px' : '11.5px';
             div.style.cssText = `font-family:${fam};font-size:${fs};font-weight:400;color:#000000;text-align:center;padding:1px 3px;min-height:17px;line-height:1.35;letter-spacing:0px;`;
+        } else if (isHschTime || isHschSubj) {
+            const fw = isHschSubj ? '700' : '600';
+            div.style.cssText = `font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:13px;font-weight:${fw};color:#000000;text-align:center;padding:2px 2px;min-height:18px;line-height:1.4;letter-spacing:0px;word-break:break-word;`;
         } else {
             const origAlign = el.style.textAlign || (isSeatingSelect || isNumberInput ? 'center' : 'left');
             const origWeight = el.style.fontWeight || (isSeatingSelect || isNumberInput ? '700' : '500');
@@ -9590,10 +9603,323 @@ async function downloadSecReportA4Pdf() {
     });
 }
 
+// ==================== TAB: CLASS WEEKLY SCHEDULE (កាលវិភាគប្រចាំសប្តាហ៍ — A4 PORTRAIT) ====================
+const HSCH_DAYS = ['ចន្ទ', 'អង្គារ៍', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍'];
+
+function getClassScheduleState() {
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    if (!HR.admin.config.classSchedule || typeof HR.admin.config.classSchedule !== 'object') {
+        HR.admin.config.classSchedule = {
+            morning: [
+                { time: '7 - 8',   days: ['', '', '', '', '', ''] },
+                { time: '8 - 9',   days: ['', '', '', '', '', ''] },
+                { time: '9 - 10',  days: ['', '', '', '', '', ''] },
+                { time: '10 - 11', days: ['', '', '', '', '', ''] },
+                { time: '',        days: ['', '', '', '', '', ''] }
+            ],
+            afternoon: [
+                { time: '1 - 2', days: ['', '', '', '', '', ''] },
+                { time: '2 - 3', days: ['', '', '', '', '', ''] },
+                { time: '3 - 4', days: ['', '', '', '', '', ''] },
+                { time: '4 - 5', days: ['', '', '', '', '', ''] }
+            ],
+            showTeacherNames: false,
+            showLeftHomeroomSig: false
+        };
+    }
+    const cs = HR.admin.config.classSchedule;
+    if (!Array.isArray(cs.morning) || cs.morning.length === 0) {
+        cs.morning = [
+            { time: '7 - 8', days: ['', '', '', '', '', ''] },
+            { time: '8 - 9', days: ['', '', '', '', '', ''] },
+            { time: '9 - 10', days: ['', '', '', '', '', ''] },
+            { time: '10 - 11', days: ['', '', '', '', '', ''] },
+            { time: '', days: ['', '', '', '', '', ''] }
+        ];
+    }
+    if (!Array.isArray(cs.afternoon) || cs.afternoon.length === 0) {
+        cs.afternoon = [
+            { time: '1 - 2', days: ['', '', '', '', '', ''] },
+            { time: '2 - 3', days: ['', '', '', '', '', ''] },
+            { time: '3 - 4', days: ['', '', '', '', '', ''] },
+            { time: '4 - 5', days: ['', '', '', '', '', ''] }
+        ];
+    }
+    ['morning', 'afternoon'].forEach(sec => {
+        cs[sec].forEach(r => {
+            if (!Array.isArray(r.days)) r.days = ['', '', '', '', '', ''];
+            while (r.days.length < 6) r.days.push('');
+        });
+    });
+    return cs;
+}
+
+function setClassScheduleDirty(dirty) {
+    const b = document.getElementById('hschDirtyBadge');
+    if (b) b.style.display = dirty ? 'inline-flex' : 'none';
+}
+
+function lookupSubjectTeacherName(subjectName) {
+    const q = String(subjectName || '').trim().toLowerCase();
+    if (!q || !Array.isArray(HR.subjects)) return '';
+    const found = HR.subjects.find(s => String(s.subjectName || '').trim().toLowerCase() === q);
+    return found && found.teacherName ? String(found.teacherName).trim() : '';
+}
+
+function populateScheduleSubjectSuggestions() {
+    const dl = document.getElementById('hrScheduleSubjectSuggestions');
+    if (!dl) return;
+    const defaults = [
+        'អក្សរសាស្ត្រខ្មែរ', 'គណិតវិទ្យា', 'រូបវិទ្យា', 'គីមីវិទ្យា', 'ជីវវិទ្យា',
+        'ផែនដីវិទ្យា', 'ប្រវត្តិវិទ្យា', 'ភូមិវិទ្យា', 'សីលធម៌-ពលរដ្ឋ', 'ភាសាអង់គ្លេស',
+        'ព័ត៌មានវិទ្យា', 'អប់រំកាយ និងកីឡា', 'គេហវិទ្យា', 'កសិកម្ម', 'បំណិនជីវិត'
+    ];
+    const seen = new Set();
+    const list = [];
+    (HR.subjects || []).forEach(s => {
+        const n = String(s.subjectName || '').trim();
+        if (n && !seen.has(n)) { seen.add(n); list.push(n); }
+    });
+    defaults.forEach(n => {
+        if (!seen.has(n)) { seen.add(n); list.push(n); }
+    });
+    dl.innerHTML = list.map(n => `<option value="${esc(n)}"></option>`).join('');
+}
+
+function updateClassScheduleTime(session, rowIdx, val) {
+    const cs = getClassScheduleState();
+    if (cs[session] && cs[session][rowIdx]) {
+        cs[session][rowIdx].time = val;
+        setClassScheduleDirty(true);
+    }
+}
+
+function updateClassScheduleCell(session, rowIdx, dayIdx, val) {
+    const cs = getClassScheduleState();
+    if (cs[session] && cs[session][rowIdx]) {
+        cs[session][rowIdx].days[dayIdx] = val;
+        setClassScheduleDirty(true);
+        if (cs.showTeacherNames) {
+            const subEl = document.getElementById(`hschTchr_${session}_${rowIdx}_${dayIdx}`);
+            if (subEl) subEl.textContent = lookupSubjectTeacherName(val);
+        }
+    }
+}
+
+function addHomeroomScheduleRow(session) {
+    const cs = getClassScheduleState();
+    const arr = cs[session];
+    if (!Array.isArray(arr) || arr.length >= 8) return;
+    arr.push({ time: '', days: ['', '', '', '', '', ''] });
+    setClassScheduleDirty(true);
+    renderClassScheduleTab();
+}
+
+function removeHomeroomScheduleRow(session, rowIdx) {
+    const cs = getClassScheduleState();
+    const arr = cs[session];
+    if (!Array.isArray(arr) || arr.length <= 1) return;
+    arr.splice(rowIdx, 1);
+    setClassScheduleDirty(true);
+    renderClassScheduleTab();
+}
+
+function toggleScheduleOption(optKey, checked) {
+    const cs = getClassScheduleState();
+    cs[optKey] = Boolean(checked);
+    setClassScheduleDirty(true);
+    renderClassScheduleTab();
+}
+
+function renderClassScheduleTab() {
+    const area = document.getElementById('classScheduleArea');
+    if (!area) return;
+    populateScheduleSubjectSuggestions();
+
+    const cs = getClassScheduleState();
+    const cfg = HR.admin.config || {};
+    const { showStamp, showPrincipalSig, showTeacherSig } = getDocSignatureSettings();
+    const ministry = cfg.ministry || (HR.teacher.province ? `មន្ទីរអប់រំយុវជន និងកីឡា ${HR.teacher.province}` : 'មន្ទីរអប់រំយុវជន និងកីឡា');
+    const school = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
+    const lunar = cfg.lunarDate || 'ថ្ងៃ............ ទី...... ខែ............ ឆ្នាំ............ ព.ស. ២៥......';
+    const solar = cfg.solarDate || 'ថ្ងៃទី...... ខែ............ ឆ្នាំ ២០២៦';
+    const principal = cfg.principal || HR.teacher.principalName || '';
+    const teacherName = HR.teacher.fullName || '';
+    const academicYearDisplay = String(HR.academicYear || '២០២៦-២០២៧').replace(/\s*-\s*/g, ' - ');
+    const classKhDisplay = toKhmerNum(HR.className || '');
+    const hasStamp = showStamp && Boolean(HR.teacher && HR.teacher.schoolStamp);
+
+    const toolbar = document.getElementById('hschToolbar');
+    if (toolbar) {
+        toolbar.innerHTML = `
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:0.82rem;font-weight:700;color:#0f172a;">
+                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input type="checkbox" ${cs.showTeacherNames ? 'checked' : ''} onchange="toggleScheduleOption('showTeacherNames', this.checked)" style="width:15px;height:15px;accent-color:#0284c7;cursor:pointer;">
+                    <span>👩‍🏫 បង្ហាញឈ្មោះគ្រូមុខវិជ្ជាក្នុងប្រឡោះ</span>
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input type="checkbox" ${cs.showLeftHomeroomSig ? 'checked' : ''} onchange="toggleScheduleOption('showLeftHomeroomSig', this.checked)" style="width:15px;height:15px;accent-color:#0f766e;cursor:pointer;">
+                    <span>✍️ បន្ថែមហត្ថលេខាគ្រូបន្ទុកថ្នាក់ខាងឆ្វេង</span>
+                </label>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" onclick="toggleOfficialStampFromBar()"
+                        style="font-weight:700;border:1.5px solid ${showStamp ? '#dc2626' : '#64748b'};background:${showStamp ? '#fef2f2' : '#f8fafc'};color:${showStamp ? '#991b1b' : '#334155'};">
+                    ${showStamp ? '🔴 ត្រាសាលា៖ បង្ហាញ' : '⬜ ត្រាសាលា៖ ទំនេរ'}
+                </button>
+                <button type="button" class="btn btn-sm" onclick="togglePrincipalSigFromBar()"
+                        style="font-weight:700;border:1.5px solid ${showPrincipalSig ? '#1d4ed8' : '#64748b'};background:${showPrincipalSig ? '#eff6ff' : '#f8fafc'};color:${showPrincipalSig ? '#1e3a8a' : '#334155'};">
+                    ${showPrincipalSig ? '✍️ ហត្ថលេខានាយក៖ បង្ហាញ' : '⬜ ហត្ថលេខានាយក៖ ទំនេរ'}
+                </button>
+            </div>
+        `;
+    }
+
+    const buildSessionRows = (sessionKey, rows) => {
+        return rows.map((row, rIdx) => {
+            const canDel = rows.length > 1 && ((sessionKey === 'morning' && rows.length > 5) || (sessionKey === 'afternoon' && rows.length > 4));
+            const dayCells = HSCH_DAYS.map((_, dIdx) => {
+                const val = row.days[dIdx] || '';
+                const tchrHtml = cs.showTeacherNames
+                    ? `<div id="hschTchr_${sessionKey}_${rIdx}_${dIdx}" class="hsch-teacher-sub">${esc(lookupSubjectTeacherName(val))}</div>`
+                    : '';
+                return `<td>
+                    <input type="text" class="hsch-subj-inp" list="hrScheduleSubjectSuggestions" value="${esc(val)}"
+                           oninput="updateClassScheduleCell('${sessionKey}',${rIdx},${dIdx},this.value)">
+                    ${tchrHtml}
+                </td>`;
+            }).join('');
+            return `<tr class="hsch-slot-row">
+                <td style="position:relative;">
+                    <input type="text" class="hsch-time-inp" value="${esc(row.time || '')}"
+                           oninput="updateClassScheduleTime('${sessionKey}',${rIdx},this.value)">
+                    ${canDel ? `<button type="button" class="no-print" onclick="removeHomeroomScheduleRow('${sessionKey}',${rIdx})" title="លុបជួរម៉ោងនេះ" style="position:absolute;left:2px;top:2px;border:none;background:#fee2e2;color:#b91c1c;border-radius:4px;font-size:10px;padding:0 4px;cursor:pointer;line-height:1.4;">✕</button>` : ''}
+                </td>
+                ${dayCells}
+            </tr>`;
+        }).join('');
+    };
+
+    const leftSigHtml = cs.showLeftHomeroomSig ? `
+        <div style="text-align:center;min-width:230px;padding-top:24px;">
+            <div class="moul" style="font-size:13px;color:#000;">គ្រូបន្ទុកថ្នាក់</div>
+            ${renderTeacherSigHtml({ height: 68, sigHeight: 54, sigMaxW: 155 })}
+            <div class="moul" style="font-size:13px;color:#000;margin-top:2px;">${esc(teacherName)}</div>
+        </div>
+    ` : '<div></div>';
+
+    area.innerHTML = `
+        <div id="classScheduleSheet" class="hsch-a4-sheet">
+            <div style="margin-bottom:10px;color:#000;">
+                <div style="text-align:center;line-height:1.85;">
+                    <div class="moul" style="font-size:17px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div class="moul" style="font-size:15.5px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                    <div style="font-size:13px;color:#000;margin-top:-2px;">~❖~</div>
+                </div>
+                <div style="text-align:left;margin-top:-6px;line-height:1.8;">
+                    <div class="moul" style="font-size:14.5px;color:#000;">${esc(ministry)}</div>
+                    <div class="moul" style="font-size:14.5px;color:#000;">${esc(school)}</div>
+                </div>
+                <div style="text-align:center;margin-top:8px;line-height:1.85;">
+                    <div class="moul" style="font-size:16px;color:#000;">កាលវិភាគប្រចាំសប្តាហ៍</div>
+                    <div class="moul" style="font-size:14.5px;color:#000;">ថ្នាក់ទី ${esc(classKhDisplay)} ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
+                </div>
+            </div>
+
+            <table class="hsch-tbl">
+                <colgroup>
+                    <col style="width:12%;">
+                    <col style="width:14.66%;">
+                    <col style="width:14.66%;">
+                    <col style="width:14.66%;">
+                    <col style="width:14.66%;">
+                    <col style="width:14.66%;">
+                    <col style="width:14.7%;">
+                </colgroup>
+                <tbody>
+                    <tr class="hsch-session-row">
+                        <td colspan="7">ព្រឹក</td>
+                    </tr>
+                    <tr class="hsch-day-row">
+                        <th>ម៉ោង</th>
+                        ${HSCH_DAYS.map(d => `<th>${esc(d)}</th>`).join('')}
+                    </tr>
+                    ${buildSessionRows('morning', cs.morning)}
+                    <tr class="hsch-session-row">
+                        <td colspan="7">រសៀល</td>
+                    </tr>
+                    ${buildSessionRows('afternoon', cs.afternoon)}
+                </tbody>
+            </table>
+
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:18px;font-size:13px;color:#000;gap:16px;">
+                ${leftSigHtml}
+                <div style="text-align:center;min-width:270px;line-height:1.75;">
+                    <div>${esc(lunar)}</div>
+                    <div>${esc(solar)}</div>
+                    <div class="moul" style="font-size:13.5px;margin-top:4px;color:#000;">នាយកសាលា</div>
+                    ${renderPrincipalStampAndSigHtml({ height: 84, stampSize: 116, sigHeight: 58, sigMaxW: 155, width: 255, stampLeft: 14, stampTop: -12, sigMarginLeft: 56 })}
+                    ${principal ? `<div class="moul" style="padding-left:${hasStamp ? '46px' : '0'};font-size:13px;color:#000;margin-top:2px;">${esc(principal)}</div>` : ''}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+async function saveClassSchedule() {
+    const btn = document.getElementById('btnSaveClassSchedule');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ កំពុងរក្សាទុក...'; }
+    try {
+        HR.admin.config.classSchedule = getClassScheduleState();
+        await saveAdminField('configJson', JSON.stringify(HR.admin.config));
+        setClassScheduleDirty(false);
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+    }
+}
+
+async function downloadClassScheduleA4Pdf() {
+    const sheet = document.getElementById('classScheduleSheet');
+    if (!sheet) return;
+    await downloadA4PortraitSheetPdf(sheet, {
+        buttonId: 'btnDownloadClassSchedulePdf',
+        singlePage: true,
+        filename: `Weekly_Schedule_A4_${HR.className || 'Class'}_${HR.academicYear || ''}.pdf`
+    });
+}
+
+function exportClassScheduleExcel() {
+    if (typeof XLSX === 'undefined') {
+        Swal.fire('កំហុស', 'មិនអាចទាញយក Excel បានទេ', 'error');
+        return;
+    }
+    const cs = getClassScheduleState();
+    const aoa = [
+        [`កាលវិភាគប្រចាំសប្តាហ៍ — ថ្នាក់ទី ${HR.className || ''} ឆ្នាំសិក្សា ${HR.academicYear || ''}`],
+        ['ព្រឹក'],
+        ['ម៉ោង', ...HSCH_DAYS],
+        ...cs.morning.map(r => [r.time || '', ...r.days.slice(0, 6)]),
+        ['រសៀល'],
+        ...cs.afternoon.map(r => [r.time || '', ...r.days.slice(0, 6)])
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } },
+        { s: { r: 3 + cs.morning.length, c: 0 }, e: { r: 3 + cs.morning.length, c: 6 } }
+    ];
+    ws['!cols'] = [{ wch: 12 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, `កាលវិភាគ_${HR.className || 'Class'}`.slice(0, 31));
+    XLSX.writeFile(wb, `Weekly_Schedule_${HR.className || 'Class'}_${HR.academicYear || ''}.xlsx`);
+}
+
 const HOMEROOM_TAB_TO_VIDEO_PART = {
     'tab-setup': 1,
     'tab-student-profiles': 1,
     'tab-sec-report': 1,
+    'tab-class-schedule': 1,
     'tab-monthly-att': 5,
     'tab-scores': 2,
     'tab-ranks': 3,

@@ -87,9 +87,11 @@ class HomeroomGeipPlanTest {
                 .andExpect(content().string(containsString("បំពេញប្រវត្តិរូបសិស្ស")))
                 .andExpect(content().string(containsString("tab-sec-report")))
                 .andExpect(content().string(containsString("តារាងSECដើមឆ្នាំ")))
+                .andExpect(content().string(containsString("tab-class-schedule")))
+                .andExpect(content().string(containsString("កាលវិភាគ")))
                 .andExpect(content().string(containsString("/js/khmer-lunar.js")));
 
-        // Verify tab-student-profiles and tab-sec-report buttons appear to the LEFT of tab-monthly-att button
+        // Verify tab-student-profiles, tab-sec-report, and tab-class-schedule buttons appear to the LEFT of tab-monthly-att button
         String hrHtml = mockMvc.perform(get("/homeroom")
                         .sessionAttr("ACCOUNT_ID", teacher.getId())
                         .sessionAttr("ACCOUNT_ROLE", teacher.getRole())
@@ -99,10 +101,11 @@ class HomeroomGeipPlanTest {
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         int idxProfilesBtn = hrHtml.indexOf("data-tab=\"tab-student-profiles\"");
         int idxSecBtn = hrHtml.indexOf("data-tab=\"tab-sec-report\"");
+        int idxSchedBtn = hrHtml.indexOf("data-tab=\"tab-class-schedule\"");
         int idxMonthlyAttBtn = hrHtml.indexOf("data-tab=\"tab-monthly-att\"");
-        assertTrue(idxProfilesBtn > 0 && idxSecBtn > 0 && idxMonthlyAttBtn > 0
-                        && idxProfilesBtn < idxSecBtn && idxSecBtn < idxMonthlyAttBtn,
-                "Expected បំពេញប្រវត្តិរូបសិស្ស & តារាងSECដើមឆ្នាំ tab buttons to appear to the LEFT of ស្រង់អវត្តមានតាមខែ");
+        assertTrue(idxProfilesBtn > 0 && idxSecBtn > 0 && idxSchedBtn > 0 && idxMonthlyAttBtn > 0
+                        && idxProfilesBtn < idxSecBtn && idxSecBtn < idxSchedBtn && idxSchedBtn < idxMonthlyAttBtn,
+                "Expected បំពេញប្រវត្តិរូបសិស្ស, តារាងSECដើមឆ្នាំ & កាលវិភាគ tab buttons to appear to the LEFT of ស្រង់អវត្តមានតាមខែ");
 
         // Verify standalone Khmer lunar calendar script and Khmer Kbach heritage CSS serve cleanly
         mockMvc.perform(get("/js/khmer-lunar.js"))
