@@ -3443,21 +3443,413 @@
             gap: 8px;
             margin-top: 4px;
         }
-        .hsch-sheet-hidden-screen {
+        .hsch-sheet-hidden-screen,
+        .hm-sheet-hidden-screen {
             display: none !important;
+        }
+        /* ===== MOBILE-FIRST SHARED KIT: RANKINGS, ADMIN (CLEANING/SEATING/STRUCTURE/COMMITTEE/YOUTH) & ASSETS (INVENTORY/BOOKS) ===== */
+        .hm-view-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #e2e8f0;
+            padding: 3px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        .hm-view-btn {
+            border: none;
+            background: transparent;
+            color: #475569;
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 7px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            touch-action: manipulation;
+            transition: all 0.15s ease;
+        }
+        .hm-view-btn.active {
+            background: #ffffff;
+            color: #1d4ed8;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+        }
+        .hm-sheet-scroll-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .hm-swipe-hint {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            border-radius: 8px;
+            padding: 7px 10px;
+            margin-bottom: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+        .hm-mobile-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-width: 100%;
+        }
+        .hm-kpi-strip {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 2px;
+        }
+        .hm-kpi-pill {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            white-space: nowrap;
+        }
+        .hm-kpi-pill.is-green { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+        .hm-kpi-pill.is-blue { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+        .hm-kpi-pill.is-amber { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+        .hm-kpi-pill.is-red { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+        .hm-search-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            padding: 9px 10px;
+        }
+        .hm-search-inp {
+            width: 100%;
+            min-height: 42px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 7px 12px;
+            font-size: 16px;
+            font-family: inherit;
+            background: #ffffff;
+            color: #0f172a;
+            box-sizing: border-box;
+        }
+        .hm-search-inp:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+        .hm-pill-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 3px;
+            scroll-snap-type: x proximity;
+        }
+        .hm-pill-tab {
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-height: 38px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.82rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            white-space: nowrap;
+        }
+        .hm-pill-tab.active {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border-color: #1d4ed8;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+        }
+        .hm-pill-cnt {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            background: rgba(15, 23, 42, 0.08);
+            color: inherit;
+        }
+        .hm-pill-tab.active .hm-pill-cnt {
+            background: rgba(255, 255, 255, 0.24);
+            color: #ffffff;
+        }
+        .hm-card {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 11px 12px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .hm-card.is-top1 { border-color: #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 42%); }
+        .hm-card.is-top2 { border-color: #94a3b8; background: linear-gradient(180deg, #f8fafc 0%, #ffffff 42%); }
+        .hm-card.is-top3 { border-color: #d97706; background: linear-gradient(180deg, #fff7ed 0%, #ffffff 42%); }
+        .hm-card.is-fail { border-color: #fca5a5; background: linear-gradient(180deg, #fef2f2 0%, #ffffff 38%); }
+        .hm-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .hm-rank-badge {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 8px;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 800;
+            font-size: 0.92rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .hm-card.is-top1 .hm-rank-badge { background: #fef3c7; color: #b45309; }
+        .hm-card.is-top2 .hm-rank-badge { background: #e2e8f0; color: #334155; }
+        .hm-card.is-top3 .hm-rank-badge { background: #ffedd5; color: #9a3412; }
+        .hm-card-title {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #0f172a;
+            line-height: 1.35;
+            min-width: 0;
+            word-break: break-word;
+        }
+        .hm-card-sub {
+            font-size: 0.78rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+        .hm-metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+        .hm-metric-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 6px 6px;
+            text-align: center;
+        }
+        .hm-metric-lbl {
+            font-size: 0.7rem;
+            color: #64748b;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+        .hm-metric-val {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 2px;
+        }
+        .hm-metric-val.is-primary { color: #1d4ed8; }
+        .hm-metric-val.is-green { color: #15803d; }
+        .hm-metric-val.is-red { color: #b91c1c; }
+        .hm-field-lbl {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 3px;
+            display: block;
+        }
+        .hm-inp, .hm-sel, .hm-ta {
+            width: 100%;
+            min-height: 42px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 7px 10px;
+            font-size: 16px;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            background: #ffffff;
+            color: #0f172a;
+            box-sizing: border-box;
+        }
+        .hm-ta {
+            min-height: 64px;
+            resize: vertical;
+            line-height: 1.45;
+        }
+        .hm-inp:focus, .hm-sel:focus, .hm-ta:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+        .hm-role-pills, .hm-status-pills {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 5px;
+        }
+        .hm-role-pill, .hm-status-pill {
+            min-height: 38px;
+            border-radius: 8px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            font-size: 0.78rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            padding: 4px 6px;
+            text-align: center;
+        }
+        .hm-role-pill.active {
+            background: #2563eb;
+            border-color: #1d4ed8;
+            color: #ffffff;
+        }
+        .hm-status-pill.active.st-borrow { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+        .hm-status-pill.active.st-return { background: #16a34a; border-color: #15803d; color: #ffffff; }
+        .hm-status-pill.active.st-lost { background: #dc2626; border-color: #b91c1c; color: #ffffff; }
+        .hm-stepper {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .hm-step-btn {
+            width: 36px;
+            height: 40px;
+            border-radius: 8px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            color: #0f172a;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            touch-action: manipulation;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .hm-step-btn:active { background: #e2e8f0; }
+        .hm-step-inp {
+            flex: 1;
+            min-width: 0;
+            min-height: 40px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 800;
+            font-family: inherit;
+            color: #0f172a;
+            background: #ffffff;
+            padding: 4px 2px;
+            box-sizing: border-box;
+        }
+        .hm-month-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 5px;
+        }
+        .hm-month-btn {
+            min-height: 38px;
+            border-radius: 8px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.78rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .hm-month-btn.active {
+            background: #16a34a;
+            border-color: #15803d;
+            color: #ffffff;
+        }
+        .hm-foot-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 4px;
+        }
+        .hm-foot-bar .btn { flex: 1; justify-content: center; min-height: 42px; }
+        .hm-ccm-photo-row {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .hm-ccm-photo-tap {
+            width: 74px;
+            height: 92px;
+            border-radius: 10px;
+            border: 2px dashed #94a3b8;
+            background: #f8fafc;
+            overflow: hidden;
+            position: relative;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            text-align: center;
+            color: #475569;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+        .hm-ccm-photo-tap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .hm-inv-num-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
         }
         @media print {
             .sp-mobile-cards-wrap,
             .sp-view-switch,
             .hsch-mobile-day-wrap,
             .hsch-view-switch,
+            .hm-view-switch,
+            .hm-mobile-wrap,
+            .hm-swipe-hint,
             .sec-end-mobile-hint,
             .hsch-mobile-swipe-hint {
                 display: none !important;
             }
             .sp-table-wrap,
             .hsch-sheet-hidden-screen,
-            .hsch-sheet-scroll-wrap {
+            .hsch-sheet-scroll-wrap,
+            .hm-sheet-hidden-screen,
+            .hm-sheet-scroll-wrap {
                 display: block !important;
                 overflow: visible !important;
             }
@@ -3998,6 +4390,107 @@
             /* Allow A4 print previews (Kearik, Reports, Honor Roll) to pan smoothly on mobile */
             .print-sheet, #kearikPreviewArea { overflow-x: auto; -webkit-overflow-scrolling: touch; }
             .form-grid, .idcard-grid { grid-template-columns: 1fr !important; }
+
+            /* ===== 4. RANKINGS, ADMIN & ASSETS MOBILE OPTIMIZATION (Android & iOS) ===== */
+            .hm-view-switch {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                width: 100%;
+                gap: 5px;
+            }
+            .hm-view-btn {
+                width: 100%;
+                min-height: 42px;
+                padding: 8px 6px;
+                font-size: 0.8rem;
+                line-height: 1.25;
+                text-align: center;
+            }
+            .hm-swipe-hint { display: flex; }
+
+            /* Panel headers for Tab 3 (Rankings), Tab 7 (Admin), Tab 8 (Assets) */
+            #tab-ranks .panel-header > div:first-child,
+            #tab-admin .panel-header > div:first-child,
+            #tab-assets .panel-header > div:first-child {
+                flex-direction: column;
+                align-items: stretch !important;
+                gap: 8px !important;
+            }
+            #rankViewSelect, #rankColsMode, #adminSubTab, #assetSubTab {
+                width: 100% !important;
+                min-height: 44px;
+            }
+            #tab-ranks .panel-header > div:last-child,
+            #tab-admin .panel-header > div:last-child,
+            #tab-assets .panel-header > div:last-child {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px !important;
+            }
+            #tab-ranks .panel-header > div:last-child .btn,
+            #tab-admin .panel-header > div:last-child .btn,
+            #tab-assets .panel-header > div:last-child .btn {
+                width: 100%;
+                justify-content: center;
+                padding: 8px 6px;
+                font-size: 0.78rem;
+                min-height: 42px;
+            }
+            /* Primary action spans full width at top on phone */
+            #tab-ranks .panel-header > div:last-child .btn-primary,
+            #tab-admin .panel-header > div:last-child .btn-success,
+            #tab-assets .panel-header > div:last-child .btn-success {
+                order: -1;
+                grid-column: 1 / -1;
+                font-size: 0.88rem;
+                font-weight: 800;
+            }
+            #tab-ranks .panel-header > div:last-child > button:last-child,
+            #tab-admin .panel-header > div:last-child > button:last-child {
+                grid-column: 1 / -1;
+            }
+            /* Keep wide A4 sheets cleanly scrollable when teacher selects Sheet mode on phone */
+            .hm-sheet-scroll-wrap .rank-a4-sheet:not(.pdf-export-clone) {
+                width: 820px;
+                min-width: 820px;
+                max-width: none;
+            }
+            .hm-sheet-scroll-wrap .hr-a4-portrait-sheet:not(.pdf-export-clone),
+            .hm-sheet-scroll-wrap .ccm-a4-page:not(.pdf-export-clone) {
+                width: 740px;
+                min-width: 740px;
+                max-width: none;
+                min-height: auto;
+                padding: 18px 16px 16px;
+            }
+            .hm-sheet-scroll-wrap .cstr-a4-land-sheet:not(.pdf-export-clone) {
+                width: 1020px;
+                min-width: 1020px;
+                max-width: none;
+            }
+            .hm-inv-num-grid {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+            .hm-inv-num-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
+                border-radius: 9px;
+                padding: 6px 8px;
+            }
+            .hm-inv-num-row .hm-field-lbl {
+                margin: 0;
+                min-width: 74px;
+                font-size: 0.82rem;
+            }
+            .hm-inv-num-row .hm-stepper {
+                flex: 1;
+                max-width: 190px;
+            }
         }
     </style>
     <!-- CMS Progressive Web App (Installable App on Android, iOS & Desktop) -->
@@ -4554,6 +5047,10 @@
                             <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ ព្រីន</button>
                         </div>
                     </div>
+                    <div class="hm-view-switch no-print" id="rankMobileViewBar">
+                        <button type="button" id="rankBtnViewCard" class="hm-view-btn" onclick="setRankingsViewMode('CARD')">📱 ទម្រង់ទូរស័ព្ទ (ងាយមើល)</button>
+                        <button type="button" id="rankBtnViewSheet" class="hm-view-btn active" onclick="setRankingsViewMode('SHEET')">📄 ទម្រង់ក្រដាស A4</button>
+                    </div>
                     <div id="rankingsPrintArea"></div>
                 </div>
             </section>
@@ -4693,6 +5190,10 @@
                             <button id="btnAdminPrint" class="btn btn-outline btn-sm" onclick="printCurrentAdminSubTab()">🖨️ ព្រីនតារាង (A4 បញ្ឈរ)</button>
                         </div>
                     </div>
+                    <div class="hm-view-switch no-print" id="adminMobileViewBar">
+                        <button type="button" id="adminBtnViewCard" class="hm-view-btn" onclick="setAdminViewMode('CARD')">📱 កែងាយស្រួលលើទូរស័ព្ទ</button>
+                        <button type="button" id="adminBtnViewSheet" class="hm-view-btn active" onclick="setAdminViewMode('SHEET')">📄 ទម្រង់ក្រដាស A4</button>
+                    </div>
                     <div id="adminSubTabArea"></div>
                 </div>
             </section>
@@ -4715,6 +5216,10 @@
                             <button id="btnAssetSubTabPdf" class="btn btn-primary btn-sm" onclick="downloadAssetSubTabPdf()">📥 ដោនឡូត PDF (A4 បញ្ឈរ)</button>
                             <button class="btn btn-outline btn-sm" onclick="printA4PortraitDocument()">🖨️ ព្រីនបញ្ជី (A4 បញ្ឈរ)</button>
                         </div>
+                    </div>
+                    <div class="hm-view-switch no-print" id="assetMobileViewBar">
+                        <button type="button" id="assetBtnViewCard" class="hm-view-btn" onclick="setAssetViewMode('CARD')">📱 កែងាយស្រួលលើទូរស័ព្ទ</button>
+                        <button type="button" id="assetBtnViewSheet" class="hm-view-btn active" onclick="setAssetViewMode('SHEET')">📄 ទម្រង់ក្រដាស A4</button>
                     </div>
                     <div id="assetSubTabArea"></div>
                 </div>
@@ -5067,6 +5572,6 @@
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
     <script src="/js/moeys-logo.js?v=20261209"></script>
-    <script src="/js/homeroom.js?v=20261209logo"></script>
+    <script src="/js/homeroom.js?v=20261209mobile2"></script>
 </body>
 </html>

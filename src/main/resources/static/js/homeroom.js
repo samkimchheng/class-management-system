@@ -2214,6 +2214,230 @@ function getMonthlyAttCountsForPeriod(view, student) {
     return { perm, unex, tot: student.absentTotal != null ? student.absentTotal : (perm + unex) };
 }
 
+let HR_RANKS_VIEW_MODE = 'AUTO';
+let HR_RANKS_MOBILE_SEARCH = '';
+let HR_RANKS_MOBILE_FILTER = 'ALL';
+
+function getEffectiveRankingsViewMode() {
+    if (HR_RANKS_VIEW_MODE === 'CARD' || HR_RANKS_VIEW_MODE === 'SHEET') return HR_RANKS_VIEW_MODE;
+    return (typeof window !== 'undefined' && window.innerWidth <= 768) ? 'CARD' : 'SHEET';
+}
+
+function setRankingsViewMode(mode) {
+    HR_RANKS_VIEW_MODE = (mode === 'CARD' || mode === 'SHEET') ? mode : 'AUTO';
+    renderRankingsView();
+}
+
+function setRankingsMobileFilter(filterKey) {
+    HR_RANKS_MOBILE_FILTER = filterKey || 'ALL';
+    document.querySelectorAll('#rankingsMobileFilters .hm-pill-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-filter') === HR_RANKS_MOBILE_FILTER);
+    });
+    renderRankingsMobileListOnly();
+}
+
+function onRankingsMobileSearchInput(val) {
+    HR_RANKS_MOBILE_SEARCH = String(val || '');
+    renderRankingsMobileListOnly();
+}
+
+function buildRankingsMobileCardsListHtml(view) {
+    const q = (HR_RANKS_MOBILE_SEARCH || '').trim().toLowerCase();
+    const flt = HR_RANKS_MOBILE_FILTER || 'ALL';
+
+    if (view === 'PROMOTION') {
+        const ann = computeAnnual();
+        const up = ann.filter(r => r.promoted === true).sort((a, b) => (a.rank || 999) - (b.rank || 999));
+        const down = ann.filter(r => r.promoted === false);
+        let list = flt === 'UP' ? up : (flt === 'DOWN' ? down : [...up, ...down]);
+        if (q) list = list.filter(r => String(r.student.name || '').toLowerCase().includes(q) || String(r.student.studentCode || '').toLowerCase().includes(q));
+        if (!list.length) return `<div class="hm-card" style="text-align:center;color:#64748b;padding:20px;">មិនមានទិន្នន័យសិស្សត្រូវនឹងការស្វែងរកទេ</div>`;
+        return list.map(r => {
+            const isUp = r.promoted === true;
+            const rankCls = isUp && r.rank === 1 ? 'is-top1' : (isUp && r.rank === 2 ? 'is-top2' : (isUp && r.rank === 3 ? 'is-top3' : (!isUp ? 'is-fail' : '')));
+            const medal = isUp && r.rank === 1 ? '🥇' : (isUp && r.rank === 2 ? '🥈' : (isUp && r.rank === 3 ? '🥉' : (r.rank ? `#${r.rank}` : '—')));
+            return `
+                <div class="hm-card ${rankCls}">
+                    <div class="hm-card-head">
+                        <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+                            <div class="hm-rank-badge">${medal}</div>
+                            <div style="min-width:0;">
+                                <div class="hm-card-title">${esc(r.student.name)}</div>
+                                <div class="hm-card-sub">${esc(r.student.gender || '-')} ${r.student.studentCode ? '• ' + esc(r.student.studentCode) : ''}</div>
+                            </div>
+                        </div>
+                        <span class="badge ${isUp ? 'badge-A' : 'badge-F'}" style="flex-shrink:0;">${isUp ? '✅ ឡើងថ្នាក់' : '⚠️ ត្រួតថ្នាក់'}</span>
+                    </div>
+                    <div class="hm-metric-grid">
+                        <div class="hm-metric-box"><div class="hm-metric-lbl">មធ្យម.ឆ១</div><div class="hm-metric-val">${fmtNum(r.s1Avg)}</div></div>
+                        <div class="hm-metric-box"><div class="hm-metric-lbl">មធ្យម.ឆ២</div><div class="hm-metric-val">${fmtNum(r.s2Avg)}</div></div>
+                        <div class="hm-metric-box"><div class="hm-metric-lbl">ប្រចាំឆ្នាំ</div><div class="hm-metric-val ${isUp ? 'is-green' : 'is-red'}">${fmtNum(r.avg)} (${r.mention ? r.mention.code : '-'})</div></div>
+                    </div>
+                </div>`;
+        }).join('');
+    }
+
+    if (view === 'TEACHER_RANKS') {
+        const period = document.getElementById('scorePeriodSelect')?.value || 'M1';
+        let stats = HR.subjects.map(sub => {
+            const counts = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+            let sumPct = 0, cnt = 0, pass = 0;
+            HR.students.forEach(st => {
+                const sc = HR.scoreMap[`${period}_${st.id}_${sub.id}`];
+                if (sc !== undefined) {
+                    const m = getSubjectMention(sc, sub.maxScore);
+                    if (counts[m] !== undefined) counts[m]++;
+                    const pct = (sc / sub.maxScore) * 100;
+                    sumPct += pct; cnt++;
+                    if (pct >= 50) pass++;
+                }
+            });
+            return { sub, counts, cnt, pass, passPct: cnt ? (pass / cnt) * 100 : 0 };
+        }).sort((a, b) => b.passPct - a.passPct);
+        if (q) {
+            stats = stats.filter(s => String(s.sub.subjectName || '').toLowerCase().includes(q) || String(s.sub.teacherName || '').toLowerCase().includes(q));
+        }
+        if (!stats.length) return `<div class="hm-card" style="text-align:center;color:#64748b;padding:20px;">មិនទាន់មានមុខវិជ្ជាត្រូវនឹងការស្វែងរកទេ</div>`;
+        return stats.map((st, i) => {
+            const topCls = i === 0 ? 'is-top1' : (i === 1 ? 'is-top2' : (i === 2 ? 'is-top3' : ''));
+            const pct = Math.max(0, Math.min(100, st.passPct));
+            return `
+                <div class="hm-card ${topCls}">
+                    <div class="hm-card-head">
+                        <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+                            <div class="hm-rank-badge">#${i + 1}</div>
+                            <div style="min-width:0;">
+                                <div class="hm-card-title">${esc(st.sub.subjectName)}</div>
+                                <div class="hm-card-sub">👩‍🏫 ${esc(st.sub.teacherName || 'មិនទាន់កំណត់គ្រូ')}</div>
+                            </div>
+                        </div>
+                        <div style="text-align:right;flex-shrink:0;">
+                            <div style="font-size:1rem;font-weight:800;color:#1d4ed8;">${pct.toFixed(1)}%</div>
+                            <div style="font-size:0.72rem;color:#64748b;font-weight:700;">ជាប់ ${st.pass}/${st.cnt}</div>
+                        </div>
+                    </div>
+                    <div style="height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+                        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#2563eb,#10b981);border-radius:999px;"></div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center;">
+                        ${['A','B','C','D','E','F'].map(g => `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;padding:4px 2px;"><div style="font-size:0.68rem;font-weight:800;color:#475569;">${g}</div><div style="font-size:0.84rem;font-weight:800;color:#0f172a;">${st.counts[g]}</div></div>`).join('')}
+                    </div>
+                </div>`;
+        }).join('');
+    }
+
+    const rawResults = computeResultsForPeriod(view);
+    let results = rawResults.slice().sort((a, b) => (a.rank || 9999) - (b.rank || 9999));
+    const isSem = (view === 'S1' || view === 'S2');
+    const isYear = (view === 'YEAR');
+
+    if (flt === 'TOP5') results = results.filter(r => r.rank && r.rank <= 5);
+    else if (flt === 'PASS') results = results.filter(r => r.avg !== null && r.avg >= 25);
+    else if (flt === 'FAIL') results = results.filter(r => r.avg === null || r.avg < 25);
+    if (q) results = results.filter(r => String(r.student.name || '').toLowerCase().includes(q) || String(r.student.studentCode || '').toLowerCase().includes(q));
+
+    if (!results.length) return `<div class="hm-card" style="text-align:center;color:#64748b;padding:20px;">មិនមានសិស្សត្រូវនឹងតម្រងនេះទេ</div>`;
+
+    return results.map(r => {
+        const rankCls = r.rank === 1 ? 'is-top1' : (r.rank === 2 ? 'is-top2' : (r.rank === 3 ? 'is-top3' : ((r.avg !== null && r.avg < 25) ? 'is-fail' : '')));
+        const medal = r.rank === 1 ? '🥇 ១' : (r.rank === 2 ? '🥈 ២' : (r.rank === 3 ? '🥉 ៣' : (r.rank ? `#${r.rank}` : '—')));
+        const mentionCode = r.mention ? r.mention.code : '-';
+        const mentionKh = r.mention ? r.mention.kh : '';
+        const att = getMonthlyAttCountsForPeriod(view, r.student);
+        let m1Lbl, m1Val, m2Lbl, m2Val, m3Lbl, m3Val;
+        if (isYear) {
+            m1Lbl = 'មធ្យម.ឆ១'; m1Val = fmtNum(r.s1Avg);
+            m2Lbl = 'មធ្យម.ឆ២'; m2Val = fmtNum(r.s2Avg);
+            m3Lbl = 'មធ្យម.ប្រចាំឆ្នាំ'; m3Val = fmtNum(r.avg);
+        } else if (isSem) {
+            m1Lbl = 'មធ្យម.ខែ'; m1Val = fmtNum(r.avgMonths);
+            m2Lbl = 'ប្រឡងឆមាស'; m2Val = fmtNum(r.examAvg);
+            m3Lbl = view === 'S1' ? 'មធ្យម.ឆ១' : 'មធ្យម.ឆ២'; m3Val = fmtNum(r.avg);
+        } else {
+            m1Lbl = 'ពិន្ទុសរុប'; m1Val = fmtNum(r.total);
+            m2Lbl = 'មធ្យមភាគ'; m2Val = fmtNum(r.avg);
+            m3Lbl = 'អវត្តមាន'; m3Val = `${att.tot} (ច្ប${att.perm}/អ${att.unex})`;
+        }
+        return `
+            <div class="hm-card ${rankCls}">
+                <div class="hm-card-head">
+                    <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+                        <div class="hm-rank-badge">${medal}</div>
+                        <div style="min-width:0;">
+                            <div class="hm-card-title">${esc(r.student.name)}</div>
+                            <div class="hm-card-sub">ភេទ៖ ${esc(r.student.gender || '-')}</div>
+                        </div>
+                    </div>
+                    <span class="badge badge-${mentionCode}" style="flex-shrink:0;">${mentionCode}${mentionKh ? ' • ' + mentionKh : ''}</span>
+                </div>
+                <div class="hm-metric-grid">
+                    <div class="hm-metric-box"><div class="hm-metric-lbl">${m1Lbl}</div><div class="hm-metric-val">${m1Val}</div></div>
+                    <div class="hm-metric-box"><div class="hm-metric-lbl">${m2Lbl}</div><div class="hm-metric-val ${!isSem && !isYear ? 'is-primary' : ''}">${m2Val}</div></div>
+                    <div class="hm-metric-box"><div class="hm-metric-lbl">${m3Lbl}</div><div class="hm-metric-val ${(isSem || isYear) ? 'is-primary' : ''}">${m3Val}</div></div>
+                </div>
+            </div>`;
+    }).join('');
+}
+
+function renderRankingsMobileListOnly() {
+    const listEl = document.getElementById('rankingsMobileCardsList');
+    if (!listEl) return;
+    const view = document.getElementById('rankViewSelect')?.value || 'M1';
+    listEl.innerHTML = buildRankingsMobileCardsListHtml(view);
+}
+
+function buildRankingsMobileViewHtml(view) {
+    let kpiHtml = '';
+    let filtersHtml = '';
+    if (view === 'PROMOTION') {
+        const ann = computeAnnual();
+        const up = ann.filter(r => r.promoted === true);
+        const down = ann.filter(r => r.promoted === false);
+        kpiHtml = `
+            <span class="hm-kpi-pill">👥 សរុប៖ ${ann.length} នាក់</span>
+            <span class="hm-kpi-pill is-green">✅ ឡើងថ្នាក់៖ ${up.length}</span>
+            <span class="hm-kpi-pill is-red">⚠️ ត្រួតថ្នាក់៖ ${down.length}</span>`;
+        if (!['ALL', 'UP', 'DOWN'].includes(HR_RANKS_MOBILE_FILTER)) HR_RANKS_MOBILE_FILTER = 'ALL';
+        filtersHtml = `
+            <button type="button" class="hm-pill-tab ${HR_RANKS_MOBILE_FILTER === 'ALL' ? 'active' : ''}" data-filter="ALL" onclick="setRankingsMobileFilter('ALL')">ទាំងអស់ <span class="hm-pill-cnt">${ann.length}</span></button>
+            <button type="button" class="hm-pill-tab ${HR_RANKS_MOBILE_FILTER === 'UP' ? 'active' : ''}" data-filter="UP" onclick="setRankingsMobileFilter('UP')">✅ ឡើងថ្នាក់ <span class="hm-pill-cnt">${up.length}</span></button>
+            <button type="button" class="hm-pill-tab ${HR_RANKS_MOBILE_FILTER === 'DOWN' ? 'active' : ''}" data-filter="DOWN" onclick="setRankingsMobileFilter('DOWN')">⚠️ ត្រួតថ្នាក់ <span class="hm-pill-cnt">${down.length}</span></button>`;
+    } else if (view === 'TEACHER_RANKS') {
+        kpiHtml = `<span class="hm-kpi-pill is-blue">📚 មុខវិជ្ជាសរុប៖ ${HR.subjects.length}</span><span class="hm-kpi-pill">👥 សិស្ស៖ ${HR.students.length} នាក់</span>`;
+    } else {
+        const results = computeResultsForPeriod(view);
+        const valid = results.filter(r => r.avg !== null);
+        const passCnt = valid.filter(r => r.avg >= 25).length;
+        const failCnt = results.length - passCnt;
+        const passPct = valid.length ? ((passCnt / valid.length) * 100).toFixed(1) : '0.0';
+        const gradeCounts = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+        results.forEach(r => { if (r.mention && gradeCounts[r.mention.code] !== undefined) gradeCounts[r.mention.code]++; });
+        kpiHtml = `
+            <span class="hm-kpi-pill">👥 សរុប ${results.length}</span>
+            <span class="hm-kpi-pill is-green">✅ ជាប់ ${passCnt} (${passPct}%)</span>
+            <span class="hm-kpi-pill is-red">⚠️ ធ្លាក់ ${failCnt}</span>
+            ${['A','B','C','D','E','F'].map(g => `<span class="hm-kpi-pill is-blue">${g}: ${gradeCounts[g]}</span>`).join('')}`;
+        if (!['ALL', 'TOP5', 'PASS', 'FAIL'].includes(HR_RANKS_MOBILE_FILTER)) HR_RANKS_MOBILE_FILTER = 'ALL';
+        filtersHtml = `
+            <button type="button" class="hm-pill-tab ${HR_RANKS_MOBILE_FILTER === 'ALL' ? 'active' : ''}" data-filter="ALL" onclick="setRankingsMobileFilter('ALL')">ទាំងអស់ <span class="hm-pill-cnt">${results.length}</span></button>
+            <button type="button" class="hm-pill-tab ${HR_RANKS_MOBILE_FILTER === 'TOP5' ? 'active' : ''}" data-filter="TOP5" onclick="setRankingsMobileFilter('TOP5')">🏆 Top 5</button>
+            <button type="button" class="hm-pill-tab ${HR_RANKS_MOBILE_FILTER === 'PASS' ? 'active' : ''}" data-filter="PASS" onclick="setRankingsMobileFilter('PASS')">✅ ជាប់ <span class="hm-pill-cnt">${passCnt}</span></button>
+            <button type="button" class="hm-pill-tab ${HR_RANKS_MOBILE_FILTER === 'FAIL' ? 'active' : ''}" data-filter="FAIL" onclick="setRankingsMobileFilter('FAIL')">⚠️ ធ្លាក់ <span class="hm-pill-cnt">${failCnt}</span></button>`;
+    }
+
+    return `
+        <div id="rankingsMobileView" class="hm-mobile-wrap no-print">
+            <div class="hm-kpi-strip">${kpiHtml}</div>
+            <div class="hm-search-row">
+                <input type="search" id="rankMobileSearch" class="hm-search-inp" value="${esc(HR_RANKS_MOBILE_SEARCH)}" placeholder="${view === 'TEACHER_RANKS' ? '🔍 ស្វែងរកមុខវិជ្ជា ឬឈ្មោះគ្រូ...' : '🔍 ស្វែងរកឈ្មោះសិស្ស ឬអត្តលេខ...'}" oninput="onRankingsMobileSearchInput(this.value)">
+                ${filtersHtml ? `<div id="rankingsMobileFilters" class="hm-pill-tabs">${filtersHtml}</div>` : ''}
+            </div>
+            <div id="rankingsMobileCardsList" style="display:flex;flex-direction:column;gap:8px;">
+                ${buildRankingsMobileCardsListHtml(view)}
+            </div>
+        </div>`;
+}
+
 async function downloadRankingA4PortraitPdf() {
     const el = document.getElementById('rankingA4Sheet') || document.querySelector('#rankingsPrintArea .print-sheet');
     if (!el) return;
@@ -2233,16 +2457,32 @@ async function downloadRankingA4PortraitPdf() {
         didOpen: () => Swal.showLoading()
     });
 
-    try {
-        const prevBorder = el.style.border, prevRadius = el.style.borderRadius, prevMaxW = el.style.maxWidth, prevW = el.style.width;
-        el.style.border = 'none'; el.style.borderRadius = '0'; el.style.maxWidth = '960px'; el.style.width = '960px';
-        await ensurePdfImagesReady(el);
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:960px;z-index:-1;background:#ffffff;';
+    document.body.appendChild(host);
 
-        const canvas = await html2canvas(el, {
+    try {
+        const clone = el.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.classList.add('pdf-export-clone');
+        clone.classList.remove('hm-sheet-hidden-screen');
+        clone.style.setProperty('display', 'block', 'important');
+        clone.style.setProperty('border', 'none', 'important');
+        clone.style.setProperty('border-radius', '0', 'important');
+        clone.style.setProperty('box-shadow', 'none', 'important');
+        clone.style.setProperty('width', '960px', 'important');
+        clone.style.setProperty('min-width', '960px', 'important');
+        clone.style.setProperty('max-width', '960px', 'important');
+        clone.style.setProperty('margin', '0', 'important');
+        clone.style.setProperty('background-color', '#ffffff', 'important');
+        clone.querySelectorAll('.no-print').forEach(n => n.remove());
+        if (typeof window.applyMoeysLogoDataUri === 'function') window.applyMoeysLogoDataUri(clone);
+        host.appendChild(clone);
+        await ensurePdfImagesReady(clone);
+
+        const canvas = await html2canvas(clone, {
             scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 960, windowWidth: 1000
         });
-
-        el.style.border = prevBorder; el.style.borderRadius = prevRadius; el.style.maxWidth = prevMaxW; el.style.width = prevW;
 
         const pdf = new JsPdfCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         const pageW = pdf.internal.pageSize.getWidth();  // 210mm
@@ -2264,6 +2504,8 @@ async function downloadRankingA4PortraitPdf() {
         console.error(e);
         Swal.close();
         window.print();
+    } finally {
+        host.remove();
     }
 }
 
@@ -2272,12 +2514,37 @@ function renderRankingsView() {
     const view = document.getElementById('rankViewSelect').value;
     const colsMode = document.getElementById('rankColsMode').value;
     const area = document.getElementById('rankingsPrintArea');
+    const mode = getEffectiveRankingsViewMode();
+    const btnCard = document.getElementById('rankBtnViewCard');
+    const btnSheet = document.getElementById('rankBtnViewSheet');
+    if (btnCard) btnCard.classList.toggle('active', mode === 'CARD');
+    if (btnSheet) btnSheet.classList.toggle('active', mode === 'SHEET');
+
+    const officialSheetHtml = buildRankingsOfficialSheetHtml(view, colsMode);
+    if (mode === 'CARD') {
+        area.innerHTML = `
+            ${buildRankingsMobileViewHtml(view)}
+            <div id="rankingsSheetWrap" class="hm-sheet-scroll-wrap hm-sheet-hidden-screen">
+                ${officialSheetHtml}
+            </div>`;
+    } else {
+        area.innerHTML = `
+            <div class="hm-swipe-hint no-print">
+                <span>👆 អូសទៅឆ្វេង-ស្តាំ ដើម្បីមើលតារាង A4 ពេញ ឬចុច «📱 ទម្រង់ទូរស័ព្ទ» ដើម្បីមើលងាយស្រួលលើទូរស័ព្ទ</span>
+            </div>
+            <div id="rankingsSheetWrap" class="hm-sheet-scroll-wrap">
+                ${officialSheetHtml}
+            </div>`;
+    }
+}
+
+function buildRankingsOfficialSheetHtml(view, colsMode) {
 
     if (view === 'PROMOTION') {
         const ann = computeAnnual();
         const up = ann.filter(r => r.promoted === true).sort((a, b) => (a.rank || 999) - (b.rank || 999));
         const down = ann.filter(r => r.promoted === false);
-        area.innerHTML = `
+        return `
             <div class="print-sheet">
                 ${getOfficialHeader('បញ្ជីឈ្មោះសិស្សឡើងថ្នាក់ និងត្រួតថ្នាក់ប្រចាំឆ្នាំសិក្សា', `សិស្សឡើងថ្នាក់៖ ${up.length} នាក់ | សិស្សត្រួតថ្នាក់៖ ${down.length} នាក់`)}
                 <h4 style="color:#15803d;margin:10px 0 6px;">✅ ១. បញ្ជីឈ្មោះសិស្សត្រូវឡើងថ្នាក់ (${up.length} នាក់)</h4>
@@ -2296,7 +2563,6 @@ function renderRankingsView() {
                 </table>
                 ${getOfficialFooter()}
             </div>`;
-        return;
     }
 
     if (view === 'TEACHER_RANKS') {
@@ -2317,7 +2583,7 @@ function renderRankingsView() {
             return { sub, counts, cnt, pass, passPct: cnt ? (pass / cnt) * 100 : 0, avgPct: cnt ? (sumPct / cnt) : 0 };
         }).sort((a, b) => b.passPct - a.passPct);
 
-        area.innerHTML = `
+        return `
             <div class="print-sheet">
                 ${getOfficialHeader('តារាងរាប់និទ្ទេសតាមមុខវិជ្ជា និងចំណាត់ថ្នាក់គ្រូមុខវិជ្ជា', `ប្រចាំ ${PERIOD_LABELS[period] || period}`)}
                 <table class="hr-table">
@@ -2338,7 +2604,6 @@ function renderRankingsView() {
                 </table>
                 ${getOfficialFooter()}
             </div>`;
-        return;
     }
 
     const rawResults = computeResultsForPeriod(view);
@@ -2407,7 +2672,7 @@ function renderRankingsView() {
                 <col style="width:30px;"><col style="width:146px;"><col style="width:30px;"><col style="width:52px;"><col style="width:52px;"><col style="width:56px;"><col style="width:46px;"><col style="width:46px;">
             </colgroup>`;
 
-            area.innerHTML = `
+            return `
                 <div id="rankingA4Sheet" class="rank-a4-sheet">
                     <div style="text-align:center;color:#000;line-height:1.6;">
                         <div class="moul" style="font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
@@ -2451,7 +2716,6 @@ function renderRankingsView() {
                     </table>
                     ${buildMoeysGradeSummaryHtml(list)}
                 </div>`;
-            return;
         }
 
         // Official MoEYS 1-Page A4 Portrait 2-Column Side-by-Side Monthly Ranking Sheet (Exact PDF Format)
@@ -2489,7 +2753,7 @@ function renderRankingsView() {
             <col style="width:28px;"><col style="width:136px;"><col style="width:26px;"><col style="width:44px;"><col style="width:46px;"><col style="width:44px;"><col style="width:24px;"><col style="width:28px;"><col style="width:30px;">
         </colgroup>`;
 
-        area.innerHTML = `
+        return `
             <div id="rankingA4Sheet" class="rank-a4-sheet">
                 <div style="text-align:center;color:#000;line-height:1.6;">
                     <div class="moul" style="font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
@@ -2535,14 +2799,13 @@ function renderRankingsView() {
                 </table>
                 ${buildMoeysGradeSummaryHtml(list)}
             </div>`;
-        return;
     }
 
     const extraColsHead = view === 'S1' || view === 'S2'
         ? '<th>មធ្យម.ខែ</th><th>ប្រឡងឆមាស</th>'
         : view === 'YEAR' ? '<th>មធ្យម.ឆ១</th><th>មធ្យម.ឆ២</th>' : '<th>ពិន្ទុសរុប</th>';
 
-    area.innerHTML = `
+    return `
         <div class="print-sheet">
             ${getOfficialHeader(title, subtitle)}
             <table class="hr-table">
@@ -4831,6 +5094,496 @@ function adjustAllSeatingCols(delta) {
     renderAdminSubTab();
 }
 
+let HR_ADMIN_VIEW_MODE = 'AUTO';
+let HR_ADMIN_MOBILE_CLN_DAY = 0;
+let HR_ADMIN_MOBILE_SEATING_COL = 1;
+let HR_ADMIN_MOBILE_STRUCT_BRANCH = 0;
+let HR_ADMIN_MOBILE_CCM_TAB = 'MEMBERS';
+
+function getEffectiveAdminViewMode() {
+    if (HR_ADMIN_VIEW_MODE === 'CARD' || HR_ADMIN_VIEW_MODE === 'SHEET') return HR_ADMIN_VIEW_MODE;
+    return (typeof window !== 'undefined' && window.innerWidth <= 768) ? 'CARD' : 'SHEET';
+}
+
+function setAdminViewMode(mode) {
+    HR_ADMIN_VIEW_MODE = (mode === 'CARD' || mode === 'SHEET') ? mode : 'AUTO';
+    renderAdminSubTab();
+}
+
+function selectCleaningMobileDay(dayIdx) {
+    HR_ADMIN_MOBILE_CLN_DAY = Math.max(0, Math.min(5, Number(dayIdx) || 0));
+    renderAdminSubTab();
+}
+
+function setCleaningMobileRole(dayIdx, rowIdx, roleVal, btnEl) {
+    updateCleaningCell(dayIdx, rowIdx, 'role', roleVal);
+    const wrap = btnEl ? btnEl.parentNode : null;
+    if (wrap) {
+        wrap.querySelectorAll('.hm-role-pill').forEach(b => b.classList.toggle('active', b.getAttribute('data-role') === roleVal));
+    }
+}
+
+function selectSeatingMobileCol(colNum) {
+    const st = ensureSeatingState();
+    HR_ADMIN_MOBILE_SEATING_COL = Math.max(1, Math.min(st.cols, Number(colNum) || 1));
+    renderAdminSubTab();
+}
+
+function selectStructureMobileBranch(branchIdx) {
+    HR_ADMIN_MOBILE_STRUCT_BRANCH = Math.max(0, Math.min(5, Number(branchIdx) || 0));
+    renderAdminSubTab();
+}
+
+function setStructureMobileRole(branchIdx, rowIdx, roleVal, btnEl) {
+    updateClassStructureCell(branchIdx, rowIdx, 'role', roleVal);
+    const wrap = btnEl ? btnEl.parentNode : null;
+    if (wrap) {
+        wrap.querySelectorAll('.hm-role-pill').forEach(b => b.classList.toggle('active', b.getAttribute('data-role') === roleVal));
+    }
+}
+
+function selectCommitteeMobileTab(tabKey) {
+    HR_ADMIN_MOBILE_CCM_TAB = tabKey || 'MEMBERS';
+    renderAdminSubTab();
+}
+
+function buildAdminMobileViewHtml(sub) {
+    const { showStamp, showPrincipalSig, showTeacherSig } = getDocSignatureSettings();
+
+    if (sub === 'CLEANING') {
+        const cln = ensureCleaningGridState();
+        const dayIdx = Math.max(0, Math.min(5, HR_ADMIN_MOBILE_CLN_DAY));
+        const dayNames = ['ចន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍'];
+        const isTop = dayIdx < 3;
+        const rowCount = isTop ? cln.topRows : cln.bottomRows;
+        const dayObj = cln.days[dayIdx] || { items: [] };
+
+        const dayPillsHtml = dayNames.map((dName, i) => {
+            const cnt = ((cln.days[i] && cln.days[i].items) || []).filter(it => it && String(it.name || '').trim()).length;
+            return `<button type="button" class="hm-pill-tab ${i === dayIdx ? 'active' : ''}" onclick="selectCleaningMobileDay(${i})">ថ្ងៃ${dName} <span class="hm-pill-cnt">${cnt}</span></button>`;
+        }).join('');
+
+        let slotsHtml = '';
+        for (let r = 0; r < rowCount; r++) {
+            const item = dayObj.items[r] || { name: '', role: '' };
+            const curRole = String(item.role || '').trim();
+            slotsHtml += `
+                <div class="hm-card" style="padding:10px;">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="hm-rank-badge" style="min-width:30px;height:30px;font-size:0.82rem;">${toKhmerNum(r + 1)}</span>
+                        <input type="text" class="hm-inp" style="flex:1;" list="hrCleaningStudentsList" value="${esc(item.name || '')}" placeholder="ឈ្មោះសិស្ស..." oninput="updateCleaningCell(${dayIdx},${r},'name',this.value)">
+                    </div>
+                    <div class="hm-role-pills">
+                        ${['ប្រធាន', 'អនុប្រធាន', 'សមាជិក'].map(role => `
+                            <button type="button" class="hm-role-pill ${curRole === role ? 'active' : ''}" data-role="${role}" onclick="setCleaningMobileRole(${dayIdx},${r},'${role}',this)">${role}</button>
+                        `).join('')}
+                    </div>
+                </div>`;
+        }
+
+        return `
+            <div id="adminMobileView" class="hm-mobile-wrap no-print">
+                <div class="hm-card" style="background:linear-gradient(135deg,#eff6ff,#f8fafc);border-color:#bfdbfe;">
+                    <button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;min-height:42px;" onclick="autoDistributeCleaning()">⚡ ចែកវេនសម្អាតស្វ័យប្រវត្តិគ្រប់សិស្ស (${HR.students.length} នាក់)</button>
+                    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
+                        <button type="button" class="btn btn-sm" onclick="toggleOfficialStampFromBar()" style="justify-content:center;font-size:0.74rem;border:1.5px solid ${showStamp ? '#dc2626' : '#64748b'};background:${showStamp ? '#fef2f2' : '#fff'};color:${showStamp ? '#991b1b' : '#334155'};">${showStamp ? '🔴 ត្រា' : '⬜ ត្រា'}</button>
+                        <button type="button" class="btn btn-sm" onclick="togglePrincipalSigFromBar()" style="justify-content:center;font-size:0.74rem;border:1.5px solid ${showPrincipalSig ? '#1d4ed8' : '#64748b'};background:${showPrincipalSig ? '#eff6ff' : '#fff'};color:${showPrincipalSig ? '#1e3a8a' : '#334155'};">${showPrincipalSig ? '✍️ នាយក' : '⬜ នាយក'}</button>
+                        <button type="button" class="btn btn-sm" onclick="toggleTeacherSigFromBar()" style="justify-content:center;font-size:0.74rem;border:1.5px solid ${showTeacherSig ? '#0f766e' : '#64748b'};background:${showTeacherSig ? '#f0fdfa' : '#fff'};color:${showTeacherSig ? '#0f766e' : '#334155'};">${showTeacherSig ? '🖋️ គ្រូ' : '⬜ គ្រូ'}</button>
+                    </div>
+                </div>
+
+                <div class="hm-card">
+                    <div class="hm-card-title" style="color:#1e40af;">👑 ប្រធាន និងអនុប្រធានថ្នាក់ (អ្នកត្រួតពិនិត្យ)</div>
+                    <div>
+                        <label class="hm-field-lbl">១. ប្រធានថ្នាក់</label>
+                        <input type="text" class="hm-inp" list="hrCleaningStudentsList" value="${esc(cln.leaders[0] || '')}" placeholder="ឈ្មោះប្រធានថ្នាក់..." oninput="updateCleaningLeader(0,this.value)">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div>
+                            <label class="hm-field-lbl">២. អនុប្រធានទី១</label>
+                            <input type="text" class="hm-inp" list="hrCleaningStudentsList" value="${esc(cln.leaders[1] || '')}" placeholder="ឈ្មោះអនុ.ទី១..." oninput="updateCleaningLeader(1,this.value)">
+                        </div>
+                        <div>
+                            <label class="hm-field-lbl">៣. អនុប្រធានទី២</label>
+                            <input type="text" class="hm-inp" list="hrCleaningStudentsList" value="${esc(cln.leaders[2] || '')}" placeholder="ឈ្មោះអនុ.ទី២..." oninput="updateCleaningLeader(2,this.value)">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hm-pill-tabs">${dayPillsHtml}</div>
+
+                <div class="hm-card" style="background:#f8fafc;border-color:#cbd5e1;padding:10px;">
+                    <div class="hm-card-head">
+                        <div class="hm-card-title" style="color:#0f172a;">🧹 វេនថ្ងៃ${dayNames[dayIdx]} (${rowCount} ជួរ)</div>
+                        <div style="display:inline-flex;gap:5px;">
+                            <button type="button" class="btn btn-outline btn-sm" style="min-height:34px;padding:4px 10px;" onclick="adjustCleaningHalfRows('${isTop ? 'top' : 'bottom'}',-1)">➖</button>
+                            <button type="button" class="btn btn-outline btn-sm" style="min-height:34px;padding:4px 10px;" onclick="adjustCleaningHalfRows('${isTop ? 'top' : 'bottom'}',1)">➕</button>
+                        </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px;">${slotsHtml}</div>
+                </div>
+
+                <div class="hm-foot-bar">
+                    <button type="button" class="btn btn-outline btn-sm" ${dayIdx <= 0 ? 'disabled' : ''} onclick="selectCleaningMobileDay(${dayIdx - 1})">⬅️ ថ្ងៃមុន</button>
+                    <button type="button" class="btn btn-success btn-sm" onclick="saveCurrentAdminSubTab()">💾 រក្សាទុក</button>
+                    <button type="button" class="btn btn-outline btn-sm" ${dayIdx >= 5 ? 'disabled' : ''} onclick="selectCleaningMobileDay(${dayIdx + 1})">ថ្ងៃបន្ទាប់ ➡️</button>
+                </div>
+            </div>`;
+    }
+
+    if (sub === 'SEATING') {
+        const st = ensureSeatingState();
+        const { cols, colRows, seats } = st;
+        const bgTheme = st.bgTheme || 'kbach-gold';
+        const colNum = Math.max(1, Math.min(cols, HR_ADMIN_MOBILE_SEATING_COL));
+        HR_ADMIN_MOBILE_SEATING_COL = colNum;
+        const totalDesks = colRows.reduce((sum, n) => sum + n, 0);
+        const totalSeats = totalDesks * 2;
+        const stuCount = HR.students.length;
+        const cRows = colRows[colNum - 1] || 1;
+
+        const colTabsHtml = Array.from({ length: cols }, (_, idx) => {
+            const c = idx + 1;
+            const rCnt = colRows[idx] || 1;
+            let filled = 0;
+            for (let r = 1; r <= rCnt; r++) {
+                if (seats[`${r}_${c}_L`] || seats[`${r}_${c}`]) filled++;
+                if (seats[`${r}_${c}_R`]) filled++;
+            }
+            return `<button type="button" class="hm-pill-tab ${c === colNum ? 'active' : ''}" onclick="selectSeatingMobileCol(${c})">ជួរទី ${toKhmerNum(c)} <span class="hm-pill-cnt">${filled}/${rCnt * 2}</span></button>`;
+        }).join('');
+
+        let desksHtml = '';
+        for (let r = 1; r <= cRows; r++) {
+            const keyL = `${r}_${colNum}_L`;
+            const keyR = `${r}_${colNum}_R`;
+            const valL = (seats[keyL] !== undefined) ? seats[keyL] : (seats[`${r}_${colNum}`] || '');
+            const valR = seats[keyR] || '';
+            const optsL = HR.students.map(s => `<option value="${esc(s.name)}" ${valL === s.name ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+            const optsR = HR.students.map(s => `<option value="${esc(s.name)}" ${valR === s.name ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+            desksHtml += `
+                <div class="hm-card" style="padding:10px;">
+                    <div class="hm-card-head">
+                        <span class="hm-card-title" style="font-size:0.88rem;color:#1e40af;">🪑 តុទី ${toKhmerNum(r)} (ជួរទី ${toKhmerNum(colNum)})</span>
+                        <span class="hm-kpi-pill" style="padding:2px 8px;font-size:0.72rem;">២ នាក់</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+                        <div>
+                            <label class="hm-field-lbl">⬅️ អង្គុយឆ្វេង</label>
+                            <select class="hm-sel" onchange="HR.admin.seating.seats['${keyL}']=this.value">
+                                <option value="">-- ទំនេរ --</option>
+                                ${optsL}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="hm-field-lbl">➡️ អង្គុយស្តាំ</label>
+                            <select class="hm-sel" onchange="HR.admin.seating.seats['${keyR}']=this.value">
+                                <option value="">-- ទំនេរ --</option>
+                                ${optsR}
+                            </select>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        return `
+            <div id="adminMobileView" class="hm-mobile-wrap no-print">
+                <div class="hm-kpi-strip">
+                    <span class="hm-kpi-pill is-blue">👥 សិស្ស៖ ${stuCount} នាក់</span>
+                    <span class="hm-kpi-pill ${totalSeats >= stuCount ? 'is-green' : 'is-amber'}">🪑 ${totalDesks} តុ (${totalSeats} កន្លែង)</span>
+                    <span class="hm-kpi-pill">📊 ${cols} ជួរឈរ</span>
+                </div>
+
+                <div class="hm-card" style="background:linear-gradient(135deg,#eff6ff,#fffbeb);border-color:#cbd5e1;">
+                    <button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;min-height:42px;" onclick="autoFillSeating()">⚡ រៀបតុសិស្សស្វ័យប្រវត្តិ (២ នាក់/តុ)</button>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #cbd5e1;border-radius:9px;padding:4px 8px;font-size:0.8rem;font-weight:700;">
+                            <span>ជួរឈរ៖</span>
+                            <div style="display:inline-flex;align-items:center;gap:6px;">
+                                <button type="button" class="hm-step-btn" style="width:32px;height:32px;" onclick="changeSeatingCols(-1)" ${cols <= 2 ? 'disabled' : ''}>−</button>
+                                <span>${cols}</span>
+                                <button type="button" class="hm-step-btn" style="width:32px;height:32px;" onclick="changeSeatingCols(1)" ${cols >= 6 ? 'disabled' : ''}>+</button>
+                            </div>
+                        </div>
+                        <select class="hm-sel" style="min-height:40px;" onchange="changeSeatingBgTheme(this.value)">
+                            <option value="pure-white" ${bgTheme === 'pure-white' ? 'selected' : ''}>🤍 ផ្ទៃពណ៌សសុទ្ធ</option>
+                            <option value="white-frame" ${bgTheme === 'white-frame' ? 'selected' : ''}>🖼️ ផ្ទៃស + ស៊ុមក្បាច់</option>
+                            <option value="kbach-gold" ${bgTheme === 'kbach-gold' ? 'selected' : ''}>✨ ក្បាច់ខ្មែរពណ៌មាស</option>
+                        </select>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
+                        <button type="button" class="btn btn-sm" onclick="toggleOfficialStampFromBar()" style="justify-content:center;font-size:0.74rem;border:1.5px solid ${showStamp ? '#dc2626' : '#64748b'};background:${showStamp ? '#fef2f2' : '#fff'};color:${showStamp ? '#991b1b' : '#334155'};">${showStamp ? '🔴 ត្រា' : '⬜ ត្រា'}</button>
+                        <button type="button" class="btn btn-sm" onclick="togglePrincipalSigFromBar()" style="justify-content:center;font-size:0.74rem;border:1.5px solid ${showPrincipalSig ? '#1d4ed8' : '#64748b'};background:${showPrincipalSig ? '#eff6ff' : '#fff'};color:${showPrincipalSig ? '#1e3a8a' : '#334155'};">${showPrincipalSig ? '✍️ នាយក' : '⬜ នាយក'}</button>
+                        <button type="button" class="btn btn-sm" onclick="toggleTeacherSigFromBar()" style="justify-content:center;font-size:0.74rem;border:1.5px solid ${showTeacherSig ? '#0f766e' : '#64748b'};background:${showTeacherSig ? '#f0fdfa' : '#fff'};color:${showTeacherSig ? '#0f766e' : '#334155'};">${showTeacherSig ? '🖋️ គ្រូ' : '⬜ គ្រូ'}</button>
+                    </div>
+                </div>
+
+                <div class="hm-pill-tabs">${colTabsHtml}</div>
+
+                <div style="text-align:center;background:#1e293b;color:#f8fafc;border-radius:10px;padding:8px 12px;font-weight:800;font-size:0.84rem;letter-spacing:0.3px;">
+                    ✦ ក្ដារខៀន (មុខថ្នាក់ / តុគ្រូបង្រៀន) ✦
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:8px;">${desksHtml}</div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button type="button" class="btn btn-outline btn-sm" style="min-height:42px;justify-content:center;" onclick="addDeskToSeatingCol(${colNum})">➕ បន្ថែម ១ តុ (ជួរទី ${toKhmerNum(colNum)})</button>
+                    <button type="button" class="btn btn-outline btn-sm" style="min-height:42px;justify-content:center;color:#dc2626;border-color:#fca5a5;" onclick="removeDeskFromSeatingCol(${colNum})" ${cRows <= 1 ? 'disabled' : ''}>➖ លុប ១ តុចុងក្រោយ</button>
+                </div>
+
+                <div class="hm-foot-bar">
+                    <button type="button" class="btn btn-outline btn-sm" ${colNum <= 1 ? 'disabled' : ''} onclick="selectSeatingMobileCol(${colNum - 1})">⬅️ ជួរមុន</button>
+                    <button type="button" class="btn btn-success btn-sm" onclick="saveCurrentAdminSubTab()">💾 រក្សាទុក</button>
+                    <button type="button" class="btn btn-outline btn-sm" ${colNum >= cols ? 'disabled' : ''} onclick="selectSeatingMobileCol(${colNum + 1})">ជួរបន្ទាប់ ➡️</button>
+                </div>
+            </div>`;
+    }
+
+    if (sub === 'STRUCTURE') {
+        const cs = ensureClassStructureState();
+        const bIdx = Math.max(0, Math.min(5, HR_ADMIN_MOBILE_STRUCT_BRANCH));
+        const brTabsHtml = [0, 1, 2, 3, 4, 5].map(i => {
+            const cnt = ((cs.branches[i] && cs.branches[i].items) || []).filter(it => it && String(it.name || '').trim()).length;
+            return `<button type="button" class="hm-pill-tab ${i === bIdx ? 'active' : ''}" onclick="selectStructureMobileBranch(${i})">អនុសាខាទី ${toKhmerNum(i + 1)} <span class="hm-pill-cnt">${cnt}</span></button>`;
+        }).join('');
+
+        let rowsHtml = '';
+        for (let r = 0; r < cs.rows; r++) {
+            const it = (cs.branches[bIdx] && cs.branches[bIdx].items[r]) ? cs.branches[bIdx].items[r] : { name: '', role: '' };
+            const curRole = String(it.role || '').trim();
+            rowsHtml += `
+                <div class="hm-card" style="padding:10px;">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="hm-rank-badge" style="min-width:30px;height:30px;font-size:0.82rem;">${toKhmerNum(r + 1)}</span>
+                        <input type="text" class="hm-inp" style="flex:1;" list="hrStructStudentsList" value="${esc(it.name || '')}" placeholder="ឈ្មោះសិស្ស..." oninput="updateClassStructureCell(${bIdx},${r},'name',this.value)">
+                    </div>
+                    <div class="hm-role-pills">
+                        ${['ប្រធាន', 'អនុប្រធាន', 'សមាជិក'].map(role => `
+                            <button type="button" class="hm-role-pill ${curRole === role ? 'active' : ''}" data-role="${role}" onclick="setStructureMobileRole(${bIdx},${r},'${role}',this)">${role}</button>
+                        `).join('')}
+                    </div>
+                </div>`;
+        }
+
+        return `
+            <div id="adminMobileView" class="hm-mobile-wrap no-print">
+                <div class="hm-card" style="background:linear-gradient(135deg,#eff6ff,#f0fdfa);border-color:#bfdbfe;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                        <button type="button" class="btn btn-primary btn-sm" style="justify-content:center;min-height:42px;" onclick="autoDistributeClassStructure()">⚡ ចែក ៦ អនុសាខាស្វ័យប្រវត្តិ</button>
+                        <button type="button" class="btn btn-sm" style="background:#0f766e;color:#fff;justify-content:center;min-height:42px;" onclick="syncClassStructureFromCleaning()">🔄 ទាញពីវេនសម្អាត</button>
+                    </div>
+                </div>
+
+                <div class="hm-card">
+                    <div class="hm-card-title" style="color:#1e40af;">🏛️ ថ្នាក់ដឹកនាំថ្នាក់រៀន</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div>
+                            <label class="hm-field-lbl">ទីប្រឹក្សា (គ្រូបន្ទុក)</label>
+                            <input type="text" class="hm-inp" value="${esc(cs.advisor || '')}" placeholder="ឈ្មោះគ្រូបន្ទុក..." oninput="updateClassStructureHeader('advisor',this.value)">
+                        </div>
+                        <div>
+                            <label class="hm-field-lbl">ប្រធានថ្នាក់</label>
+                            <input type="text" class="hm-inp" list="hrStructStudentsList" value="${esc(cs.president || '')}" placeholder="ឈ្មោះប្រធាន..." oninput="updateClassStructureHeader('president',this.value)">
+                        </div>
+                        <div>
+                            <label class="hm-field-lbl">អនុប្រធានទី១</label>
+                            <input type="text" class="hm-inp" list="hrStructStudentsList" value="${esc(cs.vice1 || '')}" placeholder="ឈ្មោះអនុ.ទី១..." oninput="updateClassStructureHeader('vice1',this.value)">
+                        </div>
+                        <div>
+                            <label class="hm-field-lbl">អនុប្រធានទី២</label>
+                            <input type="text" class="hm-inp" list="hrStructStudentsList" value="${esc(cs.vice2 || '')}" placeholder="ឈ្មោះអនុ.ទី២..." oninput="updateClassStructureHeader('vice2',this.value)">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hm-pill-tabs">${brTabsHtml}</div>
+
+                <div class="hm-card" style="background:#f8fafc;border-color:#cbd5e1;padding:10px;">
+                    <div class="hm-card-head">
+                        <div class="hm-card-title">📌 អនុសាខាទី ${toKhmerNum(bIdx + 1)} (${cs.rows} ជួរ)</div>
+                        <div style="display:inline-flex;gap:5px;">
+                            <button type="button" class="btn btn-outline btn-sm" style="min-height:34px;padding:4px 10px;" onclick="adjustClassStructureRows(-1)">➖</button>
+                            <button type="button" class="btn btn-outline btn-sm" style="min-height:34px;padding:4px 10px;" onclick="adjustClassStructureRows(1)">➕</button>
+                        </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px;">${rowsHtml}</div>
+                </div>
+
+                <div class="hm-foot-bar">
+                    <button type="button" class="btn btn-outline btn-sm" ${bIdx <= 0 ? 'disabled' : ''} onclick="selectStructureMobileBranch(${bIdx - 1})">⬅️ អនុសាខាមុន</button>
+                    <button type="button" class="btn btn-success btn-sm" onclick="saveCurrentAdminSubTab()">💾 រក្សាទុក</button>
+                    <button type="button" class="btn btn-outline btn-sm" ${bIdx >= 5 ? 'disabled' : ''} onclick="selectStructureMobileBranch(${bIdx + 1})">អនុសាខាបន្ទាប់ ➡️</button>
+                </div>
+            </div>`;
+    }
+
+    if (sub === 'COMMITTEE') {
+        const cm = ensureClassCommitteeState();
+        const tab = HR_ADMIN_MOBILE_CCM_TAB || 'MEMBERS';
+        const khNums = ['១', '២', '៣', '៤', '៥', '៦', '៧'];
+        const khMonths10 = ['១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩', '១០'];
+
+        let bodyHtml = '';
+        if (tab === 'MEMBERS') {
+            bodyHtml = cm.members.map((m, idx) => {
+                const isStudentSlot = (idx >= 4);
+                const listAttr = isStudentSlot ? ' list="hrCommitteeStudentsList"' : '';
+                return `
+                    <div class="hm-card">
+                        <div class="hm-card-head">
+                            <span class="hm-card-title" style="color:#4c1d95;">${khNums[idx]}. ${esc(m.groupLabel)}</span>
+                            <span class="badge badge-B">${esc(m.roleShort)}</span>
+                        </div>
+                        <div class="hm-ccm-photo-row">
+                            <div class="hm-ccm-photo-tap" onclick="triggerClassCommitteePhotoUpload(${idx})">
+                                ${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name || m.roleShort)}">` : `<span>📷<br>ដាក់រូបថត</span>`}
+                                ${m.photo ? `<button type="button" onclick="event.stopPropagation();clearClassCommitteePhoto(${idx})" style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(220,38,38,0.92);color:#fff;font-size:11px;font-weight:800;cursor:pointer;">✕</button>` : ''}
+                            </div>
+                            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;">
+                                <div>
+                                    <label class="hm-field-lbl">គោត្តនាម និងនាម</label>
+                                    <input type="text" class="hm-inp"${listAttr} value="${esc(m.name || '')}" placeholder="ឈ្មោះ..." oninput="updateClassCommitteeMemberField(${idx},'name',this.value)">
+                                </div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                                    <div>
+                                        <label class="hm-field-lbl">ភេទ</label>
+                                        <select class="hm-sel" onchange="updateClassCommitteeMemberField(${idx},'gender',this.value)">
+                                            <option value="ប្រុស" ${m.gender === 'ប្រុស' ? 'selected' : ''}>ប្រុស</option>
+                                            <option value="ស្រី" ${m.gender === 'ស្រី' ? 'selected' : ''}>ស្រី</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="hm-field-lbl">អាយុ (ឆ្នាំ)</label>
+                                        <input type="text" inputmode="numeric" class="hm-inp" value="${esc(m.age || '')}" placeholder="អាយុ..." oninput="updateClassCommitteeMemberField(${idx},'age',this.value)">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                            <div>
+                                <label class="hm-field-lbl">លេខទូរសព្ទ</label>
+                                <input type="tel" inputmode="tel" class="hm-inp" value="${esc(m.phone || '')}" placeholder="0..." oninput="updateClassCommitteeMemberField(${idx},'phone',this.value)">
+                            </div>
+                            <div>
+                                <label class="hm-field-lbl">មុខងារបច្ចុប្បន្ន</label>
+                                <input type="text" class="hm-inp" value="${esc(m.currentJob || '')}" placeholder="មុខងារ..." oninput="updateClassCommitteeMemberField(${idx},'currentJob',this.value)">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="hm-field-lbl">តួនាទី និងភារកិច្ច</label>
+                            <textarea class="hm-ta" rows="2" oninput="updateClassCommitteeMemberField(${idx},'duty',this.value)">${esc(m.duty || '')}</textarea>
+                        </div>
+                    </div>`;
+            }).join('');
+        } else if (tab === 'PLAN') {
+            bodyHtml = `
+                <button type="button" class="btn btn-outline btn-sm" style="width:100%;justify-content:center;min-height:42px;" onclick="addClassCommitteeActivityRow()">➕ បន្ថែមសកម្មភាពថ្មី (ទំព័រ ៣)</button>
+                ${cm.activities.map((act, rIdx) => {
+                    const mSet = new Set(Array.isArray(act.months) ? act.months.map(Number) : []);
+                    return `
+                        <div class="hm-card">
+                            <div>
+                                <label class="hm-field-lbl">សកម្មភាពទី ${toKhmerNum(rIdx + 1)}</label>
+                                <input type="text" class="hm-inp" value="${esc(act.text || '')}" oninput="updateClassCommitteeActivityText(${rIdx}, this.value)">
+                            </div>
+                            <div>
+                                <label class="hm-field-lbl">កាលវិភាគអនុវត្ត (ចុចជ្រើសរើសខែ ១–១០)</label>
+                                <div class="hm-month-grid">
+                                    ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(mNum => `
+                                        <button type="button" class="hm-month-btn ${mSet.has(mNum) ? 'active' : ''}" onclick="toggleClassCommitteeActivityMonth(${rIdx}, ${mNum}, this)">ខែ ${khMonths10[mNum - 1]}</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>`;
+                }).join('')}`;
+        } else {
+            bodyHtml = `
+                <div class="hm-card">
+                    <div>
+                        <label class="hm-field-lbl">ឈ្មោះមន្ទីរ / ការិយាល័យអប់រំ (ក្បាលទំព័រទី ១)</label>
+                        <input type="text" class="hm-inp" value="${esc(cm.officeHeader || '')}" oninput="updateClassCommitteeMeta('officeHeader', this.value)">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                        <button type="button" class="btn btn-sm" onclick="toggleOfficialStampFromBar()" style="justify-content:center;min-height:42px;border:1.5px solid ${showStamp ? '#dc2626' : '#64748b'};background:${showStamp ? '#fef2f2' : '#fff'};color:${showStamp ? '#991b1b' : '#334155'};">${showStamp ? '🔴 ត្រាសាលា៖ បង្ហាញ' : '⬜ ត្រា៖ ទំនេរ'}</button>
+                        <button type="button" class="btn btn-sm" onclick="togglePrincipalSigFromBar()" style="justify-content:center;min-height:42px;border:1.5px solid ${showPrincipalSig ? '#1d4ed8' : '#64748b'};background:${showPrincipalSig ? '#eff6ff' : '#fff'};color:${showPrincipalSig ? '#1e3a8a' : '#334155'};">${showPrincipalSig ? '✍️ នាយក៖ បង្ហាញ' : '⬜ នាយក៖ ទំនេរ'}</button>
+                    </div>
+                </div>`;
+        }
+
+        return `
+            <div id="adminMobileView" class="hm-mobile-wrap no-print">
+                <div class="hm-card" style="background:linear-gradient(135deg,#eff6ff,#f5f3ff);border-color:#c4b5fd;">
+                    <button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;min-height:42px;" onclick="syncClassCommitteeFromClassData()">🔄 ទាញឈ្មោះ &amp; រូបថតគ្រូ/សិស្សស្វ័យប្រវត្តិ</button>
+                </div>
+                <div class="hm-pill-tabs">
+                    <button type="button" class="hm-pill-tab ${tab === 'MEMBERS' ? 'active' : ''}" onclick="selectCommitteeMobileTab('MEMBERS')">👤 សមាជិក ៧ រូប &amp; រូបថត</button>
+                    <button type="button" class="hm-pill-tab ${tab === 'PLAN' ? 'active' : ''}" onclick="selectCommitteeMobileTab('PLAN')">📅 ផែនការសកម្មភាព (${cm.activities.length})</button>
+                    <button type="button" class="hm-pill-tab ${tab === 'HEADER' ? 'active' : ''}" onclick="selectCommitteeMobileTab('HEADER')">🏛️ ក្បាលឯកសារ</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">${bodyHtml}</div>
+                <button type="button" class="btn btn-success btn-sm" style="width:100%;justify-content:center;min-height:44px;font-weight:800;" onclick="saveCurrentAdminSubTab()">💾 រក្សាទុកគណៈកម្មការគ្រប់គ្រងថ្នាក់</button>
+            </div>`;
+    }
+
+    // YOUTH COUNCIL (ក្រុមប្រឹក្សាយុវជន)
+    if (!HR.admin.youth) {
+        HR.admin.youth = [
+            { role: 'ប្រធានថ្នាក់', studentName: '', phone: '', note: 'ដឹកនាំរួមក្នុងថ្នាក់' },
+            { role: 'អនុប្រធានថ្នាក់ទី១', studentName: '', phone: '', note: 'ទទួលបន្ទុកការសិក្សា និងវត្តមាន' },
+            { role: 'អនុប្រធានថ្នាក់ទី២', studentName: '', phone: '', note: 'ទទួលបន្ទុកអនាម័យ និងបរិស្ថាន' },
+            { role: 'ប្រធានក្រុមទី១', studentName: '', phone: '', note: 'គ្រប់គ្រងក្រុមទី១' },
+            { role: 'ប្រធានក្រុមទី២', studentName: '', phone: '', note: 'គ្រប់គ្រងក្រុមទី២' },
+            { role: 'ប្រធានក្រុមទី៣', studentName: '', phone: '', note: 'គ្រប់គ្រងក្រុមទី៣' },
+            { role: 'ប្រធានក្រុមទី៤', studentName: '', phone: '', note: 'គ្រប់គ្រងក្រុមទី៤' },
+            { role: 'ទទួលបន្ទុកកីឡា និងសិល្បៈ', studentName: '', phone: '', note: '' },
+            { role: 'ទទួលបន្ទុកបណ្ណាល័យ និងសៀវភៅ', studentName: '', phone: '', note: '' }
+        ];
+    }
+    const assignedYouth = HR.admin.youth.filter(y => y && String(y.studentName || '').trim()).length;
+    return `
+        <div id="adminMobileView" class="hm-mobile-wrap no-print">
+            <div class="hm-kpi-strip">
+                <span class="hm-kpi-pill is-blue">🎖️ តួនាទីសរុប៖ ${HR.admin.youth.length}</span>
+                <span class="hm-kpi-pill is-green">✅ បានជ្រើសរើស៖ ${assignedYouth}/${HR.admin.youth.length}</span>
+            </div>
+            ${HR.admin.youth.map((y, i) => `
+                <div class="hm-card">
+                    <div class="hm-card-head">
+                        <span class="hm-card-title" style="color:#1e40af;">${toKhmerNum(i + 1)}. ${esc(y.role)}</span>
+                        ${y.studentName ? `<span class="badge badge-A">✓ រួចរាល់</span>` : `<span class="badge badge-D">មិនទាន់ជ្រើស</span>`}
+                    </div>
+                    <div>
+                        <label class="hm-field-lbl">គោត្តនាម និងនាមសិស្ស</label>
+                        <select class="hm-sel" onchange="HR.admin.youth[${i}].studentName=this.value">
+                            <option value="">-- ជ្រើសរើសសិស្ស --</option>
+                            ${HR.students.map(s => `<option value="${esc(s.name)}" ${y.studentName === s.name ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div>
+                            <label class="hm-field-lbl">លេខទូរស័ព្ទ</label>
+                            <input type="tel" inputmode="tel" class="hm-inp" value="${esc(y.phone || '')}" placeholder="0..." oninput="HR.admin.youth[${i}].phone=this.value">
+                        </div>
+                        <div>
+                            <label class="hm-field-lbl">ផ្សេងៗ</label>
+                            <input type="text" class="hm-inp" value="${esc(y.note || '')}" placeholder="ភារកិច្ច..." oninput="HR.admin.youth[${i}].note=this.value">
+                        </div>
+                    </div>
+                </div>`).join('')}
+            <button type="button" class="btn btn-success btn-sm" style="width:100%;justify-content:center;min-height:44px;font-weight:800;" onclick="saveCurrentAdminSubTab()">💾 រក្សាទុកក្រុមប្រឹក្សាយុវជន</button>
+        </div>`;
+}
+
+function syncAdminSheetFromState() {
+    const wrap = document.getElementById('adminSheetWrap');
+    const subEl = document.getElementById('adminSubTab');
+    if (!wrap || !subEl) return;
+    wrap.innerHTML = buildAdminOfficialSheetHtml(subEl.value);
+    if (subEl.value === 'COMMITTEE') {
+        document.querySelectorAll('#ccmPage2 textarea.ccm-duty-inp').forEach(autoGrowCcmTa);
+    }
+}
+
 function renderAdminSubTab() {
     const sub = document.getElementById('adminSubTab').value;
     const area = document.getElementById('adminSubTabArea');
@@ -4849,6 +5602,37 @@ function renderAdminSubTab() {
             ? '🖨️ ព្រីនតារាង (A4 ផ្តេក)'
             : (isCommitteeSub ? '🖨️ ព្រីន (៣ ទំព័រ A4)' : '🖨️ ព្រីនតារាង (A4 បញ្ឈរ)');
     }
+
+    const mode = getEffectiveAdminViewMode();
+    const btnCard = document.getElementById('adminBtnViewCard');
+    const btnSheet = document.getElementById('adminBtnViewSheet');
+    if (btnCard) btnCard.classList.toggle('active', mode === 'CARD');
+    if (btnSheet) btnSheet.classList.toggle('active', mode === 'SHEET');
+
+    const officialHtml = buildAdminOfficialSheetHtml(sub);
+    if (mode === 'CARD') {
+        area.innerHTML = `
+            ${buildAdminMobileViewHtml(sub)}
+            <div id="adminSheetWrap" class="hm-sheet-scroll-wrap hm-sheet-hidden-screen">
+                ${officialHtml}
+            </div>`;
+    } else {
+        area.innerHTML = `
+            <div class="hm-swipe-hint no-print">
+                <span>👆 អូសទៅឆ្វេង-ស្តាំ ដើម្បីមើលទម្រង់ A4 ពេញ ឬចុច «📱 កែងាយស្រួលលើទូរស័ព្ទ» ដើម្បីបំពេញងាយស្រួលលើទូរស័ព្ទ</span>
+            </div>
+            <div id="adminSheetWrap" class="hm-sheet-scroll-wrap">
+                ${officialHtml}
+            </div>`;
+    }
+    if (sub === 'COMMITTEE') {
+        setTimeout(() => {
+            document.querySelectorAll('#ccmPage2 textarea.ccm-duty-inp').forEach(autoGrowCcmTa);
+        }, 10);
+    }
+}
+
+function buildAdminOfficialSheetHtml(sub) {
 
     if (sub === 'CLEANING') {
         const cln = ensureCleaningGridState();
@@ -4879,7 +5663,7 @@ function renderAdminSubTab() {
             return html;
         };
 
-        area.innerHTML = `
+        return `
             <datalist id="hrCleaningStudentsList">${stuDatalistOpts}</datalist>
             <datalist id="hrCleaningRoleList">
                 <option value="ប្រធាន"></option>
@@ -4990,7 +5774,6 @@ function renderAdminSubTab() {
 
                 ${getOfficialFooter()}
             </div>`;
-        return;
     }
 
     if (sub === 'SEATING') {
@@ -5061,7 +5844,7 @@ function renderAdminSubTab() {
                 </div>`;
         }
 
-        area.innerHTML = `
+        return `
             <div class="no-print" style="background:linear-gradient(135deg,#eff6ff,#fffbeb);border:1.5px solid #cbd5e1;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                     <span style="padding:4px 10px;border-radius:999px;font-size:0.82rem;font-weight:800;background:${enoughSeats ? '#dcfce7' : '#fef3c7'};color:${enoughSeats ? '#166534' : '#92400e'};border:1px solid ${enoughSeats ? '#86efac' : '#fcd34d'};">
@@ -5110,7 +5893,6 @@ function renderAdminSubTab() {
                 <div class="seating-columns-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${columnsHtml}</div>
                 ${getOfficialFooter()}
             </div>`;
-        return;
     }
 
     if (sub === 'STRUCTURE') {
@@ -5141,7 +5923,7 @@ function renderAdminSubTab() {
             tableRowsHtml += `<tr>${tds}</tr>`;
         }
 
-        area.innerHTML = `
+        return `
             <datalist id="hrStructStudentsList">${stuDatalistOpts}</datalist>
             <datalist id="hrStructRoleList">
                 <option value="ប្រធាន"></option>
@@ -5300,7 +6082,6 @@ function renderAdminSubTab() {
                     </div>
                 </div>
             </div>`;
-        return;
     }
 
     if (sub === 'COMMITTEE') {
@@ -5394,7 +6175,7 @@ function renderAdminSubTab() {
                 </tr>`;
         }).join('');
 
-        area.innerHTML = `
+        return `
             <datalist id="hrCommitteeStudentsList">${stuDatalistOpts}</datalist>
             <input type="file" id="ccmPhotoFileInput" accept="image/*" style="display:none;" onchange="handleClassCommitteePhotoSelected(this)">
             <div class="no-print" style="max-width:210mm;margin:0 auto 10px;background:linear-gradient(135deg,#eff6ff,#f5f3ff);border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -5532,10 +6313,6 @@ function renderAdminSubTab() {
                     </div>
                 </div>
             </div>`;
-        setTimeout(() => {
-            document.querySelectorAll('#ccmPage2 textarea.ccm-duty-inp').forEach(autoGrowCcmTa);
-        }, 10);
-        return;
     }
 
     // YOUTH COUNCIL (ក្រុមប្រឹក្សាយុវជន)
@@ -5552,7 +6329,7 @@ function renderAdminSubTab() {
             { role: 'ទទួលបន្ទុកបណ្ណាល័យ និងសៀវភៅ', studentName: '', phone: '', note: '' }
         ];
     }
-    area.innerHTML = `
+    return `
         <div class="no-print" style="max-width:210mm;margin:0 auto 8px;display:flex;justify-content:flex-end;">
             <span style="font-size:0.82rem;color:#475569;font-weight:600;">📄 ទម្រង់ស្តង់ដា A4 បញ្ឈរ (២១០ × ២៩៧ ម.ម)</span>
         </div>
@@ -5672,7 +6449,7 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
     const clone = sourceSheet.cloneNode(true);
     clone.removeAttribute('id');
     clone.classList.add('pdf-export-clone');
-    clone.classList.remove('hsch-sheet-hidden-screen');
+    clone.classList.remove('hsch-sheet-hidden-screen', 'hm-sheet-hidden-screen');
     clone.style.setProperty('display', 'block', 'important');
     clone.style.width = '794px';
     clone.style.maxWidth = '794px';
@@ -5941,6 +6718,7 @@ function printA4LandscapeDocument() {
 }
 
 function printCurrentAdminSubTab() {
+    syncAdminSheetFromState();
     const sub = document.getElementById('adminSubTab')?.value || 'CLEANING';
     if (sub === 'STRUCTURE') {
         printA4LandscapeDocument();
@@ -5950,6 +6728,7 @@ function printCurrentAdminSubTab() {
 }
 
 async function downloadClassStructureA4LandscapePdf() {
+    syncAdminSheetFromState();
     const sheet = document.getElementById('classStructureSheet');
     const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
     if (!sheet || typeof html2canvas === 'undefined' || !JsPdfCtor) {
@@ -5972,6 +6751,8 @@ async function downloadClassStructureA4LandscapePdf() {
         const clone = sheet.cloneNode(true);
         clone.removeAttribute('id');
         clone.classList.add('pdf-export-clone');
+        clone.classList.remove('hm-sheet-hidden-screen');
+        clone.style.setProperty('display', 'block', 'important');
         clone.style.setProperty('width', '1122px', 'important');
         clone.style.setProperty('max-width', '1122px', 'important');
         clone.style.setProperty('min-width', '1122px', 'important');
@@ -6029,6 +6810,7 @@ async function downloadClassStructureA4LandscapePdf() {
 }
 
 async function downloadAdminSubTabPdf() {
+    syncAdminSheetFromState();
     const sub = document.getElementById('adminSubTab')?.value || 'CLEANING';
     if (sub === 'SEATING') {
         await downloadSeatingPdf();
@@ -6052,6 +6834,7 @@ async function downloadAdminSubTabPdf() {
 }
 
 async function downloadAssetSubTabPdf() {
+    syncAssetSheetFromState();
     const sub = document.getElementById('assetSubTab')?.value || 'INVENTORY';
     const sheet = document.getElementById('assetPrintSheet') || document.querySelector('#assetSubTabArea .print-sheet');
     const prefix = (sub === 'INVENTORY') ? 'Inventory_A4' : 'Textbook_Loans_A4';
@@ -6416,6 +7199,9 @@ function addClassCommitteeActivityRow() {
 function prepareCcmPageCloneForPdf(srcPage) {
     const clone = srcPage.cloneNode(true);
     clone.removeAttribute('id');
+    clone.classList.add('pdf-export-clone');
+    clone.classList.remove('hm-sheet-hidden-screen');
+    clone.style.setProperty('display', 'block', 'important');
     clone.style.setProperty('width', '794px', 'important');
     clone.style.setProperty('max-width', '794px', 'important');
     clone.style.setProperty('min-width', '794px', 'important');
@@ -6518,6 +7304,140 @@ async function downloadClassCommitteeA4Pdf() {
 }
 
 // ==================== TAB 8: INVENTORY & TEXTBOOK LOANS ====================
+let HR_ASSET_VIEW_MODE = 'AUTO';
+let HR_BOOKS_MOBILE_SEARCH = '';
+let HR_BOOKS_MOBILE_STATUS = 'ALL';
+
+function getEffectiveAssetViewMode() {
+    if (HR_ASSET_VIEW_MODE === 'CARD' || HR_ASSET_VIEW_MODE === 'SHEET') return HR_ASSET_VIEW_MODE;
+    return (typeof window !== 'undefined' && window.innerWidth <= 768) ? 'CARD' : 'SHEET';
+}
+
+function setAssetViewMode(mode) {
+    HR_ASSET_VIEW_MODE = (mode === 'CARD' || mode === 'SHEET') ? mode : 'AUTO';
+    renderAssetSubTab();
+}
+
+function stepInventoryNumber(idx, field, delta) {
+    if (!Array.isArray(HR.admin.inventory) || !HR.admin.inventory[idx]) return;
+    const cur = Number(HR.admin.inventory[idx][field]) || 0;
+    const next = Math.max(0, cur + delta);
+    HR.admin.inventory[idx][field] = next;
+    const inp = document.getElementById(`invM_${idx}_${field}`);
+    if (inp) inp.value = next;
+    updateAssetSummaryTotals();
+}
+
+function stepBookCountMobile(idx, delta) {
+    if (!Array.isArray(HR.admin.books) || !HR.admin.books[idx]) return;
+    const cur = Number(HR.admin.books[idx].bookCount) || 0;
+    const next = Math.max(0, cur + delta);
+    HR.admin.books[idx].bookCount = next;
+    const inp = document.getElementById(`bookMCnt_${idx}`);
+    if (inp) inp.value = next;
+    updateAssetSummaryTotals();
+}
+
+function setBookStatusMobile(idx, statusVal, btnEl) {
+    if (!Array.isArray(HR.admin.books) || !HR.admin.books[idx]) return;
+    HR.admin.books[idx].status = statusVal;
+    const wrap = btnEl ? btnEl.parentNode : null;
+    if (wrap) {
+        wrap.querySelectorAll('.hm-status-pill').forEach(b => b.classList.toggle('active', b.getAttribute('data-st') === statusVal));
+    }
+    const badge = document.getElementById(`bookMBadge_${idx}`);
+    if (badge) {
+        badge.className = 'badge ' + (statusVal === 'សងរួចរាល់' ? 'badge-A' : (statusVal === 'បាត់/ខូច' ? 'badge-F' : 'badge-B'));
+        badge.textContent = statusVal;
+    }
+    updateAssetSummaryTotals();
+}
+
+function fillBookTodayDateMobile(idx) {
+    if (!Array.isArray(HR.admin.books) || !HR.admin.books[idx]) return;
+    const d = new Date();
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    const str = `${dd}/${mm}/${yyyy}`;
+    HR.admin.books[idx].borrowDate = str;
+    const inp = document.getElementById(`bookMDate_${idx}`);
+    if (inp) inp.value = str;
+}
+
+function setBooksMobileStatusFilter(stKey) {
+    HR_BOOKS_MOBILE_STATUS = stKey || 'ALL';
+    document.querySelectorAll('#booksMobileFilters .hm-pill-tab').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-st') === HR_BOOKS_MOBILE_STATUS);
+    });
+    renderBooksMobileListOnly();
+}
+
+function onBooksMobileSearchInput(val) {
+    HR_BOOKS_MOBILE_SEARCH = String(val || '');
+    renderBooksMobileListOnly();
+}
+
+function buildBooksMobileCardsListHtml() {
+    const q = (HR_BOOKS_MOBILE_SEARCH || '').trim().toLowerCase();
+    const stFilter = HR_BOOKS_MOBILE_STATUS || 'ALL';
+    const items = (HR.admin.books || []).map((b, i) => ({ b, i })).filter(({ b }) => {
+        if (stFilter !== 'ALL' && b.status !== stFilter) return false;
+        if (q) {
+            const hay = `${b.studentName || ''} ${b.bookList || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+        }
+        return true;
+    });
+    if (!items.length) {
+        return `<div class="hm-card" style="text-align:center;color:#64748b;padding:20px;">មិនមានទិន្នន័យសិស្សត្រូវនឹងតម្រងនេះទេ</div>`;
+    }
+    return items.map(({ b, i }) => {
+        const stCls = b.status === 'សងរួចរាល់' ? 'badge-A' : (b.status === 'បាត់/ខូច' ? 'badge-F' : 'badge-B');
+        return `
+            <div class="hm-card">
+                <div class="hm-card-head">
+                    <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                        <span class="hm-rank-badge" style="min-width:30px;height:30px;font-size:0.82rem;">${i + 1}</span>
+                        <input type="text" class="hm-inp" style="flex:1;font-weight:700;" value="${esc(b.studentName)}" placeholder="ឈ្មោះសិស្ស..." oninput="HR.admin.books[${i}].studentName=this.value">
+                    </div>
+                    <span id="bookMBadge_${i}" class="badge ${stCls}" style="flex-shrink:0;">${esc(b.status || 'កំពុងខ្ចី')}</span>
+                </div>
+                <div class="hm-status-pills">
+                    <button type="button" class="hm-status-pill st-borrow ${b.status === 'កំពុងខ្ចី' ? 'active' : ''}" data-st="កំពុងខ្ចី" onclick="setBookStatusMobile(${i},'កំពុងខ្ចី',this)">📘 កំពុងខ្ចី</button>
+                    <button type="button" class="hm-status-pill st-return ${b.status === 'សងរួចរាល់' ? 'active' : ''}" data-st="សងរួចរាល់" onclick="setBookStatusMobile(${i},'សងរួចរាល់',this)">✅ សងរួចរាល់</button>
+                    <button type="button" class="hm-status-pill st-lost ${b.status === 'បាត់/ខូច' ? 'active' : ''}" data-st="បាត់/ខូច" onclick="setBookStatusMobile(${i},'បាត់/ខូច',this)">⚠️ បាត់/ខូច</button>
+                </div>
+                <div style="display:grid;grid-template-columns:136px 1fr;gap:8px;align-items:end;">
+                    <div>
+                        <label class="hm-field-lbl">ចំនួនក្បាល</label>
+                        <div class="hm-stepper">
+                            <button type="button" class="hm-step-btn" onclick="stepBookCountMobile(${i},-1)">−</button>
+                            <input type="number" inputmode="numeric" id="bookMCnt_${i}" class="hm-step-inp" value="${b.bookCount}" oninput="HR.admin.books[${i}].bookCount=Math.max(0,Number(this.value)||0);updateAssetSummaryTotals()">
+                            <button type="button" class="hm-step-btn" onclick="stepBookCountMobile(${i},1)">+</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="hm-field-lbl">ថ្ងៃខ្ចី (dd/mm/yyyy)</label>
+                        <div style="display:flex;gap:5px;">
+                            <input type="text" id="bookMDate_${i}" class="hm-inp" style="flex:1;text-align:center;" value="${esc(b.borrowDate)}" placeholder="dd/mm/yyyy" oninput="HR.admin.books[${i}].borrowDate=this.value">
+                            <button type="button" class="btn btn-outline btn-sm" style="min-height:42px;padding:4px 8px;flex-shrink:0;" onclick="fillBookTodayDateMobile(${i})" title="ដាក់ថ្ងៃនេះ">📅</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="hm-field-lbl">មុខវិជ្ជា / ឈ្មោះសៀវភៅពុម្ព</label>
+                    <input type="text" class="hm-inp" value="${esc(b.bookList)}" placeholder="ឧ. ខ្មែរ, គណិត, អង់គ្លេស..." oninput="HR.admin.books[${i}].bookList=this.value">
+                </div>
+            </div>`;
+    }).join('');
+}
+
+function renderBooksMobileListOnly() {
+    const el = document.getElementById('booksMobileCardsList');
+    if (el) el.innerHTML = buildBooksMobileCardsListHtml();
+}
+
 function updateAssetSummaryTotals() {
     const sub = document.getElementById('assetSubTab')?.value;
     if (sub === 'INVENTORY' && Array.isArray(HR.admin.inventory)) {
@@ -6530,33 +7450,175 @@ function updateAssetSummaryTotals() {
         if (elT) elT.textContent = t;
         if (elG) elG.textContent = g;
         if (elB) elB.textContent = b;
+        const mT = document.getElementById('invMSumTotal');
+        const mG = document.getElementById('invMSumGood');
+        const mB = document.getElementById('invMSumBroken');
+        if (mT) mT.textContent = t;
+        if (mG) mG.textContent = g;
+        if (mB) mB.textContent = b;
     } else if (sub === 'BOOKS' && Array.isArray(HR.admin.books)) {
         const c = HR.admin.books.reduce((s, b) => s + (Number(b.bookCount) || 0), 0);
+        const cntBorrow = HR.admin.books.filter(b => b.status === 'កំពុងខ្ចី').length;
+        const cntReturn = HR.admin.books.filter(b => b.status === 'សងរួចរាល់').length;
+        const cntLost = HR.admin.books.filter(b => b.status === 'បាត់/ខូច').length;
         const elC = document.getElementById('booksSumCount');
         if (elC) elC.textContent = c;
+        const mC = document.getElementById('booksMSumCount');
+        const mB = document.getElementById('booksMCntBorrow');
+        const mR = document.getElementById('booksMCntReturn');
+        const mL = document.getElementById('booksMCntLost');
+        if (mC) mC.textContent = c;
+        if (mB) mB.textContent = cntBorrow;
+        if (mR) mR.textContent = cntReturn;
+        if (mL) mL.textContent = cntLost;
     }
+}
+
+function buildAssetMobileViewHtml(sub) {
+    if (sub === 'INVENTORY') {
+        const sumTotal = HR.admin.inventory.reduce((s, it) => s + (Number(it.total) || 0), 0);
+        const sumGood = HR.admin.inventory.reduce((s, it) => s + (Number(it.good) || 0), 0);
+        const sumBroken = HR.admin.inventory.reduce((s, it) => s + (Number(it.broken) || 0), 0);
+        return `
+            <div id="assetMobileView" class="hm-mobile-wrap no-print">
+                <div class="hm-kpi-strip">
+                    <span class="hm-kpi-pill">📋 មុខសម្ភារៈ៖ ${HR.admin.inventory.length}</span>
+                    <span class="hm-kpi-pill is-blue">📦 សរុប៖ <span id="invMSumTotal">${sumTotal}</span></span>
+                    <span class="hm-kpi-pill is-green">✅ ល្អ៖ <span id="invMSumGood">${sumGood}</span></span>
+                    <span class="hm-kpi-pill is-red">⚠️ ខូច៖ <span id="invMSumBroken">${sumBroken}</span></span>
+                </div>
+                ${HR.admin.inventory.map((it, i) => `
+                    <div class="hm-card">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="hm-rank-badge" style="min-width:30px;height:30px;font-size:0.82rem;">${i + 1}</span>
+                            <input type="text" class="hm-inp" style="flex:1;font-weight:700;" value="${esc(it.item)}" placeholder="ឈ្មោះសម្ភារៈ..." oninput="HR.admin.inventory[${i}].item=this.value">
+                            <button type="button" class="btn btn-danger btn-sm" style="min-height:40px;padding:6px 10px;flex-shrink:0;" onclick="HR.admin.inventory.splice(${i},1);renderAssetSubTab()" title="លុបជួរនេះ">✕</button>
+                        </div>
+                        <div class="hm-inv-num-grid">
+                            <div class="hm-inv-num-row">
+                                <label class="hm-field-lbl">📦 ចំនួនសរុប</label>
+                                <div class="hm-stepper">
+                                    <button type="button" class="hm-step-btn" onclick="stepInventoryNumber(${i},'total',-1)">−</button>
+                                    <input type="number" inputmode="numeric" id="invM_${i}_total" class="hm-step-inp" value="${it.total}" oninput="HR.admin.inventory[${i}].total=Math.max(0,Number(this.value)||0);updateAssetSummaryTotals()">
+                                    <button type="button" class="hm-step-btn" onclick="stepInventoryNumber(${i},'total',1)">+</button>
+                                </div>
+                            </div>
+                            <div class="hm-inv-num-row">
+                                <label class="hm-field-lbl" style="color:#15803d;">✅ ល្អ</label>
+                                <div class="hm-stepper">
+                                    <button type="button" class="hm-step-btn" onclick="stepInventoryNumber(${i},'good',-1)">−</button>
+                                    <input type="number" inputmode="numeric" id="invM_${i}_good" class="hm-step-inp" value="${it.good}" oninput="HR.admin.inventory[${i}].good=Math.max(0,Number(this.value)||0);updateAssetSummaryTotals()">
+                                    <button type="button" class="hm-step-btn" onclick="stepInventoryNumber(${i},'good',1)">+</button>
+                                </div>
+                            </div>
+                            <div class="hm-inv-num-row">
+                                <label class="hm-field-lbl" style="color:#b91c1c;">⚠️ ខូច</label>
+                                <div class="hm-stepper">
+                                    <button type="button" class="hm-step-btn" onclick="stepInventoryNumber(${i},'broken',-1)">−</button>
+                                    <input type="number" inputmode="numeric" id="invM_${i}_broken" class="hm-step-inp" value="${it.broken}" oninput="HR.admin.inventory[${i}].broken=Math.max(0,Number(this.value)||0);updateAssetSummaryTotals()">
+                                    <button type="button" class="hm-step-btn" onclick="stepInventoryNumber(${i},'broken',1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="hm-field-lbl">កំណត់ចំណាំ</label>
+                            <input type="text" class="hm-inp" value="${esc(it.note)}" placeholder="កំណត់ចំណាំបន្ថែម..." oninput="HR.admin.inventory[${i}].note=this.value">
+                        </div>
+                    </div>`).join('')}
+                <div class="hm-foot-bar">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="addAssetRow()">➕ បន្ថែមសម្ភារៈ</button>
+                    <button type="button" class="btn btn-success btn-sm" onclick="saveCurrentAssetSubTab()">💾 រក្សាទុក</button>
+                </div>
+            </div>`;
+    }
+
+    const sumBooks = HR.admin.books.reduce((s, b) => s + (Number(b.bookCount) || 0), 0);
+    const cntBorrow = HR.admin.books.filter(b => b.status === 'កំពុងខ្ចី').length;
+    const cntReturn = HR.admin.books.filter(b => b.status === 'សងរួចរាល់').length;
+    const cntLost = HR.admin.books.filter(b => b.status === 'បាត់/ខូច').length;
+    return `
+        <div id="assetMobileView" class="hm-mobile-wrap no-print">
+            <div class="hm-kpi-strip">
+                <span class="hm-kpi-pill">👥 សិស្ស៖ ${HR.admin.books.length}</span>
+                <span class="hm-kpi-pill is-blue">📚 សរុប៖ <span id="booksMSumCount">${sumBooks}</span> ក្បាល</span>
+                <span class="hm-kpi-pill is-amber">📘 កំពុងខ្ចី៖ <span id="booksMCntBorrow">${cntBorrow}</span></span>
+                <span class="hm-kpi-pill is-green">✅ សងរួច៖ <span id="booksMCntReturn">${cntReturn}</span></span>
+                <span class="hm-kpi-pill is-red">⚠️ បាត់/ខូច៖ <span id="booksMCntLost">${cntLost}</span></span>
+            </div>
+            <div class="hm-search-row">
+                <input type="search" id="booksMobileSearch" class="hm-search-inp" value="${esc(HR_BOOKS_MOBILE_SEARCH)}" placeholder="🔍 ស្វែងរកឈ្មោះសិស្ស ឬមុខវិជ្ជា..." oninput="onBooksMobileSearchInput(this.value)">
+                <div id="booksMobileFilters" class="hm-pill-tabs">
+                    <button type="button" class="hm-pill-tab ${HR_BOOKS_MOBILE_STATUS === 'ALL' ? 'active' : ''}" data-st="ALL" onclick="setBooksMobileStatusFilter('ALL')">ទាំងអស់ <span class="hm-pill-cnt">${HR.admin.books.length}</span></button>
+                    <button type="button" class="hm-pill-tab ${HR_BOOKS_MOBILE_STATUS === 'កំពុងខ្ចី' ? 'active' : ''}" data-st="កំពុងខ្ចី" onclick="setBooksMobileStatusFilter('កំពុងខ្ចី')">📘 កំពុងខ្ចី</button>
+                    <button type="button" class="hm-pill-tab ${HR_BOOKS_MOBILE_STATUS === 'សងរួចរាល់' ? 'active' : ''}" data-st="សងរួចរាល់" onclick="setBooksMobileStatusFilter('សងរួចរាល់')">✅ សងរួចរាល់</button>
+                    <button type="button" class="hm-pill-tab ${HR_BOOKS_MOBILE_STATUS === 'បាត់/ខូច' ? 'active' : ''}" data-st="បាត់/ខូច" onclick="setBooksMobileStatusFilter('បាត់/ខូច')">⚠️ បាត់/ខូច</button>
+                </div>
+            </div>
+            <div id="booksMobileCardsList" style="display:flex;flex-direction:column;gap:8px;">
+                ${buildBooksMobileCardsListHtml()}
+            </div>
+            <div class="hm-foot-bar">
+                <button type="button" class="btn btn-outline btn-sm" onclick="addAssetRow()">➕ បន្ថែមជួរ</button>
+                <button type="button" class="btn btn-success btn-sm" onclick="saveCurrentAssetSubTab()">💾 រក្សាទុក</button>
+            </div>
+        </div>`;
+}
+
+function syncAssetSheetFromState() {
+    const wrap = document.getElementById('assetSheetWrap');
+    const subEl = document.getElementById('assetSubTab');
+    if (!wrap || !subEl) return;
+    wrap.innerHTML = buildAssetOfficialSheetHtml(subEl.value);
 }
 
 function renderAssetSubTab() {
     const sub = document.getElementById('assetSubTab').value;
     const area = document.getElementById('assetSubTabArea');
+    if (sub === 'INVENTORY' && !HR.admin.inventory) {
+        HR.admin.inventory = [
+            { item: 'តុសិស្ស', total: 22, good: 22, broken: 0, note: '' },
+            { item: 'កៅអីសិស្ស', total: 44, good: 44, broken: 0, note: '' },
+            { item: 'តុ និងកៅអីគ្រូ', total: 1, good: 1, broken: 0, note: '' },
+            { item: 'ក្តារខៀន / Whiteboard', total: 1, good: 1, broken: 0, note: '' },
+            { item: 'កង្ហារពិដាន / ជញ្ជាំង', total: 4, good: 4, broken: 0, note: '' },
+            { item: 'អំពូលភ្លើង', total: 6, good: 6, broken: 0, note: '' },
+            { item: 'កន្ត្រកសម្រាម និងអំបោស', total: 2, good: 2, broken: 0, note: '' }
+        ];
+    }
+    if (sub === 'BOOKS' && !HR.admin.books) {
+        HR.admin.books = HR.students.map(s => ({ studentName: s.name, bookCount: 0, bookList: '', borrowDate: '', status: 'កំពុងខ្ចី' }));
+    }
 
+    const mode = getEffectiveAssetViewMode();
+    const btnCard = document.getElementById('assetBtnViewCard');
+    const btnSheet = document.getElementById('assetBtnViewSheet');
+    if (btnCard) btnCard.classList.toggle('active', mode === 'CARD');
+    if (btnSheet) btnSheet.classList.toggle('active', mode === 'SHEET');
+
+    const officialHtml = buildAssetOfficialSheetHtml(sub);
+    if (mode === 'CARD') {
+        area.innerHTML = `
+            ${buildAssetMobileViewHtml(sub)}
+            <div id="assetSheetWrap" class="hm-sheet-scroll-wrap hm-sheet-hidden-screen">
+                ${officialHtml}
+            </div>`;
+    } else {
+        area.innerHTML = `
+            <div class="hm-swipe-hint no-print">
+                <span>👆 អូសទៅឆ្វេង-ស្តាំ ដើម្បីមើលទម្រង់ A4 ពេញ ឬចុច «📱 កែងាយស្រួលលើទូរស័ព្ទ» ដើម្បីបំពេញងាយស្រួលលើទូរស័ព្ទ</span>
+            </div>
+            <div id="assetSheetWrap" class="hm-sheet-scroll-wrap">
+                ${officialHtml}
+            </div>`;
+    }
+}
+
+function buildAssetOfficialSheetHtml(sub) {
     if (sub === 'INVENTORY') {
-        if (!HR.admin.inventory) {
-            HR.admin.inventory = [
-                { item: 'តុសិស្ស', total: 22, good: 22, broken: 0, note: '' },
-                { item: 'កៅអីសិស្ស', total: 44, good: 44, broken: 0, note: '' },
-                { item: 'តុ និងកៅអីគ្រូ', total: 1, good: 1, broken: 0, note: '' },
-                { item: 'ក្តារខៀន / Whiteboard', total: 1, good: 1, broken: 0, note: '' },
-                { item: 'កង្ហារពិដាន / ជញ្ជាំង', total: 4, good: 4, broken: 0, note: '' },
-                { item: 'អំពូលភ្លើង', total: 6, good: 6, broken: 0, note: '' },
-                { item: 'កន្ត្រកសម្រាម និងអំបោស', total: 2, good: 2, broken: 0, note: '' }
-            ];
-        }
         const sumTotal = HR.admin.inventory.reduce((s, it) => s + (Number(it.total) || 0), 0);
         const sumGood = HR.admin.inventory.reduce((s, it) => s + (Number(it.good) || 0), 0);
         const sumBroken = HR.admin.inventory.reduce((s, it) => s + (Number(it.broken) || 0), 0);
-        area.innerHTML = `
+        return `
             <div class="no-print" style="max-width:210mm;margin:0 auto 8px;display:flex;justify-content:flex-end;">
                 <span style="font-size:0.82rem;color:#475569;font-weight:600;">📄 ទម្រង់ស្តង់ដា A4 បញ្ឈរ (២១០ × ២៩៧ ម.ម)</span>
             </div>
@@ -6599,15 +7661,11 @@ function renderAssetSubTab() {
                 </table>
                 ${getOfficialFooter()}
             </div>`;
-        return;
     }
 
     // BOOKS (បញ្ជីខ្ចី-សងសៀវភៅពុម្ព)
-    if (!HR.admin.books) {
-        HR.admin.books = HR.students.map(s => ({ studentName: s.name, bookCount: 0, bookList: '', borrowDate: '', status: 'កំពុងខ្ចី' }));
-    }
     const sumBooks = HR.admin.books.reduce((s, b) => s + (Number(b.bookCount) || 0), 0);
-    area.innerHTML = `
+    return `
         <div class="no-print" style="max-width:210mm;margin:0 auto 8px;display:flex;justify-content:flex-end;">
             <span style="font-size:0.82rem;color:#475569;font-weight:600;">📄 ទម្រង់ស្តង់ដា A4 បញ្ឈរ (២១០ × ២៩៧ ម.ម)</span>
         </div>
@@ -6651,6 +7709,15 @@ function renderAssetSubTab() {
             </table>
             ${getOfficialFooter()}
         </div>`;
+}
+
+if (typeof window !== 'undefined' && !window.__hrBeforePrintSyncBound) {
+    window.__hrBeforePrintSyncBound = true;
+    window.addEventListener('beforeprint', () => {
+        try { syncAdminSheetFromState(); } catch (_) {}
+        try { syncAssetSheetFromState(); } catch (_) {}
+        try { if (typeof syncClassScheduleSheetFromState === 'function') syncClassScheduleSheetFromState(); } catch (_) {}
+    });
 }
 
 function addAssetRow() {
@@ -12665,6 +13732,8 @@ async function downloadSecEndReportA4LandscapePdf() {
         const clone = sheet.cloneNode(true);
         clone.removeAttribute('id');
         clone.classList.add('pdf-export-clone');
+        clone.classList.remove('hm-sheet-hidden-screen');
+        clone.style.setProperty('display', 'block', 'important');
         clone.style.setProperty('width', '1122px', 'important');
         clone.style.setProperty('max-width', '1122px', 'important');
         clone.style.setProperty('min-width', '1122px', 'important');
