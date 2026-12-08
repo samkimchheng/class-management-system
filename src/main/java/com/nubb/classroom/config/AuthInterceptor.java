@@ -89,6 +89,7 @@ public class AuthInterceptor implements HandlerInterceptor {
                                 session.setAttribute("ACCOUNT_ROLE", acc.getRole());
                                 session.setAttribute("ACCOUNT_NAME", acc.getFullName());
                                 session.setAttribute("ACCOUNT_USERNAME", acc.getUsername());
+                                session.setAttribute("LOGIN_WELCOME_SHOW", Boolean.TRUE);
                                 boolean canAccessVocab = com.nubb.classroom.controller.PhonicsController.isAuthorizedForPhonics(acc);
                                 session.setAttribute("VOCABULARY_PERMISSION", canAccessVocab);
                                 boolean canAccessHomeroom = Boolean.TRUE.equals(acc.getHomeroomPermission())

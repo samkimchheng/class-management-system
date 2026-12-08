@@ -8,5 +8,6 @@ import java.util.Optional;
 public interface HomeroomClassAdminRepository extends JpaRepository<HomeroomClassAdmin, Long> {
     Optional<HomeroomClassAdmin> findByAccountIdAndClassNameAndAcademicYear(
             Long accountId, String className, String academicYear);
+    List<HomeroomClassAdmin> findByAccountId(Long accountId);
     List<HomeroomClassAdmin> findByMonitorStudentId(Long monitorStudentId);
 }

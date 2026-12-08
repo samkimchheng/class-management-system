@@ -353,6 +353,14 @@
                             <input type="text" name="fullName" class="form-control" autocomplete="off" required placeholder="ឧ. លោកគ្រូ សុខ...">
                         </div>
                         <div class="form-group">
+                            <label>ភេទ (លោកគ្រូ / អ្នកគ្រូ)</label>
+                            <select name="gender" class="form-control">
+                                <option value="">-- ជ្រើសរើសភេទ --</option>
+                                <option value="ប្រុស">ប្រុស (លោកគ្រូ)</option>
+                                <option value="ស្រី">ស្រី (អ្នកគ្រូ)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
                             <label>ឈ្មោះចូលប្រើ (Username) <span style="color:red;">*</span></label>
                             <input type="text" name="username" class="form-control" autocomplete="off" required placeholder="ឧ. teacher101">
                         </div>
@@ -557,6 +565,7 @@
                                     <button type="button" class="btn"
                                              th:data-id="${acc.id}"
                                              th:data-fullname="${acc.fullName}"
+                                             th:data-gender="${acc.gender}"
                                              th:data-username="${acc.username}"
                                              th:data-password="${acc.password}"
                                              th:data-role="${acc.role}"
@@ -567,7 +576,7 @@
                                              th:data-vocabperm="${acc.vocabularyPermission}"
                                              th:data-homeroomperm="${acc.homeroomPermission}"
                                              th:data-homeroomclass="${acc.homeroomAssignedClass}"
-                                             onclick="openEditModal(this.getAttribute('data-id'), this.getAttribute('data-fullname'), this.getAttribute('data-username'), this.getAttribute('data-password'), this.getAttribute('data-role'), this.getAttribute('data-subject'), this.getAttribute('data-teachingclasses'), this.getAttribute('data-phone'), this.getAttribute('data-telegram'), this.getAttribute('data-vocabperm'), this.getAttribute('data-homeroomperm'), this.getAttribute('data-homeroomclass'))"
+                                             onclick="openEditModal(this.getAttribute('data-id'), this.getAttribute('data-fullname'), this.getAttribute('data-username'), this.getAttribute('data-password'), this.getAttribute('data-role'), this.getAttribute('data-subject'), this.getAttribute('data-teachingclasses'), this.getAttribute('data-phone'), this.getAttribute('data-telegram'), this.getAttribute('data-vocabperm'), this.getAttribute('data-homeroomperm'), this.getAttribute('data-homeroomclass'), this.getAttribute('data-gender'))"
                                              style="background: #3b82f6; color: white; padding: 6px 12px; font-size: 0.84rem; border-radius: 6px; font-weight: 700; cursor: pointer; margin-right: 4px;">
                                         ✏️ កែប្រែ
                                     </button>
@@ -624,6 +633,15 @@
                     <div class="form-group">
                         <label>ឈ្មោះពេញ (Full Name) <span style="color:red;">*</span></label>
                         <input type="text" id="editFullName" name="fullName" class="form-control" autocomplete="off" required placeholder="ឧ. លោកគ្រូ សំ គឹមឆេង">
+                    </div>
+
+                    <div class="form-group">
+                        <label>ភេទ (លោកគ្រូ / អ្នកគ្រូ)</label>
+                        <select id="editGender" name="gender" class="form-control">
+                            <option value="">-- មិនទាន់កំណត់ --</option>
+                            <option value="ប្រុស">ប្រុស (លោកគ្រូ)</option>
+                            <option value="ស្រី">ស្រី (អ្នកគ្រូ)</option>
+                        </select>
                     </div>
 
                     <div class="form-group">
@@ -757,9 +775,11 @@
             requestAnimationFrame(syncStickyAccountCols);
         }
 
-        function openEditModal(id, fullName, username, password, role, subject, teachingClasses, phone, telegram, vocabPerm, homeroomPerm, homeroomClass) {
+        function openEditModal(id, fullName, username, password, role, subject, teachingClasses, phone, telegram, vocabPerm, homeroomPerm, homeroomClass, gender) {
             document.getElementById('editAccountId').value = id || '';
             document.getElementById('editFullName').value = fullName || '';
+            const gSel = document.getElementById('editGender');
+            if (gSel) gSel.value = (gender && gender !== 'null') ? gender : '';
             document.getElementById('editUsername').value = username || '';
             document.getElementById('editPassword').value = password || '';
             document.getElementById('editRole').value = role || 'TEACHER';

@@ -1,20 +1,32 @@
 package com.nubb.classroom.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nubb.classroom.config.LoginRateLimiter;
 import com.nubb.classroom.config.TokenSecurityService;
 import com.nubb.classroom.model.Account;
+import com.nubb.classroom.model.HomeroomClassAdmin;
 import com.nubb.classroom.repository.AccountRepository;
+import com.nubb.classroom.repository.HomeroomClassAdminRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -23,6 +35,99 @@ public class AuthController {
     private final AccountRepository accountRepository;
     private final TokenSecurityService tokenSecurityService;
     private final LoginRateLimiter loginRateLimiter;
+
+    @Autowired(required = false)
+    private HomeroomClassAdminRepository homeroomClassAdminRepository;
+
+    private static final ObjectMapper WELCOME_JSON_MAPPER = new ObjectMapper();
+
+    public static class TeacherGreeting {
+        public final String title;
+        public final String cleanName;
+        public final String displayName;
+        public final String welcomeText;
+        public final boolean genderKnown;
+
+        public TeacherGreeting(String title, String cleanName, boolean genderKnown) {
+            this.title = title;
+            this.cleanName = cleanName;
+            this.displayName = cleanName.isEmpty() ? title : (title + " " + cleanName);
+            this.welcomeText = "សូមស្វាគមន៍ " + this.displayName + " ដែលបានចូលប្រើប្រាស់ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន!";
+            this.genderKnown = genderKnown;
+        }
+    }
+
+    public static String detectTitleFromGender(String rawGender) {
+        if (rawGender == null) return null;
+        String g = cleanCredential(rawGender).toLowerCase();
+        if (g.isEmpty()) return null;
+        if (g.contains("ស្រី") || g.equals("ស") || g.equals("f") || g.equals("female") || g.contains("អ្នកគ្រូ")) {
+            return "អ្នកគ្រូ";
+        }
+        if (g.contains("ប្រុស") || g.equals("ប") || g.equals("m") || g.equals("male") || g.contains("លោកគ្រូ")) {
+            return "លោកគ្រូ";
+        }
+        return null;
+    }
+
+    public static TeacherGreeting resolveTeacherGreeting(Account acc, HomeroomClassAdminRepository hrRepo) {
+        String rawName = "";
+        if (acc != null) {
+            if (acc.getFullName() != null && !cleanCredential(acc.getFullName()).isEmpty()) {
+                rawName = cleanCredential(acc.getFullName());
+            } else if (acc.getUsername() != null && !cleanCredential(acc.getUsername()).isEmpty()) {
+                rawName = cleanCredential(acc.getUsername());
+            }
+        }
+        if (rawName.isEmpty()) {
+            rawName = "គ្រូបង្រៀន";
+        }
+
+        String nameTitle = null;
+        String cleanName = rawName;
+        if (cleanName.startsWith("អ្នកគ្រូ")) {
+            nameTitle = "អ្នកគ្រូ";
+            cleanName = cleanName.substring("អ្នកគ្រូ".length()).replaceFirst("^[\\s.:៖-]+", "").trim();
+        } else if (cleanName.startsWith("លោកគ្រូ")) {
+            nameTitle = "លោកគ្រូ";
+            cleanName = cleanName.substring("លោកគ្រូ".length()).replaceFirst("^[\\s.:៖-]+", "").trim();
+        }
+        if (cleanName.isEmpty()) {
+            cleanName = rawName;
+        }
+
+        String resolvedTitle = (acc != null) ? detectTitleFromGender(acc.getGender()) : null;
+        if (resolvedTitle == null && nameTitle != null) {
+            resolvedTitle = nameTitle;
+        }
+        // Fallback: check Homeroom SEC Beginning-of-Year saved teacherGender if Account.gender is still blank
+        if (resolvedTitle == null && acc != null && acc.getId() != null && hrRepo != null) {
+            try {
+                List<HomeroomClassAdmin> rows = hrRepo.findByAccountId(acc.getId());
+                if (rows != null) {
+                    for (HomeroomClassAdmin row : rows) {
+                        if (row != null && row.getConfigJson() != null && !row.getConfigJson().isBlank()) {
+                            JsonNode root = WELCOME_JSON_MAPPER.readTree(row.getConfigJson());
+                            JsonNode secGender = root.path("secReport").path("teacherGender");
+                            if (secGender.isTextual()) {
+                                String t = detectTitleFromGender(secGender.asText());
+                                if (t != null) {
+                                    resolvedTitle = t;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+
+        boolean genderKnown = (resolvedTitle != null);
+        if (resolvedTitle == null) {
+            resolvedTitle = "លោកគ្រូ / អ្នកគ្រូ";
+        }
+        return new TeacherGreeting(resolvedTitle, cleanName, genderKnown);
+    }
 
     public AuthController(AccountRepository accountRepository,
                           TokenSecurityService tokenSecurityService,
@@ -180,6 +285,9 @@ public class AuthController {
             session.setAttribute("ACCOUNT_ROLE", normalizedRole);
             session.setAttribute("ACCOUNT_NAME", acc.getFullName() != null ? acc.getFullName() : acc.getUsername());
             session.setAttribute("ACCOUNT_USERNAME", acc.getUsername());
+            TeacherGreeting greeting = resolveTeacherGreeting(acc, homeroomClassAdminRepository);
+            session.setAttribute("ACCOUNT_TITLE", greeting.title);
+            session.setAttribute("LOGIN_WELCOME_SHOW", Boolean.TRUE);
             boolean canAccessVocab = PhonicsController.isAuthorizedForPhonics(acc);
             session.setAttribute("VOCABULARY_PERMISSION", canAccessVocab);
             boolean canAccessHomeroom = Boolean.TRUE.equals(acc.getHomeroomPermission())
@@ -246,5 +354,49 @@ public class AuthController {
 
         session.invalidate();
         return "redirect:/login";
+    }
+
+    @PostMapping("/api/account/welcome-gender")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> saveWelcomeGender(
+            @RequestBody Map<String, String> payload,
+            HttpSession session) {
+        Map<String, Object> res = new HashMap<>();
+        Long accId = (Long) session.getAttribute("ACCOUNT_ID");
+        if (accId == null) {
+            res.put("success", false);
+            res.put("error", "Not authenticated");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(res);
+        }
+        String rawGender = payload != null ? cleanCredential(payload.get("gender")) : "";
+        String normalizedGender;
+        if ("ស្រី".equals(rawGender) || "អ្នកគ្រូ".equals(rawGender) || "F".equalsIgnoreCase(rawGender)) {
+            normalizedGender = "ស្រី";
+        } else if ("ប្រុស".equals(rawGender) || "លោកគ្រូ".equals(rawGender) || "M".equalsIgnoreCase(rawGender)) {
+            normalizedGender = "ប្រុស";
+        } else {
+            res.put("success", false);
+            res.put("error", "Invalid gender");
+            return ResponseEntity.badRequest().body(res);
+        }
+        Optional<Account> accOpt = accountRepository.findById(accId);
+        if (accOpt.isEmpty()) {
+            res.put("success", false);
+            res.put("error", "Account not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
+        }
+        Account acc = accOpt.get();
+        acc.setGender(normalizedGender);
+        accountRepository.save(acc);
+
+        TeacherGreeting greeting = resolveTeacherGreeting(acc, homeroomClassAdminRepository);
+        session.setAttribute("ACCOUNT_TITLE", greeting.title);
+        res.put("success", true);
+        res.put("gender", normalizedGender);
+        res.put("title", greeting.title);
+        res.put("cleanName", greeting.cleanName);
+        res.put("displayName", greeting.displayName);
+        res.put("welcomeText", greeting.welcomeText);
+        return ResponseEntity.ok(res);
     }
 }

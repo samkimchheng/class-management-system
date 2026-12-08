@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="km" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="welcomeBannerAndModal">
+    <style>
+        /* Dashboard Welcome Banner (Always visible & responsive for Android/iOS/Desktop) */
+        .cms-welcome-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 15px 20px;
+            margin-bottom: 18px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 58%, #0284c7 100%);
+            color: #ffffff;
+            border: 1.5px solid rgba(253, 230, 138, 0.55);
+            box-shadow: 0 8px 22px rgba(30, 58, 138, 0.18);
+            position: relative;
+            overflow: hidden;
+        }
+        .cms-welcome-banner::before {
+            content: '';
+            position: absolute;
+            right: -32px;
+            top: -32px;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            pointer-events: none;
+        }
+        .cms-welcome-left {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
+            position: relative;
+            z-index: 1;
+        }
+        .cms-welcome-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1.5px solid rgba(253, 230, 138, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.55rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+        }
+        .cms-welcome-text {
+            min-width: 0;
+        }
+        .cms-welcome-headline {
+            margin: 0;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 1.08rem;
+            font-weight: 700;
+            line-height: 1.45;
+            color: #ffffff;
+        }
+        .cms-welcome-name-hl {
+            color: #fde68a;
+            font-weight: 800;
+        }
+        .cms-welcome-sub {
+            margin: 2px 0 0;
+            font-size: 0.86rem;
+            color: rgba(255, 255, 255, 0.92);
+            line-height: 1.45;
+        }
+        .cms-welcome-gender-quick {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+        .cms-wg-btn {
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 6px 13px;
+            min-height: 36px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            touch-action: manipulation;
+        }
+        .cms-wg-btn:hover {
+            background: #ffffff;
+            color: #1e3a8a;
+            border-color: #ffffff;
+        }
+
+        /* Immediate Post-Login Welcome Modal */
+        .cms-login-welcome-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 250000;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            animation: cmsWelcomeFadeIn 0.25s ease-out;
+        }
+        .cms-login-welcome-card {
+            width: 100%;
+            max-width: 480px;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.38);
+            border: 2px solid #f5d076;
+            animation: cmsWelcomePopIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+        .cms-lw-head {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #0284c7 100%);
+            color: #ffffff;
+            padding: 22px 22px 18px;
+            text-align: center;
+            position: relative;
+        }
+        .cms-lw-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+        .cms-lw-close:hover { background: rgba(255, 255, 255, 0.28); }
+        .cms-lw-tag {
+            display: inline-block;
+            background: rgba(253, 230, 138, 0.2);
+            border: 1px solid rgba(253, 230, 138, 0.65);
+            color: #fef08a;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 12px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        .cms-lw-avatar {
+            width: 66px;
+            height: 66px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            border: 2.5px solid #fde68a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.24);
+        }
+        .cms-lw-body {
+            padding: 20px 22px 22px;
+            text-align: center;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+        }
+        .cms-lw-greeting-label {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #2563eb;
+            margin-bottom: 4px;
+        }
+        .cms-lw-name {
+            font-size: 1.38rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.45;
+            margin: 0 0 8px;
+        }
+        .cms-lw-sub {
+            font-size: 0.95rem;
+            color: #334155;
+            line-height: 1.65;
+            margin: 0 0 14px;
+        }
+        .cms-lw-meta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+        .cms-lw-gender-box {
+            background: #fffbeb;
+            border: 1.5px solid #fcd34d;
+            border-radius: 12px;
+            padding: 11px 12px;
+            margin-bottom: 15px;
+        }
+        .cms-lw-gender-prompt {
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 8px;
+        }
+        .cms-lw-gender-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .cms-lw-gbtn {
+            min-height: 42px;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            touch-action: manipulation;
+        }
+        .cms-lw-gbtn.is-male:hover { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+        .cms-lw-gbtn.is-female:hover { border-color: #db2777; background: #fdf2f8; color: #be185d; }
+        .cms-lw-start-btn {
+            width: 100%;
+            min-height: 46px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.98rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            touch-action: manipulation;
+        }
+        .cms-lw-start-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.38);
+        }
+        @keyframes cmsWelcomeFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes cmsWelcomePopIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @media screen and (max-width: 640px) {
+            .cms-welcome-banner { padding: 12px 14px; gap: 10px; }
+            .cms-welcome-icon { width: 42px; height: 42px; font-size: 1.35rem; }
+            .cms-welcome-headline { font-size: 0.96rem; }
+            .cms-welcome-sub { font-size: 0.8rem; }
+            .cms-lw-body { padding: 16px 16px 18px; }
+            .cms-lw-name { font-size: 1.2rem; }
+            .cms-lw-sub { font-size: 0.88rem; }
+        }
+    </style>
+
+    <!-- Permanent Personalized Khmer Welcome Banner on Dashboard -->
+    <div id="cmsWelcomeBanner" class="cms-welcome-banner no-print" th:if="${welcomeName != null}">
+        <div class="cms-welcome-left">
+            <div class="cms-welcome-icon" aria-hidden="true">🙏</div>
+            <div class="cms-welcome-text">
+                <h2 class="cms-welcome-headline">
+                    សូមស្វាគមន៍
+                    <span class="cms-welcome-name-hl">
+                        <span id="cmsWelcomeBannerTitle" th:text="${welcomeTitle}">លោកគ្រូ</span>
+                        <span id="cmsWelcomeBannerName" th:text="${welcomeName}">សំ គឹមឆេង</span>
+                    </span>
+                </h2>
+                <p class="cms-welcome-sub">
+                    ដែលបានចូលប្រើប្រាស់ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន
+                    <th:block th:if="${teacherAccount != null and teacherAccount.schoolName != null and !teacherAccount.schoolName.isEmpty()}">
+                        • <span th:text="${teacherAccount.schoolName}"></span>
+                    </th:block>
+                </p>
+            </div>
+        </div>
+        <div id="cmsWelcomeBannerGenderQuick" class="cms-welcome-gender-quick" th:if="${welcomeGenderKnown != true}">
+            <span style="font-size:0.78rem;opacity:0.92;font-weight:600;">ជ្រើសងារ៖</span>
+            <button type="button" class="cms-wg-btn" onclick="saveCmsWelcomeGender('ប្រុស')">👨‍🏫 លោកគ្រូ</button>
+            <button type="button" class="cms-wg-btn" onclick="saveCmsWelcomeGender('ស្រី')">👩‍🏫 អ្នកគ្រូ</button>
+        </div>
+    </div>
+
+    <!-- Immediate Post-Login Welcome Popup Modal (fires ONCE immediately after login) -->
+    <div id="cmsLoginWelcomeModal"
+         class="cms-login-welcome-backdrop no-print"
+         th:if="${showLoginWelcome == true}"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="cmsWelcomeModalHeading"
+         th:attr="data-gender-known=${welcomeGenderKnown == true ? 'true' : 'false'}"
+         onclick="if(event.target === this) closeCmsLoginWelcomeModal()">
+        <div class="cms-login-welcome-card">
+            <div class="cms-lw-head">
+                <button type="button" class="cms-lw-close" onclick="closeCmsLoginWelcomeModal()" aria-label="បិទ">✕</button>
+                <div class="cms-lw-tag">✦ ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន ✦</div>
+                <div class="cms-lw-avatar" aria-hidden="true">🙏</div>
+            </div>
+            <div class="cms-lw-body">
+                <div class="cms-lw-greeting-label">សូមស្វាគមន៍យ៉ាងកក់ក្ដៅ</div>
+                <h3 id="cmsWelcomeModalHeading" class="cms-lw-name">
+                    <span id="cmsWelcomeModalTitle" th:text="${welcomeTitle}">លោកគ្រូ</span>
+                    <span id="cmsWelcomeModalName" th:text="${welcomeName}">សំ គឹមឆេង</span>
+                </h3>
+                <p id="cmsWelcomeModalSub" class="cms-lw-sub">
+                    សូមស្វាគមន៍
+                    <b id="cmsWelcomeModalFullDisplay" th:text="${welcomeDisplayName}">លោកគ្រូ សំ គឹមឆេង</b>
+                    ដែលបានចូលប្រើប្រាស់ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន!
+                </p>
+
+                <div class="cms-lw-meta" th:if="${teacherAccount != null and ((teacherAccount.schoolName != null and !teacherAccount.schoolName.isEmpty()) or (teacherAccount.subject != null and !teacherAccount.subject.isEmpty()))}">
+                    <span th:if="${teacherAccount.schoolName != null and !teacherAccount.schoolName.isEmpty()}" th:text="'🏫 ' + ${teacherAccount.schoolName}"></span>
+                    <span th:if="${teacherAccount.schoolName != null and !teacherAccount.schoolName.isEmpty() and teacherAccount.subject != null and !teacherAccount.subject.isEmpty()}">•</span>
+                    <span th:if="${teacherAccount.subject != null and !teacherAccount.subject.isEmpty()}" th:text="'📚 ' + ${teacherAccount.subject}"></span>
+                </div>
+
+                <!-- 1-Tap Honorific Selector (Shown ONLY if account gender isn't set yet) -->
+                <div id="cmsWelcomeModalGenderBox" class="cms-lw-gender-box" th:if="${welcomeGenderKnown != true}">
+                    <div class="cms-lw-gender-prompt">សូមជ្រើសរើសងាររបស់លោកគ្រូ/អ្នកគ្រូ (តែម្ដងគត់) ដើម្បីស្វាគមន៍បានត្រឹមត្រូវរាល់ពេល៖</div>
+                    <div class="cms-lw-gender-actions">
+                        <button type="button" class="cms-lw-gbtn is-male" onclick="saveCmsWelcomeGender('ប្រុស')">👨‍🏫 លោកគ្រូ (ប្រុស)</button>
+                        <button type="button" class="cms-lw-gbtn is-female" onclick="saveCmsWelcomeGender('ស្រី')">👩‍🏫 អ្នកគ្រូ (ស្រី)</button>
+                    </div>
+                </div>
+
+                <button type="button" class="cms-lw-start-btn" onclick="closeCmsLoginWelcomeModal()">✨ ចាប់ផ្ដើមការងារ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            let autoCloseTimer = null;
+
+            window.closeCmsLoginWelcomeModal = function() {
+                if (autoCloseTimer) {
+                    clearTimeout(autoCloseTimer);
+                    autoCloseTimer = null;
+                }
+                const modal = document.getElementById('cmsLoginWelcomeModal');
+                if (modal) {
+                    modal.style.opacity = '0';
+                    modal.style.transition = 'opacity 0.2s ease';
+                    setTimeout(() => { modal.remove(); }, 200);
+                }
+            };
+
+            window.saveCmsWelcomeGender = async function(gender) {
+                try {
+                    const res = await fetch('/api/account/welcome-gender', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ gender: gender })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data && data.success) {
+                        const bt = document.getElementById('cmsWelcomeBannerTitle');
+                        const bn = document.getElementById('cmsWelcomeBannerName');
+                        const mt = document.getElementById('cmsWelcomeModalTitle');
+                        const mn = document.getElementById('cmsWelcomeModalName');
+                        const mfd = document.getElementById('cmsWelcomeModalFullDisplay');
+                        const hdr = document.getElementById('headerTeacherName');
+                        if (bt) bt.textContent = data.title;
+                        if (bn) bn.textContent = data.cleanName;
+                        if (mt) mt.textContent = data.title;
+                        if (mn) mn.textContent = data.cleanName;
+                        if (mfd) mfd.textContent = data.displayName;
+                        if (hdr) hdr.textContent = data.displayName;
+
+                        const qBar = document.getElementById('cmsWelcomeBannerGenderQuick');
+                        if (qBar) qBar.remove();
+                        const mBox = document.getElementById('cmsWelcomeModalGenderBox');
+                        if (mBox) {
+                            mBox.style.background = '#ecfdf5';
+                            mBox.style.borderColor = '#6ee7b7';
+                            mBox.innerHTML = '<div style="font-size:0.86rem;font-weight:700;color:#065f46;">✅ បានរក្សាទុកងារ «' + data.title + '» រួចរាល់!</div>';
+                        }
+                    }
+                } catch (e) {
+                    console.error('Failed to save welcome gender:', e);
+                }
+            };
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && document.getElementById('cmsLoginWelcomeModal')) {
+                    window.closeCmsLoginWelcomeModal();
+                }
+            });
+
+            const modalEl = document.getElementById('cmsLoginWelcomeModal');
+            if (modalEl && modalEl.getAttribute('data-gender-known') === 'true') {
+                // Gently auto-dismiss after 9s if user hasn't interacted; cancel timer on touch/hover
+                autoCloseTimer = setTimeout(window.closeCmsLoginWelcomeModal, 9000);
+                modalEl.addEventListener('pointerdown', () => {
+                    if (autoCloseTimer) { clearTimeout(autoCloseTimer); autoCloseTimer = null; }
+                }, { once: true });
+            }
+        })();
+    </script>
+</th:block>
+</body>
+</html>

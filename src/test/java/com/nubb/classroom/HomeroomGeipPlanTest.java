@@ -371,4 +371,91 @@ class HomeroomGeipPlanTest {
             assertEquals(classroomsBefore, classroomRepository.count(), "Original classroom count must be 100% preserved");
         }
     }
+
+    @Test
+    void testLoginWelcomeGreetingAndWidenedHeroPhoto() throws Exception {
+        // 1. Unit checks for លោកគ្រូ / អ្នកគ្រូ resolution (no duplicate prefix, fallback when unknown)
+        Account maleAcc = new Account("m_test", "p", "TEACHER", "សំ គឹមឆេង");
+        maleAcc.setGender("ប្រុស");
+        var gMale = com.nubb.classroom.controller.AuthController.resolveTeacherGreeting(maleAcc, null);
+        assertEquals("លោកគ្រូ", gMale.title);
+        assertEquals("សំ គឹមឆេង", gMale.cleanName);
+        assertEquals("លោកគ្រូ សំ គឹមឆេង", gMale.displayName);
+        assertTrue(gMale.genderKnown);
+
+        Account femaleAcc = new Account("f_test", "p", "TEACHER", "កែវ ស្រីនាង");
+        femaleAcc.setGender("ស្រី");
+        var gFemale = com.nubb.classroom.controller.AuthController.resolveTeacherGreeting(femaleAcc, null);
+        assertEquals("អ្នកគ្រូ", gFemale.title);
+        assertEquals("កែវ ស្រីនាង", gFemale.cleanName);
+        assertTrue(gFemale.genderKnown);
+
+        Account prefixedAcc = new Account("p_test", "p", "TEACHER", "អ្នកគ្រូ សុខ ស្រីពៅ");
+        var gPrefixed = com.nubb.classroom.controller.AuthController.resolveTeacherGreeting(prefixedAcc, null);
+        assertEquals("អ្នកគ្រូ", gPrefixed.title);
+        assertEquals("សុខ ស្រីពៅ", gPrefixed.cleanName);
+        assertFalse(gPrefixed.displayName.contains("អ្នកគ្រូ អ្នកគ្រូ"));
+        assertTrue(gPrefixed.genderKnown);
+
+        Account unknownAcc = new Account("u_test", "p", "TEACHER", "ចាន់ ដារ៉ា");
+        var gUnknown = com.nubb.classroom.controller.AuthController.resolveTeacherGreeting(unknownAcc, null);
+        assertEquals("លោកគ្រូ / អ្នកគ្រូ", gUnknown.title);
+        assertFalse(gUnknown.genderKnown);
+
+        // 2. End-to-end login -> immediate one-time welcome modal + persistent banner on / + widened photo on /homeroom
+        long accountsBefore = accountRepository.count();
+        Account temp = new Account("__welcome_test_f__", "WelcomePass#123", "TEACHER", "កែវ ស្រីនាង");
+        temp.setGender("ស្រី");
+        temp.setHomeroomPermission(true);
+        temp.setActive(true);
+        temp = accountRepository.save(temp);
+
+        try {
+            var loginRes = mockMvc.perform(post("/login")
+                            .param("username", "__welcome_test_f__")
+                            .param("password", "WelcomePass#123"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/"))
+                    .andReturn();
+
+            org.springframework.mock.web.MockHttpSession loggedInSession =
+                    (org.springframework.mock.web.MockHttpSession) loginRes.getRequest().getSession(false);
+            assertNotNull(loggedInSession);
+            assertEquals(Boolean.TRUE, loggedInSession.getAttribute("LOGIN_WELCOME_SHOW"));
+
+            // First landing on / shows BOTH immediate welcome modal & banner with exact អ្នកគ្រូ + name
+            mockMvc.perform(get("/").session(loggedInSession))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("id=\"cmsLoginWelcomeModal\"")))
+                    .andExpect(content().string(containsString("id=\"cmsWelcomeBanner\"")))
+                    .andExpect(content().string(containsString("អ្នកគ្រូ")))
+                    .andExpect(content().string(containsString("កែវ ស្រីនាង")))
+                    .andExpect(content().string(containsString("ដែលបានចូលប្រើប្រាស់ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន")));
+
+            // Second load of / does NOT re-pop the modal (one-time per login), while keeping the welcome banner
+            mockMvc.perform(get("/").session(loggedInSession))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(not(containsString("id=\"cmsLoginWelcomeModal\""))))
+                    .andExpect(content().string(containsString("id=\"cmsWelcomeBanner\"")));
+
+            // 1-tap gender update API updates ONLY the logged-in account's gender safely
+            mockMvc.perform(post("/api/account/welcome-gender")
+                            .session(loggedInSession)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"gender\":\"ប្រុស\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.title").value("លោកគ្រូ"));
+            assertEquals("ប្រុស", accountRepository.findById(temp.getId()).orElseThrow().getGender());
+
+            // Verify widened teacher hero portrait frame in /homeroom
+            mockMvc.perform(get("/homeroom").session(loggedInSession))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("width: 112px;")))
+                    .andExpect(content().string(containsString("height: 146px;")));
+        } finally {
+            accountRepository.deleteById(temp.getId());
+            assertEquals(accountsBefore, accountRepository.count(), "Original account count must be 100% preserved");
+        }
+    }
 }

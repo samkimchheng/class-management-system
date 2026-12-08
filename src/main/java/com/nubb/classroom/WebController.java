@@ -593,6 +593,20 @@ public class WebController {
         }
         model.addAttribute("teacherAccount", teacherAccount);
 
+        // Personalized Khmer welcome greeting (លោកគ្រូ / អ្នកគ្រូ + exact name)
+        com.nubb.classroom.controller.AuthController.TeacherGreeting welcomeGreeting =
+                com.nubb.classroom.controller.AuthController.resolveTeacherGreeting(teacherAccount, homeroomClassAdminRepository);
+        boolean showLoginWelcome = Boolean.TRUE.equals(session.getAttribute("LOGIN_WELCOME_SHOW"));
+        if (showLoginWelcome) {
+            session.removeAttribute("LOGIN_WELCOME_SHOW");
+        }
+        model.addAttribute("welcomeTitle", welcomeGreeting.title);
+        model.addAttribute("welcomeName", welcomeGreeting.cleanName);
+        model.addAttribute("welcomeDisplayName", welcomeGreeting.displayName);
+        model.addAttribute("welcomeFullText", welcomeGreeting.welcomeText);
+        model.addAttribute("welcomeGenderKnown", welcomeGreeting.genderKnown);
+        model.addAttribute("showLoginWelcome", showLoginWelcome);
+
         java.time.LocalDate today = java.time.LocalDate.now();
         java.time.LocalDate targetDate = today;
         if (date != null && !date.trim().isEmpty()) {

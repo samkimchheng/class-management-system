@@ -69,6 +69,9 @@ public class AdminController {
     private BackupRestoreService backupRestoreService;
 
     @Autowired(required = false)
+    private com.nubb.classroom.repository.HomeroomClassAdminRepository homeroomClassAdminRepository;
+
+    @Autowired(required = false)
     private javax.sql.DataSource dataSource;
 
     private static String cleanStr(String raw) {
@@ -101,7 +104,23 @@ public class AdminController {
     }
 
     @GetMapping
-    public String dashboard(Model model) {
+    public String dashboard(Model model, HttpSession session) {
+        Long myId = (Long) session.getAttribute("ACCOUNT_ID");
+        Account currentAcc = (myId != null) ? accountRepository.findById(myId).orElse(null) : null;
+        AuthController.TeacherGreeting welcomeGreeting =
+                AuthController.resolveTeacherGreeting(currentAcc, homeroomClassAdminRepository);
+        boolean showLoginWelcome = Boolean.TRUE.equals(session.getAttribute("LOGIN_WELCOME_SHOW"));
+        if (showLoginWelcome) {
+            session.removeAttribute("LOGIN_WELCOME_SHOW");
+        }
+        model.addAttribute("welcomeTitle", welcomeGreeting.title);
+        model.addAttribute("welcomeName", welcomeGreeting.cleanName);
+        model.addAttribute("welcomeDisplayName", welcomeGreeting.displayName);
+        model.addAttribute("welcomeFullText", welcomeGreeting.welcomeText);
+        model.addAttribute("welcomeGenderKnown", welcomeGreeting.genderKnown);
+        model.addAttribute("showLoginWelcome", showLoginWelcome);
+        model.addAttribute("teacherAccount", currentAcc);
+
         model.addAttribute("totalStudents", studentRepository.count());
         model.addAttribute("totalAccounts", accountRepository.count());
         long totalFb = 0, pendingFb = 0;
@@ -202,6 +221,7 @@ public class AdminController {
         account.setPassword(cleanPass);
         account.setRole((account.getRole() != null && !account.getRole().trim().isEmpty())
                 ? account.getRole().trim().toUpperCase() : "TEACHER");
+        if (account.getGender() != null) account.setGender(cleanStr(account.getGender()));
         if (account.getSubject() != null) account.setSubject(cleanStr(account.getSubject()));
         if (account.getTeachingClasses() != null) account.setTeachingClasses(cleanStr(account.getTeachingClasses()));
         if (account.getPhone() != null) account.setPhone(cleanStr(account.getPhone()));
@@ -247,6 +267,7 @@ public class AdminController {
             @RequestParam("fullName") String fullName,
             @RequestParam("username") String username,
             @RequestParam("password") String password,
+            @RequestParam(value = "gender", required = false) String gender,
             @RequestParam(value = "role", required = false) String role,
             @RequestParam(value = "subject", required = false) String subject,
             @RequestParam(value = "teachingClasses", required = false) String teachingClasses,
@@ -285,6 +306,9 @@ public class AdminController {
             }
             if (role != null && !role.trim().isEmpty()) {
                 acc.setRole(role.trim().toUpperCase());
+            }
+            if (gender != null && !cleanStr(gender).isEmpty()) {
+                acc.setGender(cleanStr(gender));
             }
             if (subject != null) acc.setSubject(cleanStr(subject));
             if (teachingClasses != null) acc.setTeachingClasses(cleanStr(teachingClasses));

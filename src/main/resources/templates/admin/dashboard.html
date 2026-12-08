@@ -96,6 +96,9 @@
         </div>
 
         <div class="content">
+            <!-- Personalized Khmer Login Welcome Banner & Immediate Post-Login Modal -->
+            <div th:replace="~{fragments/login-welcome :: welcomeBannerAndModal}"></div>
+
             <!-- Flash Message Alerts -->
             <div th:if="${successMessage}" style="background: #dcfce7; border-left: 5px solid #16a34a; color: #166534; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; font-weight: 600; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.15);">
                 ✅ <span th:text="${successMessage}">ជោគជ័យ</span>

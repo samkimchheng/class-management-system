@@ -341,9 +341,9 @@ function compressImageTo4x6DataUrl(file) {
             const img = new Image();
             img.onerror = () => reject(new Error('Invalid image'));
             img.onload = () => {
-                // Exact 4x6 (2:3) portrait crop — top-biased so teacher's head/face is always framed nicely
-                const targetW = 240;
-                const targetH = 360;
+                // Wider portrait crop matching 112x146 frame — top-biased so teacher's head/face is always framed nicely
+                const targetW = 280;
+                const targetH = 365;
                 const targetRatio = targetW / targetH;
                 const srcRatio = img.width / img.height;
 
