@@ -4036,12 +4036,7 @@ function buildSingleSalakabatHalf(s, school, lunarDate, solarDate, isSecondCopy)
                         <div class="moul" style="font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
                         <div class="moul" style="font-size:14px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                     </div>
-                    <div style="margin-top:-26px;line-height:1.55;">
-                        <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
-                            ${getMoeysLogoHtml(34)}
-                            <div class="${schoolCls}" style="font-size:14px;">${esc(school)}</div>
-                        </div>
-                    </div>
+                    <div class="${schoolCls}" style="font-size:14px;margin-top:1px;line-height:1.55;">${esc(school)}</div>
                     <div class="moul" style="text-align:center;padding-left:92px;font-size:14px;margin-top:1px;line-height:1.65;">សលាកបត្រឯកត្តជន</div>
                 </div>
                 <div class="salakabat-photo-box">${photoHtml}</div>
