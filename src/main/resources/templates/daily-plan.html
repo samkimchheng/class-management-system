@@ -12,6 +12,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <!-- html2pdf for direct PDF export -->
     <script src="/js/html2pdf.bundle.min.js"></script>
+    <script src="/js/moeys-logo.js?v=20261209"></script>
     <style>
         :root {
             --primary: #4361ee;
@@ -959,7 +960,7 @@
         <!-- Header -->
         <div class="moeys-header">
             <div class="moeys-left" style="text-align:center;">
-                <img src="/images/moeys-logo.png" alt="ឡូហ្គូក្រសួងអប់រំ" style="height:46px;width:auto;display:block;margin:0 auto 2px;object-fit:contain;">
+                <img src="/images/moeys-logo.png" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" width="34" height="46" decoding="sync" loading="eager" style="height:46px;width:34px;min-width:34px;flex-shrink:0;display:block;margin:0 auto 2px;object-fit:contain;">
                 <div style="font-weight: bold; font-size: 14px;">ក្រសួងអប់រំ យុវជន និងកីឡា</div>
                 <div style="font-size: 14px;" th:text="${teacherAccount.province != null ? teacherAccount.province : 'ខេត្តពោធិ៍សាត់'}">ខេត្តពោធិ៍សាត់</div>
                 <div style="font-weight: bold; font-size: 14px;" th:text="${teacherAccount.schoolName != null ? teacherAccount.schoolName : 'វិទ្យាល័យ ហ៊ុនសែន១០មករាបឹងកន្ទួត'}">វិទ្យាល័យ ហ៊ុនសែន១០មករាបឹងកន្ទួត</div>

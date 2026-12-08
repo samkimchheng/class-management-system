@@ -589,8 +589,29 @@ async function saveClassMonitorPermission() {
 }
 
 function getMoeysLogoHtml(heightPx = 46) {
-    const src = (typeof window !== 'undefined' && window.MOEYS_LOGO_URL) ? window.MOEYS_LOGO_URL : '/images/moeys-logo.png';
-    return `<img src="${src}" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" style="height:${heightPx}px;width:auto;display:block;margin:0 auto 2px;object-fit:contain;">`;
+    const h = Math.max(20, Math.round(Number(heightPx) || 46));
+    if (typeof window !== 'undefined' && typeof window.buildMoeysLogoImgHtml === 'function') {
+        return window.buildMoeysLogoImgHtml(h);
+    }
+    const w = Math.max(18, Math.round(h * 193 / 261));
+    const src = (typeof window !== 'undefined' && window.MOEYS_LOGO_URL) ? window.MOEYS_LOGO_URL : '/images/moeys-logo.png?v=20261209';
+    return `<img src="${src}" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" width="${w}" height="${h}" decoding="sync" loading="eager" style="height:${h}px;width:${w}px;min-width:${w}px;flex-shrink:0;display:block;margin:0 auto 2px;object-fit:contain;" onerror="if(!this.dataset.moeysFb){this.dataset.moeysFb=1;this.src='/images/moeys-logo.png?v=20261209';}">`;
+}
+
+async function ensurePdfImagesReady(root) {
+    if (typeof window !== 'undefined' && typeof window.waitForImagesReady === 'function') {
+        try { await window.waitForImagesReady(root, 2500); return; } catch (_) {}
+    }
+    const scope = root || document;
+    if (!scope || typeof scope.querySelectorAll !== 'function') return;
+    const imgs = Array.from(scope.querySelectorAll('img'));
+    await Promise.all(imgs.map(img => new Promise(resolve => {
+        if (img.complete && img.naturalWidth > 0) { resolve(); return; }
+        const done = () => resolve();
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+        setTimeout(done, 2000);
+    })));
 }
 
 function getOfficialHeader(docTitle, subtitle = '') {
@@ -2215,6 +2236,7 @@ async function downloadRankingA4PortraitPdf() {
     try {
         const prevBorder = el.style.border, prevRadius = el.style.borderRadius, prevMaxW = el.style.maxWidth, prevW = el.style.width;
         el.style.border = 'none'; el.style.borderRadius = '0'; el.style.maxWidth = '960px'; el.style.width = '960px';
+        await ensurePdfImagesReady(el);
 
         const canvas = await html2canvas(el, {
             scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 960, windowWidth: 1000
@@ -2752,6 +2774,7 @@ async function downloadHonorA4PortraitPdf() {
             if (node.classList.contains('honor-a4-sheet') && node.classList.contains('theme-white')) {
                 node.style.border = 'none';
             }
+            await ensurePdfImagesReady(node);
 
             const canvas = await html2canvas(node, {
                 scale: 2,
@@ -4149,6 +4172,7 @@ async function downloadReportDocsPdf() {
                 el.style.padding = '2px';
             }
             el.style.width = `${renderW}px`;
+            await ensurePdfImagesReady(el);
 
             const canvas = await html2canvas(el, {
                 scale: pages.length > 20 ? 1.5 : 2,
@@ -5732,6 +5756,9 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
         }
         el.parentNode.replaceChild(div, el);
     });
+    if (typeof window !== 'undefined' && typeof window.applyMoeysLogoDataUri === 'function') {
+        window.applyMoeysLogoDataUri(clone);
+    }
     return clone;
 }
 
@@ -5782,6 +5809,7 @@ async function downloadA4PortraitSheetPdf(sheetEl, opts = {}) {
         const canPaginateTable = !opts.singlePage && tbody && tbody.children.length > 16 && totalHeightPx > 1175;
 
         if (!canPaginateTable) {
+            await ensurePdfImagesReady(clone);
             const canvas = await html2canvas(clone, {
                 scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 794, windowWidth: 820
             });
@@ -5856,6 +5884,7 @@ async function downloadA4PortraitSheetPdf(sheetEl, opts = {}) {
                 }
                 host.innerHTML = '';
                 host.appendChild(pageNode);
+                await ensurePdfImagesReady(pageNode);
                 const canvas = await html2canvas(pageNode, {
                     scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 794, windowWidth: 820
                 });
@@ -5868,6 +5897,7 @@ async function downloadA4PortraitSheetPdf(sheetEl, opts = {}) {
                 afterEls.forEach(el => tailNode.appendChild(el.cloneNode(true)));
                 host.innerHTML = '';
                 host.appendChild(tailNode);
+                await ensurePdfImagesReady(tailNode);
                 const canvas = await html2canvas(tailNode, {
                     scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 794, windowWidth: 820
                 });
@@ -5972,6 +6002,7 @@ async function downloadClassStructureA4LandscapePdf() {
         });
 
         host.appendChild(clone);
+        await ensurePdfImagesReady(clone);
         const canvas = await html2canvas(clone, {
             scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 1122, windowWidth: 1160
         });
@@ -6424,6 +6455,9 @@ function prepareCcmPageCloneForPdf(srcPage) {
         }
         el.parentNode.replaceChild(span, el);
     });
+    if (typeof window !== 'undefined' && typeof window.applyMoeysLogoDataUri === 'function') {
+        window.applyMoeysLogoDataUri(clone);
+    }
     return clone;
 }
 
@@ -6462,6 +6496,7 @@ async function downloadClassCommitteeA4Pdf() {
             const clone = prepareCcmPageCloneForPdf(pages[i]);
             host.innerHTML = '';
             host.appendChild(clone);
+            await ensurePdfImagesReady(clone);
             const canvas = await html2canvas(clone, {
                 scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 794, windowWidth: 820
             });
@@ -7035,6 +7070,7 @@ async function downloadGeipStudentPlanPdf(allStudents) {
                 inpRestores.push({ parent, span, inp });
             });
 
+            await ensurePdfImagesReady(el);
             const canvas = await html2canvas(el, {
                 scale: pages.length > 20 ? 1.5 : 2,
                 useCORS: true,
@@ -9529,6 +9565,7 @@ async function downloadMonthlyAttendanceA3Pdf() {
         for (let i = 0; i < pages.length; i++) {
             const prog = document.getElementById('attA3Prog');
             if (prog) prog.innerHTML = `ទំព័រទី <b>${i + 1}</b> / <b>${pages.length}</b>`;
+            await ensurePdfImagesReady(pages[i]);
             const canvas = await html2canvas(pages[i], {
                 scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: stageW, windowWidth: stageW + 40
             });
@@ -12666,6 +12703,7 @@ async function downloadSecEndReportA4LandscapePdf() {
         });
 
         host.appendChild(clone);
+        await ensurePdfImagesReady(clone);
         const canvas = await html2canvas(clone, {
             scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 1122, windowWidth: 1160
         });

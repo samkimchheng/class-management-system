@@ -1,5 +1,5 @@
-// CMS Progressive Web App Service Worker (v10 - Admin Direct Account Inspector + Network-First Assets)
-const CACHE_NAME = 'cms-pwa-v10';
+// CMS Progressive Web App Service Worker (v11 - Inline MoEYS Emblem + Network-First Assets)
+const CACHE_NAME = 'cms-pwa-v11';
 const STATIC_ASSETS = [
   '/icons/icon-192.png?v=20261124r',
   '/icons/icon-512.png?v=20261124r',
@@ -30,8 +30,14 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for manifest, JS, and CSS so updates reach phones/desktops immediately
-  if (url.pathname === '/manifest.json' || url.pathname === '/js/pwa-install.js' || url.pathname === '/css/style.css') {
+  // Network-first for manifest, JS, CSS, and MoEYS emblem so updates reach phones/desktops immediately
+  if (
+    url.pathname === '/manifest.json' ||
+    url.pathname === '/js/pwa-install.js' ||
+    url.pathname === '/js/moeys-logo.js' ||
+    url.pathname === '/images/moeys-logo.png' ||
+    url.pathname === '/css/style.css'
+  ) {
     event.respondWith(
       fetch(req).then((res) => {
         if (res && res.ok) {

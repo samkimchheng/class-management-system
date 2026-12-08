@@ -9,6 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="/js/moeys-logo.js?v=20261209"></script>
     <style>
         :root {
             --primary: #2563eb;
@@ -884,7 +885,7 @@
                 const headerHtml = pg.isFirst ? `
                     <div class="sheet-header-row">
                         <div class="sheet-header-left">
-                            <img src="/images/moeys-logo.png" alt="ឡូហ្គូក្រសួងអប់រំ" style="height:44px;width:auto;display:block;margin:0 auto 2px;object-fit:contain;">
+                            <img src="${window.MOEYS_LOGO_URL || '/images/moeys-logo.png?v=20261209'}" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" width="33" height="44" decoding="sync" loading="eager" style="height:44px;width:33px;min-width:33px;flex-shrink:0;display:block;margin:0 auto 2px;object-fit:contain;">
                             <div class="moul">${esc(CURRENT_CLASS.schoolName)}</div>
                             <div class="moul">ថ្នាក់ទី${esc(CURRENT_CLASS.className)}</div>
                         </div>
@@ -960,6 +961,7 @@
                     const el = pages[i];
                     const prevB = el.style.border, prevR = el.style.borderRadius, prevM = el.style.marginBottom, prevW = el.style.width;
                     el.style.border = 'none'; el.style.borderRadius = '0'; el.style.marginBottom = '0'; el.style.width = '1260px';
+                    if (typeof window.waitForImagesReady === 'function') await window.waitForImagesReady(el, 2500);
 
                     const canvas = await html2canvas(el, {
                         scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 1260, windowWidth: 1300
@@ -1169,7 +1171,7 @@
                 const headerHtml = pg.isFirst ? `
                     <div class="att-header-grid">
                         <div class="att-header-left">
-                            <img src="/images/moeys-logo.png" alt="ឡូហ្គូក្រសួងអប់រំ" style="height:42px;width:auto;display:block;margin:0 auto 2px;object-fit:contain;">
+                            <img src="${window.MOEYS_LOGO_URL || '/images/moeys-logo.png?v=20261209'}" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" width="31" height="42" decoding="sync" loading="eager" style="height:42px;width:31px;min-width:31px;flex-shrink:0;display:block;margin:0 auto 2px;object-fit:contain;">
                             <div class="moul" style="font-size:14px;">${esc(sheetClass.schoolName)}</div>
                             <div class="moul" style="font-size:14px;margin-top:8px;">ថ្នាក់ទី${esc(sheetClass.className)}</div>
                         </div>
@@ -1248,6 +1250,7 @@
 
                     const prevB = el.style.border, prevR = el.style.borderRadius, prevM = el.style.marginBottom, prevW = el.style.width;
                     el.style.border = 'none'; el.style.borderRadius = '0'; el.style.marginBottom = '0'; el.style.width = '1260px';
+                    if (typeof window.waitForImagesReady === 'function') await window.waitForImagesReady(el, 2500);
 
                     const canvas = await html2canvas(el, {
                         scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 1260, windowWidth: 1300

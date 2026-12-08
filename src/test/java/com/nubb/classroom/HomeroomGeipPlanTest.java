@@ -452,10 +452,28 @@ class HomeroomGeipPlanTest {
             mockMvc.perform(get("/homeroom").session(loggedInSession))
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("width: 112px;")))
-                    .andExpect(content().string(containsString("height: 146px;")));
+                    .andExpect(content().string(containsString("height: 146px;")))
+                    .andExpect(content().string(containsString("/js/moeys-logo.js")));
         } finally {
             accountRepository.deleteById(temp.getId());
             assertEquals(accountsBefore, accountRepository.count(), "Original account count must be 100% preserved");
         }
+    }
+
+    @Test
+    void testMoeysLogoInlineAssetAndStaticServing() throws Exception {
+        // 1. Inline Base64 Data URI module served without auth so print/PDF/mobile never miss the emblem
+        mockMvc.perform(get("/js/moeys-logo.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("MOEYS_LOGO_URL")))
+                .andExpect(content().string(containsString("data:image/png;base64,")))
+                .andExpect(content().string(containsString("buildMoeysLogoImgHtml")))
+                .andExpect(content().string(containsString("waitForImagesReady")));
+
+        // 2. Fallback PNG static asset served cleanly with public Cache-Control
+        mockMvc.perform(get("/images/moeys-logo.png"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_PNG))
+                .andExpect(header().string("Cache-Control", containsString("max-age=")));
     }
 }

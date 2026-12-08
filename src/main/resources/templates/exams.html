@@ -7,6 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Battambang:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/style.css?v=20261203kbach}" href="../static/css/style.css?v=20261203kbach">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/moeys-logo.js?v=20261209"></script>
     <style>
         .swal2-popup { font-family: 'Battambang', cursive !important; }
         .swal2-container { z-index: 200000 !important; }
@@ -2049,7 +2050,7 @@
             container.innerHTML =
                 '<div class="kh-print-header">' +
                     '<div>' +
-                        '<img src="/images/moeys-logo.png" alt="ឡូហ្គូក្រសួងអប់រំ" style="height:44px;width:auto;display:block;margin:0 0 2px 46px;object-fit:contain;">' +
+                        '<img src="' + (window.MOEYS_LOGO_URL || '/images/moeys-logo.png?v=20261209') + '" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" width="33" height="44" decoding="sync" loading="eager" style="height:44px;width:33px;min-width:33px;flex-shrink:0;display:block;margin:0 0 2px 46px;object-fit:contain;">' +
                         '<div style="font-weight:bold;">ក្រសួងអប់រំ យុវជន និងកីឡា</div>' +
                         '<div style="font-weight:bold;">' + escapeHtml(meta.schoolName || 'សាលារៀន') + '</div>' +
                         '<div>វិញ្ញាសា៖ <b>ភាសាអង់គ្លេស (English)</b> | ថ្នាក់៖ <b>' + escapeHtml(classes) + '</b></div>' +
@@ -2084,7 +2085,11 @@
                     '<div style="margin-top: 8px;">' + Array(8).fill('<div style="border-bottom: 1px dotted #475569; height: 22px;"></div>').join('') + '</div>'
                     : '') +
                 buildExamOfficialFooter('គ្រូមុខវិជ្ជាភាសាអង់គ្លេស');
-            window.print();
+            if (typeof window.waitForImagesReady === 'function') {
+                window.waitForImagesReady(container, 1500).finally(() => window.print());
+            } else {
+                window.print();
+            }
         }
 
         function printKhmerExamSheet() {
@@ -2115,7 +2120,7 @@
             container.innerHTML =
                 '<div class="kh-print-header">' +
                     '<div>' +
-                        '<img src="/images/moeys-logo.png" alt="ឡូហ្គូក្រសួងអប់រំ" style="height:44px;width:auto;display:block;margin:0 0 2px 46px;object-fit:contain;">' +
+                        '<img src="' + (window.MOEYS_LOGO_URL || '/images/moeys-logo.png?v=20261209') + '" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" width="33" height="44" decoding="sync" loading="eager" style="height:44px;width:33px;min-width:33px;flex-shrink:0;display:block;margin:0 0 2px 46px;object-fit:contain;">' +
                         '<div style="font-weight:bold;">ក្រសួងអប់រំ យុវជន និងកីឡា</div>' +
                         '<div style="font-weight:bold;">' + escapeHtml(meta.schoolName || 'សាលារៀន') + '</div>' +
                         '<div>វិញ្ញាសា៖ <b>ភាសាខ្មែរ</b> | ថ្នាក់៖ <b>' + escapeHtml(classes) + '</b></div>' +
@@ -2134,7 +2139,11 @@
                 (lQs.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('khSec3Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('khSec3Instruction').value) + '</i></div>' + renderPrintQs(lQs) : '') +
                 (wOpen && document.getElementById('khWritingPrompt').value.trim() ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('khSec4Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('khSec4Instruction').value) + '</i></div><div style="margin-top:4px; font-weight:bold;">' + escapeHtml(document.getElementById('khWritingPrompt').value) + '</div>' : '') +
                 buildExamOfficialFooter('គ្រូមុខវិជ្ជាភាសាខ្មែរ');
-            window.print();
+            if (typeof window.waitForImagesReady === 'function') {
+                window.waitForImagesReady(container, 1500).finally(() => window.print());
+            } else {
+                window.print();
+            }
         }
 
         // ============================================================
@@ -2439,7 +2448,7 @@
             container.innerHTML =
                 '<div class="kh-print-header">' +
                     '<div>' +
-                        '<img src="/images/moeys-logo.png" alt="ឡូហ្គូក្រសួងអប់រំ" style="height:44px;width:auto;display:block;margin:0 0 2px 46px;object-fit:contain;">' +
+                        '<img src="' + (window.MOEYS_LOGO_URL || '/images/moeys-logo.png?v=20261209') + '" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" width="33" height="44" decoding="sync" loading="eager" style="height:44px;width:33px;min-width:33px;flex-shrink:0;display:block;margin:0 0 2px 46px;object-fit:contain;">' +
                         '<div style="font-weight:bold;">ក្រសួងអប់រំ យុវជន និងកីឡា</div>' +
                         '<div style="font-weight:bold;">' + escapeHtml(meta.schoolName || 'សាលារៀន') + '</div>' +
                         '<div>វិញ្ញាសា៖ <b>គណិតវិទ្យា</b> | ថ្នាក់៖ <b>' + escapeHtml(classes) + '</b></div>' +
@@ -2460,7 +2469,11 @@
                 (pQs.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('mathSec3Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('mathSec3Instruction').value) + '</i></div>' + renderPrintQs(pQs) : '') +
                 (wOpen && document.getElementById('mathWritingPrompt').value.trim() ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('mathSec4Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('mathSec4Instruction').value) + '</i></div><div style="margin-top:4px; white-space:pre-wrap; font-weight:bold;">' + escapeHtml(document.getElementById('mathWritingPrompt').value) + '</div>' : '') +
                 buildExamOfficialFooter('គ្រូមុខវិជ្ជាគណិតវិទ្យា');
-            window.print();
+            if (typeof window.waitForImagesReady === 'function') {
+                window.waitForImagesReady(container, 1500).finally(() => window.print());
+            } else {
+                window.print();
+            }
         }
 
         // ============================================================
@@ -2823,7 +2836,7 @@
             container.innerHTML =
                 '<div class="kh-print-header">' +
                     '<div>' +
-                        '<img src="/images/moeys-logo.png" alt="ឡូហ្គូក្រសួងអប់រំ" style="height:44px;width:auto;display:block;margin:0 0 2px 46px;object-fit:contain;">' +
+                        '<img src="' + (window.MOEYS_LOGO_URL || '/images/moeys-logo.png?v=20261209') + '" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" width="33" height="44" decoding="sync" loading="eager" style="height:44px;width:33px;min-width:33px;flex-shrink:0;display:block;margin:0 0 2px 46px;object-fit:contain;">' +
                         '<div style="font-weight:bold;">ក្រសួងអប់រំ យុវជន និងកីឡា</div>' +
                         '<div style="font-weight:bold;">' + escapeHtml(meta.schoolName || 'សាលារៀន') + '</div>' +
                         '<div>វិញ្ញាសា៖ <b>រូបវិទ្យា</b> | ថ្នាក់៖ <b>' + escapeHtml(classes) + '</b></div>' +
@@ -2844,7 +2857,11 @@
                 (eQs.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('physicsSec3Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('physicsSec3Instruction').value) + '</i></div>' + renderPrintQs(eQs) : '') +
                 (wOpen && document.getElementById('physicsWritingPrompt').value.trim() ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('physicsSec4Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('physicsSec4Instruction').value) + '</i></div><div style="margin-top:4px; white-space:pre-wrap; font-weight:bold;">' + escapeHtml(document.getElementById('physicsWritingPrompt').value) + '</div>' : '') +
                 buildExamOfficialFooter('គ្រូមុខវិជ្ជារូបវិទ្យា');
-            window.print();
+            if (typeof window.waitForImagesReady === 'function') {
+                window.waitForImagesReady(container, 1500).finally(() => window.print());
+            } else {
+                window.print();
+            }
         }
 
         // ============================================================
@@ -3588,7 +3605,7 @@
             container.innerHTML =
                 '<div class="kh-print-header">' +
                     '<div>' +
-                        '<img src="/images/moeys-logo.png" alt="ឡូហ្គូក្រសួងអប់រំ" style="height:44px;width:auto;display:block;margin:0 0 2px 46px;object-fit:contain;">' +
+                        '<img src="' + (window.MOEYS_LOGO_URL || '/images/moeys-logo.png?v=20261209') + '" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" width="33" height="44" decoding="sync" loading="eager" style="height:44px;width:33px;min-width:33px;flex-shrink:0;display:block;margin:0 0 2px 46px;object-fit:contain;">' +
                         '<div style="font-weight:bold;">ក្រសួងអប់រំ យុវជន និងកីឡា</div>' +
                         '<div style="font-weight:bold;">' + escapeHtml(meta.schoolName || 'សាលារៀន') + '</div>' +
                         '<div>វិញ្ញាសា៖ <b>' + escapeHtml(subj) + '</b> | ថ្នាក់៖ <b>' + escapeHtml(classes) + '</b></div>' +
@@ -3609,7 +3626,11 @@
                 (q3.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('stdSec3Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('stdSec3Instruction').value) + '</i></div>' + renderPrintQs(q3) : '') +
                 (wOpen && document.getElementById('stdWritingPrompt').value.trim() ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('stdSec4Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('stdSec4Instruction').value) + '</i></div><div style="margin-top:4px; white-space:pre-wrap; font-weight:bold;">' + escapeHtml(document.getElementById('stdWritingPrompt').value) + '</div>' : '') +
                 buildExamOfficialFooter('គ្រូមុខវិជ្ជា' + subj);
-            window.print();
+            if (typeof window.waitForImagesReady === 'function') {
+                window.waitForImagesReady(container, 1500).finally(() => window.print());
+            } else {
+                window.print();
+            }
         }
 
         function loadEnglishSampleChooser() {
