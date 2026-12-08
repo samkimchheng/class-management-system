@@ -4625,12 +4625,17 @@ function renderAdminSubTab() {
     const pdfBtn = document.getElementById('btnAdminSeatingPdf');
     const printBtn = document.getElementById('btnAdminPrint');
     const isLandscapeSub = (sub === 'STRUCTURE');
+    const isCommitteeSub = (sub === 'COMMITTEE');
     if (pdfBtn) {
         pdfBtn.style.display = 'inline-flex';
-        pdfBtn.innerHTML = isLandscapeSub ? '📥 ដោនឡូត PDF (A4 ផ្តេក)' : '📥 ដោនឡូត PDF (A4 បញ្ឈរ)';
+        pdfBtn.innerHTML = isLandscapeSub
+            ? '📥 ដោនឡូត PDF (A4 ផ្តេក)'
+            : (isCommitteeSub ? '📥 ដោនឡូត PDF (៣ ទំព័រ A4)' : '📥 ដោនឡូត PDF (A4 បញ្ឈរ)');
     }
     if (printBtn) {
-        printBtn.innerHTML = isLandscapeSub ? '🖨️ ព្រីនតារាង (A4 ផ្តេក)' : '🖨️ ព្រីនតារាង (A4 បញ្ឈរ)';
+        printBtn.innerHTML = isLandscapeSub
+            ? '🖨️ ព្រីនតារាង (A4 ផ្តេក)'
+            : (isCommitteeSub ? '🖨️ ព្រីន (៣ ទំព័រ A4)' : '🖨️ ព្រីនតារាង (A4 បញ្ឈរ)');
     }
 
     if (sub === 'CLEANING') {
@@ -5080,6 +5085,242 @@ function renderAdminSubTab() {
                     </div>
                 </div>
             </div>`;
+        return;
+    }
+
+    if (sub === 'COMMITTEE') {
+        const cm = ensureClassCommitteeState();
+        const cfg = HR.admin.config || {};
+        const { showStamp, showPrincipalSig } = getDocSignatureSettings();
+        const school = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ ហ៊ុន សែន ១០មករា';
+        const lunar = cfg.lunarDate || 'ថ្ងៃ............ ទី...... ខែ............ ឆ្នាំ............ ព.ស. ២៥......';
+        const solar = cfg.solarDate || 'ថ្ងៃទី...... ខែ............ ឆ្នាំ ២០២៦';
+        const principal = cfg.principal || HR.teacher.principalName || '';
+        const hasStamp = showStamp && Boolean(HR.teacher && HR.teacher.schoolStamp);
+        const academicYearDisplay = String(HR.academicYear || '២០២៥-២០២៦').trim();
+        const classDisplayParts = formatCommitteeClassDisplay(HR.className || '');
+        const stuDatalistOpts = (HR.students || []).map(s => `<option value="${esc(s.name)}"></option>`).join('');
+
+        const renderPhotoCard = (m, idx, isTopTier) => {
+            const displayCardName = [m.honorific, m.name].filter(Boolean).join(' ').trim();
+            const isStudentSlot = (idx >= 4);
+            const listAttr = isStudentSlot ? ' list="hrCommitteeStudentsList"' : '';
+            const photoInner = m.photo
+                ? `<img src="${esc(m.photo)}" alt="${esc(m.name || m.roleShort)}">`
+                : `<div class="ccm-photo-placeholder">👤<br><span class="no-print" style="font-size:10px;">ចុចដាក់រូបថត</span></div>`;
+            const clearBtn = m.photo
+                ? `<button type="button" class="no-print" onclick="event.stopPropagation();clearClassCommitteePhoto(${idx})" title="លុបរូបថត" style="position:absolute;top:2px;right:2px;z-index:4;width:18px;height:18px;border-radius:50%;border:none;background:rgba(220,38,38,0.9);color:#fff;font-size:10px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>`
+                : '';
+            return `
+                <div class="ccm-card ${isTopTier ? 'ccm-card-top' : ''}">
+                    <div class="ccm-card-grp">${esc(m.groupLabel)}</div>
+                    <div class="ccm-photo-box" onclick="triggerClassCommitteePhotoUpload(${idx})" title="ចុចដើម្បីជ្រើសរើស ឬផ្លាស់ប្តូររូបថត">
+                        ${photoInner}
+                        ${clearBtn}
+                        <div class="ccm-photo-overlay no-print">📷 ប្តូររូបថត</div>
+                    </div>
+                    <div class="ccm-card-role">${esc(m.roleShort)}</div>
+                    <input type="text" id="ccmP1Name_${idx}" class="ccm-card-name-inp"${listAttr}
+                           value="${esc(displayCardName)}"
+                           placeholder="${esc(m.honorific ? m.honorific + ' ...' : 'ឈ្មោះសិស្ស...')}"
+                           oninput="updateClassCommitteeCardName(${idx}, this.value)">
+                </div>`;
+        };
+
+        const khNums = ['១', '២', '៣', '៤', '៥', '៦', '៧'];
+        const membersP2Html = cm.members.map((m, idx) => {
+            const isStudentSlot = (idx >= 4);
+            const isBoldJob = (idx === 1 || idx >= 4);
+            const listAttr = isStudentSlot ? ' list="hrCommitteeStudentsList"' : '';
+            return `
+                <div class="ccm-member-row">
+                    <div style="font-weight:600;padding-top:1px;">${khNums[idx] || (idx + 1)}</div>
+                    <div>
+                        <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;">
+                            <span>ឈ្មោះ</span>
+                            <input type="text" id="ccmP2Name_${idx}" class="ccm-inline-inp ccm-moul"${listAttr} style="width:180px;" value="${esc(m.name || '')}" placeholder="......................" oninput="updateClassCommitteeMemberField(${idx},'name',this.value)">
+                            <span>ភេទ</span>
+                            <input type="text" id="ccmP2Gender_${idx}" class="ccm-inline-inp" style="width:66px;text-align:center;" value="${esc(m.gender || '')}" placeholder="ប្រុស/ស្រី" oninput="updateClassCommitteeMemberField(${idx},'gender',this.value)">
+                            <span>អាយុ៖</span>
+                            <input type="text" id="ccmP2Age_${idx}" class="ccm-inline-inp" style="width:46px;text-align:center;" value="${esc(m.age || '')}" placeholder="...." oninput="updateClassCommitteeMemberField(${idx},'age',this.value)">
+                            <span>ឆ្នាំ</span>
+                        </div>
+                        <div style="display:flex;align-items:flex-start;gap:6px;">
+                            <span class="moul" style="font-size:12.5px;white-space:nowrap;padding-top:1px;">${esc(m.roleP2)}</span>
+                            <div style="flex:1;">
+                                <textarea class="ccm-duty-inp" rows="${idx === 0 ? 2 : 1}" oninput="autoGrowCcmTa(this);updateClassCommitteeMemberField(${idx},'duty',this.value)">${esc('គណៈកម្មការគ្រប់គ្រងថ្នាក់រៀន ' + (m.duty || ''))}</textarea>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:baseline;gap:6px;">
+                            <span style="white-space:nowrap;">មុខងារបច្ចុប្បន្នជា ៖</span>
+                            <input type="text" class="ccm-inline-inp ${isBoldJob ? 'ccm-moul' : ''}" style="flex:1;min-width:160px;" value="${esc(m.currentJob || '')}" placeholder="...................................." oninput="updateClassCommitteeMemberField(${idx},'currentJob',this.value)">
+                        </div>
+                        <div style="display:flex;align-items:baseline;gap:6px;">
+                            <span style="white-space:nowrap;">លេខទូរសព្ទ៖</span>
+                            <input type="text" id="ccmP2Phone_${idx}" class="ccm-inline-inp" style="width:190px;" value="${esc(m.phone || '')}" placeholder="០........................." oninput="updateClassCommitteeMemberField(${idx},'phone',this.value)">
+                        </div>
+                    </div>
+                </div>`;
+        }).join('');
+
+        const khMonths10 = ['១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩', '១០'];
+        const planRowsHtml = cm.activities.map((act, rIdx) => {
+            const mSet = new Set(Array.isArray(act.months) ? act.months.map(Number) : []);
+            const monthCells = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(mNum => {
+                const isOn = mSet.has(mNum);
+                return `<td class="ccm-m-cell ${isOn ? 'active' : ''}" onclick="toggleClassCommitteeActivityMonth(${rIdx}, ${mNum}, this)" title="ចុចដើម្បីដាក់ ឬដកពណ៌ខែទី ${mNum}"></td>`;
+            }).join('');
+            return `
+                <tr>
+                    <td class="ccm-act-cell">
+                        <input type="text" class="ccm-act-inp" value="${esc(act.text || '')}" oninput="updateClassCommitteeActivityText(${rIdx}, this.value)">
+                    </td>
+                    ${monthCells}
+                </tr>`;
+        }).join('');
+
+        area.innerHTML = `
+            <datalist id="hrCommitteeStudentsList">${stuDatalistOpts}</datalist>
+            <input type="file" id="ccmPhotoFileInput" accept="image/*" style="display:none;" onchange="handleClassCommitteePhotoSelected(this)">
+            <div class="no-print" style="max-width:210mm;margin:0 auto 10px;background:linear-gradient(135deg,#eff6ff,#f5f3ff);border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="syncClassCommitteeFromClassData()">🔄 ទាញឈ្មោះ &amp; រូបថតគ្រូ/សិស្សស្វ័យប្រវត្តិ</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="addClassCommitteeActivityRow()">➕ បន្ថែមសកម្មភាព (ទំព័រ៣)</button>
+                    <span style="font-size:0.78rem;color:#475569;font-weight:600;">💡 ចុចលើប្រអប់រូបថតដើម្បីប្តូររូប • ចុចលើប្រឡោះខែ ១–១០ ដើម្បីដាក់/ដកពណ៌</span>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" onclick="toggleOfficialStampFromBar()"
+                            style="font-weight:700;border:1.5px solid ${showStamp ? '#dc2626' : '#64748b'};background:${showStamp ? '#fef2f2' : '#f8fafc'};color:${showStamp ? '#991b1b' : '#334155'};">
+                        ${showStamp ? '🔴 ត្រាសាលា' : '⬜ ត្រា៖ ទំនេរ'}
+                    </button>
+                    <button type="button" class="btn btn-sm" onclick="togglePrincipalSigFromBar()"
+                            style="font-weight:700;border:1.5px solid ${showPrincipalSig ? '#1d4ed8' : '#64748b'};background:${showPrincipalSig ? '#eff6ff' : '#f8fafc'};color:${showPrincipalSig ? '#1e3a8a' : '#334155'};">
+                        ${showPrincipalSig ? '✍️ នាយក' : '⬜ នាយក៖ ទំនេរ'}
+                    </button>
+                </div>
+            </div>
+
+            <div id="classCommitteeContainer">
+                <!-- ==================== PAGE 1: ORG CHART WITH PORTRAIT PHOTOS ==================== -->
+                <div id="ccmPage1" class="ccm-a4-page">
+                    <div class="ccm-header-top">
+                        <div style="text-align:left;line-height:1.65;max-width:56%;">
+                            <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                                ${getMoeysLogoHtml(44)}
+                                <input type="text" class="ccm-inline-inp ccm-moul" style="font-size:14px;color:#15803d;text-align:center;width:330px;max-width:100%;" value="${esc(cm.officeHeader)}" oninput="updateClassCommitteeMeta('officeHeader', this.value)">
+                                <div class="moul" style="font-size:14px;color:#15803d;">${esc(school)}</div>
+                            </div>
+                        </div>
+                        <div style="text-align:center;line-height:1.68;min-width:225px;padding-top:10px;">
+                            <div class="moul" style="font-size:14px;color:#15803d;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                            <div class="moul" style="font-size:14px;color:#15803d;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                            <div style="font-size:12px;color:#15803d;margin-top:-2px;">~❖~</div>
+                        </div>
+                    </div>
+
+                    <div style="text-align:center;margin:8px 0 10px;line-height:1.85;">
+                        <div class="moul" style="font-size:16px;color:#b91c1c;">គណៈកម្មការគ្រប់គ្រងថ្នាក់រៀន</div>
+                        <div class="moul" style="font-size:15px;color:#b91c1c;">${esc(classDisplayParts)}</div>
+                        <div class="moul" style="font-size:14px;color:#b91c1c;">ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
+                        <div class="moul" style="font-size:14px;color:#2563eb;margin-top:2px;">រចនាសម្ព័ន្ធគណៈកម្មការថ្នាក់រៀន</div>
+                    </div>
+
+                    <!-- TIER 1: CHAIRPERSON (PARENT REP) -->
+                    ${renderPhotoCard(cm.members[0], 0, true)}
+
+                    <!-- BLUE ARROW DOWN TO TIER 2 -->
+                    <svg viewBox="0 0 100 32" style="width:100%;height:30px;display:block;margin:2px 0;">
+                        <line x1="50" y1="0" x2="50" y2="22" stroke="#4472c4" stroke-width="4"/>
+                        <polygon points="50,31 43,20 57,20" fill="#4472c4"/>
+                    </svg>
+
+                    <!-- TIER 2: VICE CHAIRPERSON (HOMEROOM TEACHER) -->
+                    ${renderPhotoCard(cm.members[1], 1, true)}
+
+                    <!-- 5-WAY BLUE BRANCHING ARROWS TO TIER 3 -->
+                    <svg viewBox="0 0 1000 42" preserveAspectRatio="none" style="width:100%;height:38px;display:block;margin:2px 0;">
+                        <line x1="500" y1="0" x2="500" y2="17" stroke="#4472c4" stroke-width="5"/>
+                        <line x1="98" y1="17" x2="902" y2="17" stroke="#4472c4" stroke-width="5"/>
+                        <line x1="98" y1="15" x2="98" y2="33" stroke="#4472c4" stroke-width="5"/>
+                        <polygon points="98,42 89,30 107,30" fill="#4472c4"/>
+                        <line x1="299" y1="15" x2="299" y2="33" stroke="#4472c4" stroke-width="5"/>
+                        <polygon points="299,42 290,30 308,30" fill="#4472c4"/>
+                        <line x1="500" y1="15" x2="500" y2="33" stroke="#4472c4" stroke-width="5"/>
+                        <polygon points="500,42 491,30 509,30" fill="#4472c4"/>
+                        <line x1="701" y1="15" x2="701" y2="33" stroke="#4472c4" stroke-width="5"/>
+                        <polygon points="701,42 692,30 710,30" fill="#4472c4"/>
+                        <line x1="902" y1="15" x2="902" y2="33" stroke="#4472c4" stroke-width="5"/>
+                        <polygon points="902,42 893,30 911,30" fill="#4472c4"/>
+                    </svg>
+
+                    <!-- TIER 3: 5 MEMBERS (2 PARENTS + 3 YOUTH COUNCIL) -->
+                    <div class="ccm-bottom-grid">
+                        ${renderPhotoCard(cm.members[2], 2, false)}
+                        ${renderPhotoCard(cm.members[3], 3, false)}
+                        ${renderPhotoCard(cm.members[4], 4, false)}
+                        ${renderPhotoCard(cm.members[5], 5, false)}
+                        ${renderPhotoCard(cm.members[6], 6, false)}
+                    </div>
+                </div>
+
+                <!-- ==================== PAGE 2: 7 MEMBERS & DUTIES ROSTER ==================== -->
+                <div id="ccmPage2" class="ccm-a4-page">
+                    <div class="ccm-p2-intro">
+                        គណៈកម្មការគ្រប់គ្រង <span class="moul" style="font-size:13.5px;">${esc(classDisplayParts)}</span> ${esc(school)} មានសមាសភាពចំនួន៧រូប ក្នុងនោះមានតំណាងមាតាបិតាចំនួន៣រូប ក្រុមប្រឹក្សាកុមារយុវជន៣នាក់ និងគ្រូបន្ទុកថ្នាក់១រូប។ គណៈកម្មការគ្រប់គ្រងថ្នាក់រៀន គឺជាតំណាងឱ្យមាតាបិតា និងអ្នកអាណាព្យាបាលសិស្សក្នុងថ្នាក់ទាំងអស់ ក្នុងការដឹកនាំ និងគ្រប់គ្រងសកម្មភាពរៀនរបស់សិស្ស ការបង្រៀនរបស់គ្រូ និងការកែលម្អបរិស្ថានថ្នាក់រៀន។
+                    </div>
+
+                    <div class="moul" style="font-size:14px;color:#3b1d6e;margin-bottom:10px;">សមាសភាពទាំង ៧ រូប មាន៖</div>
+
+                    <div>
+                        ${membersP2Html}
+                    </div>
+                </div>
+
+                <!-- ==================== PAGE 3: ANNUAL ACTIVITY PLAN & SIGNATURES ==================== -->
+                <div id="ccmPage3" class="ccm-a4-page">
+                    <div style="text-align:center;margin:6px 0 12px;">
+                        <div class="moul" style="font-size:14px;color:#3b1d6e;">តារាងផែនការសកម្មភាពប្រចាំឆ្នាំ</div>
+                    </div>
+
+                    <table class="ccm-plan-tbl">
+                        <colgroup>
+                            <col style="width:45%;">
+                            <col style="width:5.5%;"><col style="width:5.5%;"><col style="width:5.5%;"><col style="width:5.5%;"><col style="width:5.5%;">
+                            <col style="width:5.5%;"><col style="width:5.5%;"><col style="width:5.5%;"><col style="width:5.5%;"><col style="width:5.5%;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th rowspan="2" class="moul" style="font-size:12px;">សកម្មភាព</th>
+                                <th colspan="10" class="moul" style="font-size:12px;">កាលវិភាគ</th>
+                            </tr>
+                            <tr>
+                                ${khMonths10.map(m => `<th style="font-size:12px;">${m}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${planRowsHtml}
+                        </tbody>
+                    </table>
+
+                    <div class="ccm-p3-footer">
+                        <div style="min-width:250px;padding-top:46px;">
+                            <div class="moul" style="font-size:14px;color:#3b1d6e;">ឯកភាពដោយ</div>
+                            <div class="moul" style="font-size:14px;color:#3b1d6e;margin-top:4px;">គណៈកម្មការគ្រប់គ្រងសាលារៀន</div>
+                            <div class="moul" style="font-size:14px;color:#3b1d6e;margin-top:6px;">ហត្ថលេខា</div>
+                        </div>
+                        <div style="min-width:290px;">
+                            <div>${esc(lunar)}</div>
+                            <div>${esc(solar)}</div>
+                            <div class="moul" style="font-size:14px;color:#3b1d6e;margin-top:4px;">នាយកសាលា</div>
+                            ${renderPrincipalStampAndSigHtml({ height: 82, stampSize: 112, sigHeight: 56, sigMaxW: 150, width: 250, stampLeft: 14, stampTop: -12, sigMarginLeft: 54 })}
+                            ${principal ? `<div class="moul" style="padding-left:${hasStamp ? '46px' : '0'};font-size:14px;color:#3b1d6e;margin-top:2px;">${esc(principal)}</div>` : ''}
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        setTimeout(() => {
+            document.querySelectorAll('#ccmPage2 textarea.ccm-duty-inp').forEach(autoGrowCcmTa);
+        }, 10);
         return;
     }
 
@@ -5573,6 +5814,10 @@ async function downloadAdminSubTabPdf() {
         await downloadClassStructureA4LandscapePdf();
         return;
     }
+    if (sub === 'COMMITTEE') {
+        await downloadClassCommitteeA4Pdf();
+        return;
+    }
     const sheet = document.getElementById('adminPrintSheet') || document.querySelector('#adminSubTabArea .print-sheet');
     const prefix = (sub === 'CLEANING') ? 'Cleaning_Schedule_A4' : 'Youth_Council_A4';
     await downloadA4PortraitSheetPdf(sheet, {
@@ -5601,7 +5846,447 @@ async function saveCurrentAdminSubTab() {
         HR.admin.config.classStructure = ensureClassStructureState();
         await saveAdminField('configJson', JSON.stringify(HR.admin.config));
     }
+    else if (sub === 'COMMITTEE') {
+        HR.admin.config.classCommittee = ensureClassCommitteeState();
+        await saveAdminField('configJson', JSON.stringify(HR.admin.config));
+    }
     else if (sub === 'YOUTH') await saveAdminField('youthCouncilJson', JSON.stringify(HR.admin.youth));
+}
+
+// ==================== CLASS MANAGEMENT COMMITTEE (គណៈកម្មការគ្រប់គ្រងថ្នាក់រៀន - 3 PAGES A4 PORTRAIT) ====================
+const DEFAULT_CCM_MEMBERS = [
+    { groupLabel: 'តំណាងមាតាបិតាសិស្ស', roleShort: 'ប្រធាន', roleP2: 'ជាប្រធាន', honorific: 'លោក', name: '', gender: 'ប្រុស', age: '', duty: 'ទទួលបន្ទុកមើលការខុសត្រូវប្រតិបត្តិការរួម ក្នុងការធ្វើផែនការ និងអនុវត្តផែនការកែលម្អថ្នាក់រៀន ដើម្បីធានាបានសិស្សរៀនចេះ។', currentJob: '', phone: '', photo: '' },
+    { groupLabel: 'គ្រូបន្ទុកថ្នាក់', roleShort: 'អនុប្រធាន', roleP2: 'ជាអនុប្រធាន', honorific: 'លោក', name: '', gender: 'ប្រុស', age: '', duty: 'ទទួលការងារផែនការ និងរបាយការណ៍កែលម្អថ្នាក់រៀន។', currentJob: 'គ្រូបន្ទុកថ្នាក់', phone: '', photo: '' },
+    { groupLabel: 'តំណាងមាតាបិតា', roleShort: 'សមាជិក', roleP2: 'ជាសមាជិក', honorific: 'អ្នកស្រី', name: '', gender: 'ស្រី', age: '', duty: 'ទទួលការងារហិរញ្ញវត្ថុ និងធនធានសម្រាប់កែលម្អថ្នាក់រៀន។', currentJob: '', phone: '', photo: '' },
+    { groupLabel: 'តំណាងមាតាបិតា', roleShort: 'សមាជិក', roleP2: 'ជាសមាជិក', honorific: 'លោក', name: '', gender: 'ប្រុស', age: '', duty: 'ទទួលការងារប្រជុំពិនិត្យតាមដានប្រចាំខែ។', currentJob: '', phone: '', photo: '' },
+    { groupLabel: 'ក្រុមប្រឹក្សាកុមារយុវជន', roleShort: 'សមាជិក', roleP2: 'ជាសមាជិក', honorific: '', name: '', gender: 'ស្រី', age: '', duty: 'ទទួលទិន្នន័យរដ្ឋបាលថ្នាក់រៀន។', currentJob: 'ក្រុមប្រឹក្សាកុមារ/យុវជនថ្នាក់រៀន', phone: '', photo: '' },
+    { groupLabel: 'ក្រុមប្រឹក្សាកុមារយុវជន', roleShort: 'សមាជិក', roleP2: 'ជាសមាជិក', honorific: '', name: '', gender: 'ស្រី', age: '', duty: 'ទទួលការជួយសិស្សមកពីគ្រួសារជួបការលំបាក និងមានអំពើហិង្សា។', currentJob: 'ក្រុមប្រឹក្សាកុមារ/យុវជនថ្នាក់រៀន', phone: '', photo: '' },
+    { groupLabel: 'ក្រុមប្រឹក្សាកុមារយុវជន', roleShort: 'សមាជិក', roleP2: 'ជាសមាជិក', honorific: '', name: '', gender: 'ស្រី', age: '', duty: 'ទទួលការគ្រប់គ្រងបរិស្ថានថ្នាក់រៀន និងសាលារៀន។', currentJob: 'ក្រុមប្រឹក្សាកុមារ/យុវជនថ្នាក់រៀន', phone: '', photo: '' }
+];
+
+const DEFAULT_CCM_ACTIVITIES = [
+    { text: '១. ចូលរួមក្នុងសកម្មភាពតេស្តដើមឆ្នាំ', months: [1] },
+    { text: '២. ចូលរួមដឹងឮ និងគាំទ្រផែនការសិក្សាឆ្នាំរបស់សិស្ស', months: [1] },
+    { text: '៣. ចូលរួមដឹងឮ និងគាំទ្រផែនការបង្រៀន៣ឆ្នាំរបស់គ្រូ', months: [1] },
+    { text: '៤. ចូលរួមដឹងឮ និងគាំទ្រផែនការបង្រៀន៣ខែរបស់គ្រូ', months: [3, 6, 9] },
+    { text: '៥. ចូលរួមសកម្មភាពកែលម្អថ្នាក់រៀន', months: [2, 7] },
+    { text: '៦. ប្រជុំពិនិត្យតាមដានលទ្ធផលសិក្សាសិស្សប្រចាំខែ', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+    { text: '៧. មាតាបិតាមកសង្កេតកូនរៀនក្នុងថ្នាក់បាន២ដង១ឆ្នាំ', months: [] }
+];
+
+let CCM_UPLOAD_TARGET_IDX = -1;
+
+function formatCommitteeClassDisplay(className) {
+    const raw = String(className || '').trim();
+    if (!raw) return 'ថ្នាក់ទី ........';
+    const m = raw.match(/^([០-៩0-9]+)\s*([A-Za-zក-អ].*)$/);
+    if (m) {
+        return `ថ្នាក់ទី ${toKhmerNum(m[1])} “ ${m[2].trim()} ”`;
+    }
+    return `ថ្នាក់ទី ${toKhmerNum(raw)}`;
+}
+
+function estimateAgeFromDob(dobStr) {
+    if (!dobStr) return '';
+    const yr = (typeof extractBirthYearForSec === 'function') ? extractBirthYearForSec(dobStr) : null;
+    if (!yr) return '';
+    const refYr = (typeof getDefaultSecAgeRefYear === 'function') ? getDefaultSecAgeRefYear() : new Date().getFullYear();
+    const age = refYr - yr;
+    return (age >= 5 && age <= 99) ? toKhmerNum(age) : '';
+}
+
+function ensureClassCommitteeState() {
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    const cfg = HR.admin.config;
+    const raw = cfg.classCommittee;
+    const defaultOffice = cfg.ministry || (HR.teacher.province ? `មន្ទីរអប់រំ យុវជន និងកីឡា ${HR.teacher.province}` : 'មន្ទីរអប់រំ យុវជន និងកីឡា');
+
+    if (raw && typeof raw === 'object' && Array.isArray(raw.members) && raw.members.length === 7) {
+        if (!raw.officeHeader) raw.officeHeader = defaultOffice;
+        if (!Array.isArray(raw.activities) || raw.activities.length === 0) {
+            raw.activities = DEFAULT_CCM_ACTIVITIES.map(a => ({ text: a.text, months: [...a.months] }));
+        }
+        return raw;
+    }
+
+    const members = DEFAULT_CCM_MEMBERS.map(m => ({ ...m }));
+    // Pre-fill Homeroom Teacher (index 1) cleanly from current teacher profile + SEC/GEIP config
+    const rawTGender = String((HR.teacher && HR.teacher.gender) || '').trim().toLowerCase();
+    const isFemaleTeacher = (rawTGender === 'female' || rawTGender === 'f' || rawTGender === 'ស្រី' || rawTGender === 'ស');
+    members[1].honorific = isFemaleTeacher ? 'អ្នកគ្រូ' : 'លោក';
+    members[1].gender = isFemaleTeacher ? 'ស្រី' : 'ប្រុស';
+    members[1].name = (HR.teacher && HR.teacher.fullName) ? HR.teacher.fullName.trim() : '';
+    if (cfg.secReport && cfg.secReport.teacherAge) members[1].age = cfg.secReport.teacherAge;
+    const geipMeta = (HR.admin.geip3yPlan && HR.admin.geip3yPlan.meta) || {};
+    if (geipMeta.teacherPhone) members[1].phone = geipMeta.teacherPhone;
+    if (geipMeta.committeeChair && !members[0].name) members[0].name = geipMeta.committeeChair;
+    if (geipMeta.committeePhone && !members[0].phone) members[0].phone = geipMeta.committeePhone;
+
+    // Pre-fill 3 Youth Council student slots (index 4, 5, 6) from Cleaning leaders or Youth Council if already filled
+    const leaderNames = [];
+    if (HR.admin.cleaning && !Array.isArray(HR.admin.cleaning) && Array.isArray(HR.admin.cleaning.leaders)) {
+        HR.admin.cleaning.leaders.forEach(n => { if (n && String(n).trim()) leaderNames.push(String(n).trim()); });
+    }
+    if (leaderNames.length < 3 && Array.isArray(HR.admin.youth)) {
+        HR.admin.youth.forEach(y => {
+            if (y && y.studentName && !leaderNames.includes(y.studentName)) leaderNames.push(y.studentName);
+        });
+    }
+    const stuByKey = {};
+    (HR.students || []).forEach(s => {
+        const k = normalizeKhmerMatchKey(s.name);
+        if (k && !stuByKey[k]) stuByKey[k] = s;
+    });
+    for (let i = 0; i < 3; i++) {
+        const nm = leaderNames[i] || '';
+        if (!nm) continue;
+        const mIdx = 4 + i;
+        members[mIdx].name = nm;
+        const st = stuByKey[normalizeKhmerMatchKey(nm)];
+        if (st) {
+            const gShort = getShortGender(st.gender);
+            members[mIdx].gender = (gShort === 'ស') ? 'ស្រី' : (gShort === 'ប' ? 'ប្រុស' : (st.gender || ''));
+            members[mIdx].age = estimateAgeFromDob(st.dob);
+            members[mIdx].phone = st.phone || st.parentPhone || '';
+            if (st.photoUrl && st.photoUrl.trim()) members[mIdx].photo = st.photoUrl.trim();
+        }
+    }
+
+    const fresh = {
+        officeHeader: defaultOffice,
+        members,
+        activities: DEFAULT_CCM_ACTIVITIES.map(a => ({ text: a.text, months: [...a.months] }))
+    };
+    cfg.classCommittee = fresh;
+    return fresh;
+}
+
+function autoGrowCcmTa(ta) {
+    if (!ta) return;
+    ta.style.height = 'auto';
+    ta.style.height = Math.max(22, ta.scrollHeight) + 'px';
+}
+
+function updateClassCommitteeMeta(field, val) {
+    const cm = ensureClassCommitteeState();
+    cm[field] = val;
+}
+
+function applyStudentLookupToCommitteeMember(idx, rawName) {
+    if (idx < 4) return;
+    const cm = ensureClassCommitteeState();
+    const m = cm.members[idx];
+    const key = normalizeKhmerMatchKey(rawName);
+    if (!key) return;
+    const st = (HR.students || []).find(s => normalizeKhmerMatchKey(s.name) === key);
+    if (!st) return;
+    const gShort = getShortGender(st.gender);
+    if (gShort) {
+        m.gender = (gShort === 'ស') ? 'ស្រី' : 'ប្រុស';
+        const gEl = document.getElementById(`ccmP2Gender_${idx}`);
+        if (gEl) gEl.value = m.gender;
+    }
+    const estAge = estimateAgeFromDob(st.dob);
+    if (estAge && !m.age) {
+        m.age = estAge;
+        const aEl = document.getElementById(`ccmP2Age_${idx}`);
+        if (aEl) aEl.value = m.age;
+    }
+    const stPhone = st.phone || st.parentPhone || '';
+    if (stPhone && !m.phone) {
+        m.phone = stPhone;
+        const pEl = document.getElementById(`ccmP2Phone_${idx}`);
+        if (pEl) pEl.value = m.phone;
+    }
+    if (st.photoUrl && st.photoUrl.trim() && !m.photo) {
+        m.photo = st.photoUrl.trim();
+        renderAdminSubTab();
+    }
+}
+
+function updateClassCommitteeCardName(idx, fullVal) {
+    const cm = ensureClassCommitteeState();
+    const m = cm.members[idx];
+    if (!m) return;
+    const trimmed = String(fullVal || '').trim();
+    if (idx < 4) {
+        const matchHon = trimmed.match(/^(លោកស្រី|អ្នកស្រី|អ្នកគ្រូ|លោកគ្រូ|លោក|កញ្ញា)\s+(.*)$/);
+        if (matchHon) {
+            m.honorific = matchHon[1];
+            m.name = matchHon[2].trim();
+        } else {
+            m.honorific = '';
+            m.name = trimmed;
+        }
+    } else {
+        m.honorific = '';
+        m.name = trimmed;
+    }
+    const p2Name = document.getElementById(`ccmP2Name_${idx}`);
+    if (p2Name && p2Name.value !== m.name) p2Name.value = m.name;
+    applyStudentLookupToCommitteeMember(idx, m.name);
+}
+
+function updateClassCommitteeMemberField(idx, field, val) {
+    const cm = ensureClassCommitteeState();
+    const m = cm.members[idx];
+    if (!m) return;
+    if (field === 'duty') {
+        m.duty = String(val || '').replace(/^គណៈកម្មការគ្រប់គ្រងថ្នាក់រៀន\s*/, '');
+    } else {
+        m[field] = val;
+    }
+    if (field === 'name') {
+        const p1Name = document.getElementById(`ccmP1Name_${idx}`);
+        if (p1Name) p1Name.value = [m.honorific, m.name].filter(Boolean).join(' ').trim();
+        applyStudentLookupToCommitteeMember(idx, m.name);
+    }
+    if (field === 'gender' && idx < 4) {
+        const g = String(val || '').trim();
+        if (g === 'ស្រី') m.honorific = (idx === 1 ? 'អ្នកគ្រូ' : 'អ្នកស្រី');
+        else if (g === 'ប្រុស') m.honorific = 'លោក';
+        const p1Name = document.getElementById(`ccmP1Name_${idx}`);
+        if (p1Name) p1Name.value = [m.honorific, m.name].filter(Boolean).join(' ').trim();
+    }
+}
+
+function triggerClassCommitteePhotoUpload(idx) {
+    CCM_UPLOAD_TARGET_IDX = idx;
+    const inp = document.getElementById('ccmPhotoFileInput');
+    if (inp) {
+        inp.value = '';
+        inp.click();
+    }
+}
+
+function handleClassCommitteePhotoSelected(fileInput) {
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    const idx = CCM_UPLOAD_TARGET_IDX;
+    if (!file || idx < 0 || idx > 6) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+            // Resize cleanly to portrait thumbnail (max 240x288) so configJson stays ultra-fast & crisp in PDF
+            const targetW = 240;
+            const targetH = 288;
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, targetW, targetH);
+
+            // Center-crop cover fit
+            const scale = Math.max(targetW / img.width, targetH / img.height);
+            const drawW = img.width * scale;
+            const drawH = img.height * scale;
+            const dx = (targetW - drawW) / 2;
+            const dy = Math.min(0, (targetH - drawH) / 3); // slightly bias toward top so heads are never cut off
+            ctx.drawImage(img, dx, dy, drawW, drawH);
+
+            const cm = ensureClassCommitteeState();
+            cm.members[idx].photo = canvas.toDataURL('image/jpeg', 0.82);
+            renderAdminSubTab();
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function clearClassCommitteePhoto(idx) {
+    const cm = ensureClassCommitteeState();
+    if (!cm.members[idx]) return;
+    cm.members[idx].photo = '';
+    renderAdminSubTab();
+}
+
+function syncClassCommitteeFromClassData() {
+    const cm = ensureClassCommitteeState();
+    const cfg = HR.admin.config || {};
+    const geipMeta = (HR.admin.geip3yPlan && HR.admin.geip3yPlan.meta) || {};
+
+    // 1. Sync Chair from GEIP if empty
+    if (geipMeta.committeeChair && !cm.members[0].name) cm.members[0].name = geipMeta.committeeChair;
+    if (geipMeta.committeePhone && !cm.members[0].phone) cm.members[0].phone = geipMeta.committeePhone;
+
+    // 2. Sync Homeroom Teacher into slot 1
+    if (HR.teacher && HR.teacher.fullName) {
+        const rawG = String(HR.teacher.gender || '').trim().toLowerCase();
+        const isFem = (rawG === 'female' || rawG === 'f' || rawG === 'ស្រី' || rawG === 'ស');
+        cm.members[1].name = HR.teacher.fullName.trim();
+        cm.members[1].gender = isFem ? 'ស្រី' : 'ប្រុស';
+        cm.members[1].honorific = isFem ? 'អ្នកគ្រូ' : 'លោក';
+        if (cfg.secReport && cfg.secReport.teacherAge) cm.members[1].age = cfg.secReport.teacherAge;
+        if (geipMeta.teacherPhone) cm.members[1].phone = geipMeta.teacherPhone;
+    }
+
+    // 3. Sync 3 Youth Council students into slots 4, 5, 6
+    const poolNames = [];
+    if (HR.admin.cleaning && !Array.isArray(HR.admin.cleaning) && Array.isArray(HR.admin.cleaning.leaders)) {
+        HR.admin.cleaning.leaders.forEach(n => { if (n && String(n).trim()) poolNames.push(String(n).trim()); });
+    }
+    if (Array.isArray(HR.admin.youth)) {
+        HR.admin.youth.forEach(y => {
+            if (y && y.studentName && !poolNames.includes(y.studentName)) poolNames.push(y.studentName);
+        });
+    }
+    (HR.students || []).forEach(s => {
+        if (poolNames.length < 3 && s.name && !poolNames.includes(s.name)) poolNames.push(s.name);
+    });
+
+    const stuByKey = {};
+    (HR.students || []).forEach(s => {
+        const k = normalizeKhmerMatchKey(s.name);
+        if (k && !stuByKey[k]) stuByKey[k] = s;
+    });
+    for (let i = 0; i < 3; i++) {
+        const nm = poolNames[i];
+        if (!nm) continue;
+        const m = cm.members[4 + i];
+        m.name = nm;
+        const st = stuByKey[normalizeKhmerMatchKey(nm)];
+        if (st) {
+            const gShort = getShortGender(st.gender);
+            m.gender = (gShort === 'ស') ? 'ស្រី' : (gShort === 'ប' ? 'ប្រុស' : (st.gender || ''));
+            const est = estimateAgeFromDob(st.dob);
+            if (est) m.age = est;
+            if (st.phone || st.parentPhone) m.phone = st.phone || st.parentPhone;
+            if (st.photoUrl && st.photoUrl.trim()) m.photo = st.photoUrl.trim();
+        }
+    }
+
+    renderAdminSubTab();
+    Swal.fire({ icon: 'success', title: 'ទាញឈ្មោះគ្រូ និងសិស្ស ៣ នាក់ជោគជ័យ!', text: 'កុំភ្លេចចុច «💾 រក្សាទុក» ដើម្បីរក្សាទុកជាអចិន្ត្រៃយ៍។', timer: 1600, showConfirmButton: false });
+}
+
+function toggleClassCommitteeActivityMonth(rowIdx, monthNum, tdEl) {
+    const cm = ensureClassCommitteeState();
+    const act = cm.activities[rowIdx];
+    if (!act) return;
+    if (!Array.isArray(act.months)) act.months = [];
+    const pos = act.months.indexOf(monthNum);
+    if (pos >= 0) {
+        act.months.splice(pos, 1);
+        if (tdEl) tdEl.classList.remove('active');
+    } else {
+        act.months.push(monthNum);
+        act.months.sort((a, b) => a - b);
+        if (tdEl) tdEl.classList.add('active');
+    }
+}
+
+function updateClassCommitteeActivityText(rowIdx, val) {
+    const cm = ensureClassCommitteeState();
+    if (cm.activities[rowIdx]) cm.activities[rowIdx].text = val;
+}
+
+function addClassCommitteeActivityRow() {
+    const cm = ensureClassCommitteeState();
+    const nextNum = toKhmerNum(cm.activities.length + 1);
+    cm.activities.push({ text: `${nextNum}. `, months: [] });
+    renderAdminSubTab();
+}
+
+function prepareCcmPageCloneForPdf(srcPage) {
+    const clone = srcPage.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.style.setProperty('width', '794px', 'important');
+    clone.style.setProperty('max-width', '794px', 'important');
+    clone.style.setProperty('min-width', '794px', 'important');
+    clone.style.setProperty('min-height', '1123px', 'important');
+    clone.style.setProperty('margin', '0', 'important');
+    clone.style.setProperty('padding', '36px 40px 32px', 'important');
+    clone.style.setProperty('border', 'none', 'important');
+    clone.style.setProperty('box-shadow', 'none', 'important');
+    clone.style.setProperty('border-radius', '0', 'important');
+    clone.style.setProperty('background-color', '#ffffff', 'important');
+    clone.querySelectorAll('.no-print').forEach(el => el.remove());
+    clone.querySelectorAll('*').forEach(el => { el.style.letterSpacing = '0px'; });
+
+    const srcControls = srcPage.querySelectorAll('input, textarea');
+    const clnControls = clone.querySelectorAll('input, textarea');
+    clnControls.forEach((el, idx) => {
+        const orig = srcControls[idx] || el;
+        const val = (orig.value || '').trim();
+        const isTa = el.tagName.toLowerCase() === 'textarea';
+        const span = document.createElement(isTa ? 'div' : 'span');
+        span.textContent = val;
+
+        if (el.classList.contains('ccm-card-name-inp')) {
+            const isBottom = Boolean(el.closest('.ccm-bottom-grid'));
+            span.style.cssText = `display:block;width:100%;text-align:center;font-family:'Moul','Kantumruy Pro',serif;font-weight:400;font-size:${isBottom ? '10.2px' : '11px'};color:#ffffff;line-height:1.55;min-height:17px;letter-spacing:0px;`;
+        } else if (el.classList.contains('ccm-act-inp')) {
+            span.style.cssText = "display:block;width:100%;text-align:left;font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:12px;color:#3b1d6e;line-height:1.4;letter-spacing:0px;";
+        } else if (el.classList.contains('ccm-duty-inp')) {
+            span.style.cssText = "display:block;width:100%;text-align:left;font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:13px;color:#3b1d6e;line-height:1.62;white-space:pre-wrap;letter-spacing:0px;";
+        } else {
+            const isMoul = el.classList.contains('ccm-moul');
+            const color = el.style.color || '#3b1d6e';
+            const fs = el.style.fontSize || (isMoul ? '12.5px' : '13px');
+            const align = el.style.textAlign || 'left';
+            const fam = isMoul ? "'Moul','Kantumruy Pro',serif" : "'Battambang','Kantumruy Pro',sans-serif";
+            span.style.cssText = `display:inline-block;font-family:${fam};font-weight:400;font-size:${fs};color:${color};text-align:${align};padding:0 3px;min-width:20px;line-height:1.55;letter-spacing:0px;`;
+        }
+        el.parentNode.replaceChild(span, el);
+    });
+    return clone;
+}
+
+async function downloadClassCommitteeA4Pdf() {
+    const pages = [
+        document.getElementById('ccmPage1'),
+        document.getElementById('ccmPage2'),
+        document.getElementById('ccmPage3')
+    ].filter(Boolean);
+    const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+    if (pages.length === 0 || typeof html2canvas === 'undefined' || !JsPdfCtor) {
+        printA4PortraitDocument();
+        return;
+    }
+    const btn = document.getElementById('btnAdminSeatingPdf');
+    const origBtnHtml = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ កំពុងបង្កើត PDF ៣ ទំព័រ...'; }
+
+    if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+    }
+
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;z-index:-1;background:#ffffff;';
+    document.body.appendChild(host);
+
+    try {
+        const pdf = new JsPdfCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth();  // 210mm
+        const pageH = pdf.internal.pageSize.getHeight(); // 297mm
+        const margin = 4;
+        const maxW = pageW - margin * 2;
+        const maxH = pageH - margin * 2;
+
+        for (let i = 0; i < pages.length; i++) {
+            const clone = prepareCcmPageCloneForPdf(pages[i]);
+            host.innerHTML = '';
+            host.appendChild(clone);
+            const canvas = await html2canvas(clone, {
+                scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 794, windowWidth: 820
+            });
+            const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+            const drawW = canvas.width * ratio;
+            const drawH = canvas.height * ratio;
+            const offsetX = margin + (maxW - drawW) / 2;
+            if (i > 0) pdf.addPage('a4', 'portrait');
+            pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', offsetX, margin, drawW, drawH, undefined, 'FAST');
+        }
+        pdf.save(`Class_Committee_3Pages_A4_${HR.className || 'Class'}_${HR.academicYear || ''}.pdf`);
+    } catch (err) {
+        console.error('Class Committee PDF error:', err);
+        printA4PortraitDocument();
+    } finally {
+        host.remove();
+        if (btn) { btn.disabled = false; btn.innerHTML = origBtnHtml; }
+    }
 }
 
 // ==================== TAB 8: INVENTORY & TEXTBOOK LOANS ====================

@@ -2164,6 +2164,287 @@
             }
         }
 
+        /* Official MoEYS / GEIP Class Management Committee (គណៈកម្មការគ្រប់គ្រងថ្នាក់រៀន - 3 Pages A4 Portrait) */
+        .ccm-a4-page {
+            width: 210mm;
+            max-width: 100%;
+            min-height: 297mm;
+            margin: 10px auto 22px;
+            padding: 11mm 12mm 11mm;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+            box-sizing: border-box;
+            color: #1e1b4b;
+            position: relative;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            letter-spacing: 0 !important;
+            page-break-after: always;
+        }
+        .ccm-a4-page:last-child {
+            page-break-after: auto;
+        }
+        .ccm-a4-page * {
+            letter-spacing: 0 !important;
+        }
+        .ccm-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            color: #15803d;
+        }
+        .ccm-card {
+            background: #5b9bd5;
+            border: 1.4px solid #3b71a8;
+            color: #ffffff;
+            text-align: center;
+            padding: 8px 6px 9px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .ccm-card-top {
+            width: 196px;
+            margin: 0 auto;
+        }
+        .ccm-card-grp {
+            font-family: 'Moul', 'Kantumruy Pro', serif;
+            font-weight: 400;
+            font-size: 11px;
+            line-height: 1.5;
+            color: #ffffff;
+            margin-bottom: 6px;
+            white-space: nowrap;
+        }
+        .ccm-photo-box {
+            width: 96px;
+            height: 114px;
+            background: #e2e8f0;
+            border: 1.5px solid #ffffff;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 6px;
+            flex-shrink: 0;
+        }
+        .ccm-bottom-grid .ccm-photo-box {
+            width: 88px;
+            height: 104px;
+        }
+        .ccm-photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .ccm-photo-placeholder {
+            color: #475569;
+            font-size: 11px;
+            text-align: center;
+            padding: 6px;
+            line-height: 1.35;
+        }
+        .ccm-photo-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.56);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.16s;
+            text-align: center;
+            padding: 4px;
+        }
+        .ccm-photo-box:hover .ccm-photo-overlay {
+            opacity: 1;
+        }
+        .ccm-card-role {
+            font-family: 'Moul', 'Kantumruy Pro', serif;
+            font-weight: 400;
+            font-size: 11px;
+            line-height: 1.45;
+            color: #ffffff;
+        }
+        .ccm-card-name-inp {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: #ffffff;
+            text-align: center;
+            font-family: 'Moul', 'Kantumruy Pro', serif;
+            font-weight: 400;
+            font-size: 11px;
+            line-height: 1.55;
+            padding: 1px 2px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .ccm-card-name-inp::placeholder { color: rgba(255, 255, 255, 0.72); }
+        .ccm-card-name-inp:focus { background: rgba(255, 255, 255, 0.18); border-radius: 3px; }
+        .ccm-bottom-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 4px;
+            width: 100%;
+        }
+        .ccm-bottom-grid .ccm-card {
+            padding: 7px 3px 8px;
+        }
+        .ccm-bottom-grid .ccm-card-grp {
+            font-size: 10px;
+        }
+        .ccm-bottom-grid .ccm-card-name-inp {
+            font-size: 10.2px;
+        }
+
+        /* Page 2 Roster */
+        .ccm-p2-intro {
+            font-size: 13.5px;
+            line-height: 1.8;
+            color: #3b1d6e;
+            text-align: justify;
+            margin-bottom: 10px;
+        }
+        .ccm-member-row {
+            display: grid;
+            grid-template-columns: 30px 1fr;
+            gap: 4px;
+            margin-bottom: 9px;
+            color: #3b1d6e;
+            font-size: 13px;
+            line-height: 1.68;
+        }
+        .ccm-inline-inp {
+            border: none;
+            border-bottom: 1px dashed transparent;
+            background: transparent;
+            color: #3b1d6e;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 13px;
+            padding: 0 3px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .ccm-inline-inp:hover { border-bottom-color: #a78bfa; }
+        .ccm-inline-inp:focus { background: #f5f3ff; border-bottom-color: #6d28d9; border-radius: 2px; }
+        .ccm-inline-inp.ccm-moul {
+            font-family: 'Moul', 'Kantumruy Pro', serif;
+            font-weight: 400;
+            font-size: 12.5px;
+        }
+        .ccm-duty-inp {
+            width: 100%;
+            border: none;
+            border-bottom: 1px dashed transparent;
+            background: transparent;
+            color: #3b1d6e;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 13px;
+            line-height: 1.62;
+            padding: 0 2px;
+            outline: none;
+            resize: none;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        .ccm-duty-inp:hover { border-bottom-color: #a78bfa; }
+        .ccm-duty-inp:focus { background: #f5f3ff; border-bottom-color: #6d28d9; border-radius: 2px; }
+
+        /* Page 3 Annual Action Plan Table */
+        table.ccm-plan-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            border: 1.3px solid #1e1b4b;
+            font-size: 12px;
+            color: #3b1d6e;
+            background: #ffffff;
+        }
+        table.ccm-plan-tbl th,
+        table.ccm-plan-tbl td {
+            border: 1px solid #1e1b4b;
+            padding: 6px 4px;
+            text-align: center;
+            vertical-align: middle;
+            line-height: 1.35;
+            box-sizing: border-box;
+        }
+        table.ccm-plan-tbl th {
+            font-weight: 700;
+            color: #3b1d6e;
+            background: #ffffff;
+        }
+        table.ccm-plan-tbl td.ccm-act-cell {
+            text-align: left;
+            padding: 4px 6px;
+        }
+        .ccm-act-inp {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: #3b1d6e;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+            padding: 2px 2px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .ccm-act-inp:focus { background: #f5f3ff; border-radius: 2px; }
+        table.ccm-plan-tbl td.ccm-m-cell {
+            cursor: pointer;
+            user-select: none;
+            height: 38px;
+            transition: background 0.14s;
+        }
+        table.ccm-plan-tbl td.ccm-m-cell:hover {
+            background: #dbeafe;
+        }
+        table.ccm-plan-tbl td.ccm-m-cell.active {
+            background: #7fa4d4 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .ccm-p3-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 14px;
+            padding: 0 22px;
+            color: #3b1d6e;
+            font-size: 13.5px;
+            line-height: 1.85;
+            text-align: center;
+        }
+        @media print {
+            .ccm-a4-page {
+                width: 100% !important;
+                min-height: auto !important;
+                margin: 0 auto !important;
+                padding: 8mm 9mm 6mm !important;
+                border: none !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+            .ccm-card-name-inp, .ccm-inline-inp, .ccm-duty-inp, .ccm-act-inp {
+                border: none !important;
+                background: transparent !important;
+            }
+            .ccm-photo-overlay { display: none !important; }
+        }
+
         /* Print Mode */
         @media print {
             @page { size: A4 landscape; margin: 4mm; }
@@ -2943,6 +3224,7 @@
                                 <option value="CLEANING">🧹 វេនសម្អាតថ្នាក់ (ចន្ទ-សៅរ៍)</option>
                                 <option value="SEATING">🪑 ប្លង់តុអង្គុយសិស្ស (Seating Map)</option>
                                 <option value="STRUCTURE">🏛️ រចនាសម្ព័ន្ធថ្នាក់រៀន (A4 ផ្តេក)</option>
+                                <option value="COMMITTEE">👥 គណៈកម្មការគ្រប់គ្រងថ្នាក់រៀន (៣ ទំព័រ A4)</option>
                                 <option value="YOUTH">🎖️ ក្រុមប្រឹក្សាយុវជន / គណៈកម្មការថ្នាក់</option>
                             </select>
                         </div>
@@ -3326,6 +3608,6 @@
     </div>
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
-    <script src="/js/homeroom.js?v=20261208salakabat"></script>
+    <script src="/js/homeroom.js?v=20261208committee"></script>
 </body>
 </html>
