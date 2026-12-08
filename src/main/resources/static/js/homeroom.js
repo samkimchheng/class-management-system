@@ -10547,7 +10547,11 @@ function jumpToStudentProfileCol(thId) {
     const wrap = document.getElementById('spTableWrap');
     const th = document.getElementById(thId);
     if (!wrap || !th) return;
-    const stickyW = 310;
+    const tbl = document.getElementById('spExcelTable');
+    const c1 = tbl?.querySelector('thead th.sp-sticky-1');
+    const c2 = tbl?.querySelector('thead th.sp-sticky-2');
+    const c3 = tbl?.querySelector('thead th.sp-sticky-3');
+    const stickyW = (c1?.offsetWidth || 44) + (c2?.offsetWidth || 96) + (c3?.offsetWidth || 176);
     const targetLeft = Math.max(0, th.offsetLeft - stickyW);
     wrap.scrollTo({ left: targetLeft, behavior: 'smooth' });
 }
@@ -10589,9 +10593,9 @@ function renderStudentProfilesTab() {
         }).join('');
 
         return `<tr class="sp-row" data-search="${esc((p.name || '') + ' ' + (p.studentCode || '') + ' ' + (p.fatherName || '') + ' ' + (p.motherName || ''))}">
-            <td class="sp-sticky-1" style="font-weight:700;color:#475569;">${idx + 1}</td>
-            <td class="sp-sticky-2"><input type="text" class="sp-inp sp-inp-sm" style="text-align:center;font-weight:600;" value="${esc(p.studentCode)}" oninput="updateStudentProfileField(${sid},'studentCode',this.value)"></td>
-            <td class="sp-sticky-3"><input type="text" class="sp-inp sp-inp-lg" style="font-weight:700;color:#0f172a;" value="${esc(p.name)}" oninput="updateStudentProfileField(${sid},'name',this.value)"></td>
+            <td class="sp-sticky-1" style="font-weight:400;color:#000000;">${idx + 1}</td>
+            <td class="sp-sticky-2"><input type="text" size="1" class="sp-inp sp-inp-sm" style="text-align:center;font-weight:400;" value="${esc(p.studentCode)}" oninput="updateStudentProfileField(${sid},'studentCode',this.value)"></td>
+            <td class="sp-sticky-3"><input type="text" size="1" class="sp-inp sp-inp-lg" style="font-weight:400;color:#000000;" value="${esc(p.name)}" oninput="updateStudentProfileField(${sid},'name',this.value)"></td>
             <td>
                 <select class="sp-sel sp-sel-gender" onchange="updateStudentProfileField(${sid},'gender',this.value)">
                     <option value="ប" ${p.gender !== 'ស' ? 'selected' : ''}>ប</option>
@@ -10599,27 +10603,27 @@ function renderStudentProfilesTab() {
                 </select>
             </td>
             <td><input type="date" class="sp-inp sp-inp-date" value="${esc(normalizeSpDateString(p.dob))}" oninput="updateStudentProfileField(${sid},'dob',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-sm" value="${esc(p.otherNote)}" oninput="updateStudentProfileField(${sid},'otherNote',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.pobVillage)}" oninput="updateStudentProfileField(${sid},'pobVillage',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.pobCommune)}" oninput="updateStudentProfileField(${sid},'pobCommune',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-sm" value="${esc(p.pobDistrict)}" oninput="updateStudentProfileField(${sid},'pobDistrict',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.pobProvince)}" oninput="updateStudentProfileField(${sid},'pobProvince',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.fatherName)}" oninput="updateStudentProfileField(${sid},'fatherName',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-sm" list="spJobSuggestions" value="${esc(p.fatherJob)}" oninput="updateStudentProfileField(${sid},'fatherJob',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.motherName)}" oninput="updateStudentProfileField(${sid},'motherName',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-sm" list="spJobSuggestions" value="${esc(p.motherJob)}" oninput="updateStudentProfileField(${sid},'motherJob',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.addrVillage)}" oninput="updateStudentProfileField(${sid},'addrVillage',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.addrCommune)}" oninput="updateStudentProfileField(${sid},'addrCommune',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-sm" value="${esc(p.addrDistrict)}" oninput="updateStudentProfileField(${sid},'addrDistrict',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.addrProvince)}" oninput="updateStudentProfileField(${sid},'addrProvince',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-sm" list="spStatusSuggestions" value="${esc(p.newOrRepeat)}" oninput="updateStudentProfileField(${sid},'newOrRepeat',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-sm" style="text-align:center;" value="${esc(p.repeatGrade)}" oninput="updateStudentProfileField(${sid},'repeatGrade',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-sm" list="spEthnicSuggestions" style="text-align:center;" value="${esc(p.ethnicMinority)}" oninput="updateStudentProfileField(${sid},'ethnicMinority',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-sm" style="text-align:center;" value="${esc(p.promotedFromGrade)}" oninput="updateStudentProfileField(${sid},'promotedFromGrade',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.promotedFromSchool)}" oninput="updateStudentProfileField(${sid},'promotedFromSchool',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.transferredFrom)}" oninput="updateStudentProfileField(${sid},'transferredFrom',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.phone)}" oninput="updateStudentProfileField(${sid},'phone',this.value)"></td>
-            <td><input type="text" class="sp-inp sp-inp-md" list="spFamilySuggestions" value="${esc(p.familyStatus)}" oninput="updateStudentProfileField(${sid},'familyStatus',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-sm" value="${esc(p.otherNote)}" oninput="updateStudentProfileField(${sid},'otherNote',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-md" value="${esc(p.pobVillage)}" oninput="updateStudentProfileField(${sid},'pobVillage',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-md" value="${esc(p.pobCommune)}" oninput="updateStudentProfileField(${sid},'pobCommune',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-sm" value="${esc(p.pobDistrict)}" oninput="updateStudentProfileField(${sid},'pobDistrict',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-md" value="${esc(p.pobProvince)}" oninput="updateStudentProfileField(${sid},'pobProvince',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-md" value="${esc(p.fatherName)}" oninput="updateStudentProfileField(${sid},'fatherName',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-sm" list="spJobSuggestions" value="${esc(p.fatherJob)}" oninput="updateStudentProfileField(${sid},'fatherJob',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-md" value="${esc(p.motherName)}" oninput="updateStudentProfileField(${sid},'motherName',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-sm" list="spJobSuggestions" value="${esc(p.motherJob)}" oninput="updateStudentProfileField(${sid},'motherJob',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-md" value="${esc(p.addrVillage)}" oninput="updateStudentProfileField(${sid},'addrVillage',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-md" value="${esc(p.addrCommune)}" oninput="updateStudentProfileField(${sid},'addrCommune',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-sm" value="${esc(p.addrDistrict)}" oninput="updateStudentProfileField(${sid},'addrDistrict',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-md" value="${esc(p.addrProvince)}" oninput="updateStudentProfileField(${sid},'addrProvince',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-sm" list="spStatusSuggestions" value="${esc(p.newOrRepeat)}" oninput="updateStudentProfileField(${sid},'newOrRepeat',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-sm" style="text-align:center;" value="${esc(p.repeatGrade)}" oninput="updateStudentProfileField(${sid},'repeatGrade',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-sm" list="spEthnicSuggestions" style="text-align:center;" value="${esc(p.ethnicMinority)}" oninput="updateStudentProfileField(${sid},'ethnicMinority',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-sm" style="text-align:center;" value="${esc(p.promotedFromGrade)}" oninput="updateStudentProfileField(${sid},'promotedFromGrade',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-md" value="${esc(p.promotedFromSchool)}" oninput="updateStudentProfileField(${sid},'promotedFromSchool',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-md" value="${esc(p.transferredFrom)}" oninput="updateStudentProfileField(${sid},'transferredFrom',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-md" value="${esc(p.phone)}" oninput="updateStudentProfileField(${sid},'phone',this.value)"></td>
+            <td><input type="text" size="1" class="sp-inp sp-inp-md" list="spFamilySuggestions" value="${esc(p.familyStatus)}" oninput="updateStudentProfileField(${sid},'familyStatus',this.value)"></td>
             ${chkTds}
         </tr>`;
     }).join('');
@@ -10660,7 +10664,7 @@ function renderStudentProfilesTab() {
                         ${grp2Headers}
                     </tr>
                     <tr class="sp-head-r3">
-                        <th class="sp-sticky-3" style="font-size:0.72rem;color:#334155;">អក្សរខ្មែរ</th>
+                        <th class="sp-sticky-3" style="font-size:12px;color:#334155;">អក្សរខ្មែរ</th>
                         <th>ភូមិ</th>
                         <th>ឃុំ</th>
                         <th>ស្រុក</th>

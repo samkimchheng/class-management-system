@@ -1401,51 +1401,66 @@
             scrollbar-width: thin;
             scrollbar-color: #94a3b8 #f1f5f9;
         }
+        table.sp-excel-table,
+        table.sp-excel-table th,
+        table.sp-excel-table td,
+        table.sp-excel-table input,
+        table.sp-excel-table select,
+        table.sp-excel-table option {
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            letter-spacing: 0 !important;
+        }
         table.sp-excel-table {
             border-collapse: separate;
             border-spacing: 0;
             width: max-content;
             min-width: 100%;
-            font-size: 0.8rem;
-            color: #0f172a;
-            --sp-col-2-left: 42px;
-            --sp-col-3-left: 134px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #000000;
+            --sp-col-2-left: 44px;
+            --sp-col-3-left: 140px;
         }
         table.sp-excel-table th,
         table.sp-excel-table td {
             border-right: 1px solid #cbd5e1;
             border-bottom: 1px solid #cbd5e1;
-            padding: 4px 5px;
+            padding: 5px 6px;
             vertical-align: middle;
             box-sizing: border-box;
         }
         table.sp-excel-table thead th {
             background: #e2e8f0;
             color: #0f172a;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
             font-weight: 700;
             text-align: center;
-            line-height: 1.3;
-            font-size: 0.75rem;
+            line-height: 1.48;
+            font-size: 12px;
             border-right: 1px solid #94a3b8;
             border-bottom: 1px solid #94a3b8;
             white-space: normal;
+            padding: 6px 6px;
         }
         table.sp-excel-table thead tr.sp-grp-row th {
-            font-size: 0.78rem;
-            padding: 6px 6px;
+            font-size: 12px;
+            padding: 7px 6px;
         }
         table.sp-excel-table thead th.sp-grp-basic { background: #e0f2fe; color: #0c4a6e; }
         table.sp-excel-table thead th.sp-grp-dis { background: #ffe4e6; color: #9f1239; }
         table.sp-excel-table thead th.sp-grp-health { background: #d1fae5; color: #065f46; }
         table.sp-excel-table thead th.sp-grp-vuln { background: #fef3c7; color: #92400e; }
         table.sp-excel-table thead th.sp-grp-g1 { background: #e0e7ff; color: #3730a3; }
-        table.sp-excel-table thead th.sp-sub-dis { background: #fff1f2; color: #881337; min-width: 74px; max-width: 92px; }
-        table.sp-excel-table thead th.sp-sub-health { background: #ecfdf5; color: #065f46; min-width: 82px; max-width: 98px; }
-        table.sp-excel-table thead th.sp-sub-vuln { background: #fffbeb; color: #92400e; min-width: 82px; max-width: 98px; }
-        table.sp-excel-table thead th.sp-sub-g1 { background: #eef2ff; color: #3730a3; min-width: 78px; max-width: 96px; }
+        table.sp-excel-table thead th.sp-sub-dis { background: #fff1f2; color: #881337; min-width: 82px; max-width: 102px; }
+        table.sp-excel-table thead th.sp-sub-health { background: #ecfdf5; color: #065f46; min-width: 88px; max-width: 108px; }
+        table.sp-excel-table thead th.sp-sub-vuln { background: #fffbeb; color: #92400e; min-width: 88px; max-width: 108px; }
+        table.sp-excel-table thead th.sp-sub-g1 { background: #eef2ff; color: #3730a3; min-width: 84px; max-width: 104px; }
         table.sp-excel-table tbody td {
             background: #ffffff;
-            padding: 2px 3px;
+            padding: 3px 4px;
+            font-size: 12px;
+            color: #000000;
+            line-height: 1.5;
         }
         table.sp-excel-table tbody tr:nth-child(even) td {
             background: #f8fafc;
@@ -1455,15 +1470,17 @@
         }
         table.sp-excel-table tfoot td {
             background: #f1f5f9;
-            font-weight: 800;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-weight: 700;
             text-align: center;
             color: #0f172a;
             border-top: 2px solid #64748b;
             position: sticky;
             bottom: 0;
             z-index: 5;
-            padding: 6px 4px;
-            font-size: 0.78rem;
+            padding: 6px 5px;
+            font-size: 12px;
+            line-height: 1.45;
         }
 
         /* Sticky Left 3 Columns (ល-រ, អត្តលេខ, គោត្តនាម-នាម) */
@@ -1475,22 +1492,22 @@
         }
         table.sp-excel-table .sp-sticky-1 {
             left: 0;
-            width: 42px;
-            min-width: 42px;
-            max-width: 42px;
+            width: 44px;
+            min-width: 44px;
+            max-width: 44px;
             text-align: center;
         }
         table.sp-excel-table .sp-sticky-2 {
-            left: var(--sp-col-2-left, 42px);
-            width: 92px;
-            min-width: 92px;
-            max-width: 92px;
+            left: var(--sp-col-2-left, 44px);
+            width: 96px;
+            min-width: 96px;
+            max-width: 96px;
         }
         table.sp-excel-table .sp-sticky-3 {
-            left: var(--sp-col-3-left, 134px);
-            width: 168px;
-            min-width: 168px;
-            max-width: 185px;
+            left: var(--sp-col-3-left, 140px);
+            width: 176px;
+            min-width: 176px;
+            max-width: 196px;
             border-right: 2px solid #64748b !important;
             box-shadow: 4px 0 8px -2px rgba(15, 23, 42, 0.16);
         }
@@ -1530,14 +1547,18 @@
 
         .sp-inp, .sp-sel {
             width: 100%;
-            min-width: 72px;
-            padding: 4px 5px;
+            min-width: 78px;
+            min-height: 30px;
+            padding: 4px 6px;
             border: 1px solid transparent;
             border-radius: 4px;
             background: transparent;
-            font-size: 0.8rem;
-            color: #0f172a;
-            font-family: inherit;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 1.55;
+            letter-spacing: 0 !important;
+            color: #000000;
             box-sizing: border-box;
         }
         .sp-inp:hover, .sp-sel:hover {
@@ -1550,18 +1571,18 @@
             background: #ffffff;
             box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
         }
-        .sp-inp-sm { min-width: 66px; }
-        .sp-inp-md { min-width: 108px; }
-        .sp-inp-lg { min-width: 132px; }
-        .sp-inp-date { min-width: 118px; }
-        .sp-sel-gender { min-width: 52px; text-align: center; font-weight: 700; }
+        .sp-inp-sm { min-width: 82px; }
+        .sp-inp-md { min-width: 116px; }
+        .sp-inp-lg { min-width: 158px; }
+        .sp-inp-date { min-width: 128px; }
+        .sp-sel-gender { min-width: 54px; text-align: center; font-weight: 400; }
 
         .sp-chk-cell {
             text-align: center;
             cursor: pointer;
             user-select: none;
-            font-size: 1rem;
-            font-weight: 800;
+            font-size: 13px;
+            font-weight: 700;
             color: #0f766e;
             min-width: 48px;
             transition: background 0.12s;
@@ -1577,9 +1598,9 @@
 
         @media print {
             .sp-table-wrap { overflow: visible !important; max-height: none !important; border: none !important; }
-            table.sp-excel-table { width: 100% !important; min-width: 0 !important; font-size: 7.5px !important; }
-            table.sp-excel-table th, table.sp-excel-table td { position: static !important; box-shadow: none !important; border: 1px solid #000 !important; padding: 2px !important; }
-            .sp-inp, .sp-sel { border: none !important; padding: 0 !important; font-size: 7.5px !important; min-width: 0 !important; appearance: none !important; -webkit-appearance: none !important; }
+            table.sp-excel-table { width: 100% !important; min-width: 0 !important; font-family: 'Battambang', 'Kantumruy Pro', sans-serif !important; font-size: 10px !important; }
+            table.sp-excel-table th, table.sp-excel-table td { position: static !important; box-shadow: none !important; border: 1px solid #000 !important; padding: 2px 3px !important; font-family: 'Battambang', 'Kantumruy Pro', sans-serif !important; font-size: 10px !important; line-height: 1.45 !important; }
+            .sp-inp, .sp-sel { border: none !important; padding: 0 !important; font-family: 'Battambang', 'Kantumruy Pro', sans-serif !important; font-size: 10px !important; font-weight: 400 !important; min-width: 0 !important; min-height: 0 !important; appearance: none !important; -webkit-appearance: none !important; color: #000 !important; }
             .sp-print-header { display: block !important; margin-bottom: 8px; }
         }
 
@@ -3608,6 +3629,6 @@
     </div>
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
-    <script src="/js/homeroom.js?v=20261208committee"></script>
+    <script src="/js/homeroom.js?v=20261208spfont"></script>
 </body>
 </html>
