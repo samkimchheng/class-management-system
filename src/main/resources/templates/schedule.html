@@ -1199,7 +1199,8 @@
             <!-- OFFICIAL PRINTABLE CONTAINER (Only visible during print / PDF export) -->
             <div id="officialPrintDocument" class="print-official-container">
                 <div class="print-header-grid">
-                    <div class="print-left-inst">
+                    <div class="print-left-inst" style="text-align:center;">
+                        <img src="/images/moeys-logo.png" alt="ឡូហ្គូក្រសួងអប់រំ" style="height:46px;width:auto;display:block;margin:0 auto 2px;object-fit:contain;">
                         <div class="inst-ministry">ក្រសួងអប់រំ យុវជន និងកីឡា</div>
                         <div class="inst-school" th:text="${teacherAccount != null and teacherAccount.schoolName != null and !teacherAccount.schoolName.isEmpty() ? teacherAccount.schoolName : 'វិទ្យាល័យពោធិ៍សាត់'}">វិទ្យាល័យពោធិ៍សាត់</div>
                         <div class="inst-loc" th:text="${teacherAccount != null and teacherAccount.province != null and !teacherAccount.province.isEmpty() ? teacherAccount.province : 'ខេត្តពោធិ៍សាត់'}">ខេត្តពោធិ៍សាត់</div>

@@ -484,6 +484,11 @@ async function saveClassMonitorPermission() {
     }
 }
 
+function getMoeysLogoHtml(heightPx = 46) {
+    const src = (typeof window !== 'undefined' && window.MOEYS_LOGO_URL) ? window.MOEYS_LOGO_URL : '/images/moeys-logo.png';
+    return `<img src="${src}" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" style="height:${heightPx}px;width:auto;display:block;margin:0 auto 2px;object-fit:contain;">`;
+}
+
 function getOfficialHeader(docTitle, subtitle = '') {
     const cfg = HR.admin.config || {};
     const ministry = cfg.ministry || (HR.teacher.province ? `មន្ទីរអប់រំយុវជន និងកីឡា ${HR.teacher.province}` : 'មន្ទីរអប់រំយុវជន និងកីឡា');
@@ -495,9 +500,12 @@ function getOfficialHeader(docTitle, subtitle = '') {
                 <div class="moul" style="font-size:14px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                 <div style="font-size:12px;letter-spacing:3px;color:#000;margin-top:-2px;">~❖~</div>
             </div>
-            <div style="text-align:left;margin-top:-8px;line-height:1.75;">
-                <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
-                <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
+            <div style="text-align:left;margin-top:-42px;line-height:1.7;">
+                <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                    ${getMoeysLogoHtml(46)}
+                    <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
+                    <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
+                </div>
             </div>
             <div style="text-align:center;margin-top:8px;line-height:1.75;">
                 <div class="moul" style="font-size:14px;color:#000;">${esc(docTitle)}</div>
@@ -2275,9 +2283,12 @@ function renderRankingsView() {
                         <div class="moul" style="font-size:14px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                         <div style="font-size:12px;letter-spacing:3px;margin-top:-2px;">~❖~</div>
                     </div>
-                    <div style="text-align:left;color:#000;margin-top:-18px;margin-bottom:6px;line-height:1.65;">
-                        <div class="moul" style="font-size:14px;">${esc(ministry)}</div>
-                        <div class="moul" style="font-size:14px;">${esc(school)}</div>
+                    <div style="text-align:left;color:#000;margin-top:-42px;margin-bottom:6px;line-height:1.65;">
+                        <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                            ${getMoeysLogoHtml(44)}
+                            <div class="moul" style="font-size:14px;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:14px;">${esc(school)}</div>
+                        </div>
                     </div>
                     <div style="text-align:center;color:#000;margin:4px 0 10px;line-height:1.65;">
                         <div class="moul" style="font-size:14px;">ចំណាត់ថ្នាក់សម្រាប់ ${esc(headingPeriod)}</div>
@@ -2354,9 +2365,12 @@ function renderRankingsView() {
                     <div class="moul" style="font-size:14px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                     <div style="font-size:12px;letter-spacing:3px;margin-top:-2px;">~❖~</div>
                 </div>
-                <div style="text-align:left;color:#000;margin-top:-18px;margin-bottom:6px;line-height:1.65;">
-                    <div class="moul" style="font-size:14px;">${esc(ministry)}</div>
-                    <div class="moul" style="font-size:14px;">${esc(school)}</div>
+                <div style="text-align:left;color:#000;margin-top:-42px;margin-bottom:6px;line-height:1.65;">
+                    <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                        ${getMoeysLogoHtml(44)}
+                        <div class="moul" style="font-size:14px;">${esc(ministry)}</div>
+                        <div class="moul" style="font-size:14px;">${esc(school)}</div>
+                    </div>
                 </div>
                 <div style="text-align:center;color:#000;margin:4px 0 10px;line-height:1.65;">
                     <div class="moul" style="font-size:14px;">ចំណាត់ថ្នាក់សម្រាប់ ${esc(periodKh)}</div>
@@ -2638,9 +2652,12 @@ function renderHonorAndCert() {
                             <div class="moul" style="font-size:14px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                             <div style="font-size:12px;letter-spacing:3px;margin-top:-2px;">~❖~</div>
                         </div>
-                        <div style="text-align:left;color:#000;margin-top:-12px;margin-bottom:8px;line-height:1.7;">
-                            <div class="moul" style="font-size:14px;">${esc(ministry)}</div>
-                            <div class="moul" style="font-size:14px;">${esc(school)}</div>
+                        <div style="text-align:left;color:#000;margin-top:-42px;margin-bottom:8px;line-height:1.7;">
+                            <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                                ${getMoeysLogoHtml(48)}
+                                <div class="moul" style="font-size:14px;">${esc(ministry)}</div>
+                                <div class="moul" style="font-size:14px;">${esc(school)}</div>
+                            </div>
                         </div>
                         <div style="text-align:center;color:${accentColor};margin:4px 0 ${withPhoto ? '8px' : '20px'};line-height:1.7;">
                             <div class="moul" style="font-size:18px;">តារាងកិត្តិយសសម្រាប់ ${esc(periodTitle)}</div>
@@ -3038,8 +3055,11 @@ function renderTamdanPages(period, singleStudentId) {
                         <div class="moul" style="font-size:14px;color:#0f172a;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                         <div style="font-size:12px;letter-spacing:3px;color:#0f172a;">~❖~</div>
                     </div>
-                    <div style="margin-top:-12px;line-height:1.55;">
-                        <div class="moul" style="font-size:14px;color:#0f172a;">${esc(school)}</div>
+                    <div style="margin-top:-40px;line-height:1.55;">
+                        <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                            ${getMoeysLogoHtml(44)}
+                            <div class="moul" style="font-size:14px;color:#0f172a;">${esc(school)}</div>
+                        </div>
                     </div>
 
                     <div style="text-align:center;margin-top:6px;line-height:1.85;">
@@ -3218,9 +3238,12 @@ function renderPritibatMonthPages(period, singleStudentId) {
                         <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
                         <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                     </div>
-                    <div style="margin-top:4px;line-height:1.8;">
-                        <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
-                        <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:2px;">${esc(school)}</div>
+                    <div style="margin-top:-38px;line-height:1.75;">
+                        <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                            ${getMoeysLogoHtml(44)}
+                            <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:2px;">${esc(school)}</div>
+                        </div>
                     </div>
                     <div style="text-align:center;margin-top:6px;line-height:1.85;">
                         <div class="moul" style="font-size:14px;color:#dc2626;line-height:1.85;">ព្រឹត្តិបត្រពិន្ទុ ${esc(periodTitle)}</div>
@@ -3440,9 +3463,12 @@ function renderPritibatYearPages(singleStudentId) {
                         <div class="moul" style="font-size:14px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                         <div style="font-size:12px;letter-spacing:3px;color:#000;">~❖~</div>
                     </div>
-                    <div style="margin-top:-14px;line-height:1.5;">
-                        <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
-                        <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
+                    <div style="margin-top:-42px;line-height:1.5;">
+                        <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                            ${getMoeysLogoHtml(42)}
+                            <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
+                        </div>
                     </div>
                     <div style="text-align:center;margin-top:4px;">
                         <div class="moul" style="font-size:14px;color:#000;">ព្រឹត្តិបត្រពិន្ទុ ប្រចាំឆ្នាំសិក្សា</div>
@@ -4010,7 +4036,12 @@ function buildSingleSalakabatHalf(s, school, lunarDate, solarDate, isSecondCopy)
                         <div class="moul" style="font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
                         <div class="moul" style="font-size:14px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                     </div>
-                    <div class="${schoolCls}" style="font-size:14px;margin-top:1px;line-height:1.55;">${esc(school)}</div>
+                    <div style="margin-top:-26px;line-height:1.55;">
+                        <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                            ${getMoeysLogoHtml(34)}
+                            <div class="${schoolCls}" style="font-size:14px;">${esc(school)}</div>
+                        </div>
+                    </div>
                     <div class="moul" style="text-align:center;padding-left:92px;font-size:14px;margin-top:1px;line-height:1.65;">សលាកបត្រឯកត្តជន</div>
                 </div>
                 <div class="salakabat-photo-box">${photoHtml}</div>
@@ -4682,9 +4713,12 @@ function renderAdminSubTab() {
                         <div class="moul" style="font-size:14px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                         <div style="font-size:12px;color:#000;margin-top:-2px;">~❖~</div>
                     </div>
-                    <div style="text-align:left;margin-top:-8px;line-height:1.75;">
-                        <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
-                        <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
+                    <div style="text-align:left;margin-top:-44px;line-height:1.7;">
+                        <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                            ${getMoeysLogoHtml(46)}
+                            <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
+                        </div>
                     </div>
                     <div style="text-align:center;margin-top:4px;line-height:1.75;">
                         <div class="moul" style="font-size:14px;color:#000;">វេនសម្អាតថ្នាក់ប្រចាំសប្តាហ៍</div>
@@ -4932,9 +4966,12 @@ function renderAdminSubTab() {
             <div style="overflow-x:auto;">
                 <div id="classStructureSheet" class="cstr-a4-land-sheet">
                     <div class="cstr-header-top">
-                        <div style="text-align:left;line-height:1.75;padding-top:10px;">
-                            <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
-                            <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
+                        <div style="text-align:left;line-height:1.65;padding-top:0;">
+                            <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                                ${getMoeysLogoHtml(42)}
+                                <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
+                                <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
+                            </div>
                         </div>
                         <div style="text-align:center;line-height:1.75;min-width:255px;">
                             <div class="moul" style="font-size:14px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
@@ -5937,9 +5974,12 @@ function renderGeipStudentDraftPlanPages(singleStudentId) {
                         <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
                         <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:2px;">ជាតិ &nbsp;&nbsp; សាសនា &nbsp;&nbsp; ព្រះមហាក្សត្រ</div>
                     </div>
-                    <div style="text-align:left;margin-top:4px;line-height:1.7;">
-                        <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
-                        <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:1px;">${esc(schoolWithGeip)}</div>
+                    <div style="text-align:left;margin-top:-38px;line-height:1.65;">
+                        <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                            ${getMoeysLogoHtml(44)}
+                            <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:1px;">${esc(schoolWithGeip)}</div>
+                        </div>
                     </div>
                     <div style="text-align:center;margin-top:6px;line-height:1.75;">
                         <div class="moul" style="font-size:14px;color:#dc2626;">ផែនការរៀនសូត្រប្រចាំឆ្នាំរបស់សិស្សម្នាក់ៗ (សម្រាប់សិស្សព្រៀង)</div>
@@ -6344,9 +6384,12 @@ function renderGeipStudentStudyPlanPages(singleStudentId) {
                 <!-- TOP HEADER & INFO -->
                 <div>
                     <div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:start;">
-                        <div style="text-align:left;line-height:1.65;padding-top:14px;">
-                            <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
-                            <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(rawSchool)}</div>
+                        <div style="text-align:left;line-height:1.6;">
+                            <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                                ${getMoeysLogoHtml(44)}
+                                <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
+                                <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(rawSchool)}</div>
+                            </div>
                         </div>
                         <div style="text-align:center;line-height:1.55;">
                             <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
@@ -6748,9 +6791,12 @@ function renderGeip3YearPlanPages() {
                 <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
                 <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:1px;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
             </div>
-            <div style="text-align:left;margin-top:2px;line-height:1.65;">
-                <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
-                <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+            <div style="text-align:left;margin-top:-38px;line-height:1.65;">
+                <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                    ${getMoeysLogoHtml(44)}
+                    <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
+                    <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+                </div>
             </div>
             <div style="text-align:center;margin-top:6px;line-height:1.7;">
                 <div class="moul" style="font-size:14px;color:#1d4ed8;">
@@ -7125,9 +7171,12 @@ function renderGeip1Year3MonthPlanPages() {
                 <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
                 <div class="moul" style="font-size:14px;color:#1d4ed8;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
             </div>
-            <div style="text-align:left;margin-top:-4px;line-height:1.6;">
-                <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
-                <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+            <div style="text-align:left;margin-top:-42px;line-height:1.6;">
+                <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                    ${getMoeysLogoHtml(44)}
+                    <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
+                    <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+                </div>
             </div>
             <div style="text-align:center;margin-top:2px;">
                 <div class="moul" style="font-size:14px;color:#1d4ed8;">ផែនការបង្រៀន ១ឆ្នាំ និង៣ខែ ឬ ផែនការថ្នាក់រៀន</div>
@@ -7311,9 +7360,12 @@ function renderGeip6YearPlanPage() {
             <!-- TOP HEADER & CLASS INFO -->
             <div>
                 <div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:start;">
-                    <div style="text-align:left;line-height:1.7;padding-top:24px;">
-                        <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
-                        <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+                    <div style="text-align:left;line-height:1.65;">
+                        <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                            ${getMoeysLogoHtml(46)}
+                            <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+                        </div>
                     </div>
                     <div style="text-align:center;line-height:1.7;">
                         <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
@@ -7556,9 +7608,12 @@ function renderGeipAgreementPages() {
                     <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
                     <div class="moul" style="font-size:14px;color:#1d4ed8;">ជាតិ &nbsp; សាសនា &nbsp; ព្រះមហាក្សត្រ</div>
                 </div>
-                <div style="text-align:left;margin-top:-4px;line-height:1.55;">
-                    <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
-                    <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+                <div style="text-align:left;margin-top:-38px;line-height:1.55;">
+                    <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                        ${getMoeysLogoHtml(42)}
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
+                        <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(schoolWithGeip)}</div>
+                    </div>
                 </div>
                 <div style="text-align:center;margin-top:2px;line-height:1.6;">
                     <div class="moul" style="font-size:14px;color:#1d4ed8;">កិច្ចព្រមព្រៀងលទ្ធផលការងារ និងការអភិវឌ្ឍវិជ្ជាជីវៈប្រចាំឆ្នាំ</div>
@@ -8215,7 +8270,10 @@ function renderMonthlyAttendance(preserveScroll = false) {
         <div class="print-sheet" style="padding:14px 16px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
                 <div style="text-align:left;font-weight:800;font-size:14px;min-width:220px;">
-                    <div class="moul" style="font-size:14px;">${esc(school)}</div>
+                    <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                        ${getMoeysLogoHtml(44)}
+                        <div class="moul" style="font-size:14px;">${esc(school)}</div>
+                    </div>
                 </div>
                 <div style="text-align:center;flex:1;">
                     <div class="moul" style="font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
@@ -8519,8 +8577,11 @@ async function downloadMonthlyAttendanceA3Pdf() {
     let stageHtml = `
         <div class="att-a3-page" style="width:${stageW}px;background:#fff;padding:4px 4px 6px 4px;box-sizing:border-box;color:#000;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
-                <div style="text-align:left;min-width:280px;padding-top:6px;">
-                    <div class="moul" style="font-size:16px;">${esc(school)}</div>
+                <div style="text-align:left;min-width:280px;padding-top:2px;">
+                    <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                        ${getMoeysLogoHtml(48)}
+                        <div class="moul" style="font-size:16px;">${esc(school)}</div>
+                    </div>
                 </div>
                 <div style="text-align:center;flex:1;">
                     <div class="moul" style="font-size:16px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
@@ -11028,9 +11089,12 @@ function renderClassScheduleTab() {
                     <div class="moul" style="font-size:14px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                     <div style="font-size:12px;color:#000;margin-top:-2px;">~❖~</div>
                 </div>
-                <div style="text-align:left;margin-top:-6px;line-height:1.8;">
-                    <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
-                    <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
+                <div style="text-align:left;margin-top:-44px;line-height:1.75;">
+                    <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                        ${getMoeysLogoHtml(46)}
+                        <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
+                        <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
+                    </div>
                 </div>
                 <div style="text-align:center;margin-top:8px;line-height:1.85;">
                     <div class="moul" style="font-size:14px;color:#000;">កាលវិភាគប្រចាំសប្តាហ៍</div>
