@@ -2492,10 +2492,17 @@ function buildHonorRibbonSlot(item, rankNum, withPhoto) {
         </svg>`;
 
     if (withPhoto) {
+        const stuId = item && item.student && item.student.id ? item.student.id : null;
+        const clickAttrs = stuId
+            ? `onclick="triggerHonorPhotoUpload(${stuId})" title="ចុចដើម្បីបញ្ចូល ឬប្ដូររូបថតសិស្ស ${esc(nameText)}"`
+            : '';
+        const boxContent = photoUrl
+            ? `<img src="${esc(photoUrl)}" alt="Photo">${stuId ? '<div class="honor-photo-overlay no-print">📷 ប្ដូររូបថត</div>' : ''}`
+            : (stuId ? '<div class="honor-photo-hint no-print"><span style="font-size:20px;line-height:1;">📷</span><span>ចុចបញ្ចូល<br>រូបថតសិស្ស</span></div>' : '');
         return `
             <div class="honor-slot">
-                <div class="honor-photo-box">
-                    ${photoUrl ? `<img src="${esc(photoUrl)}" alt="Photo">` : ''}
+                <div id="${stuId ? `honorPhotoBox_${stuId}` : ''}" class="honor-photo-box ${stuId ? 'is-clickable' : ''}" ${clickAttrs}>
+                    ${boxContent}
                 </div>
                 <div class="honor-ribbon-wrap">
                     ${ribbonSvg}
@@ -2512,6 +2519,70 @@ function buildHonorRibbonSlot(item, rankNum, withPhoto) {
                     <div class="honor-ribbon-name">${esc(nameText)}</div>
                 </div>
             </div>`;
+    }
+}
+
+let PENDING_HONOR_PHOTO_STUDENT_ID = null;
+
+function triggerHonorPhotoUpload(studentId) {
+    if (!studentId) return;
+    PENDING_HONOR_PHOTO_STUDENT_ID = studentId;
+    let input = document.getElementById('honorDirectPhotoInput');
+    if (!input) {
+        input = document.createElement('input');
+        input.type = 'file';
+        input.id = 'honorDirectPhotoInput';
+        input.accept = 'image/*';
+        input.style.display = 'none';
+        input.addEventListener('change', () => handleHonorPhotoFileChange(input));
+        document.body.appendChild(input);
+    }
+    input.value = '';
+    input.click();
+}
+
+async function handleHonorPhotoFileChange(input) {
+    const file = input && input.files && input.files[0];
+    const studentId = PENDING_HONOR_PHOTO_STUDENT_ID;
+    if (!file || !studentId) return;
+
+    const box = document.getElementById(`honorPhotoBox_${studentId}`);
+    const origHtml = box ? box.innerHTML : '';
+    if (box) {
+        box.innerHTML = '<div class="honor-photo-hint no-print"><span style="font-size:18px;">⏳</span><span>កំពុងផ្ទុក...</span></div>';
+    }
+
+    try {
+        const fd = new FormData();
+        fd.append('studentId', studentId);
+        fd.append('className', HR.className || '');
+        fd.append('file', file);
+        const res = await fetch('/api/homeroom/student-extra/upload-photo', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (res.ok && data && data.success && data.photoUrl) {
+            const stu = (HR.students || []).find(x => String(x.id) === String(studentId));
+            if (stu) stu.photoUrl = data.photoUrl;
+            const extraImg = document.getElementById(`extra-img-${studentId}`);
+            if (extraImg) extraImg.src = data.photoUrl;
+            renderHonorAndCert();
+            Swal.fire({
+                icon: 'success',
+                title: 'បានបញ្ចូលរូបថតសិស្សជោគជ័យ!',
+                timer: 1200,
+                showConfirmButton: false,
+                toast: true,
+                position: 'top-end'
+            });
+        } else {
+            if (box) box.innerHTML = origHtml;
+            Swal.fire('បរាជ័យ', (data && data.error) || 'មិនអាចបញ្ចូលរូបថតបានទេ សូមព្យាយាមម្តងទៀត!', 'error');
+        }
+    } catch (err) {
+        console.error('Honor photo upload error:', err);
+        if (box) box.innerHTML = origHtml;
+        Swal.fire('បរាជ័យ', 'មានបញ្ហាក្នុងការបញ្ចូលរូបថត សូមព្យាយាមម្តងទៀត!', 'error');
+    } finally {
+        input.value = '';
     }
 }
 
@@ -2584,7 +2655,8 @@ async function downloadHonorA4PortraitPdf() {
                 backgroundColor: '#ffffff',
                 logging: false,
                 width: captureW,
-                windowWidth: captureW + 40
+                windowWidth: captureW + 40,
+                ignoreElements: el => Boolean(el && el.classList && el.classList.contains('no-print'))
             });
 
             node.style.boxShadow = prevShadow;
@@ -2664,7 +2736,7 @@ function renderHonorAndCert() {
                                 <div class="moul" style="font-size:14px;">${esc(school)}</div>
                             </div>
                         </div>
-                        <div style="text-align:center;color:${accentColor};margin:4px 0 ${withPhoto ? '8px' : '20px'};line-height:1.7;">
+                        <div style="text-align:center;color:${accentColor};margin:${withPhoto ? '4px 0 8px' : '46px 0 18px'};line-height:1.7;">
                             <div class="moul" style="font-size:18px;">តារាងកិត្តិយសសម្រាប់ ${esc(periodTitle)}</div>
                             <div class="moul" style="font-size:14px;margin-top:4px;">ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
                         </div>
