@@ -3738,6 +3738,106 @@ async function uploadStuPhoto(studentId, input) {
 }
 
 // ==================== TAB 7: CLEANING, SEATING & YOUTH COUNCIL ====================
+const CLN_DAY_LABELS = ['ថ្ងៃ ចន្ទ', 'ថ្ងៃ អង្គារ', 'ថ្ងៃ ពុធ', 'ថ្ងៃ ព្រហស្បតិ៍', 'ថ្ងៃ សុក្រ', 'ថ្ងៃ សៅរ៍'];
+
+function ensureCleaningGridState() {
+    const defaultRoleForRow = (idx) => (idx === 0 ? 'ប្រធាន' : idx === 1 ? 'អនុប្រធាន' : 'សមាជិក');
+
+    // Helper to infer default class monitors from Youth Council if already filled
+    const getYouthDefaultLeaders = () => {
+        const y = Array.isArray(HR.admin.youth) ? HR.admin.youth : [];
+        return [
+            (y[0] && y[0].studentName) ? String(y[0].studentName).trim() : '',
+            (y[1] && y[1].studentName) ? String(y[1].studentName).trim() : '',
+            (y[2] && y[2].studentName) ? String(y[2].studentName).trim() : ''
+        ];
+    };
+
+    const raw = HR.admin.cleaning;
+    // Already in new structured grid format
+    if (raw && typeof raw === 'object' && !Array.isArray(raw) && Array.isArray(raw.days) && raw.days.length === 6) {
+        if (!Array.isArray(raw.leaders) || raw.leaders.length < 3) {
+            const dl = getYouthDefaultLeaders();
+            raw.leaders = [
+                (raw.leaders && raw.leaders[0]) || dl[0],
+                (raw.leaders && raw.leaders[1]) || dl[1],
+                (raw.leaders && raw.leaders[2]) || dl[2]
+            ];
+        }
+        raw.topRows = Math.max(1, Math.min(15, Number(raw.topRows) || 6));
+        raw.bottomRows = Math.max(1, Math.min(15, Number(raw.bottomRows) || 7));
+        raw.days.forEach((d, di) => {
+            d.label = CLN_DAY_LABELS[di];
+            if (!Array.isArray(d.items)) d.items = [];
+            const targetLen = di < 3 ? raw.topRows : raw.bottomRows;
+            while (d.items.length < targetLen) {
+                d.items.push({ name: '', role: defaultRoleForRow(d.items.length) });
+            }
+        });
+        return raw;
+    }
+
+    // Lossless automatic migration from legacy 6-day array [{ day, leader, members }]
+    const migratedDays = CLN_DAY_LABELS.map((label, di) => {
+        const legacy = (Array.isArray(raw) && raw[di]) ? raw[di] : null;
+        const items = [];
+        if (legacy) {
+            const ldr = String(legacy.leader || '').trim();
+            if (ldr) items.push({ name: ldr, role: 'ប្រធាន' });
+            const mems = String(legacy.members || '')
+                .split(/[,;\n]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+            mems.forEach(m => {
+                items.push({ name: m, role: defaultRoleForRow(items.length) });
+            });
+        }
+        return { label, items };
+    });
+
+    const maxTop = Math.max(6, ...migratedDays.slice(0, 3).map(d => d.items.length));
+    const maxBot = Math.max(7, ...migratedDays.slice(3, 6).map(d => d.items.length));
+    migratedDays.forEach((d, di) => {
+        const target = di < 3 ? maxTop : maxBot;
+        while (d.items.length < target) {
+            d.items.push({ name: '', role: defaultRoleForRow(d.items.length) });
+        }
+    });
+
+    HR.admin.cleaning = {
+        leaders: getYouthDefaultLeaders(),
+        topRows: Math.min(15, maxTop),
+        bottomRows: Math.min(15, maxBot),
+        days: migratedDays
+    };
+    return HR.admin.cleaning;
+}
+
+function updateCleaningLeader(idx, val) {
+    const cln = ensureCleaningGridState();
+    cln.leaders[idx] = val;
+}
+
+function updateCleaningCell(dayIdx, rowIdx, field, val) {
+    const cln = ensureCleaningGridState();
+    const d = cln.days[dayIdx];
+    if (!d) return;
+    while (d.items.length <= rowIdx) {
+        d.items.push({ name: '', role: rowIdx === 0 ? 'ប្រធាន' : rowIdx === 1 ? 'អនុប្រធាន' : 'សមាជិក' });
+    }
+    d.items[rowIdx][field] = val;
+}
+
+function adjustCleaningHalfRows(half, delta) {
+    const cln = ensureCleaningGridState();
+    if (half === 'top') {
+        cln.topRows = Math.max(1, Math.min(15, cln.topRows + delta));
+    } else {
+        cln.bottomRows = Math.max(1, Math.min(15, cln.bottomRows + delta));
+    }
+    renderAdminSubTab();
+}
+
 function ensureSeatingState() {
     if (!HR.admin.seating || typeof HR.admin.seating !== 'object') {
         const defaultCols = 4;
@@ -3832,34 +3932,140 @@ function renderAdminSubTab() {
     if (pdfBtn) pdfBtn.style.display = 'inline-flex';
 
     if (sub === 'CLEANING') {
-        const days = ['ថ្ងៃចន្ទ', 'ថ្ងៃអង្គារ', 'ថ្ងៃពុធ', 'ថ្ងៃព្រហស្បតិ៍', 'ថ្ងៃសុក្រ', 'ថ្ងៃសៅរ៍'];
-        if (!HR.admin.cleaning) {
-            HR.admin.cleaning = days.map(d => ({ day: d, leader: '', members: '' }));
-        }
+        const cln = ensureCleaningGridState();
+        const cfg = HR.admin.config || {};
+        const { showStamp, showPrincipalSig, showTeacherSig } = getDocSignatureSettings();
+        const ministry = cfg.ministry || (HR.teacher.province ? `មន្ទីរអប់រំយុវជន និងកីឡា ${HR.teacher.province}` : 'មន្ទីរអប់រំយុវជន និងកីឡា');
+        const school = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
+        const academicYearDisplay = String(HR.academicYear || '២០២៦-២០២៧').replace(/\s*-\s*/g, ' - ');
+        const classKhDisplay = toKhmerNum(HR.className || '');
+        const stuDatalistOpts = (HR.students || []).map(s => `<option value="${esc(s.name)}"></option>`).join('');
+
+        const buildHalfRows = (startDayIdx, rowCount) => {
+            let html = '';
+            for (let r = 0; r < rowCount; r++) {
+                let cells = '';
+                for (let offset = 0; offset < 3; offset++) {
+                    const di = startDayIdx + offset;
+                    const item = (cln.days[di] && cln.days[di].items[r]) ? cln.days[di].items[r] : { name: '', role: '' };
+                    const sepCls = offset > 0 ? ' cln-day-sep' : '';
+                    cells += `
+                        <td class="${sepCls}" style="font-weight:600;">${toKhmerNum(r + 1)}</td>
+                        <td><input type="text" class="cln-name-inp" list="hrCleaningStudentsList" value="${esc(item.name || '')}" oninput="updateCleaningCell(${di},${r},'name',this.value)"></td>
+                        <td><input type="text" class="cln-role-inp" list="hrCleaningRoleList" value="${esc(item.role || '')}" oninput="updateCleaningCell(${di},${r},'role',this.value)"></td>
+                    `;
+                }
+                html += `<tr>${cells}</tr>`;
+            }
+            return html;
+        };
+
         area.innerHTML = `
-            <div class="no-print" style="max-width:210mm;margin:0 auto 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-outline btn-sm" onclick="autoDistributeCleaning()">⚡ ចែកវេនសម្អាតស្វ័យប្រវត្តិគ្រប់សិស្ស</button>
-                <span style="font-size:0.82rem;color:#475569;font-weight:600;">📄 ទម្រង់ស្តង់ដា A4 បញ្ឈរ (២១០ × ២៩៧ ម.ម)</span>
+            <datalist id="hrCleaningStudentsList">${stuDatalistOpts}</datalist>
+            <datalist id="hrCleaningRoleList">
+                <option value="ប្រធាន"></option>
+                <option value="អនុប្រធាន"></option>
+                <option value="សមាជិក"></option>
+            </datalist>
+            <div class="no-print" style="max-width:210mm;margin:0 auto 10px;background:linear-gradient(135deg,#eff6ff,#f8fafc);border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="autoDistributeCleaning()">⚡ ចែកវេនសម្អាតស្វ័យប្រវត្តិគ្រប់សិស្ស</button>
+                    <div style="display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid #cbd5e1;border-radius:7px;padding:2px 6px;font-size:0.78rem;font-weight:700;">
+                        <span>ចន្ទ-ពុធ៖</span>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 6px;" onclick="adjustCleaningHalfRows('top',-1)">➖</button>
+                        <span>${cln.topRows}</span>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 6px;" onclick="adjustCleaningHalfRows('top',1)">➕</button>
+                    </div>
+                    <div style="display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid #cbd5e1;border-radius:7px;padding:2px 6px;font-size:0.78rem;font-weight:700;">
+                        <span>ព្រហ-សៅរ៍៖</span>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 6px;" onclick="adjustCleaningHalfRows('bottom',-1)">➖</button>
+                        <span>${cln.bottomRows}</span>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 6px;" onclick="adjustCleaningHalfRows('bottom',1)">➕</button>
+                    </div>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" onclick="toggleOfficialStampFromBar()"
+                            style="font-weight:700;border:1.5px solid ${showStamp ? '#dc2626' : '#64748b'};background:${showStamp ? '#fef2f2' : '#f8fafc'};color:${showStamp ? '#991b1b' : '#334155'};">
+                        ${showStamp ? '🔴 ត្រាសាលា' : '⬜ ត្រា៖ ទំនេរ'}
+                    </button>
+                    <button type="button" class="btn btn-sm" onclick="togglePrincipalSigFromBar()"
+                            style="font-weight:700;border:1.5px solid ${showPrincipalSig ? '#1d4ed8' : '#64748b'};background:${showPrincipalSig ? '#eff6ff' : '#f8fafc'};color:${showPrincipalSig ? '#1e3a8a' : '#334155'};">
+                        ${showPrincipalSig ? '✍️ នាយក' : '⬜ នាយក៖ ទំនេរ'}
+                    </button>
+                    <button type="button" class="btn btn-sm" onclick="toggleTeacherSigFromBar()"
+                            style="font-weight:700;border:1.5px solid ${showTeacherSig ? '#0f766e' : '#64748b'};background:${showTeacherSig ? '#f0fdfa' : '#f8fafc'};color:${showTeacherSig ? '#0f766e' : '#334155'};">
+                        ${showTeacherSig ? '🖋️ គ្រូ' : '⬜ គ្រូ៖ ទំនេរ'}
+                    </button>
+                </div>
             </div>
-            <div id="adminPrintSheet" class="print-sheet hr-a4-portrait-sheet">
-                ${getOfficialHeader('តារាងវេនសម្អាតថ្នាក់រៀនប្រចាំសប្តាហ៍', `ថ្នាក់ទី ${HR.className}`)}
-                <table class="hr-table" style="margin-top:8px;">
-                    <thead>
-                        <tr>
-                            <th style="width:16%;">ថ្ងៃ</th>
-                            <th style="width:26%;">ប្រធានក្រុមវេន</th>
-                            <th style="width:58%;">សមាជិកក្រុមសម្អាត</th>
-                        </tr>
-                    </thead>
+
+            <div id="adminPrintSheet" class="print-sheet hr-a4-portrait-sheet cln-a4-sheet">
+                <div style="margin-bottom:6px;color:#000;">
+                    <div style="text-align:center;line-height:1.75;">
+                        <div class="moul" style="font-size:16.5px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul" style="font-size:15px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                        <div style="font-size:12.5px;color:#000;margin-top:-2px;">~❖~</div>
+                    </div>
+                    <div style="text-align:left;margin-top:-8px;line-height:1.75;">
+                        <div class="moul" style="font-size:13.5px;color:#000;">${esc(ministry)}</div>
+                        <div class="moul" style="font-size:13.5px;color:#000;">${esc(school)}</div>
+                    </div>
+                    <div style="text-align:center;margin-top:4px;line-height:1.75;">
+                        <div class="moul" style="font-size:15px;color:#000;">វេនសម្អាតថ្នាក់ប្រចាំសប្តាហ៍</div>
+                        <div class="moul" style="font-size:13.5px;color:#000;">ថ្នាក់ទី ${esc(classKhDisplay)} ឆ្នាំសិក្សា ${esc(academicYearDisplay)}</div>
+                    </div>
+                </div>
+
+                <div class="cln-leaders-bar">
+                    <div class="cln-leader-item">
+                        <span style="font-weight:700;white-space:nowrap;">១.</span>
+                        <input type="text" class="cln-leader-inp" list="hrCleaningStudentsList" value="${esc(cln.leaders[0] || '')}" placeholder="ឈ្មោះប្រធានថ្នាក់..." oninput="updateCleaningLeader(0,this.value)">
+                        <span style="white-space:nowrap;">(ប្រធាន)</span>
+                    </div>
+                    <div class="cln-leader-item">
+                        <span style="font-weight:700;white-space:nowrap;">២.</span>
+                        <input type="text" class="cln-leader-inp" list="hrCleaningStudentsList" value="${esc(cln.leaders[1] || '')}" placeholder="ឈ្មោះអនុ.ទី១..." oninput="updateCleaningLeader(1,this.value)">
+                        <span style="white-space:nowrap;">(អនុ.ទី១)</span>
+                    </div>
+                    <div class="cln-leader-item">
+                        <span style="font-weight:700;white-space:nowrap;">៣.</span>
+                        <input type="text" class="cln-leader-inp" list="hrCleaningStudentsList" value="${esc(cln.leaders[2] || '')}" placeholder="ឈ្មោះអនុ.ទី២..." oninput="updateCleaningLeader(2,this.value)">
+                        <span style="white-space:nowrap;">(អនុ.ទី២)</span>
+                    </div>
+                </div>
+
+                <table class="cln-grid-tbl">
+                    <colgroup>
+                        <col style="width:4.4%;"><col style="width:19.6%;"><col style="width:9.33%;">
+                        <col style="width:4.4%;"><col style="width:19.6%;"><col style="width:9.33%;">
+                        <col style="width:4.4%;"><col style="width:19.6%;"><col style="width:9.34%;">
+                    </colgroup>
                     <tbody>
-                        ${HR.admin.cleaning.map((c, i) => `
-                            <tr>
-                                <td style="font-weight:800;text-align:center;font-size:14.5px;">${esc(c.day)}</td>
-                                <td><input type="text" class="form-control" style="font-weight:700;text-align:center;" value="${esc(c.leader)}" oninput="HR.admin.cleaning[${i}].leader=this.value"></td>
-                                <td><textarea class="form-control" rows="3" style="line-height:1.55;" oninput="HR.admin.cleaning[${i}].members=this.value">${esc(c.members)}</textarea></td>
-                            </tr>`).join('')}
+                        <tr class="cln-day-grp">
+                            <th colspan="3">ថ្ងៃ ចន្ទ</th>
+                            <th colspan="3" class="cln-day-sep">ថ្ងៃ អង្គារ</th>
+                            <th colspan="3" class="cln-day-sep">ថ្ងៃ ពុធ</th>
+                        </tr>
+                        <tr class="cln-sub-hdr">
+                            <th>ល.រ</th><th>គោត្តនាម-នាម</th><th>តួនាទី</th>
+                            <th class="cln-day-sep">ល.រ</th><th>គោត្តនាម-នាម</th><th>តួនាទី</th>
+                            <th class="cln-day-sep">ល.រ</th><th>គោត្តនាម-នាម</th><th>តួនាទី</th>
+                        </tr>
+                        ${buildHalfRows(0, cln.topRows)}
+                        <tr class="cln-day-grp">
+                            <th colspan="3">ថ្ងៃ ព្រហស្បតិ៍</th>
+                            <th colspan="3" class="cln-day-sep">ថ្ងៃ សុក្រ</th>
+                            <th colspan="3" class="cln-day-sep">ថ្ងៃ សៅរ៍</th>
+                        </tr>
+                        <tr class="cln-sub-hdr">
+                            <th>ល.រ</th><th>គោត្តនាម-នាម</th><th>តួនាទី</th>
+                            <th class="cln-day-sep">ល.រ</th><th>គោត្តនាម-នាម</th><th>តួនាទី</th>
+                            <th class="cln-day-sep">ល.រ</th><th>គោត្តនាម-នាម</th><th>តួនាទី</th>
+                        </tr>
+                        ${buildHalfRows(3, cln.bottomRows)}
                     </tbody>
                 </table>
+
                 ${getOfficialFooter()}
             </div>`;
         return;
@@ -4036,14 +4242,38 @@ function renderAdminSubTab() {
 }
 
 function autoDistributeCleaning() {
-    const days = ['ថ្ងៃចន្ទ', 'ថ្ងៃអង្គារ', 'ថ្ងៃពុធ', 'ថ្ងៃព្រហស្បតិ៍', 'ថ្ងៃសុក្រ', 'ថ្ងៃសៅរ៍'];
-    const groups = days.map(d => ({ day: d, leader: '', membersList: [] }));
-    HR.students.forEach((s, idx) => {
-        const g = groups[idx % 6];
-        if (!g.leader) g.leader = s.name;
-        else g.membersList.push(s.name);
+    const cln = ensureCleaningGridState();
+    const leaderSet = new Set(
+        (cln.leaders || [])
+            .map(n => normalizeKhmerMatchKey(n))
+            .filter(Boolean)
+    );
+    // Exclude the 3 supervising class monitors (if entered) so they are not double-assigned
+    const pool = (HR.students || []).filter(s => !leaderSet.has(normalizeKhmerMatchKey(s.name)));
+    const total = pool.length;
+    const base = Math.floor(total / 6);
+    const rem = total % 6;
+    // Place remainder on Thu-Sat (days 3, 4, 5) first so Mon-Wed get `base` and Thu-Sat get `base+1` (matching MoEYS PDF: 6,6,6 / 7,7,7 for 39 students!)
+    const dayCounts = [0, 1, 2, 3, 4, 5].map(i => base + (i >= (6 - rem) ? 1 : 0));
+
+    let cursor = 0;
+    cln.days = CLN_DAY_LABELS.map((label, di) => {
+        const cnt = dayCounts[di];
+        const items = [];
+        for (let k = 0; k < cnt; k++) {
+            const stu = pool[cursor++];
+            const role = k === 0 ? 'ប្រធាន' : (k === 1 && cnt >= 3 ? 'អនុប្រធាន' : 'សមាជិក');
+            items.push({ name: stu ? stu.name : '', role });
+        }
+        return { label, items };
     });
-    HR.admin.cleaning = groups.map(g => ({ day: g.day, leader: g.leader, members: g.membersList.join(', ') }));
+
+    cln.topRows = Math.max(1, ...cln.days.slice(0, 3).map(d => d.items.length), 6);
+    cln.bottomRows = Math.max(1, ...cln.days.slice(3, 6).map(d => d.items.length), 6);
+    if (total > 0) {
+        cln.topRows = Math.max(1, ...cln.days.slice(0, 3).map(d => d.items.length));
+        cln.bottomRows = Math.max(1, ...cln.days.slice(3, 6).map(d => d.items.length));
+    }
     renderAdminSubTab();
 }
 
@@ -4106,6 +4336,11 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
         clone.style.setProperty('box-shadow', 'none', 'important');
         clone.style.setProperty('border-radius', '0', 'important');
         clone.style.setProperty('padding', '32px 38px 26px', 'important');
+    } else if (clone.classList.contains('cln-a4-sheet')) {
+        clone.style.setProperty('border', 'none', 'important');
+        clone.style.setProperty('box-shadow', 'none', 'important');
+        clone.style.setProperty('border-radius', '0', 'important');
+        clone.style.setProperty('padding', '32px 30px 24px', 'important');
     } else if (clone.classList.contains('hsch-a4-sheet')) {
         clone.style.setProperty('border', 'none', 'important');
         clone.style.setProperty('box-shadow', 'none', 'important');
@@ -4124,7 +4359,7 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
     clone.style.setProperty('background-color', '#ffffff', 'important');
 
     // Safeguard Khmer OpenType shaping in html2canvas: never allow letter-spacing on Khmer headers/banners
-    clone.querySelectorAll('.seating-kbach-board, .seating-col-head, .seating-desk-label, .moul, .sec-a4-sheet *, .hsch-a4-sheet *').forEach(el => {
+    clone.querySelectorAll('.seating-kbach-board, .seating-col-head, .seating-desk-label, .moul, .sec-a4-sheet *, .hsch-a4-sheet *, .cln-a4-sheet *').forEach(el => {
         el.style.letterSpacing = '0px';
     });
 
@@ -4146,6 +4381,9 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
         const isSecMoul = el.classList.contains('sec-bold-moul');
         const isHschTime = el.classList.contains('hsch-time-inp');
         const isHschSubj = el.classList.contains('hsch-subj-inp');
+        const isClnLeader = el.classList.contains('cln-leader-inp');
+        const isClnName = el.classList.contains('cln-name-inp');
+        const isClnRole = el.classList.contains('cln-role-inp');
         const isSeatingSelect = Boolean(el.closest('.seating-desk-slot'));
         const isNumberInput = (tag === 'input' && orig.type === 'number');
         if (isSecDot) {
@@ -4157,6 +4395,12 @@ function prepareSheetCloneForA4Pdf(sourceSheet) {
         } else if (isHschTime || isHschSubj) {
             const fw = isHschSubj ? '700' : '600';
             div.style.cssText = `font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:13px;font-weight:${fw};color:#000000;text-align:center;padding:2px 2px;min-height:18px;line-height:1.4;letter-spacing:0px;word-break:break-word;`;
+        } else if (isClnLeader) {
+            div.style.cssText = `flex:1;min-width:50px;font-family:'Moul','Kantumruy Pro',serif;font-weight:400;font-size:11.5px;color:#000000;text-align:center;padding:0 3px;min-height:18px;line-height:1.4;letter-spacing:0px;`;
+        } else if (isClnName || isClnRole) {
+            const align = isClnName ? 'left' : 'center';
+            const fs = isClnName ? '11.5px' : '11px';
+            div.style.cssText = `font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:${fs};font-weight:500;color:#000000;text-align:${align};padding:1px ${isClnName ? '3px' : '2px'};min-height:17px;line-height:1.35;letter-spacing:0px;word-break:break-word;`;
         } else {
             const origAlign = el.style.textAlign || (isSeatingSelect || isNumberInput ? 'center' : 'left');
             const origWeight = el.style.fontWeight || (isSeatingSelect || isNumberInput ? '700' : '500');
@@ -4337,7 +4581,7 @@ async function downloadAdminSubTabPdf() {
     const prefix = (sub === 'CLEANING') ? 'Cleaning_Schedule_A4' : 'Youth_Council_A4';
     await downloadA4PortraitSheetPdf(sheet, {
         buttonId: 'btnAdminSeatingPdf',
-        singlePage: false,
+        singlePage: (sub === 'CLEANING'),
         filename: `${prefix}_${HR.className || 'Class'}_${HR.academicYear || ''}.pdf`
     });
 }

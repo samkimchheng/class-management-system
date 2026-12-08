@@ -125,6 +125,8 @@ class HomeroomGeipPlanTest {
                 .getContentAsString(StandardCharsets.UTF_8);
         assertTrue(homeroomJsBody.contains("seatingBgThemeSelect"));
         assertTrue(homeroomJsBody.contains("changeSeatingBgTheme"));
+        assertTrue(homeroomJsBody.contains("ensureCleaningGridState"));
+        assertTrue(homeroomJsBody.contains("cln-grid-tbl"));
         assertTrue(homeroomJsBody.contains("ក្ដារខៀន (WHITEBOARD / តុគ្រូបង្រៀន)"));
 
         // Verify Schedule, Daily Plan, and Exams templates render cleanly with official stamp/signature hooks

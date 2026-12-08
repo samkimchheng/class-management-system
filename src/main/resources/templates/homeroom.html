@@ -1884,6 +1884,122 @@
             }
         }
 
+        /* Official MoEYS Weekly Cleaning Schedule 3x2 Grid (A4 Portrait 210mm x 297mm) */
+        .cln-a4-sheet {
+            padding: 10mm 10mm 10mm !important;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            letter-spacing: 0 !important;
+        }
+        .cln-a4-sheet * {
+            letter-spacing: 0 !important;
+        }
+        .cln-leaders-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+            margin: 6px 0 6px;
+            font-size: 12.5px;
+            color: #000000;
+            flex-wrap: nowrap;
+        }
+        .cln-leader-item {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 4px;
+            flex: 1;
+            min-width: 0;
+        }
+        .cln-leader-inp {
+            flex: 1;
+            min-width: 60px;
+            border: none;
+            border-bottom: 1px dashed transparent;
+            background: transparent;
+            font-family: 'Moul', 'Kantumruy Pro', serif;
+            font-weight: 400;
+            font-size: 11.5px;
+            color: #000000;
+            text-align: center;
+            padding: 0 3px;
+            outline: none;
+        }
+        .cln-leader-inp:hover { border-bottom-color: #94a3b8; }
+        .cln-leader-inp:focus { background: #eff6ff; border-bottom-color: #2563eb; }
+        table.cln-grid-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            border: 1.4px solid #000000;
+            background: #ffffff;
+            color: #000000;
+            font-size: 11.5px;
+        }
+        table.cln-grid-tbl th,
+        table.cln-grid-tbl td {
+            border: 1.1px solid #000000;
+            padding: 3px 3px;
+            text-align: center;
+            vertical-align: middle;
+            color: #000000;
+            line-height: 1.35;
+            box-sizing: border-box;
+        }
+        table.cln-grid-tbl tr.cln-day-grp th {
+            font-family: 'Moul', 'Kantumruy Pro', serif;
+            font-weight: 400;
+            font-size: 12.5px;
+            padding: 5px 4px;
+            background: #ffffff;
+        }
+        table.cln-grid-tbl tr.cln-sub-hdr th {
+            font-weight: 700;
+            font-size: 11.5px;
+            padding: 4px 2px;
+            background: #ffffff;
+        }
+        table.cln-grid-tbl td.cln-day-sep,
+        table.cln-grid-tbl th.cln-day-sep {
+            border-left: 1.5px solid #000000;
+        }
+        .cln-name-inp {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: left;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 11.5px;
+            font-weight: 500;
+            color: #000000;
+            padding: 1px 3px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .cln-role-inp {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            color: #000000;
+            padding: 1px 2px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .cln-name-inp:hover, .cln-role-inp:hover { background: #f8fafc; }
+        .cln-name-inp:focus, .cln-role-inp:focus { background: #eff6ff; border-radius: 3px; }
+        @media print {
+            .cln-a4-sheet {
+                padding: 7mm 7mm 6mm !important;
+            }
+            .cln-leader-inp, .cln-name-inp, .cln-role-inp {
+                border: none !important;
+                background: transparent !important;
+            }
+        }
+
         /* Print Mode */
         @media print {
             @page { size: A4 landscape; margin: 4mm; }
@@ -3040,6 +3156,6 @@
     </div>
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
-    <script src="/js/homeroom.js?v=20261208schedule"></script>
+    <script src="/js/homeroom.js?v=20261208cleaning"></script>
 </body>
 </html>
