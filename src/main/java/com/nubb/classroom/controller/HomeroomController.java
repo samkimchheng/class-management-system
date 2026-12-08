@@ -389,6 +389,7 @@ public class HomeroomController {
         adminDto.put("meetingLogsJson", admin != null ? admin.getMeetingLogsJson() : null);
         adminDto.put("configJson", admin != null ? admin.getConfigJson() : null);
         adminDto.put("monthlyAttendanceJson", admin != null ? admin.getMonthlyAttendanceJson() : null);
+        adminDto.put("studentProfilesJson", admin != null ? admin.getStudentProfilesJson() : null);
         adminDto.put("monitorStudentId", admin != null ? admin.getMonitorStudentId() : null);
 
         Map<String, Object> result = new LinkedHashMap<>();
@@ -747,6 +748,7 @@ public class HomeroomController {
         if (payload.containsKey("meetingLogsJson")) admin.setMeetingLogsJson(strOrNull(payload.get("meetingLogsJson")));
         if (payload.containsKey("configJson")) admin.setConfigJson(strOrNull(payload.get("configJson")));
         if (payload.containsKey("monthlyAttendanceJson")) admin.setMonthlyAttendanceJson(strOrNull(payload.get("monthlyAttendanceJson")));
+        if (payload.containsKey("studentProfilesJson")) admin.setStudentProfilesJson(strOrNull(payload.get("studentProfilesJson")));
         if (payload.containsKey("monitorStudentId")) {
             Object mObj = payload.get("monitorStudentId");
             if (mObj == null || String.valueOf(mObj).trim().isEmpty()) {

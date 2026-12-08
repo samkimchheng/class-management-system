@@ -83,7 +83,22 @@ class HomeroomGeipPlanTest {
                 .andExpect(content().string(containsString("downloadAdminSubTabPdf")))
                 .andExpect(content().string(containsString("downloadAssetSubTabPdf")))
                 .andExpect(content().string(containsString("hr-a4-portrait-sheet")))
+                .andExpect(content().string(containsString("tab-student-profiles")))
+                .andExpect(content().string(containsString("បំពេញប្រវត្តិរូបសិស្ស")))
                 .andExpect(content().string(containsString("/js/khmer-lunar.js")));
+
+        // Verify tab-student-profiles button appears to the LEFT of tab-monthly-att button
+        String hrHtml = mockMvc.perform(get("/homeroom")
+                        .sessionAttr("ACCOUNT_ID", teacher.getId())
+                        .sessionAttr("ACCOUNT_ROLE", teacher.getRole())
+                        .sessionAttr("ACCOUNT_NAME", teacher.getFullName())
+                        .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        int idxProfilesBtn = hrHtml.indexOf("data-tab=\"tab-student-profiles\"");
+        int idxMonthlyAttBtn = hrHtml.indexOf("data-tab=\"tab-monthly-att\"");
+        assertTrue(idxProfilesBtn > 0 && idxMonthlyAttBtn > 0 && idxProfilesBtn < idxMonthlyAttBtn,
+                "Expected បំពេញប្រវត្តិរូបសិស្ស tab button to appear to the LEFT of ស្រង់អវត្តមានតាមខែ");
 
         // Verify standalone Khmer lunar calendar script and Khmer Kbach heritage CSS serve cleanly
         mockMvc.perform(get("/js/khmer-lunar.js"))
@@ -183,7 +198,19 @@ class HomeroomGeipPlanTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.success").value(true));
 
-            // Verify bootstrap returns ALL 4 fields intact without overwriting any existing data
+            // Save ONLY studentProfilesJson (like clicking Save on the new Student Profiles tab)
+            String profilesPayload = "{\"className\":\"" + testClass + "\",\"academicYear\":\"" + testYear + "\","
+                    + "\"studentProfilesJson\":\"{\\\"101\\\":{\\\"name\\\":\\\"ឆែម ឈីក\\\",\\\"gender\\\":\\\"ប\\\",\\\"pobVillage\\\":\\\"អន្សក្តាម\\\",\\\"disSpeak\\\":true,\\\"g1Readiness\\\":true}}\"}";
+
+            mockMvc.perform(post("/api/homeroom/admin/save")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(profilesPayload)
+                            .sessionAttr("ACCOUNT_ID", teacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", teacher.getRole()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            // Verify bootstrap returns ALL 5 fields intact without overwriting any existing data
             mockMvc.perform(get("/api/homeroom/bootstrap")
                             .param("className", testClass)
                             .param("academicYear", testYear)
@@ -193,7 +220,8 @@ class HomeroomGeipPlanTest {
                     .andExpect(jsonPath("$.admin.geipPlanJson").value("[{\"goal\":\"Existing GEIP Goal\"}]"))
                     .andExpect(jsonPath("$.admin.meetingLogsJson").value("[{\"topic\":\"Existing Meeting\"}]"))
                     .andExpect(jsonPath("$.admin.studentDraftPlansJson").value("{\"101\":{\"khmer\":{\"baseScore\":\"85\",\"baseGrade\":\"B\",\"M1\":\"A\"}}}"))
-                    .andExpect(jsonPath("$.admin.geip3yPlanJson").value("{\"meta\":{\"yearSpan\":\"២០២៦ - ២០២៨\"},\"subjects\":{\"khmer\":{\"y1\":{\"A\":2}}}}"));
+                    .andExpect(jsonPath("$.admin.geip3yPlanJson").value("{\"meta\":{\"yearSpan\":\"២០២៦ - ២០២៨\"},\"subjects\":{\"khmer\":{\"y1\":{\"A\":2}}}}"))
+                    .andExpect(jsonPath("$.admin.studentProfilesJson").value("{\"101\":{\"name\":\"ឆែម ឈីក\",\"gender\":\"ប\",\"pobVillage\":\"អន្សក្តាម\",\"disSpeak\":true,\"g1Readiness\":true}}"));
 
             // Double-check DB account count unchanged
             assertEquals(accountsBefore, accountRepository.count(), "Account count must remain 100% unchanged");

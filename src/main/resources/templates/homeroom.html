@@ -1300,6 +1300,269 @@
             line-height: 1.4;
         }
 
+        .hr-tab-profiles {
+            border-color: #0f766e;
+            color: #0f766e;
+        }
+        .hr-tab-profiles:hover {
+            border-color: #0d9488;
+            color: #0f766e;
+            background: #f0fdfa;
+        }
+        .hr-tab-profiles.active {
+            background: #0f766e;
+            color: #fff;
+            border-color: #0f766e;
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
+        }
+
+        /* Student Profile Excel-Style Table (47 MoEYS EMIS Columns) */
+        .sp-kpi-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .sp-kpi-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+        .sp-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 9px 12px;
+            margin-bottom: 10px;
+        }
+        .sp-jump-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            align-items: center;
+        }
+        .sp-jump-btn {
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            padding: 4px 9px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .sp-jump-btn:hover {
+            background: #f0fdfa;
+            border-color: #0f766e;
+            color: #0f766e;
+        }
+        .sp-table-wrap {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 70vh;
+            border: 1.5px solid #94a3b8;
+            border-radius: 10px;
+            background: #ffffff;
+            position: relative;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: #94a3b8 #f1f5f9;
+        }
+        table.sp-excel-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: max-content;
+            min-width: 100%;
+            font-size: 0.8rem;
+            color: #0f172a;
+            --sp-col-2-left: 42px;
+            --sp-col-3-left: 134px;
+        }
+        table.sp-excel-table th,
+        table.sp-excel-table td {
+            border-right: 1px solid #cbd5e1;
+            border-bottom: 1px solid #cbd5e1;
+            padding: 4px 5px;
+            vertical-align: middle;
+            box-sizing: border-box;
+        }
+        table.sp-excel-table thead th {
+            background: #e2e8f0;
+            color: #0f172a;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.3;
+            font-size: 0.75rem;
+            border-right: 1px solid #94a3b8;
+            border-bottom: 1px solid #94a3b8;
+            white-space: normal;
+        }
+        table.sp-excel-table thead tr.sp-grp-row th {
+            font-size: 0.78rem;
+            padding: 6px 6px;
+        }
+        table.sp-excel-table thead th.sp-grp-basic { background: #e0f2fe; color: #0c4a6e; }
+        table.sp-excel-table thead th.sp-grp-dis { background: #ffe4e6; color: #9f1239; }
+        table.sp-excel-table thead th.sp-grp-health { background: #d1fae5; color: #065f46; }
+        table.sp-excel-table thead th.sp-grp-vuln { background: #fef3c7; color: #92400e; }
+        table.sp-excel-table thead th.sp-grp-g1 { background: #e0e7ff; color: #3730a3; }
+        table.sp-excel-table thead th.sp-sub-dis { background: #fff1f2; color: #881337; min-width: 74px; max-width: 92px; }
+        table.sp-excel-table thead th.sp-sub-health { background: #ecfdf5; color: #065f46; min-width: 82px; max-width: 98px; }
+        table.sp-excel-table thead th.sp-sub-vuln { background: #fffbeb; color: #92400e; min-width: 82px; max-width: 98px; }
+        table.sp-excel-table thead th.sp-sub-g1 { background: #eef2ff; color: #3730a3; min-width: 78px; max-width: 96px; }
+        table.sp-excel-table tbody td {
+            background: #ffffff;
+            padding: 2px 3px;
+        }
+        table.sp-excel-table tbody tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+        table.sp-excel-table tbody tr:hover td {
+            background: #eff6ff !important;
+        }
+        table.sp-excel-table tfoot td {
+            background: #f1f5f9;
+            font-weight: 800;
+            text-align: center;
+            color: #0f172a;
+            border-top: 2px solid #64748b;
+            position: sticky;
+            bottom: 0;
+            z-index: 5;
+            padding: 6px 4px;
+            font-size: 0.78rem;
+        }
+
+        /* Sticky Left 3 Columns (ល-រ, អត្តលេខ, គោត្តនាម-នាម) */
+        table.sp-excel-table .sp-sticky-1,
+        table.sp-excel-table .sp-sticky-2,
+        table.sp-excel-table .sp-sticky-3 {
+            position: sticky;
+            background-clip: padding-box;
+        }
+        table.sp-excel-table .sp-sticky-1 {
+            left: 0;
+            width: 42px;
+            min-width: 42px;
+            max-width: 42px;
+            text-align: center;
+        }
+        table.sp-excel-table .sp-sticky-2 {
+            left: var(--sp-col-2-left, 42px);
+            width: 92px;
+            min-width: 92px;
+            max-width: 92px;
+        }
+        table.sp-excel-table .sp-sticky-3 {
+            left: var(--sp-col-3-left, 134px);
+            width: 168px;
+            min-width: 168px;
+            max-width: 185px;
+            border-right: 2px solid #64748b !important;
+            box-shadow: 4px 0 8px -2px rgba(15, 23, 42, 0.16);
+        }
+        table.sp-excel-table thead tr.sp-head-r1 th {
+            position: sticky;
+            top: 0;
+            z-index: 6;
+        }
+        table.sp-excel-table thead tr.sp-head-r2 th {
+            position: sticky;
+            top: var(--sp-head-r2-top, 30px);
+            z-index: 6;
+        }
+        table.sp-excel-table thead tr.sp-head-r3 th {
+            position: sticky;
+            top: var(--sp-head-r3-top, 58px);
+            z-index: 6;
+        }
+        table.sp-excel-table thead .sp-sticky-1,
+        table.sp-excel-table thead .sp-sticky-2,
+        table.sp-excel-table thead .sp-sticky-3 {
+            z-index: 14 !important;
+            background: #dbeafe !important;
+            color: #0f172a;
+        }
+        table.sp-excel-table tbody .sp-sticky-1,
+        table.sp-excel-table tbody .sp-sticky-2,
+        table.sp-excel-table tbody .sp-sticky-3 {
+            z-index: 4;
+        }
+        table.sp-excel-table tfoot .sp-sticky-1,
+        table.sp-excel-table tfoot .sp-sticky-2,
+        table.sp-excel-table tfoot .sp-sticky-3 {
+            z-index: 10;
+            background: #e2e8f0 !important;
+        }
+
+        .sp-inp, .sp-sel {
+            width: 100%;
+            min-width: 72px;
+            padding: 4px 5px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            background: transparent;
+            font-size: 0.8rem;
+            color: #0f172a;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        .sp-inp:hover, .sp-sel:hover {
+            border-color: #cbd5e1;
+            background: rgba(255,255,255,0.85);
+        }
+        .sp-inp:focus, .sp-sel:focus {
+            outline: none;
+            border-color: #0f766e;
+            background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
+        }
+        .sp-inp-sm { min-width: 66px; }
+        .sp-inp-md { min-width: 108px; }
+        .sp-inp-lg { min-width: 132px; }
+        .sp-inp-date { min-width: 118px; }
+        .sp-sel-gender { min-width: 52px; text-align: center; font-weight: 700; }
+
+        .sp-chk-cell {
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            font-size: 1rem;
+            font-weight: 800;
+            color: #0f766e;
+            min-width: 48px;
+            transition: background 0.12s;
+        }
+        .sp-chk-cell:hover {
+            background: #ccfbf1 !important;
+        }
+        .sp-chk-cell.is-checked {
+            background: #d1fae5 !important;
+            color: #047857;
+        }
+        .sp-print-header { display: none; }
+
+        @media print {
+            .sp-table-wrap { overflow: visible !important; max-height: none !important; border: none !important; }
+            table.sp-excel-table { width: 100% !important; min-width: 0 !important; font-size: 7.5px !important; }
+            table.sp-excel-table th, table.sp-excel-table td { position: static !important; box-shadow: none !important; border: 1px solid #000 !important; padding: 2px !important; }
+            .sp-inp, .sp-sel { border: none !important; padding: 0 !important; font-size: 7.5px !important; min-width: 0 !important; appearance: none !important; -webkit-appearance: none !important; }
+            .sp-print-header { display: block !important; margin-bottom: 8px; }
+        }
+
         /* Print Mode */
         @media print {
             @page { size: A4 landscape; margin: 4mm; }
@@ -1538,9 +1801,10 @@
                 </div>
             </div>
 
-            <!-- 10 Tabs -->
+            <!-- 11 Tabs -->
             <div class="hr-tabs" id="hrTabs">
                 <button class="hr-tab active" data-tab="tab-setup" onclick="switchTab('tab-setup', this)">🏠 ១. រៀបចំថ្នាក់ &amp; មុខវិជ្ជា</button>
+                <button class="hr-tab hr-tab-profiles" data-tab="tab-student-profiles" onclick="switchTab('tab-student-profiles', this)">📋 បំពេញប្រវត្តិរូបសិស្ស</button>
                 <button class="hr-tab" data-tab="tab-monthly-att" onclick="switchTab('tab-monthly-att', this)" style="border-color:#dc2626;color:#b91c1c;">📅 ស្រង់អវត្តមានតាមខែ</button>
                 <button class="hr-tab" data-tab="tab-scores" onclick="switchTab('tab-scores', this)">📝 ២. ស្រង់ពិន្ទុគ្រប់មុខវិជ្ជា</button>
                 <button class="hr-tab" data-tab="tab-ranks" onclick="switchTab('tab-ranks', this)">🏆 ៣. ចំណាត់ថ្នាក់ ឆមាស &amp; ប្រចាំឆ្នាំ</button>
@@ -1678,6 +1942,78 @@
                             <span>🖋️ បង្ហាញហត្ថលេខាគ្រូផ្ទាល់ខ្លួន (ដកធីកដើម្បីចុះហត្ថលេខាផ្ទាល់)</span>
                         </label>
                     </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB: STUDENT PROFILES (MOEYS EMIS EXCEL FORMAT) ==================== -->
+            <section id="tab-student-profiles" class="tab-pane">
+                <div class="panel">
+                    <div class="panel-header no-print">
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <h3 class="panel-title">📋 បញ្ជីបំពេញប្រវត្តិរូបសិស្ស (តាមទម្រង់ Excel រដ្ឋបាលថ្នាក់រៀន)</h3>
+                            <span id="spDirtyBadge" style="display:none;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:3px 9px;border-radius:999px;font-size:0.76rem;font-weight:700;">● មានការកែប្រែមិនទាន់រក្សាទុក</span>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <input type="file" id="spExcelImportInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importStudentProfilesExcel(this)">
+                            <button type="button" class="btn btn-sm" style="background:#0f766e;color:#fff;" onclick="document.getElementById('spExcelImportInput').click()" title="នាំចូលទិន្នន័យពីឯកសារ Excel ប្រវត្តិរូបសិស្សដោយស្វ័យប្រវត្តិ">📥 នាំចូលពី Excel</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="openBatchFillStudentProfilesModal()" title="បំពេញឃុំ ស្រុក ខេត្ត ឬមុខរបររួមឱ្យសិស្សទទេទាំងអស់ក្នុង ១ ឃ្លីក">⚡ បំពេញរួម (១ ឃ្លីក)</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="copyBirthplaceToAddressAll()" title="ចម្លងទីកន្លែងកំណើតទៅទីលំនៅបច្ចុប្បន្នសម្រាប់ប្រឡោះទទេ">📋 ចម្លងកំណើត→ទីលំនៅ</button>
+                            <button type="button" class="btn btn-success btn-sm" id="btnSaveStudentProfiles" onclick="saveStudentProfiles()">💾 រក្សាទុកប្រវត្តិរូបសិស្ស</button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="exportStudentProfilesExcel()">📊 ទាញយក Excel (.xlsx)</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ ព្រីន</button>
+                        </div>
+                    </div>
+
+                    <div id="spKpiStrip" class="sp-kpi-strip no-print"></div>
+
+                    <div class="sp-toolbar no-print">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <input type="text" id="spSearchInput" class="form-control" style="width:220px;padding:5px 10px;font-size:0.82rem;"
+                                   placeholder="🔍 ស្វែងរកឈ្មោះ ឬ អត្តលេខសិស្ស..." oninput="filterStudentProfilesRows(this.value)">
+                            <span style="font-size:0.78rem;color:#475569;font-weight:600;">📌 ជួរឈរ «ល-រ • អត្តលេខ • គោត្តនាម-នាម» ចាក់សោនៅខាងឆ្វេង — ចុចប្រឡោះខាងស្តាំដើម្បីធីក <b>✓</b></span>
+                        </div>
+                        <div class="sp-jump-group">
+                            <span style="font-size:0.76rem;font-weight:700;color:#475569;">ទៅកាន់ផ្នែក៖</span>
+                            <button type="button" class="sp-jump-btn" onclick="jumpToStudentProfileCol('spColBirth')">📍 ទីកន្លែងកំណើត</button>
+                            <button type="button" class="sp-jump-btn" onclick="jumpToStudentProfileCol('spColParents')">👨‍👩‍👧 ឪពុកម្ដាយ &amp; ទីលំនៅ</button>
+                            <button type="button" class="sp-jump-btn" onclick="jumpToStudentProfileCol('spColStudy')">🏫 ការសិក្សា &amp; ទូរសព្ទ</button>
+                            <button type="button" class="sp-jump-btn" style="border-color:#fda4af;color:#9f1239;" onclick="jumpToStudentProfileCol('spColDis')">♿ សិស្សពិការ</button>
+                            <button type="button" class="sp-jump-btn" style="border-color:#6ee7b7;color:#065f46;" onclick="jumpToStudentProfileCol('spColHealth')">🏥 សុខភាព</button>
+                            <button type="button" class="sp-jump-btn" style="border-color:#fcd34d;color:#92400e;" onclick="jumpToStudentProfileCol('spColVuln')">🤝 ជួបការលំបាក</button>
+                            <button type="button" class="sp-jump-btn" style="border-color:#a5b4fc;color:#3730a3;" onclick="jumpToStudentProfileCol('spColG1')">🎒 ថ្នាក់ទី១</button>
+                        </div>
+                    </div>
+
+                    <datalist id="spJobSuggestions">
+                        <option value="កសិករ"></option>
+                        <option value="គ្រូបង្រៀន"></option>
+                        <option value="មន្ត្រីរាជការ"></option>
+                        <option value="លក់ដូរ"></option>
+                        <option value="កម្មករ"></option>
+                        <option value="បុគ្គលិកក្រុមហ៊ុន"></option>
+                        <option value="មេផ្ទះ"></option>
+                        <option value="ស្លាប់"></option>
+                    </datalist>
+                    <datalist id="spStatusSuggestions">
+                        <option value="ថ្មី"></option>
+                        <option value="ត្រួត"></option>
+                        <option value="ផ្ទេរចូល"></option>
+                    </datalist>
+                    <datalist id="spFamilySuggestions">
+                        <option value="មធ្យម"></option>
+                        <option value="ក្រីក្រ"></option>
+                        <option value="ក្រីក្រកម្រិត១"></option>
+                        <option value="ក្រីក្រកម្រិត២"></option>
+                        <option value="ធូរធារ"></option>
+                    </datalist>
+                    <datalist id="spEthnicSuggestions">
+                        <option value="✓"></option>
+                        <option value="ខ្មែរឥស្លាម (ចាម)"></option>
+                        <option value="ជនជាតិដើមភាគតិច"></option>
+                    </datalist>
+
+                    <div id="spPrintHeader" class="sp-print-header"></div>
+                    <div id="studentProfilesArea"></div>
                 </div>
             </section>
 
@@ -2330,6 +2666,6 @@
     </div>
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
-    <script src="/js/homeroom.js?v=20261207seating"></script>
+    <script src="/js/homeroom.js?v=20261208profiles"></script>
 </body>
 </html>

@@ -35,6 +35,7 @@ let HR = {
         geip3yPlan: {},
         meetings: null,
         monthlyAtt: {},
+        studentProfiles: {},
         config: {}
     }
 };
@@ -62,6 +63,7 @@ function switchTab(tabId, btn) {
     }
 
     if (tabId === 'tab-scores') renderScoreEntryTable();
+    else if (tabId === 'tab-student-profiles') renderStudentProfilesTab();
     else if (tabId === 'tab-monthly-att') renderMonthlyAttendance();
     else if (tabId === 'tab-ranks') renderRankingsView();
     else if (tabId === 'tab-honor') renderHonorAndCert();
@@ -268,6 +270,10 @@ async function loadHomeroomData() {
         const adm = data.admin || {};
         HR.admin.config = parseJsonSafe(adm.configJson, {});
         HR.admin.monthlyAtt = parseJsonSafe(adm.monthlyAttendanceJson, {});
+        HR.admin.studentProfiles = parseJsonSafe(adm.studentProfilesJson, {});
+        if (!HR.admin.studentProfiles || typeof HR.admin.studentProfiles !== 'object' || Array.isArray(HR.admin.studentProfiles)) {
+            HR.admin.studentProfiles = {};
+        }
         HR.admin.monitorStudentId = adm.monitorStudentId || null;
         HR.admin.cleaning = parseJsonSafe(adm.cleaningScheduleJson, null);
         HR.admin.seating = parseJsonSafe(adm.seatingLayoutJson, null);
@@ -8331,8 +8337,760 @@ const HOMEROOM_VIDEO_GUIDES = {
     }
 };
 
+// ==================== TAB: STUDENT PROFILES (បំពេញប្រវត្តិរូបសិស្ស - 47 MOEYS EMIS EXCEL COLUMNS) ====================
+const SP_CHECK_FIELDS = [
+    // សិស្សពិការ (8)
+    { key: 'disMove',            group: 'dis',    label: 'ពិបាកធ្វើចលនា' },
+    { key: 'disHear',            group: 'dis',    label: 'ពិបាកក្នុងការស្ដាប់' },
+    { key: 'disSpeak',           group: 'dis',    label: 'ពិបាកក្នុងការនិយាយ' },
+    { key: 'disSee',             group: 'dis',    label: 'ពិបាកក្នុងការមើល' },
+    { key: 'disOrgan',           group: 'dis',    label: 'ពិការសរីរាង្គខាងក្នុង' },
+    { key: 'disIntellect',       group: 'dis',    label: 'ពិការសតិបញ្ញា' },
+    { key: 'disMental',          group: 'dis',    label: 'ពិបាកខាងផ្លូវចិត្ត' },
+    { key: 'disOther',           group: 'dis',    label: 'ពិការផ្សេងៗ(ក្រៅពីខាងលើ)' },
+    // ផ្នែកសុខភាព (2)
+    { key: 'healthMalnutrition', group: 'health', label: 'ខ្វះអាហារូបត្ថម្ភធ្ងន់ធ្ងរ' },
+    { key: 'healthChronic',      group: 'health', label: 'សុខភាព/ជំងឺប្រចាំកាយ' },
+    // សិស្សជួបការលំបាក (6)
+    { key: 'vulnMigrant',        group: 'vuln',   label: 'មកពីគ្រួសារផ្លាស់ប្ដូរលំនៅ' },
+    { key: 'vulnOrphan',         group: 'vuln',   label: 'កុមារកំព្រា' },
+    { key: 'vulnHiv',            group: 'vuln',   label: 'កុមាររងគ្រោះដោយHIV/AIDS' },
+    { key: 'vulnViolence',       group: 'vuln',   label: 'កុមាររងអំពើហឹង្សាក្នុងគ្រួសារ' },
+    { key: 'vulnLabor',          group: 'vuln',   label: 'កុមាររងការកេងប្រវ័ញ្ចពលកម្ម' },
+    { key: 'vulnPoor',           group: 'vuln',   label: 'កុមារដែលមកពីគ្រួសារក្រីក្រ' },
+    // សម្រាប់ថ្នាក់ទី១ (5)
+    { key: 'g1PublicPre',        group: 'g1',     label: 'មត្តេយ្យរដ្ឋ' },
+    { key: 'g1PrivatePre',       group: 'g1',     label: 'មត្តេយ្យឯកជន' },
+    { key: 'g1CommunityPre',     group: 'g1',     label: 'មត្តេយ្យសហគមន៍' },
+    { key: 'g1HomeBased',        group: 'g1',     label: 'ការអប់រំតាមផ្ទះ/តាមខ្នងផ្ទះ' },
+    { key: 'g1Readiness',        group: 'g1',     label: 'កម្មវិធីត្រៀមថ្នាក់ទី១' }
+];
+
+function ensureStudentProfilesMap() {
+    if (!HR.admin.studentProfiles || typeof HR.admin.studentProfiles !== 'object' || Array.isArray(HR.admin.studentProfiles)) {
+        HR.admin.studentProfiles = {};
+    }
+    return HR.admin.studentProfiles;
+}
+
+function normalizeSpDateString(val) {
+    if (val === null || val === undefined || val === '') return '';
+    if (typeof val === 'number' && val > 1000 && val < 80000) {
+        // Excel serial date (days since 1899-12-30)
+        const utc = new Date(Math.round((val - 25569) * 86400 * 1000));
+        if (!isNaN(utc.getTime())) {
+            const y = utc.getUTCFullYear();
+            const m = String(utc.getUTCMonth() + 1).padStart(2, '0');
+            const d = String(utc.getUTCDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+    }
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (dmy) {
+        return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+    }
+    return s;
+}
+
+function getStudentProfileObj(stu) {
+    const map = ensureStudentProfilesMap();
+    const key = String(stu.id);
+    const saved = (map[key] && typeof map[key] === 'object') ? map[key] : {};
+
+    const defaultGender = getShortGender(stu.gender);
+    const merged = {
+        studentCode: saved.studentCode !== undefined ? saved.studentCode : (stu.studentCode || ''),
+        name: saved.name !== undefined ? saved.name : (stu.name || ''),
+        gender: saved.gender !== undefined ? saved.gender : defaultGender,
+        dob: saved.dob !== undefined ? saved.dob : normalizeSpDateString(stu.dob || ''),
+        otherNote: saved.otherNote !== undefined ? saved.otherNote : '',
+        pobVillage: saved.pobVillage !== undefined ? saved.pobVillage : '',
+        pobCommune: saved.pobCommune !== undefined ? saved.pobCommune : '',
+        pobDistrict: saved.pobDistrict !== undefined ? saved.pobDistrict : '',
+        pobProvince: saved.pobProvince !== undefined ? saved.pobProvince : '',
+        fatherName: saved.fatherName !== undefined ? saved.fatherName : (stu.fatherName || ''),
+        fatherJob: saved.fatherJob !== undefined ? saved.fatherJob : (stu.fatherOccupation || ''),
+        motherName: saved.motherName !== undefined ? saved.motherName : (stu.motherName || ''),
+        motherJob: saved.motherJob !== undefined ? saved.motherJob : (stu.motherOccupation || ''),
+        addrVillage: saved.addrVillage !== undefined ? saved.addrVillage : (stu.village || ''),
+        addrCommune: saved.addrCommune !== undefined ? saved.addrCommune : (stu.commune || ''),
+        addrDistrict: saved.addrDistrict !== undefined ? saved.addrDistrict : (stu.district || ''),
+        addrProvince: saved.addrProvince !== undefined ? saved.addrProvince : (stu.province || ''),
+        newOrRepeat: saved.newOrRepeat !== undefined ? saved.newOrRepeat : '',
+        repeatGrade: saved.repeatGrade !== undefined ? saved.repeatGrade : '',
+        ethnicMinority: saved.ethnicMinority !== undefined ? saved.ethnicMinority : '',
+        promotedFromGrade: saved.promotedFromGrade !== undefined ? saved.promotedFromGrade : '',
+        promotedFromSchool: saved.promotedFromSchool !== undefined ? saved.promotedFromSchool : (stu.previousSchool || ''),
+        transferredFrom: saved.transferredFrom !== undefined ? saved.transferredFrom : '',
+        phone: saved.phone !== undefined ? saved.phone : (stu.phone || ''),
+        familyStatus: saved.familyStatus !== undefined ? saved.familyStatus : (stu.scholarshipOrNote || '')
+    };
+    SP_CHECK_FIELDS.forEach(f => {
+        merged[f.key] = Boolean(saved[f.key]);
+    });
+    return merged;
+}
+
+function setStudentProfileDirty(isDirty) {
+    const b = document.getElementById('spDirtyBadge');
+    if (b) b.style.display = isDirty ? 'inline-flex' : 'none';
+}
+
+function updateStudentProfileField(studentId, field, value) {
+    const stu = HR.students.find(s => String(s.id) === String(studentId));
+    if (!stu) return;
+    const map = ensureStudentProfilesMap();
+    const key = String(studentId);
+    if (!map[key] || typeof map[key] !== 'object') {
+        map[key] = getStudentProfileObj(stu);
+    }
+    map[key][field] = value;
+    setStudentProfileDirty(true);
+    if (field === 'gender' || field === 'dob' || field === 'pobVillage' || field === 'fatherName') {
+        refreshStudentProfileSummary();
+    }
+}
+
+function toggleStudentProfileCheck(studentId, field, cellEl) {
+    const stu = HR.students.find(s => String(s.id) === String(studentId));
+    if (!stu) return;
+    const map = ensureStudentProfilesMap();
+    const key = String(studentId);
+    if (!map[key] || typeof map[key] !== 'object') {
+        map[key] = getStudentProfileObj(stu);
+    }
+    const nextVal = !Boolean(map[key][field]);
+    map[key][field] = nextVal;
+    if (cellEl) {
+        cellEl.textContent = nextVal ? '✓' : '';
+        cellEl.classList.toggle('is-checked', nextVal);
+    }
+    setStudentProfileDirty(true);
+    refreshStudentProfileSummary();
+}
+
+function computeStudentProfilesStats() {
+    const total = HR.students.length;
+    let female = 0;
+    let male = 0;
+    let filledDob = 0;
+    let filledPob = 0;
+    let filledParent = 0;
+    let anyDis = 0;
+    let anyHealth = 0;
+    let anyVuln = 0;
+    const checkCounts = {};
+    SP_CHECK_FIELDS.forEach(f => { checkCounts[f.key] = 0; });
+
+    HR.students.forEach(stu => {
+        const p = getStudentProfileObj(stu);
+        if (p.gender === 'ស') female++;
+        else male++;
+        if (String(p.dob || '').trim()) filledDob++;
+        if (String(p.pobVillage || p.pobCommune || p.pobDistrict || p.pobProvince || '').trim()) filledPob++;
+        if (String(p.fatherName || p.motherName || '').trim()) filledParent++;
+
+        let hasD = false, hasH = false, hasV = false;
+        SP_CHECK_FIELDS.forEach(f => {
+            if (p[f.key]) {
+                checkCounts[f.key]++;
+                if (f.group === 'dis') hasD = true;
+                else if (f.group === 'health') hasH = true;
+                else if (f.group === 'vuln') hasV = true;
+            }
+        });
+        if (hasD) anyDis++;
+        if (hasH) anyHealth++;
+        if (hasV) anyVuln++;
+    });
+
+    return { total, female, male, filledDob, filledPob, filledParent, anyDis, anyHealth, anyVuln, checkCounts };
+}
+
+function refreshStudentProfileSummary() {
+    const st = computeStudentProfilesStats();
+    const kpi = document.getElementById('spKpiStrip');
+    if (kpi) {
+        kpi.innerHTML = `
+            <span class="sp-kpi-pill" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a;">👥 សិស្សសរុប៖ <b>${st.total}</b> នាក់</span>
+            <span class="sp-kpi-pill" style="background:#fdf2f8;border-color:#fbcfe8;color:#9d174d;">👧 ស្រី (ស)៖ <b>${st.female}</b></span>
+            <span class="sp-kpi-pill" style="background:#ecfeff;border-color:#a5f3fc;color:#155e75;">👦 ប្រុស (ប)៖ <b>${st.male}</b></span>
+            <span class="sp-kpi-pill" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;">📅 មានថ្ងៃកំណើត៖ <b>${st.filledDob}/${st.total}</b></span>
+            <span class="sp-kpi-pill" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;">👨‍👩‍👧 មានឪពុកម្ដាយ៖ <b>${st.filledParent}/${st.total}</b></span>
+            <span class="sp-kpi-pill" style="background:#fff1f2;border-color:#fecdd3;color:#9f1239;">♿ សិស្សពិការ៖ <b>${st.anyDis}</b></span>
+            <span class="sp-kpi-pill" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;">🏥 សុខភាព៖ <b>${st.anyHealth}</b></span>
+            <span class="sp-kpi-pill" style="background:#fffbeb;border-color:#fde68a;color:#92400e;">🤝 ជួបការលំបាក៖ <b>${st.anyVuln}</b></span>
+        `;
+    }
+    const elTotal = document.getElementById('spFootTotal');
+    const elFemale = document.getElementById('spFootFemale');
+    const elDob = document.getElementById('spFootDob');
+    const elPob = document.getElementById('spFootPob');
+    if (elTotal) elTotal.textContent = st.total;
+    if (elFemale) elFemale.textContent = `ស:${st.female}`;
+    if (elDob) elDob.textContent = st.filledDob;
+    if (elPob) elPob.textContent = st.filledPob;
+    SP_CHECK_FIELDS.forEach(f => {
+        const cell = document.getElementById(`spFootChk_${f.key}`);
+        if (cell) cell.textContent = st.checkCounts[f.key] > 0 ? st.checkCounts[f.key] : '';
+    });
+}
+
+function syncStudentProfileStickyCols() {
+    const tbl = document.getElementById('spExcelTable');
+    if (!tbl) return;
+    const c1 = tbl.querySelector('thead th.sp-sticky-1');
+    const c2 = tbl.querySelector('thead th.sp-sticky-2');
+    if (c1 && c2) {
+        const w1 = c1.getBoundingClientRect().width;
+        const w2 = c2.getBoundingClientRect().width;
+        if (w1 > 0) {
+            tbl.style.setProperty('--sp-col-2-left', w1 + 'px');
+            if (w2 > 0) tbl.style.setProperty('--sp-col-3-left', (w1 + w2) + 'px');
+        }
+    }
+    const r1 = tbl.querySelector('thead tr.sp-head-r1');
+    const r2 = tbl.querySelector('thead tr.sp-head-r2');
+    if (r1) {
+        const h1 = r1.getBoundingClientRect().height;
+        if (h1 > 0) {
+            tbl.style.setProperty('--sp-head-r2-top', h1 + 'px');
+            if (r2) {
+                const h2 = r2.getBoundingClientRect().height;
+                tbl.style.setProperty('--sp-head-r3-top', (h1 + h2) + 'px');
+            }
+        }
+    }
+}
+
+function jumpToStudentProfileCol(thId) {
+    const wrap = document.getElementById('spTableWrap');
+    const th = document.getElementById(thId);
+    if (!wrap || !th) return;
+    const stickyW = 310;
+    const targetLeft = Math.max(0, th.offsetLeft - stickyW);
+    wrap.scrollTo({ left: targetLeft, behavior: 'smooth' });
+}
+
+function filterStudentProfilesRows(query) {
+    const q = String(query || '').trim().toLowerCase();
+    document.querySelectorAll('#spExcelBody tr.sp-row').forEach(tr => {
+        const hay = (tr.getAttribute('data-search') || '').toLowerCase();
+        tr.style.display = (!q || hay.includes(q)) ? '' : 'none';
+    });
+}
+
+function renderStudentProfilesTab() {
+    const area = document.getElementById('studentProfilesArea');
+    if (!area) return;
+
+    const printHdr = document.getElementById('spPrintHeader');
+    if (printHdr) {
+        printHdr.innerHTML = getOfficialHeader('បញ្ជីប្រវត្តិរូបសិស្សប្រចាំថ្នាក់', `ថ្នាក់ទី ${HR.className}`);
+    }
+
+    if (!HR.students || HR.students.length === 0) {
+        area.innerHTML = `<div style="text-align:center;padding:36px;color:#64748b;font-weight:700;">មិនទាន់មានឈ្មោះសិស្សក្នុងថ្នាក់ «${esc(HR.className)}» នៅឡើយទេ — សូមបន្ថែមឈ្មោះសិស្សក្នុងម៉ឺនុយ «សិស្សានុសិស្ស» ជាមុនសិន។</div>`;
+        refreshStudentProfileSummary();
+        return;
+    }
+
+    const grp2Headers = SP_CHECK_FIELDS.map(f => {
+        const cls = f.group === 'dis' ? 'sp-sub-dis' : f.group === 'health' ? 'sp-sub-health' : f.group === 'vuln' ? 'sp-sub-vuln' : 'sp-sub-g1';
+        return `<th rowspan="2" class="${cls}">${esc(f.label)}</th>`;
+    }).join('');
+
+    const rowsHtml = HR.students.map((stu, idx) => {
+        const p = getStudentProfileObj(stu);
+        const sid = stu.id;
+        const chkTds = SP_CHECK_FIELDS.map(f => {
+            const on = Boolean(p[f.key]);
+            return `<td class="sp-chk-cell ${on ? 'is-checked' : ''}" title="${esc(f.label)}" onclick="toggleStudentProfileCheck(${sid}, '${f.key}', this)">${on ? '✓' : ''}</td>`;
+        }).join('');
+
+        return `<tr class="sp-row" data-search="${esc((p.name || '') + ' ' + (p.studentCode || '') + ' ' + (p.fatherName || '') + ' ' + (p.motherName || ''))}">
+            <td class="sp-sticky-1" style="font-weight:700;color:#475569;">${idx + 1}</td>
+            <td class="sp-sticky-2"><input type="text" class="sp-inp sp-inp-sm" style="text-align:center;font-weight:600;" value="${esc(p.studentCode)}" oninput="updateStudentProfileField(${sid},'studentCode',this.value)"></td>
+            <td class="sp-sticky-3"><input type="text" class="sp-inp sp-inp-lg" style="font-weight:700;color:#0f172a;" value="${esc(p.name)}" oninput="updateStudentProfileField(${sid},'name',this.value)"></td>
+            <td>
+                <select class="sp-sel sp-sel-gender" onchange="updateStudentProfileField(${sid},'gender',this.value)">
+                    <option value="ប" ${p.gender !== 'ស' ? 'selected' : ''}>ប</option>
+                    <option value="ស" ${p.gender === 'ស' ? 'selected' : ''}>ស</option>
+                </select>
+            </td>
+            <td><input type="date" class="sp-inp sp-inp-date" value="${esc(normalizeSpDateString(p.dob))}" oninput="updateStudentProfileField(${sid},'dob',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-sm" value="${esc(p.otherNote)}" oninput="updateStudentProfileField(${sid},'otherNote',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.pobVillage)}" oninput="updateStudentProfileField(${sid},'pobVillage',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.pobCommune)}" oninput="updateStudentProfileField(${sid},'pobCommune',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-sm" value="${esc(p.pobDistrict)}" oninput="updateStudentProfileField(${sid},'pobDistrict',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.pobProvince)}" oninput="updateStudentProfileField(${sid},'pobProvince',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.fatherName)}" oninput="updateStudentProfileField(${sid},'fatherName',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-sm" list="spJobSuggestions" value="${esc(p.fatherJob)}" oninput="updateStudentProfileField(${sid},'fatherJob',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.motherName)}" oninput="updateStudentProfileField(${sid},'motherName',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-sm" list="spJobSuggestions" value="${esc(p.motherJob)}" oninput="updateStudentProfileField(${sid},'motherJob',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.addrVillage)}" oninput="updateStudentProfileField(${sid},'addrVillage',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.addrCommune)}" oninput="updateStudentProfileField(${sid},'addrCommune',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-sm" value="${esc(p.addrDistrict)}" oninput="updateStudentProfileField(${sid},'addrDistrict',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.addrProvince)}" oninput="updateStudentProfileField(${sid},'addrProvince',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-sm" list="spStatusSuggestions" value="${esc(p.newOrRepeat)}" oninput="updateStudentProfileField(${sid},'newOrRepeat',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-sm" style="text-align:center;" value="${esc(p.repeatGrade)}" oninput="updateStudentProfileField(${sid},'repeatGrade',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-sm" list="spEthnicSuggestions" style="text-align:center;" value="${esc(p.ethnicMinority)}" oninput="updateStudentProfileField(${sid},'ethnicMinority',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-sm" style="text-align:center;" value="${esc(p.promotedFromGrade)}" oninput="updateStudentProfileField(${sid},'promotedFromGrade',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.promotedFromSchool)}" oninput="updateStudentProfileField(${sid},'promotedFromSchool',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.transferredFrom)}" oninput="updateStudentProfileField(${sid},'transferredFrom',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-md" value="${esc(p.phone)}" oninput="updateStudentProfileField(${sid},'phone',this.value)"></td>
+            <td><input type="text" class="sp-inp sp-inp-md" list="spFamilySuggestions" value="${esc(p.familyStatus)}" oninput="updateStudentProfileField(${sid},'familyStatus',this.value)"></td>
+            ${chkTds}
+        </tr>`;
+    }).join('');
+
+    const footChkTds = SP_CHECK_FIELDS.map(f => `<td id="spFootChk_${f.key}"></td>`).join('');
+
+    area.innerHTML = `
+        <div class="sp-table-wrap" id="spTableWrap">
+            <table class="sp-excel-table" id="spExcelTable">
+                <thead>
+                    <tr class="sp-grp-row sp-head-r1">
+                        <th rowspan="3" class="sp-sticky-1">ល-រ</th>
+                        <th rowspan="3" class="sp-sticky-2">អត្តលេខ</th>
+                        <th rowspan="2" class="sp-sticky-3">គោត្តនាម-នាម</th>
+                        <th rowspan="3" class="sp-grp-basic">ភេទ</th>
+                        <th rowspan="3" class="sp-grp-basic">ថ្ងៃខែឆ្នាំកំណើត</th>
+                        <th rowspan="3" class="sp-grp-basic">ផ្សេងៗ</th>
+                        <th colspan="4" rowspan="2" id="spColBirth" class="sp-grp-basic">ទីកន្លែងកំណើត</th>
+                        <th rowspan="3" id="spColParents" class="sp-grp-basic">ឈ្មោះឪពុក</th>
+                        <th rowspan="3" class="sp-grp-basic">មុខរបរ</th>
+                        <th rowspan="3" class="sp-grp-basic">ឈ្មោះម្ដាយ</th>
+                        <th rowspan="3" class="sp-grp-basic">មុខរបរ</th>
+                        <th colspan="4" rowspan="2" class="sp-grp-basic">ទីលំនៅបច្ចុប្បន្ន</th>
+                        <th rowspan="3" id="spColStudy" class="sp-grp-basic">សិស្សថ្មី/ត្រួត</th>
+                        <th rowspan="3" class="sp-grp-basic">ត្រួតថ្នាក់ទី</th>
+                        <th rowspan="3" class="sp-grp-basic">សិស្សជនជាតិ<br>ភាគតិច</th>
+                        <th rowspan="3" class="sp-grp-basic">ឡើងមកពី<br>ថ្នាក់ទី</th>
+                        <th rowspan="3" class="sp-grp-basic">ឡើងមកពី<br>សាលា</th>
+                        <th rowspan="3" class="sp-grp-basic">ផ្ទេរមកពី</th>
+                        <th rowspan="3" class="sp-grp-basic">លេខទូរសព្ទ</th>
+                        <th rowspan="3" class="sp-grp-basic">ស្ថានភាពគ្រួសារ</th>
+                        <th colspan="8" id="spColDis" class="sp-grp-dis">សិស្សពិការ</th>
+                        <th colspan="2" id="spColHealth" class="sp-grp-health">ផ្នែកសុខភាព</th>
+                        <th colspan="6" id="spColVuln" class="sp-grp-vuln">សិស្សជួបការលំបាក</th>
+                        <th colspan="5" id="spColG1" class="sp-grp-g1">សម្រាប់ថ្នាក់ទី១</th>
+                    </tr>
+                    <tr class="sp-head-r2">
+                        ${grp2Headers}
+                    </tr>
+                    <tr class="sp-head-r3">
+                        <th class="sp-sticky-3" style="font-size:0.72rem;color:#334155;">អក្សរខ្មែរ</th>
+                        <th>ភូមិ</th>
+                        <th>ឃុំ</th>
+                        <th>ស្រុក</th>
+                        <th>ខេត្ត</th>
+                        <th>ភូមិ</th>
+                        <th>ឃុំ</th>
+                        <th>ស្រុក</th>
+                        <th>ខេត្ត</th>
+                    </tr>
+                </thead>
+                <tbody id="spExcelBody">${rowsHtml}</tbody>
+                <tfoot>
+                    <tr>
+                        <td class="sp-sticky-1">សរុប</td>
+                        <td class="sp-sticky-2"></td>
+                        <td class="sp-sticky-3" id="spFootTotal">0</td>
+                        <td id="spFootFemale">0</td>
+                        <td id="spFootDob">0</td>
+                        <td></td>
+                        <td id="spFootPob">0</td>
+                        <td></td><td></td><td></td>
+                        <td></td><td></td><td></td><td></td>
+                        <td></td><td></td><td></td><td></td>
+                        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                        ${footChkTds}
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    `;
+
+    refreshStudentProfileSummary();
+    requestAnimationFrame(syncStudentProfileStickyCols);
+    const searchVal = document.getElementById('spSearchInput')?.value || '';
+    if (searchVal) filterStudentProfilesRows(searchVal);
+}
+
+async function saveStudentProfiles() {
+    const map = ensureStudentProfilesMap();
+    // Snapshot every student's current merged profile so nothing is ever lost
+    HR.students.forEach(stu => {
+        map[String(stu.id)] = getStudentProfileObj(stu);
+    });
+    const btn = document.getElementById('btnSaveStudentProfiles');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ កំពុងរក្សាទុក...'; }
+    try {
+        await saveAdminField('studentProfilesJson', JSON.stringify(map));
+        setStudentProfileDirty(false);
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+    }
+}
+
+function copyBirthplaceToAddressAll() {
+    if (!HR.students || HR.students.length === 0) return;
+    const map = ensureStudentProfilesMap();
+    let updated = 0;
+    HR.students.forEach(stu => {
+        const p = getStudentProfileObj(stu);
+        let changed = false;
+        if (!p.addrVillage && p.pobVillage) { p.addrVillage = p.pobVillage; changed = true; }
+        if (!p.addrCommune && p.pobCommune) { p.addrCommune = p.pobCommune; changed = true; }
+        if (!p.addrDistrict && p.pobDistrict) { p.addrDistrict = p.pobDistrict; changed = true; }
+        if (!p.addrProvince && p.pobProvince) { p.addrProvince = p.pobProvince; changed = true; }
+        if (changed) {
+            map[String(stu.id)] = p;
+            updated++;
+        }
+    });
+    if (updated > 0) {
+        setStudentProfileDirty(true);
+        renderStudentProfilesTab();
+        Swal.fire({ icon: 'success', title: `បានចម្លងទីកន្លែងកំណើត → ទីលំនៅឱ្យសិស្ស ${updated} នាក់!`, text: 'សូមចុច «💾 រក្សាទុកប្រវត្តិរូបសិស្ស» ដើម្បីរក្សាទុកអចិន្ត្រៃយ៍។', confirmButtonText: 'យល់ព្រម' });
+    } else {
+        Swal.fire({ icon: 'info', title: 'មិនមានប្រឡោះទទេត្រូវចម្លងទេ', text: 'ទីលំនៅបច្ចុប្បន្នត្រូវបានបំពេញរួចហើយ ឬទីកន្លែងកំណើតនៅទទេ។', confirmButtonText: 'យល់ព្រម' });
+    }
+}
+
+async function openBatchFillStudentProfilesModal() {
+    if (!HR.students || HR.students.length === 0) return;
+    const { value: form } = await Swal.fire({
+        title: '⚡ បំពេញព័ត៌មានរួមឱ្យសិស្សទទេទាំងអស់ (១ ឃ្លីក)',
+        html: `
+            <div style="text-align:left;font-size:0.86rem;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div><label style="font-weight:700;">ឃុំ (កំណើត &amp; ទីលំនៅ)</label><input id="spBatchCommune" class="swal2-input" style="margin:4px 0 0;width:100%;height:36px;font-size:0.86rem;" placeholder="ឧ. ស្នាអន្សា"></div>
+                <div><label style="font-weight:700;">ស្រុក (កំណើត &amp; ទីលំនៅ)</label><input id="spBatchDistrict" class="swal2-input" style="margin:4px 0 0;width:100%;height:36px;font-size:0.86rem;" placeholder="ឧ. ក្រគរ"></div>
+                <div><label style="font-weight:700;">ខេត្ត (កំណើត &amp; ទីលំនៅ)</label><input id="spBatchProvince" class="swal2-input" style="margin:4px 0 0;width:100%;height:36px;font-size:0.86rem;" placeholder="ឧ. ពោធិ៍សាត់"></div>
+                <div><label style="font-weight:700;">មុខរបរឪពុកម្ដាយ</label><input id="spBatchJob" class="swal2-input" style="margin:4px 0 0;width:100%;height:36px;font-size:0.86rem;" placeholder="ឧ. កសិករ"></div>
+                <div><label style="font-weight:700;">ឡើងមកពីថ្នាក់ទី</label><input id="spBatchFromGrade" class="swal2-input" style="margin:4px 0 0;width:100%;height:36px;font-size:0.86rem;" placeholder="ឧ. 10A"></div>
+                <div><label style="font-weight:700;">ឡើងមកពីសាលា</label><input id="spBatchFromSchool" class="swal2-input" style="margin:4px 0 0;width:100%;height:36px;font-size:0.86rem;" placeholder="ឈ្មោះសាលា"></div>
+            </div>
+            <div style="margin-top:10px;text-align:left;font-size:0.8rem;color:#0f766e;font-weight:600;">
+                ✅ សុវត្ថិភាព ១០០%៖ បំពេញតែប្រឡោះដែលទទេប៉ុណ្ណោះ — មិនជាន់លុបទិន្នន័យដែលលោកគ្រូបានបំពេញរួចឡើយ!
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '⚡ បំពេញភ្លាម',
+        cancelButtonText: 'បោះបង់',
+        confirmButtonColor: '#0f766e',
+        preConfirm: () => ({
+            commune: document.getElementById('spBatchCommune').value.trim(),
+            district: document.getElementById('spBatchDistrict').value.trim(),
+            province: document.getElementById('spBatchProvince').value.trim(),
+            job: document.getElementById('spBatchJob').value.trim(),
+            fromGrade: document.getElementById('spBatchFromGrade').value.trim(),
+            fromSchool: document.getElementById('spBatchFromSchool').value.trim()
+        })
+    });
+    if (!form) return;
+    const map = ensureStudentProfilesMap();
+    let count = 0;
+    HR.students.forEach(stu => {
+        const p = getStudentProfileObj(stu);
+        let ch = false;
+        if (form.commune) {
+            if (!p.pobCommune) { p.pobCommune = form.commune; ch = true; }
+            if (!p.addrCommune) { p.addrCommune = form.commune; ch = true; }
+        }
+        if (form.district) {
+            if (!p.pobDistrict) { p.pobDistrict = form.district; ch = true; }
+            if (!p.addrDistrict) { p.addrDistrict = form.district; ch = true; }
+        }
+        if (form.province) {
+            if (!p.pobProvince) { p.pobProvince = form.province; ch = true; }
+            if (!p.addrProvince) { p.addrProvince = form.province; ch = true; }
+        }
+        if (form.job) {
+            if (!p.fatherJob) { p.fatherJob = form.job; ch = true; }
+            if (!p.motherJob) { p.motherJob = form.job; ch = true; }
+        }
+        if (form.fromGrade && !p.promotedFromGrade) { p.promotedFromGrade = form.fromGrade; ch = true; }
+        if (form.fromSchool && !p.promotedFromSchool) { p.promotedFromSchool = form.fromSchool; ch = true; }
+        if (ch) {
+            map[String(stu.id)] = p;
+            count++;
+        }
+    });
+    if (count > 0) {
+        setStudentProfileDirty(true);
+        renderStudentProfilesTab();
+        Swal.fire({ icon: 'success', title: `បានបំពេញឱ្យសិស្ស ${count} នាក់!`, text: 'សូមចុច «💾 រក្សាទុកប្រវត្តិរូបសិស្ស» ដើម្បីរក្សាទុក។', timer: 2000, showConfirmButton: false });
+    }
+}
+
+function exportStudentProfilesExcel() {
+    if (typeof XLSX === 'undefined') {
+        Swal.fire('កំហុស', 'មិនអាចទាញយក Excel បានទេ (XLSX library មិនទាន់ផ្ទុក)', 'error');
+        return;
+    }
+    const st = computeStudentProfilesStats();
+
+    // Row 0: Top group headers (exact 47 cols, 0..46)
+    const r0 = Array(47).fill('');
+    r0[26] = 'សិស្សពិការ';
+    r0[34] = 'ផ្នែកសុខភាព';
+    r0[36] = 'សិស្សជួបការលំបាក';
+    r0[42] = 'សម្រាប់ថ្នាក់ទី១';
+
+    // Row 1: Summary counts + 21 checkbox sub-labels (matching exact MoEYS Excel row 2)
+    const r1 = Array(47).fill('');
+    r1[1] = 0;
+    r1[2] = st.total;
+    r1[3] = st.female;
+    r1[4] = st.filledDob;
+    r1[6] = st.filledPob;
+    SP_CHECK_FIELDS.forEach((f, idx) => { r1[26 + idx] = f.label; });
+
+    // Row 2: Exact main column titles
+    const r2 = Array(47).fill('');
+    r2[0] = 'ល-រ';
+    r2[1] = 'អត្តលេខ';
+    r2[2] = 'គោត្តនាម-នាម';
+    r2[3] = 'ភេទ';
+    r2[4] = 'ថ្ងៃខែឆ្នាំកំណើត';
+    r2[5] = 'ផ្សេងៗ';
+    r2[6] = 'ទីកន្លែងកំណើត';
+    r2[10] = 'ឈ្មោះឪពុក';
+    r2[11] = 'មុខរបរ';
+    r2[12] = 'ឈ្មោះម្ដាយ';
+    r2[13] = 'មុខរបរ';
+    r2[14] = 'ទីលំនៅបច្ចុប្បន្ន';
+    r2[18] = 'សិស្សថ្មី/ត្រួត';
+    r2[19] = 'ត្រួតថ្នាក់ទី';
+    r2[20] = 'សិស្សជនជាតិ\nភាគតិច';
+    r2[21] = 'ឡើងមកពី\nថ្នាក់ទី';
+    r2[22] = 'ឡើងមកពី\nសាលា';
+    r2[23] = 'ផ្ទេរមកពី';
+    r2[24] = 'លេខទូរសព្ទ';
+    r2[25] = 'ស្ថានភាពគ្រួសារ';
+
+    // Row 3: Sub-column labels
+    const r3 = Array(47).fill('');
+    r3[2] = 'អក្សរខ្មែរ';
+    r3[6] = 'ភូមិ'; r3[7] = 'ឃុំ'; r3[8] = 'ស្រុក'; r3[9] = 'ខេត្ត';
+    r3[14] = 'ភូមិ'; r3[15] = 'ឃុំ'; r3[16] = 'ស្រុក'; r3[17] = 'ខេត្ត';
+    SP_CHECK_FIELDS.forEach((f, idx) => {
+        if (st.checkCounts[f.key] > 0) r3[26 + idx] = st.checkCounts[f.key];
+    });
+
+    const aoa = [r0, r1, r2, r3];
+
+    HR.students.forEach((stu, idx) => {
+        const p = getStudentProfileObj(stu);
+        const row = [
+            idx + 1,
+            p.studentCode || '',
+            p.name || '',
+            p.gender || '',
+            p.dob || '',
+            p.otherNote || '',
+            p.pobVillage || '',
+            p.pobCommune || '',
+            p.pobDistrict || '',
+            p.pobProvince || '',
+            p.fatherName || '',
+            p.fatherJob || '',
+            p.motherName || '',
+            p.motherJob || '',
+            p.addrVillage || '',
+            p.addrCommune || '',
+            p.addrDistrict || '',
+            p.addrProvince || '',
+            p.newOrRepeat || '',
+            p.repeatGrade || '',
+            p.ethnicMinority || '',
+            p.promotedFromGrade || '',
+            p.promotedFromSchool || '',
+            p.transferredFrom || '',
+            p.phone || '',
+            p.familyStatus || ''
+        ];
+        SP_CHECK_FIELDS.forEach(f => row.push(p[f.key] ? '✓' : ''));
+        aoa.push(row);
+    });
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!merges'] = [
+        { s: { r: 2, c: 6 }, e: { r: 2, c: 9 } },   // ទីកន្លែងកំណើត
+        { s: { r: 2, c: 14 }, e: { r: 2, c: 17 } }, // ទីលំនៅបច្ចុប្បន្ន
+        { s: { r: 0, c: 26 }, e: { r: 0, c: 33 } }, // សិស្សពិការ
+        { s: { r: 0, c: 34 }, e: { r: 0, c: 35 } }, // ផ្នែកសុខភាព
+        { s: { r: 0, c: 36 }, e: { r: 0, c: 41 } }, // សិស្សជួបការលំបាក
+        { s: { r: 0, c: 42 }, e: { r: 0, c: 46 } }  // សម្រាប់ថ្នាក់ទី១
+    ];
+    ws['!cols'] = [
+        { wch: 6 }, { wch: 12 }, { wch: 22 }, { wch: 6 }, { wch: 13 }, { wch: 10 },
+        { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 14 },
+        { wch: 18 }, { wch: 12 }, { wch: 18 }, { wch: 12 },
+        { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 14 },
+        { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 10 }, { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 14 },
+        ...SP_CHECK_FIELDS.map(() => ({ wch: 14 }))
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, `ប្រវត្តិរូប_${HR.className || 'Class'}`.slice(0, 31));
+    XLSX.writeFile(wb, `Student_Profiles_${HR.className || 'Class'}_${HR.academicYear || ''}.xlsx`);
+}
+
+function normalizeKhmerMatchKey(str) {
+    return String(str || '')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+}
+
+function isTruthyCheckCell(val) {
+    if (val === true || val === 1) return true;
+    const s = String(val || '').trim().toLowerCase();
+    return s === '✓' || s === '✔' || s === '☑' || s === 'x' || s === '1' || s === 'yes' || s === 'true' || s === 'បាទ' || s === 'ចាស';
+}
+
+function importStudentProfilesExcel(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    if (typeof XLSX === 'undefined') {
+        Swal.fire('កំហុស', 'មិនអាចអាន Excel បានទេ', 'error');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+            const sheet = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+            // Locate data start row (first row after header row containing ល-រ / គោត្តនាម)
+            let dataStart = 0;
+            for (let i = 0; i < Math.min(rows.length, 15); i++) {
+                const joined = (rows[i] || []).map(c => String(c || '')).join(' ');
+                if (joined.includes('គោត្តនាម') || joined.includes('ទីកន្លែងកំណើត')) {
+                    dataStart = i + 1;
+                    // Skip sub-header row (អក្សរខ្មែរ / ភូមិ / ឃុំ)
+                    const nextJoined = (rows[dataStart] || []).map(c => String(c || '')).join(' ');
+                    if (nextJoined.includes('អក្សរខ្មែរ') || nextJoined.includes('ភូមិ')) {
+                        dataStart++;
+                    }
+                    break;
+                }
+            }
+
+            // Build lookup maps for current class students
+            const byName = new Map();
+            const byCode = new Map();
+            HR.students.forEach(s => {
+                byName.set(normalizeKhmerMatchKey(s.name), s);
+                if (s.studentCode) byCode.set(normalizeKhmerMatchKey(s.studentCode), s);
+            });
+
+            const map = ensureStudentProfilesMap();
+            let matched = 0;
+            let unmatched = 0;
+
+            for (let r = dataStart; r < rows.length; r++) {
+                const row = rows[r] || [];
+                const rawCode = String(row[1] || '').trim();
+                const rawName = String(row[2] || '').trim();
+                if (!rawName && !rawCode) continue;
+
+                let stu = byName.get(normalizeKhmerMatchKey(rawName));
+                if (!stu && rawCode) stu = byCode.get(normalizeKhmerMatchKey(rawCode));
+                if (!stu) {
+                    unmatched++;
+                    continue;
+                }
+
+                const p = getStudentProfileObj(stu);
+                if (rawCode) p.studentCode = rawCode;
+                if (rawName) p.name = rawName;
+                const rawG = String(row[3] || '').trim();
+                if (rawG) p.gender = getShortGender(rawG);
+                const dobVal = normalizeSpDateString(row[4]);
+                if (dobVal) p.dob = dobVal;
+                p.otherNote = String(row[5] || '').trim();
+                p.pobVillage = String(row[6] || '').trim();
+                p.pobCommune = String(row[7] || '').trim();
+                p.pobDistrict = String(row[8] || '').trim();
+                p.pobProvince = String(row[9] || '').trim();
+                p.fatherName = String(row[10] || '').trim();
+                p.fatherJob = String(row[11] || '').trim();
+                p.motherName = String(row[12] || '').trim();
+                p.motherJob = String(row[13] || '').trim();
+                p.addrVillage = String(row[14] || '').trim();
+                p.addrCommune = String(row[15] || '').trim();
+                p.addrDistrict = String(row[16] || '').trim();
+                p.addrProvince = String(row[17] || '').trim();
+                p.newOrRepeat = String(row[18] || '').trim();
+                p.repeatGrade = String(row[19] || '').trim();
+                p.ethnicMinority = String(row[20] || '').trim();
+                p.promotedFromGrade = String(row[21] || '').trim();
+                p.promotedFromSchool = String(row[22] || '').trim();
+                p.transferredFrom = String(row[23] || '').trim();
+                p.phone = String(row[24] || '').trim();
+                p.familyStatus = String(row[25] || '').trim();
+                SP_CHECK_FIELDS.forEach((f, idx) => {
+                    p[f.key] = isTruthyCheckCell(row[26 + idx]);
+                });
+
+                map[String(stu.id)] = p;
+                matched++;
+            }
+
+            input.value = '';
+            if (matched > 0) {
+                setStudentProfileDirty(true);
+                renderStudentProfilesTab();
+                const res = await Swal.fire({
+                    icon: 'success',
+                    title: `នាំចូលប្រវត្តិរូបសិស្សបាន ${matched} នាក់!`,
+                    text: unmatched > 0
+                        ? `(មានឈ្មោះ ${unmatched} ជួរក្នុង Excel មិនត្រូវគ្នានឹងឈ្មោះសិស្សក្នុងថ្នាក់នេះ) — តើលោកគ្រូចង់រក្សាទុកភ្លាមៗទេ?`
+                        : 'តើលោកគ្រូចង់រក្សាទុកទិន្នន័យនេះចូលប្រព័ន្ធភ្លាមៗទេ?',
+                    showCancelButton: true,
+                    confirmButtonText: '💾 រក្សាទុកឥឡូវ',
+                    cancelButtonText: 'ពិនិត្យសិន',
+                    confirmButtonColor: '#10b981'
+                });
+                if (res.isConfirmed) {
+                    await saveStudentProfiles();
+                }
+            } else {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'មិនមានឈ្មោះសិស្សត្រូវគ្នាទេ',
+                    text: 'សូមពិនិត្យជួរឈរទី ៣ (គោត្តនាម-នាម) ក្នុងឯកសារ Excel ឱ្យត្រូវនឹងឈ្មោះសិស្សក្នុងថ្នាក់បច្ចុប្បន្ន។',
+                    confirmButtonText: 'យល់ព្រម'
+                });
+            }
+        } catch (err) {
+            console.error('Excel student profile import error:', err);
+            input.value = '';
+            Swal.fire('បរាជ័យ', 'មិនអាចអានឯកសារ Excel នេះបានទេ', 'error');
+        }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+window.addEventListener('resize', () => {
+    if (document.getElementById('tab-student-profiles')?.classList.contains('active')) {
+        syncStudentProfileStickyCols();
+    }
+});
+
 const HOMEROOM_TAB_TO_VIDEO_PART = {
     'tab-setup': 1,
+    'tab-student-profiles': 1,
     'tab-monthly-att': 5,
     'tab-scores': 2,
     'tab-ranks': 3,

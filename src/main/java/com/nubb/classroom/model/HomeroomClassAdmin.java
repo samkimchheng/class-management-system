@@ -53,6 +53,9 @@ public class HomeroomClassAdmin {
     @Column(columnDefinition = "TEXT")
     private String monthlyAttendanceJson; // បញ្ជីស្រង់អវត្តមានតាមខែ (ថ្ងៃឈប់សម្រាក + ច/អ តាមខែនីមួយៗ)
 
+    @Column(name = "student_profiles_json", columnDefinition = "TEXT")
+    private String studentProfilesJson; // បំពេញប្រវត្តិរូបសិស្ស (ស្តង់ដា EMIS / Excel រដ្ឋបាលថ្នាក់រៀន)
+
     private Long monitorStudentId; // អត្តលេខ ID សិស្សប្រធានថ្នាក់ដែលគ្រូបន្ទុកផ្តល់សិទ្ធិស្រង់អវត្តមានតាមខែ
 
     private LocalDateTime updatedAt = LocalDateTime.now();
@@ -103,6 +106,9 @@ public class HomeroomClassAdmin {
 
     public String getMonthlyAttendanceJson() { return monthlyAttendanceJson; }
     public void setMonthlyAttendanceJson(String monthlyAttendanceJson) { this.monthlyAttendanceJson = monthlyAttendanceJson; }
+
+    public String getStudentProfilesJson() { return studentProfilesJson; }
+    public void setStudentProfilesJson(String studentProfilesJson) { this.studentProfilesJson = studentProfilesJson; }
 
     public Long getMonitorStudentId() { return monitorStudentId; }
     public void setMonitorStudentId(Long monitorStudentId) { this.monitorStudentId = monitorStudentId; }
