@@ -438,6 +438,19 @@
             padding: 4px 1px; outline: none; font-family: inherit;
         }
         .moeys-score-inp:focus { background: #fef9c3; border-radius: 3px; }
+        .moeys-score-inp.ms-cell-pasted { background: #dcfce7 !important; color: #14532d !important; font-weight: 700 !important; border-radius: 3px; }
+        .moeys-score-inp.ms-cell-clamped { background: #fef3c7 !important; color: #92400e !important; font-weight: 700 !important; border-radius: 3px; }
+        .score-paste-hint-bar {
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+            background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
+            padding: 7px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.82rem; line-height: 1.45;
+        }
+        .score-paste-status-bar {
+            display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+            background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a;
+            padding: 9px 14px; border-radius: 9px; margin-bottom: 10px; font-size: 0.84rem;
+        }
+        .score-paste-status-bar.show { display: flex; }
         .moeys-score-inp::-webkit-outer-spin-button,
         .moeys-score-inp::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         .moeys-score-table .ms-rank { color: #dc2626; font-weight: 400; }
@@ -2742,6 +2755,7 @@
                         <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
                             <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(2)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ២"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ២)</button>
                             <button type="button" class="btn btn-sm" id="btnHrCopyPeriodScores" onclick="openCopyHomeroomPeriodScoresModal()" style="background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(2,132,199,0.28);" title="ទាញចម្លងពិន្ទុពីតេស្តដើមឆ្នាំ (SEC) ឬខែផ្សេង មកដាក់ក្នុងខែបច្ចុប្បន្នក្នុង ១ ឃ្លីក">📋 ទាញពិន្ទុពីខែផ្សេង (១ ឃ្លីក)</button>
+                            <button type="button" class="btn btn-sm" id="btnPasteSubjectScores" onclick="openPasteSubjectScoresModal()" style="background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(5,150,105,0.28);" title="Copy ពិន្ទុពី Excel តាមមុខវិជ្ជានីមួយៗ រួច Paste ចូលក្នុងតារាងភ្លាមៗ">📋 Paste ពិន្ទុពី Excel</button>
                             <button type="button" class="btn btn-sm" id="btnOpenExcelScoreImport" onclick="openExcelScoreImportModal()" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(79,70,229,0.28);" title="បញ្ចូលពិន្ទុសិស្សពីឯកសារ Excel ដែលគ្រូមុខវិជ្ជាផ្ញើមក ដោយស្វ័យប្រវត្តិ">📥 បញ្ចូលពិន្ទុពីExcel</button>
                             <button class="btn btn-success btn-sm" onclick="saveCurrentPeriodScores()">💾 រក្សាទុកពិន្ទុទាំងអស់</button>
                             <button class="btn btn-primary btn-sm" onclick="downloadMoeysScoreSheetPdf()">📥 ដោនឡូត PDF (A3 ផ្តេក)</button>
@@ -2749,6 +2763,10 @@
                             <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ ព្រីនតារាងពិន្ទុ</button>
                         </div>
                     </div>
+                    <div class="score-paste-hint-bar no-print">
+                        <span>💡 <b>គន្លឹះ Paste ពី Excel ផ្ទាល់៖</b> គ្រាន់តែ <b>Copy (Ctrl+C)</b> ពិន្ទុសិស្សពី Excel (១ មុខវិជ្ជា ឬច្រើនមុខវិជ្ជា) រួចចុចប្រឡោះសិស្សទី១ ក្នុងតារាងខាងក្រោម ហើយចុច <b>Paste (Ctrl+V)</b> — ប្រព័ន្ធនឹងបំពេញ និងគណនាស្វ័យប្រវត្តិភ្លាមៗ! (ចុច <b>↑ ↓ ← →</b> ឬ <b>Enter</b> ដើម្បីរំកិលប្រឡោះ)</span>
+                    </div>
+                    <div id="scorePasteStatusBar" class="score-paste-status-bar no-print"></div>
                     <div id="scoreSheetTopBanner"></div>
                     <div id="scoreScrollWrap" class="att-scroll-wrap">
                         <table class="moeys-score-table" id="scoreEntryTable">
@@ -3307,6 +3325,6 @@
     </div>
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
-    <script src="/js/homeroom.js?v=20261208fontstd"></script>
+    <script src="/js/homeroom.js?v=20261208paste"></script>
 </body>
 </html>

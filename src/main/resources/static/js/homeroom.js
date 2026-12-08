@@ -1043,19 +1043,25 @@ function renderScoreEntryTable() {
             <th rowspan="3" class="ms-shade ms-sticky-1">ល.រ</th>
             <th rowspan="3" class="ms-shade ms-sticky-2" style="min-width:165px;">គោត្តនាម-នាម</th>
             <th rowspan="3" class="ms-shade" style="width:42px;">ភេទ</th>
-            <th colspan="${HR.subjects.length}" style="font-weight:700;font-size:0.95rem;background:#fff;padding:6px;">តារាងស្រង់ពិន្ទុសម្រាប់${esc(periodKh)}</th>
+            <th colspan="${HR.subjects.length}" style="font-weight:700;font-size:12px;background:#fff;padding:6px;">តារាងស្រង់ពិន្ទុសម្រាប់${esc(periodKh)}</th>
             <th rowspan="3" class="ms-shade" style="width:46px;"><div class="ms-vsum">ពិន្ទុសរុប</div></th>
             <th rowspan="3" class="ms-shade" style="width:52px;"><div class="ms-vsum">មធ្យមភាគ</div></th>
             <th rowspan="3" class="ms-shade" style="width:46px;"><div class="ms-vsum">ចំណាត់ថ្នាក់</div></th>
             <th rowspan="3" class="ms-shade" style="width:46px;"><div class="ms-vsum">និទ្ទេស</div></th>
         </tr>
         <tr>
-            ${HR.subjects.map(s => `<th class="ms-sub-col" style="font-size:0.86rem;background:#fff;padding:3px 2px;">${s.maxScore != null ? s.maxScore : 0}</th>`).join('')}
+            ${HR.subjects.map(s => `<th class="ms-sub-col" style="font-size:12px;background:#fff;padding:3px 2px;">${s.maxScore != null ? s.maxScore : 0}</th>`).join('')}
         </tr>
         <tr>
             ${HR.subjects.map(s => `<th class="ms-sub-col" style="background:#fff;padding:2px;"><div class="ms-vsub">${esc(s.subjectName)}</div></th>`).join('')}
         </tr>
     `;
+
+    const statusBar = document.getElementById('scorePasteStatusBar');
+    if (statusBar && (!HR_LAST_SCORE_PASTE_UNDO || HR_LAST_SCORE_PASTE_UNDO.period !== period || HR_LAST_SCORE_PASTE_UNDO.className !== HR.className)) {
+        statusBar.classList.remove('show');
+        statusBar.innerHTML = '';
+    }
 
     tbody.innerHTML = results.map((r, i) => {
         const hasScore = (r.total !== null && r.total !== undefined);
@@ -1064,13 +1070,13 @@ function renderScoreEntryTable() {
         const rankTxt = r.rank ? String(r.rank) : '-';
         const mentionTxt = (r.avg !== null && r.avg !== undefined && r.mention) ? r.mention.code : '-';
         return `
-        <tr data-student-id="${r.student.id}">
+        <tr data-student-id="${r.student.id}" data-row="${i}">
             <td class="ms-sticky-1">${i + 1}</td>
             <td class="ms-name ms-sticky-2">${esc(r.student.name)}</td>
             <td>${getShortGender(r.student.gender)}</td>
-            ${HR.subjects.map(sub => {
+            ${HR.subjects.map((sub, ci) => {
                 const v = r.subScores[sub.id];
-                return `<td class="ms-sub-col"><input type="number" step="0.25" min="0" max="${sub.maxScore}" class="score-input moeys-score-inp" data-sid="${r.student.id}" data-subid="${sub.id}" value="${v !== null && v !== undefined ? v : ''}" oninput="onScoreInputLive(this)"></td>`;
+                return `<td class="ms-sub-col"><input type="number" step="0.25" min="0" max="${sub.maxScore}" class="score-input moeys-score-inp" data-sid="${r.student.id}" data-subid="${sub.id}" data-row="${i}" data-col="${ci}" value="${v !== null && v !== undefined ? v : ''}" onfocus="HR_LAST_FOCUSED_SCORE_SUBID='${sub.id}'" oninput="onScoreInputLive(this)" onpaste="onScoreCellPaste(event, this)" onkeydown="onScoreCellKeyDown(event, this)"></td>`;
             }).join('')}
             <td class="cell-total">${totalTxt}</td>
             <td class="cell-avg">${avgTxt}</td>
@@ -1084,22 +1090,12 @@ function renderScoreEntryTable() {
     }
 }
 
-function onScoreInputLive(input) {
-    const period = document.getElementById('scorePeriodSelect').value;
-    const sid = input.getAttribute('data-sid');
-    const subid = input.getAttribute('data-subid');
-    const maxVal = parseFloat(input.getAttribute('max')) || 100;
-    let val = input.value === '' ? null : parseFloat(input.value);
-    if (val !== null && val > maxVal) {
-        val = maxVal;
-        input.value = maxVal;
-    }
-    const key = `${period}_${sid}_${subid}`;
-    if (val === null || isNaN(val)) delete HR.scoreMap[key];
-    else HR.scoreMap[key] = val;
+let HR_LAST_SCORE_PASTE_UNDO = null;
+let HR_LAST_FOCUSED_SCORE_SUBID = null;
 
-    // Live recalculate totals, averages, ranks, mentions, and bottom summary
-    const results = computeSinglePeriod(period);
+function recalcCurrentScoreSheetLive(period) {
+    const p = period || document.getElementById('scorePeriodSelect')?.value || 'M1';
+    const results = computeSinglePeriod(p);
     const byId = {};
     results.forEach(r => { byId[String(r.student.id)] = r; });
     document.querySelectorAll('#scoreEntryBody tr[data-student-id]').forEach(tr => {
@@ -1113,6 +1109,546 @@ function onScoreInputLive(input) {
     });
     const footer = document.getElementById('scoreSheetFooter');
     if (footer) footer.innerHTML = buildMoeysGradeSummaryHtml(results);
+}
+
+function onScoreInputLive(input) {
+    const period = document.getElementById('scorePeriodSelect').value;
+    const sid = input.getAttribute('data-sid');
+    const subid = input.getAttribute('data-subid');
+    const maxVal = parseFloat(input.getAttribute('max')) || 100;
+    let val = input.value === '' ? null : parseFloat(input.value);
+    if (val !== null && val < 0) {
+        val = 0;
+        input.value = 0;
+    }
+    if (val !== null && val > maxVal) {
+        val = maxVal;
+        input.value = maxVal;
+    }
+    input.classList.remove('ms-cell-pasted', 'ms-cell-clamped');
+    const key = `${period}_${sid}_${subid}`;
+    if (val === null || isNaN(val)) delete HR.scoreMap[key];
+    else HR.scoreMap[key] = val;
+
+    recalcCurrentScoreSheetLive(period);
+}
+
+function parseExcelPastedScoreToken(raw) {
+    if (raw === null || raw === undefined) return { kind: 'empty' };
+    let s = String(raw).replace(/^"+|"+$/g, '').replace(/\u00A0/g, ' ').trim();
+    if (!s || /^[-–—]+$/.test(s) || /^(n\/a|na|null|absent|អ|អវត្តមាន|អត់ប្រឡង)$/i.test(s)) {
+        return { kind: 'empty' };
+    }
+    // Convert Khmer numerals ០-៩ to ASCII 0-9
+    const khDigits = '០១២៣៤៥៦៧៨៩';
+    s = s.replace(/[០-៩]/g, ch => String(khDigits.indexOf(ch)));
+    s = s.replace(/\s+/g, '');
+    if (s.includes(',') && !s.includes('.')) {
+        s = s.replace(',', '.');
+    }
+    if (/^[+-]?\d+(\.\d+)?$/.test(s)) {
+        const num = parseFloat(s);
+        if (Number.isFinite(num)) return { kind: 'number', value: num };
+    }
+    return { kind: 'text', raw: String(raw).replace(/^"+|"+$/g, '').trim() };
+}
+
+function parseExcelClipboardMatrix(rawText) {
+    const norm = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    // Remove ONLY the single trailing newline Excel appends when copying a range
+    const cleaned = norm.endsWith('\n') ? norm.slice(0, -1) : norm;
+    if (cleaned === '') return [];
+    return cleaned.split('\n').map(line => line.split('\t').map(cell => cell.replace(/^"+|"+$/g, '')));
+}
+
+function showScorePasteStatusBar(info) {
+    const bar = document.getElementById('scorePasteStatusBar');
+    if (!bar) return;
+    const warnParts = [];
+    if (info.skippedHeader) warnParts.push('បានរំលងក្បាលតារាង ១ ជួរ');
+    if (info.clampedCount > 0) warnParts.push(`<span style="color:#b45309;font-weight:800;">⚠️ មាន ${info.clampedCount} ប្រឡោះលើសពិន្ទុពេញ (បានកំណត់ត្រឹមពិន្ទុពេញ)</span>`);
+    if (info.skippedInvalid > 0) warnParts.push(`រំលងអក្សរ/មិនមែនលេខ ${info.skippedInvalid} ប្រឡោះ`);
+    if (info.unmatchedNames > 0) warnParts.push(`<span style="color:#b91c1c;">រកឈ្មោះមិនឃើញ ${info.unmatchedNames} នាក់</span>`);
+    const extraHtml = warnParts.length > 0 ? `<div style="font-size:0.78rem;margin-top:2px;color:#334155;">${warnParts.join(' • ')}</div>` : '';
+
+    bar.innerHTML = `
+        <div style="flex:1;min-width:220px;">
+            <div>✅ <b>បានបិទភ្ជាប់ពិន្ទុ ${info.appliedCount} ប្រឡោះ</b> (${esc(info.summaryLabel)}) — <span style="color:#b45309;font-weight:700;">កុំភ្លេចចុច «រក្សាទុក» ដើម្បីរក្សាទុកជាអចិន្ត្រៃយ៍!</span></div>
+            ${extraHtml}
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="undoLastScorePaste()" style="border-color:#f59e0b;color:#92400e;background:#fffbeb;">↩️ ត្រឡប់ក្រោយ (Undo)</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="saveCurrentPeriodScores()">💾 រក្សាទុកពិន្ទុឥឡូវនេះ</button>
+        </div>
+    `;
+    bar.classList.add('show');
+}
+
+function undoLastScorePaste() {
+    if (!HR_LAST_SCORE_PASTE_UNDO) return;
+    const snap = HR_LAST_SCORE_PASTE_UNDO;
+    const curPeriod = document.getElementById('scorePeriodSelect')?.value || 'M1';
+    if (snap.period !== curPeriod || snap.className !== HR.className) {
+        HR_LAST_SCORE_PASTE_UNDO = null;
+        return;
+    }
+    snap.changes.forEach(ch => {
+        const key = `${snap.period}_${ch.sid}_${ch.subid}`;
+        if (ch.hadPrev) HR.scoreMap[key] = ch.prevVal;
+        else delete HR.scoreMap[key];
+        const inp = document.querySelector(`#scoreEntryBody input.moeys-score-inp[data-sid="${ch.sid}"][data-subid="${ch.subid}"]`);
+        if (inp) {
+            inp.value = ch.hadPrev ? ch.prevVal : '';
+            inp.classList.remove('ms-cell-pasted', 'ms-cell-clamped');
+        }
+    });
+    HR_LAST_SCORE_PASTE_UNDO = null;
+    recalcCurrentScoreSheetLive(curPeriod);
+    const bar = document.getElementById('scorePasteStatusBar');
+    if (bar) {
+        bar.classList.remove('show');
+        bar.innerHTML = '';
+    }
+    Swal.fire({ icon: 'info', title: 'បានត្រឡប់ពិន្ទុដើមវិញ ១០០%!', timer: 1300, showConfirmButton: false });
+}
+
+function applyScorePasteOperations(period, ops, summaryLabel, meta = {}) {
+    const changes = [];
+    let appliedCount = 0;
+    let clampedCount = 0;
+    let firstUpdatedInput = null;
+
+    // Clear previous paste highlights on screen
+    document.querySelectorAll('#scoreEntryBody input.moeys-score-inp').forEach(el => {
+        el.classList.remove('ms-cell-pasted', 'ms-cell-clamped');
+    });
+
+    const seenKeys = new Set();
+    ops.forEach(op => {
+        const inp = document.querySelector(`#scoreEntryBody input.moeys-score-inp[data-sid="${op.sid}"][data-subid="${op.subid}"]`);
+        if (!inp) return;
+        const maxVal = parseFloat(inp.getAttribute('max')) || 100;
+        const key = `${period}_${op.sid}_${op.subid}`;
+        if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            const hadPrev = Object.prototype.hasOwnProperty.call(HR.scoreMap, key);
+            changes.push({ sid: String(op.sid), subid: String(op.subid), hadPrev, prevVal: hadPrev ? HR.scoreMap[key] : null });
+        }
+        if (op.clear) {
+            delete HR.scoreMap[key];
+            inp.value = '';
+            inp.classList.add('ms-cell-pasted');
+            appliedCount++;
+        } else {
+            let val = op.value;
+            let wasClamped = false;
+            if (val < 0) { val = 0; wasClamped = true; }
+            if (val > maxVal) { val = maxVal; wasClamped = true; }
+            val = Math.round(val * 100) / 100;
+            HR.scoreMap[key] = val;
+            inp.value = val;
+            inp.classList.add(wasClamped ? 'ms-cell-clamped' : 'ms-cell-pasted');
+            if (wasClamped) clampedCount++;
+            appliedCount++;
+        }
+        if (!firstUpdatedInput) firstUpdatedInput = inp;
+    });
+
+    if (changes.length > 0) {
+        HR_LAST_SCORE_PASTE_UNDO = {
+            period,
+            className: HR.className,
+            academicYear: HR.academicYear,
+            changes
+        };
+    }
+
+    recalcCurrentScoreSheetLive(period);
+    showScorePasteStatusBar({
+        appliedCount,
+        clampedCount,
+        summaryLabel,
+        skippedHeader: Boolean(meta.skippedHeader),
+        skippedInvalid: meta.skippedInvalid || 0,
+        unmatchedNames: meta.unmatchedNames || 0
+    });
+    if (firstUpdatedInput) {
+        try { firstUpdatedInput.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {}
+    }
+    return { appliedCount, clampedCount };
+}
+
+function onScoreCellPaste(event, inputEl) {
+    const clip = (event.clipboardData || window.clipboardData);
+    if (!clip) return;
+    const rawText = clip.getData('text/plain') || clip.getData('text') || '';
+    if (!rawText) return;
+
+    const matrix = parseExcelClipboardMatrix(rawText);
+    if (matrix.length === 0) return;
+
+    const isMultiCell = matrix.length > 1 || (matrix[0] && matrix[0].length > 1);
+    const singleToken = (!isMultiCell && matrix[0]) ? parseExcelPastedScoreToken(matrix[0][0]) : null;
+
+    // Even for a 1-cell paste, convert Khmer digits / comma decimals smoothly
+    if (!isMultiCell) {
+        if (singleToken && singleToken.kind === 'number') {
+            event.preventDefault();
+            inputEl.value = singleToken.value;
+            onScoreInputLive(inputEl);
+        }
+        return;
+    }
+
+    event.preventDefault();
+
+    const period = document.getElementById('scorePeriodSelect').value;
+    const startRow = parseInt(inputEl.getAttribute('data-row'), 10) || 0;
+    const startCol = parseInt(inputEl.getAttribute('data-col'), 10) || 0;
+    const tbodyRows = Array.from(document.querySelectorAll('#scoreEntryBody tr[data-student-id]'));
+    if (tbodyRows.length === 0 || HR.subjects.length === 0) return;
+
+    // Auto-skip accidental header row (e.g. row 0 is "គណិតវិទ្យា" / "ពិន្ទុ" and row 1 has numbers)
+    let dataRows = matrix;
+    let skippedHeader = false;
+    if (dataRows.length >= 2) {
+        const r0Parsed = dataRows[0].map(parseExcelPastedScoreToken);
+        const r1Parsed = dataRows[1].map(parseExcelPastedScoreToken);
+        const r0HasText = r0Parsed.some(t => t.kind === 'text');
+        const r0HasNum = r0Parsed.some(t => t.kind === 'number');
+        const r1HasNum = r1Parsed.some(t => t.kind === 'number');
+        if (r0HasText && !r0HasNum && r1HasNum) {
+            dataRows = dataRows.slice(1);
+            skippedHeader = true;
+        }
+    }
+
+    // Detect [Name | Score] (2 cols) or [No | Name | Score] (3 cols) pasted accidentally into one subject column
+    const colCount = Math.max(...dataRows.map(r => r.length));
+    const parsedMatrix = dataRows.map(r => r.map(parseExcelPastedScoreToken));
+    const isTwoColNameScore = (colCount === 2)
+        && parsedMatrix.every(r => !r[0] || r[0].kind !== 'number')
+        && parsedMatrix.some(r => r[0] && r[0].kind === 'text')
+        && parsedMatrix.some(r => r[1] && r[1].kind === 'number');
+    const isThreeColNoNameScore = (colCount === 3)
+        && parsedMatrix.every(r => !r[1] || r[1].kind !== 'number')
+        && parsedMatrix.some(r => r[1] && r[1].kind === 'text')
+        && parsedMatrix.some(r => r[2] && r[2].kind === 'number');
+
+    const ops = [];
+    let skippedInvalid = 0;
+    let unmatchedNames = 0;
+
+    if (isTwoColNameScore || isThreeColNoNameScore) {
+        const nameIdx = isTwoColNameScore ? 0 : 1;
+        const scoreIdx = isTwoColNameScore ? 1 : 2;
+        const targetSub = HR.subjects[startCol];
+        if (!targetSub) return;
+
+        const studentKeyMap = {};
+        HR.students.forEach(st => {
+            const k = normalizeKhmerMatchKey(st.name);
+            if (k && !studentKeyMap[k]) studentKeyMap[k] = st;
+        });
+
+        parsedMatrix.forEach(row => {
+            const nameTok = row[nameIdx];
+            const scoreTok = row[scoreIdx];
+            if (!nameTok || nameTok.kind !== 'text') return;
+            const matched = studentKeyMap[normalizeKhmerMatchKey(nameTok.raw)];
+            if (!matched) {
+                unmatchedNames++;
+                return;
+            }
+            if (scoreTok && scoreTok.kind === 'number') {
+                ops.push({ sid: matched.id, subid: targetSub.id, value: scoreTok.value });
+            } else if (scoreTok && scoreTok.kind === 'text') {
+                skippedInvalid++;
+            }
+        });
+
+        if (ops.length === 0) {
+            Swal.fire('រកមិនឃើញពិន្ទុត្រឹមត្រូវ', 'សូមពិនិត្យថាទិន្នន័យដែលបាន Copy ពី Excel មានពិន្ទុជាលេខត្រឹមត្រូវ។', 'warning');
+            return;
+        }
+        applyScorePasteOperations(period, ops, `ផ្គូផ្គងតាមឈ្មោះ • មុខវិជ្ជា៖ ${targetSub.subjectName}`, { skippedHeader, skippedInvalid, unmatchedNames });
+        return;
+    }
+
+    // Standard Excel grid paste: down rows (startRow + r) and across subject columns (startCol + c)
+    const touchedSubNames = new Set();
+    let maxRowTouched = startRow;
+    parsedMatrix.forEach((row, rOffset) => {
+        const targetRowIdx = startRow + rOffset;
+        if (targetRowIdx >= tbodyRows.length) return;
+        const sid = tbodyRows[targetRowIdx].getAttribute('data-student-id');
+        row.forEach((tok, cOffset) => {
+            const targetColIdx = startCol + cOffset;
+            if (targetColIdx >= HR.subjects.length) return;
+            const sub = HR.subjects[targetColIdx];
+            if (tok.kind === 'number') {
+                ops.push({ sid, subid: sub.id, value: tok.value });
+                touchedSubNames.add(sub.subjectName);
+                if (targetRowIdx > maxRowTouched) maxRowTouched = targetRowIdx;
+            } else if (tok.kind === 'text') {
+                skippedInvalid++;
+            }
+            // tok.kind === 'empty': keep exact row alignment without shifting later students
+        });
+    });
+
+    if (ops.length === 0) {
+        Swal.fire('រកមិនឃើញពិន្ទុជាលេខ', 'សូម Copy ជួរឈរពិន្ទុជាលេខពី Excel រួចចុច Ctrl+V ម្តងទៀត។', 'warning');
+        return;
+    }
+
+    const subLabel = touchedSubNames.size === 1
+        ? `មុខវិជ្ជា៖ ${Array.from(touchedSubNames)[0]}`
+        : `${touchedSubNames.size} មុខវិជ្ជា`;
+    applyScorePasteOperations(
+        period,
+        ops,
+        `${subLabel} • សិស្សទី ${startRow + 1} → ${maxRowTouched + 1}`,
+        { skippedHeader, skippedInvalid }
+    );
+}
+
+function onScoreCellKeyDown(event, inputEl) {
+    const key = event.key;
+    if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 'z' && HR_LAST_SCORE_PASTE_UNDO) {
+        event.preventDefault();
+        undoLastScorePaste();
+        return;
+    }
+    const row = parseInt(inputEl.getAttribute('data-row'), 10);
+    const col = parseInt(inputEl.getAttribute('data-col'), 10);
+    if (isNaN(row) || isNaN(col)) return;
+
+    let nextRow = row;
+    let nextCol = col;
+    if (key === 'Enter' || key === 'ArrowDown') {
+        event.preventDefault();
+        nextRow = row + 1;
+    } else if (key === 'ArrowUp') {
+        event.preventDefault();
+        nextRow = Math.max(0, row - 1);
+    } else if (key === 'ArrowRight') {
+        event.preventDefault();
+        nextCol = col + 1;
+    } else if (key === 'ArrowLeft') {
+        event.preventDefault();
+        nextCol = Math.max(0, col - 1);
+    } else {
+        return;
+    }
+
+    const target = document.querySelector(`#scoreEntryBody input.moeys-score-inp[data-row="${nextRow}"][data-col="${nextCol}"]`);
+    if (target) {
+        target.focus();
+        target.select();
+    }
+}
+
+async function openPasteSubjectScoresModal() {
+    if (!HR.students.length || !HR.subjects.length) {
+        Swal.fire('គ្មានទិន្នន័យ', 'សូមពិនិត្យបញ្ជីសិស្ស និងបញ្ជីមុខវិជ្ជានៅ Tab ១ ជាមុនសិន!', 'info');
+        return;
+    }
+    const period = document.getElementById('scorePeriodSelect').value;
+    const periodLabel = PERIOD_LABELS[period] || period;
+
+    const subOpts = HR.subjects.map(s => `<option value="${s.id}" ${String(s.id) === String(HR_LAST_FOCUSED_SCORE_SUBID) ? 'selected' : ''}>${esc(s.subjectName)} (ពិន្ទុពេញ ${s.maxScore})</option>`).join('');
+    const stuOpts = HR.students.map((st, idx) => `<option value="${idx}">${idx + 1}. ${esc(st.name)}</option>`).join('');
+
+    const buildPreview = () => {
+        const subId = document.getElementById('hrPasteSubSelect')?.value;
+        const mode = document.getElementById('hrPasteModeSelect')?.value || 'ROW_ORDER';
+        const startIdx = parseInt(document.getElementById('hrPasteStartRowSelect')?.value || '0', 10) || 0;
+        const clearBlanks = Boolean(document.getElementById('hrPasteClearBlanks')?.checked);
+        const raw = document.getElementById('hrPasteTextarea')?.value || '';
+        const previewEl = document.getElementById('hrPastePreviewBox');
+        const startWrap = document.getElementById('hrPasteStartRowWrap');
+        if (startWrap) startWrap.style.display = (mode === 'ROW_ORDER') ? 'block' : 'none';
+        if (!previewEl) return { ops: [], skippedHeader: false, skippedInvalid: 0, unmatchedNames: 0 };
+
+        const sub = HR.subjects.find(s => String(s.id) === String(subId)) || HR.subjects[0];
+        const matrix = parseExcelClipboardMatrix(raw);
+        if (matrix.length === 0) {
+            previewEl.innerHTML = '<div style="color:#64748b;text-align:center;padding:12px;font-size:0.82rem;">សូម Copy ពិន្ទុពី Excel រួច Paste (Ctrl+V) ក្នុងប្រអប់ខាងលើ ដើម្បីមើលលទ្ធផលជាមុន...</div>';
+            return { ops: [], sub, skippedHeader: false, skippedInvalid: 0, unmatchedNames: 0 };
+        }
+
+        let dataRows = matrix;
+        let skippedHeader = false;
+        if (dataRows.length >= 2) {
+            const r0 = dataRows[0].map(parseExcelPastedScoreToken);
+            const r1 = dataRows[1].map(parseExcelPastedScoreToken);
+            if (r0.some(t => t.kind === 'text') && !r0.some(t => t.kind === 'number') && r1.some(t => t.kind === 'number')) {
+                dataRows = dataRows.slice(1);
+                skippedHeader = true;
+            }
+        }
+
+        const ops = [];
+        const rowsHtml = [];
+        let skippedInvalid = 0;
+        let unmatchedNames = 0;
+        let clampedPreview = 0;
+
+        if (mode === 'BY_NAME') {
+            const studentKeyMap = {};
+            HR.students.forEach((st, idx) => {
+                const k = normalizeKhmerMatchKey(st.name);
+                if (k && !studentKeyMap[k]) studentKeyMap[k] = { st, idx };
+            });
+            dataRows.forEach(cols => {
+                const parsed = cols.map(parseExcelPastedScoreToken);
+                // Support [Name, Score] or [No, Name, Score]
+                let nameTok = parsed[0];
+                let scoreTok = parsed[1];
+                if (parsed.length >= 3 && parsed[1].kind === 'text' && parsed[2].kind === 'number') {
+                    nameTok = parsed[1];
+                    scoreTok = parsed[2];
+                }
+                if (!nameTok || nameTok.kind !== 'text') return;
+                const hit = studentKeyMap[normalizeKhmerMatchKey(nameTok.raw)];
+                if (!hit) {
+                    unmatchedNames++;
+                    rowsHtml.push(`<tr style="background:#fef2f2;"><td>-</td><td style="text-align:left;">${esc(nameTok.raw)}</td><td>-</td><td style="color:#dc2626;font-weight:700;">រកឈ្មោះមិនឃើញ</td></tr>`);
+                    return;
+                }
+                const oldVal = HR.scoreMap[`${period}_${hit.st.id}_${sub.id}`];
+                if (scoreTok && scoreTok.kind === 'number') {
+                    const clamped = scoreTok.value > sub.maxScore || scoreTok.value < 0;
+                    const finalV = Math.max(0, Math.min(sub.maxScore, Math.round(scoreTok.value * 100) / 100));
+                    if (clamped) clampedPreview++;
+                    ops.push({ sid: hit.st.id, subid: sub.id, value: finalV });
+                    rowsHtml.push(`<tr style="${clamped ? 'background:#fffbeb;' : ''}"><td>${hit.idx + 1}</td><td style="text-align:left;">${esc(hit.st.name)}</td><td>${oldVal !== undefined ? oldVal : '-'}</td><td style="font-weight:800;color:${clamped ? '#b45309' : '#15803d'};">${finalV}${clamped ? ' ⚠️' : ''}</td></tr>`);
+                } else if (scoreTok && scoreTok.kind === 'empty' && clearBlanks) {
+                    ops.push({ sid: hit.st.id, subid: sub.id, clear: true });
+                    rowsHtml.push(`<tr><td>${hit.idx + 1}</td><td style="text-align:left;">${esc(hit.st.name)}</td><td>${oldVal !== undefined ? oldVal : '-'}</td><td style="color:#64748b;">(សម្អាត)</td></tr>`);
+                } else if (scoreTok && scoreTok.kind === 'text') {
+                    skippedInvalid++;
+                }
+            });
+        } else {
+            dataRows.forEach((cols, rOffset) => {
+                const targetIdx = startIdx + rOffset;
+                if (targetIdx >= HR.students.length) return;
+                const st = HR.students[targetIdx];
+                // Take the first numeric cell in the row (or col 0 if empty)
+                const parsed = cols.map(parseExcelPastedScoreToken);
+                const tok = parsed.length === 1 ? parsed[0] : (parsed.find(t => t.kind === 'number') || parsed[0]);
+                const oldVal = HR.scoreMap[`${period}_${st.id}_${sub.id}`];
+                if (tok.kind === 'number') {
+                    const clamped = tok.value > sub.maxScore || tok.value < 0;
+                    const finalV = Math.max(0, Math.min(sub.maxScore, Math.round(tok.value * 100) / 100));
+                    if (clamped) clampedPreview++;
+                    ops.push({ sid: st.id, subid: sub.id, value: finalV });
+                    rowsHtml.push(`<tr style="${clamped ? 'background:#fffbeb;' : ''}"><td>${targetIdx + 1}</td><td style="text-align:left;">${esc(st.name)}</td><td>${oldVal !== undefined ? oldVal : '-'}</td><td style="font-weight:800;color:${clamped ? '#b45309' : '#15803d'};">${finalV}${clamped ? ' ⚠️' : ''}</td></tr>`);
+                } else if (tok.kind === 'empty') {
+                    if (clearBlanks) {
+                        ops.push({ sid: st.id, subid: sub.id, clear: true });
+                        rowsHtml.push(`<tr><td>${targetIdx + 1}</td><td style="text-align:left;">${esc(st.name)}</td><td>${oldVal !== undefined ? oldVal : '-'}</td><td style="color:#64748b;">(សម្អាត)</td></tr>`);
+                    } else {
+                        rowsHtml.push(`<tr style="color:#94a3b8;"><td>${targetIdx + 1}</td><td style="text-align:left;">${esc(st.name)}</td><td>${oldVal !== undefined ? oldVal : '-'}</td><td>រក្សាដើម</td></tr>`);
+                    }
+                } else {
+                    skippedInvalid++;
+                }
+            });
+        }
+
+        const badgeLine = `
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;font-size:0.8rem;font-weight:700;">
+                <span style="color:#15803d;">✅ រួចរាល់សម្រាប់បញ្ចូល៖ ${ops.length} សិស្ស</span>
+                ${clampedPreview > 0 ? `<span style="color:#b45309;">⚠️ លើសពិន្ទុពេញ (${sub.maxScore})៖ ${clampedPreview}</span>` : ''}
+                ${unmatchedNames > 0 ? `<span style="color:#dc2626;">❌ រកឈ្មោះមិនឃើញ៖ ${unmatchedNames}</span>` : ''}
+            </div>`;
+        previewEl.innerHTML = badgeLine + `
+            <div style="max-height:190px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:6px;">
+                <table style="width:100%;border-collapse:collapse;font-size:0.78rem;">
+                    <thead>
+                        <tr style="background:#f1f5f9;position:sticky;top:0;">
+                            <th style="padding:4px;border-bottom:1px solid #cbd5e1;width:36px;">ល.រ</th>
+                            <th style="padding:4px;border-bottom:1px solid #cbd5e1;text-align:left;">គោត្តនាម-នាម</th>
+                            <th style="padding:4px;border-bottom:1px solid #cbd5e1;width:62px;">ពិន្ទុចាស់</th>
+                            <th style="padding:4px;border-bottom:1px solid #cbd5e1;width:78px;">ពិន្ទុថ្មី</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml.join('') || '<tr><td colspan="4" style="padding:10px;color:#94a3b8;">គ្មានទិន្នន័យ</td></tr>'}</tbody>
+                </table>
+            </div>`;
+        return { ops, sub, skippedHeader, skippedInvalid, unmatchedNames };
+    };
+
+    const res = await Swal.fire({
+        title: '📋 Paste ពិន្ទុពី Excel តាមមុខវិជ្ជា',
+        width: 640,
+        html: `
+            <div style="text-align:left;font-size:0.88rem;line-height:1.55;">
+                <div style="background:#ecfdf5;border:1px solid #86efac;border-radius:8px;padding:8px 12px;margin-bottom:10px;color:#065f46;">
+                    🎯 <b>ខែ/សម័យកាល៖</b> ${esc(periodLabel)} • ថ្នាក់ <b>${esc(HR.className)}</b> (${HR.students.length} នាក់)<br>
+                    💡 Copy ជួរឈរពិន្ទុពី Excel រួច <b>Paste (Ctrl+V)</b> ខាងក្រោម ឬ <b>Ctrl+V ផ្ទាល់លើប្រឡោះក្នុងតារាង</b> ក៏បាន!
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                    <div>
+                        <label style="font-weight:700;font-size:0.82rem;display:block;margin-bottom:3px;">📚 ជ្រើសរើសមុខវិជ្ជា៖</label>
+                        <select id="hrPasteSubSelect" class="form-control" style="font-weight:700;">${subOpts}</select>
+                    </div>
+                    <div>
+                        <label style="font-weight:700;font-size:0.82rem;display:block;margin-bottom:3px;">⚙️ របៀបបញ្ចូល៖</label>
+                        <select id="hrPasteModeSelect" class="form-control" style="font-weight:600;">
+                            <option value="ROW_ORDER">តាមលំដាប់សិស្ស (Copy ១ ជួរឈរពិន្ទុ)</option>
+                            <option value="BY_NAME">ផ្គូផ្គងតាមឈ្មោះ (Copy ឈ្មោះ + ពិន្ទុ)</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="hrPasteStartRowWrap" style="margin-bottom:8px;">
+                    <label style="font-weight:700;font-size:0.82rem;display:block;margin-bottom:3px;">🔢 ចាប់ផ្តើមពីសិស្សលេខទី៖</label>
+                    <select id="hrPasteStartRowSelect" class="form-control">${stuOpts}</select>
+                </div>
+                <label style="font-weight:700;font-size:0.82rem;display:block;margin-bottom:4px;">📋 បិទភ្ជាប់ទិន្នន័យពី Excel ទីនេះ (Ctrl+V)៖</label>
+                <textarea id="hrPasteTextarea" class="form-control" rows="5" placeholder="ឧទាហរណ៍៖\n45\n38.5\n50\n42" style="font-family:monospace;font-size:0.85rem;resize:vertical;"></textarea>
+                <label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:0.8rem;color:#475569;cursor:pointer;">
+                    <input type="checkbox" id="hrPasteClearBlanks" style="width:15px;height:15px;">
+                    <span>សម្អាតពិន្ទុចាស់សម្រាប់ជួរដែលទទេក្នុង Excel (បើមិនធីក = រក្សាពិន្ទុដើមសុវត្ថិភាព)</span>
+                </label>
+                <div id="hrPastePreviewBox" style="margin-top:10px;"></div>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '✅ បញ្ចូលពិន្ទុចូលតារាង',
+        cancelButtonText: 'បោះបង់',
+        confirmButtonColor: '#059669',
+        didOpen: () => {
+            ['hrPasteSubSelect', 'hrPasteModeSelect', 'hrPasteStartRowSelect', 'hrPasteClearBlanks'].forEach(id => {
+                document.getElementById(id)?.addEventListener('change', buildPreview);
+            });
+            const ta = document.getElementById('hrPasteTextarea');
+            ta?.addEventListener('input', buildPreview);
+            buildPreview();
+            setTimeout(() => ta?.focus(), 60);
+        },
+        preConfirm: () => {
+            const parsed = buildPreview();
+            if (!parsed.ops || parsed.ops.length === 0) {
+                Swal.showValidationMessage('សូម Paste ពិន្ទុជាលេខពី Excel យ៉ាងតិច ១ សិស្ស!');
+                return false;
+            }
+            return parsed;
+        }
+    });
+
+    if (res.isConfirmed && res.value) {
+        const { ops, sub, skippedHeader, skippedInvalid, unmatchedNames } = res.value;
+        applyScorePasteOperations(
+            period,
+            ops,
+            `មុខវិជ្ជា៖ ${sub.subjectName}`,
+            { skippedHeader, skippedInvalid, unmatchedNames }
+        );
+    }
 }
 
 function makeVerticalKhmerHeaderImg(text, isBold = false, heightPx = 118, widthPx = 30, fontSizePx = 14) {
@@ -1310,6 +1846,7 @@ async function saveCurrentPeriodScores() {
     });
     const data = await res.json();
     if (data.success) {
+        HR_LAST_SCORE_PASTE_UNDO = null;
         HR.scores = data.scores || [];
         rebuildScoreMap();
         renderScoreEntryTable();
