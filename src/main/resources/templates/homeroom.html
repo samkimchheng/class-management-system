@@ -1640,6 +1640,9 @@
         .sec-a4-sheet * {
             letter-spacing: 0 !important;
         }
+        .sec-a4-sheet *:not(.moul):not(.sec-badge-circle) {
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+        }
         .sec-badge-circle {
             position: absolute;
             top: 9mm;
@@ -1791,6 +1794,267 @@
             }
             .sec-dot-inp, .sec-cell-inp {
                 background: transparent !important;
+            }
+        }
+
+        /* SEC Sub-Tab Switcher (តារាងSECដើមឆ្នាំ & តារាងSECចុងឆ្នាំ) */
+        .sec-subtabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 10px;
+            margin-bottom: 12px;
+            background: #f5f3ff;
+            border: 1.5px solid #ddd6fe;
+            border-radius: 10px;
+        }
+        .sec-subtab-btn {
+            border: 1.5px solid #c4b5fd;
+            background: #ffffff;
+            color: #5b21b6;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .sec-subtab-btn:hover {
+            background: #ede9fe;
+            border-color: #7c3aed;
+        }
+        .sec-subtab-btn.active {
+            background: #6d28d9;
+            color: #ffffff;
+            border-color: #6d28d9;
+            box-shadow: 0 3px 10px rgba(109, 40, 217, 0.25);
+        }
+
+        /* Official MoEYS SEC End-of-Year A4 Landscape Form (297mm x 210mm) */
+        .sec-end-scroll-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 6px;
+        }
+        .sec-end-a4-sheet {
+            width: 297mm;
+            min-width: 297mm;
+            min-height: 210mm;
+            margin: 6px auto 16px;
+            padding: 7mm 10mm 6mm;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+            box-sizing: border-box;
+            color: #000000;
+            position: relative;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            letter-spacing: 0 !important;
+        }
+        .sec-end-a4-sheet * {
+            letter-spacing: 0 !important;
+        }
+        .sec-end-a4-sheet *:not(.moul) {
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+        }
+        .sec-end-meta-grid {
+            display: grid;
+            grid-template-columns: 60% 38%;
+            gap: 2%;
+            margin: 4px 0 4px;
+            font-size: 13.5px;
+            line-height: 1.48;
+            color: #000000;
+        }
+        table.sec-end-meta-tbl {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table.sec-end-meta-tbl td {
+            border: none;
+            padding: 0 2px;
+            vertical-align: middle;
+            font-size: 13.5px;
+            line-height: 1.48;
+            color: #000000;
+            white-space: nowrap;
+        }
+        .sec-end-meta-inp {
+            width: 100%;
+            border: none;
+            border-bottom: 1px dashed transparent;
+            background: transparent;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.45;
+            color: #000000;
+            padding: 0 3px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .sec-end-meta-inp.is-regular {
+            font-weight: 400;
+        }
+        .sec-end-meta-inp:hover {
+            border-bottom-color: #cbd5e1;
+            background: #f8fafc;
+        }
+        .sec-end-meta-inp:focus {
+            border-bottom-color: #6d28d9;
+            background: #f5f3ff;
+        }
+        table.sec-end-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            border: 1.5px solid #000000;
+            background: #ffffff;
+            color: #000000;
+            margin-top: 4px;
+            font-size: 13px;
+        }
+        table.sec-end-tbl th,
+        table.sec-end-tbl td {
+            border: 1px solid #000000;
+            text-align: center;
+            vertical-align: middle;
+            padding: 1px 1px;
+            color: #000000;
+            box-sizing: border-box;
+            line-height: 1.3;
+        }
+        table.sec-end-tbl thead th {
+            font-size: 13px;
+            font-weight: 700;
+            padding: 3px 2px;
+            background: #ffffff;
+            border-bottom: 1.3px solid #000000;
+        }
+        table.sec-end-tbl thead tr.sec-end-bin-row th {
+            font-size: 12px;
+            font-weight: 400;
+            padding: 3px 1px;
+            white-space: nowrap;
+        }
+        table.sec-end-tbl td.sec-end-subj {
+            font-size: 13.5px;
+            font-weight: 400;
+            padding: 1px 3px;
+            line-height: 1.35;
+            border-bottom: 1.3px solid #000000;
+        }
+        table.sec-end-tbl td.sec-end-gen {
+            font-size: 13px;
+            font-weight: 400;
+            padding: 0 2px;
+            line-height: 1.25;
+        }
+        table.sec-end-tbl tr.sec-end-row-m td {
+            border-bottom: 1.3px solid #000000;
+        }
+        .sec-end-num-inp {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 13px;
+            font-weight: 400;
+            line-height: 1.25;
+            color: #000000;
+            padding: 0;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .sec-end-num-inp.is-zero {
+            color: #d1d5db;
+        }
+        .sec-end-num-inp:hover {
+            background: #f8fafc;
+        }
+        .sec-end-num-inp:focus {
+            background: #eff6ff;
+            color: #000000;
+            box-shadow: inset 0 0 0 1px #6d28d9;
+        }
+        .sec-end-tot-cell {
+            font-size: 13px;
+            font-weight: 400;
+            color: #000000;
+        }
+        .sec-end-tot-cell.is-zero {
+            color: #d1d5db;
+        }
+        .sec-end-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 8px;
+            padding-right: 48px;
+        }
+        .sec-end-footer-box {
+            min-width: 340px;
+            font-size: 13.5px;
+            line-height: 1.8;
+            color: #000000;
+        }
+        .sec-end-dot-sm {
+            width: 56px;
+            border: none;
+            border-bottom: 1.1px dotted #000000;
+            background: transparent;
+            text-align: center;
+            font-family: 'Battambang', 'Kantumruy Pro', sans-serif;
+            font-size: 13.5px;
+            color: #000000;
+            padding: 0 2px;
+            outline: none;
+        }
+        .sec-end-dot-sm:focus {
+            background: #f5f3ff;
+        }
+        .sec-end-filler-inp {
+            border: none;
+            border-bottom: 1px dashed transparent;
+            background: transparent;
+            font-family: 'Moul', 'Khmer OS Muol Light', 'Kantumruy Pro', serif !important;
+            font-weight: 400;
+            font-size: 13.5px;
+            color: #000000;
+            padding: 0 6px;
+            min-width: 190px;
+            outline: none;
+        }
+        .sec-end-filler-inp:hover,
+        .sec-end-filler-inp:focus {
+            border-bottom-color: #6d28d9;
+            background: #f5f3ff;
+        }
+        @media print {
+            .sec-end-scroll-wrap {
+                overflow: visible !important;
+                padding: 0 !important;
+            }
+            .sec-end-a4-sheet {
+                width: 100% !important;
+                min-width: 0 !important;
+                min-height: auto !important;
+                margin: 0 auto !important;
+                padding: 4mm 5mm 4mm !important;
+                border: none !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+            .sec-end-meta-inp, .sec-end-num-inp, .sec-end-filler-inp, .sec-end-dot-sm {
+                background: transparent !important;
+                box-shadow: none !important;
+            }
+            .sec-end-meta-inp, .sec-end-filler-inp {
+                border-bottom-color: transparent !important;
             }
         }
 
@@ -2723,7 +2987,7 @@
             <div class="hr-tabs" id="hrTabs">
                 <button class="hr-tab active" data-tab="tab-setup" onclick="switchTab('tab-setup', this)">🏠 ១. រៀបចំថ្នាក់ &amp; មុខវិជ្ជា</button>
                 <button class="hr-tab hr-tab-profiles" data-tab="tab-student-profiles" onclick="switchTab('tab-student-profiles', this)">📋 បំពេញប្រវត្តិរូបសិស្ស</button>
-                <button class="hr-tab hr-tab-sec" data-tab="tab-sec-report" onclick="switchTab('tab-sec-report', this)">📊 តារាងSECដើមឆ្នាំ</button>
+                <button class="hr-tab hr-tab-sec" data-tab="tab-sec-report" onclick="switchTab('tab-sec-report', this)">📊 តារាងSEC</button>
                 <button class="hr-tab hr-tab-schedule" data-tab="tab-class-schedule" onclick="switchTab('tab-class-schedule', this)">🗓️ កាលវិភាគ</button>
                 <button class="hr-tab" data-tab="tab-monthly-att" onclick="switchTab('tab-monthly-att', this)" style="border-color:#dc2626;color:#b91c1c;">📅 ស្រង់អវត្តមានតាមខែ</button>
                 <button class="hr-tab" data-tab="tab-scores" onclick="switchTab('tab-scores', this)">📝 ២. ស្រង់ពិន្ទុគ្រប់មុខវិជ្ជា</button>
@@ -2937,29 +3201,53 @@
                 </div>
             </section>
 
-            <!-- ==================== TAB: SEC BEGINNING-OF-YEAR REPORT (A4 PORTRAIT PDF) ==================== -->
+            <!-- ==================== TAB: SEC REPORTS (ដើមឆ្នាំ A4 PORTRAIT & ចុងឆ្នាំ A4 LANDSCAPE) ==================== -->
             <section id="tab-sec-report" class="tab-pane">
                 <div class="panel">
+                    <div class="sec-subtabs no-print">
+                        <button type="button" id="secSubTabBtnBeginning" class="sec-subtab-btn active" onclick="switchSecSubTab('BEGINNING')">
+                            <span>📊</span> <span>តារាងSECដើមឆ្នាំ (A4 បញ្ឈរ)</span>
+                        </button>
+                        <button type="button" id="secSubTabBtnEnd" class="sec-subtab-btn" onclick="switchSecSubTab('END')">
+                            <span>📈</span> <span>តារាងSECចុងឆ្នាំ (A4 ផ្ដេក — ស្រង់ពិន្ទុតាមមុខវិជ្ជា)</span>
+                        </button>
+                    </div>
+
                     <div class="panel-header no-print">
                         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                            <h3 class="panel-title">📊 តារាង SEC ដើមឆ្នាំ (តារាងចំនួនសិស្សតាមថ្នាក់ — A4 បញ្ឈរ)</h3>
-                            <div style="display:inline-flex;align-items:center;gap:6px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:4px 10px;font-size:0.8rem;font-weight:700;color:#5b21b6;">
+                            <h3 class="panel-title" id="secPanelTitle">📊 តារាង SEC ដើមឆ្នាំ (តារាងចំនួនសិស្សតាមថ្នាក់ — A4 បញ្ឈរ)</h3>
+                            <span id="secEndDirtyBadge" style="display:none;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:3px 9px;border-radius:999px;font-size:0.76rem;font-weight:700;">● មានការកែប្រែមិនទាន់រក្សាទុក</span>
+                            <div id="secAgeRefYearWrap" style="display:inline-flex;align-items:center;gap:6px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:4px 10px;font-size:0.8rem;font-weight:700;color:#5b21b6;">
                                 <span>📅 ឆ្នាំគណនាអាយុ៖</span>
                                 <input type="number" id="secAgeRefYearInput" min="2020" max="2035"
                                        style="width:68px;border:1px solid #c4b5fd;border-radius:5px;padding:2px 6px;font-weight:800;text-align:center;color:#4c1d95;background:#fff;"
                                        onchange="onSecAgeRefYearChange(this.value)" title="អាយុសិស្ស = ឆ្នាំគណនាអាយុ − ឆ្នាំកំណើត">
                             </div>
                         </div>
-                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <div id="secBeginningActions" style="display:flex;gap:8px;flex-wrap:wrap;">
                             <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('tab-student-profiles', document.querySelector('.hr-tab[data-tab=&quot;tab-student-profiles&quot;]'))" title="ទៅកែប្រែ ឬបំពេញប្រវត្តិរូបសិស្ស">📋 បំពេញប្រវត្តិរូបសិស្ស</button>
                             <button type="button" class="btn btn-outline btn-sm" onclick="renderSecReportTab()" title="គណនាតារាង SEC ឡើងវិញពីប្រវត្តិរូបសិស្ស">🔄 គណនាឡើងវិញ</button>
                             <button type="button" class="btn btn-success btn-sm" id="btnSaveSecInfo" onclick="saveSecTeacherInfo()">💾 រក្សាទុកព័ត៌មានគ្រូ</button>
                             <button type="button" class="btn btn-primary btn-sm" id="btnDownloadSecPdf" onclick="downloadSecReportA4Pdf()">📥 ដោនឡូត PDF (A4 បញ្ឈរ)</button>
                             <button type="button" class="btn btn-outline btn-sm" onclick="printA4PortraitDocument()">🖨️ ព្រីន (A4 បញ្ឈរ)</button>
                         </div>
+                        <div id="secEndActions" style="display:none;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('tab-scores', document.querySelector('.hr-tab[data-tab=&quot;tab-scores&quot;]'))" title="ទៅពិនិត្យ ឬបញ្ចូលពិន្ទុប្រឡងឆមាសទី១ និងទី២">📝 ទៅស្រង់ពិន្ទុ</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="recomputeSecEndReportFromScores()" title="គណនាស្វ័យប្រវត្តិឡើងវិញពីពិន្ទុប្រឡងឆមាសទី១ និងឆមាសទី២">🔄 គណនាពីពិន្ទុឆមាស</button>
+                            <button type="button" class="btn btn-success btn-sm" id="btnSaveSecEndInfo" onclick="saveSecEndReport()">💾 រក្សាទុកតារាងSECចុងឆ្នាំ</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="exportSecEndReportExcel()">📊 Export Excel</button>
+                            <button type="button" class="btn btn-primary btn-sm" id="btnDownloadSecEndPdf" onclick="downloadSecEndReportA4LandscapePdf()">📥 ដោនឡូត PDF (A4 ផ្ដេក)</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="printA4LandscapeDocument()">🖨️ ព្រីន (A4 ផ្ដេក)</button>
+                        </div>
                     </div>
 
                     <div id="secAutoNoticeBar" class="no-print"></div>
+                    <datalist id="secEndClassTypeSuggestions">
+                        <option value="គ្មានប្រភេទថ្នាក់"></option>
+                        <option value="វិទ្យាសាស្ត្រ"></option>
+                        <option value="វិទ្យាសាស្ត្រសង្គម"></option>
+                        <option value="ថ្នាក់ធម្មតា"></option>
+                    </datalist>
                     <div id="secReportArea"></div>
                 </div>
             </section>
@@ -3644,6 +3932,6 @@
     </div>
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
-    <script src="/js/homeroom.js?v=20261208schedfont2"></script>
+    <script src="/js/homeroom.js?v=20261208sigs"></script>
 </body>
 </html>

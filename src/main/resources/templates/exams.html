@@ -1266,9 +1266,7 @@
             const tSigHtml = hasTSig
                 ? '<img src="' + escapeHtml(meta.teacherSignature) + '" alt="ហត្ថលេខាគ្រូ" style="max-height:46px;max-width:150px;object-fit:contain;mix-blend-mode:multiply;">'
                 : '';
-            const principalNameHtml = meta.principalName
-                ? '<div><b>' + escapeHtml(meta.principalName) + '</b></div>'
-                : '';
+            const principalNameHtml = '';
             return '<div style="display:flex; justify-content:space-between; margin-top:22px; page-break-inside:avoid;">' +
                 '<div style="text-align:center; min-width:230px;">' +
                     '<div>បានឃើញ និងឯកភាព</div>' +
@@ -1279,7 +1277,7 @@
                 '<div style="text-align:center; min-width:230px;">' +
                     '<div>' + escapeHtml(teacherRoleLabel) + '</div>' +
                     '<div style="height:54px;margin:2px auto;display:flex;align-items:center;justify-content:center;overflow:visible;">' + tSigHtml + '</div>' +
-                    '<div><b>' + escapeHtml(meta.teacherName || '') + '</b></div>' +
+                    '<div style="text-align:left;padding-left:48%;white-space:nowrap;"><b>' + escapeHtml(meta.teacherName || '') + '</b></div>' +
                 '</div>' +
             '</div>';
         }

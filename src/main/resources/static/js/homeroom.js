@@ -596,14 +596,13 @@ function getOfficialFooter() {
                 <div>បានឃើញ និងឯកភាព</div>
                 <div class="moul" style="font-size:0.86rem;margin-top:2px;">នាយកសាលា</div>
                 ${renderPrincipalStampAndSigHtml({ height: 88, stampSize: 118, sigHeight: 62, sigMaxW: 155, width: 255, stampLeft: 14, stampTop: -14, sigMarginLeft: 56 })}
-                <div class="moul" style="padding-left:${hasStamp ? '46px' : '0'};font-size:0.88rem;margin-top:2px;">${esc(principal)}</div>
             </div>
             <div style="text-align:center;min-width:255px;">
                 <div>${esc(lunar)}</div>
                 <div>${esc(solar)}</div>
                 <div class="moul" style="font-size:0.86rem;margin-top:4px;">គ្រូបន្ទុកថ្នាក់</div>
                 ${renderTeacherSigHtml({ height: 82, sigHeight: 58, sigMaxW: 165 })}
-                <div class="moul" style="font-size:0.88rem;margin-top:2px;">${esc(teacherName)}</div>
+                <div class="moul" style="font-size:0.88rem;margin-top:2px;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
             </div>
         </div>
     `;
@@ -645,6 +644,7 @@ async function toggleTeacherSigFromBar() {
     if (cb) cb.checked = HR.admin.config.showTeacherSig;
     syncDocSignaturePrefsToStorage();
     renderAdminSubTab();
+    if (document.getElementById('tab-sec-report')?.classList.contains('active')) renderSecReportTab();
     try {
         await saveAdminField('configJson', JSON.stringify(HR.admin.config), true);
     } catch (_) {}
@@ -1005,14 +1005,13 @@ function buildMoeysGradeSummaryHtml(results) {
                 <div>បានឃើញ និងឯកភាព</div>
                 <div style="margin-top:4px;font-weight:700;">នាយកសាលា</div>
                 ${renderPrincipalStampAndSigHtml({ height: 64, stampSize: 112, sigHeight: 54, sigMaxW: 150, width: 240, stampLeft: 12, stampTop: -22, sigMarginLeft: 50 })}
-                <div class="moul" style="font-size:0.92rem;">${esc(principalName)}</div>
             </div>
             <div style="text-align:center;min-width:260px;">
                 <div>${esc(lunarDate)}</div>
                 <div style="margin-top:2px;">${esc(solarDate)}</div>
                 <div style="margin-top:4px;font-weight:700;">គ្រូបន្ទុកថ្នាក់</div>
                 ${renderTeacherSigHtml({ height: 56, sigHeight: 52, sigMaxW: 160 })}
-                <div class="moul" style="font-size:0.92rem;">${esc(teacherName)}</div>
+                <div class="moul" style="font-size:0.92rem;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
             </div>
         </div>`;
 }
@@ -2682,14 +2681,13 @@ function renderHonorAndCert() {
                             <div>បានឃើញ និងឯកភាព</div>
                             <div style="font-weight:700;margin-top:4px;">នាយកសាលា</div>
                             ${renderPrincipalStampAndSigHtml({ height: 68, stampSize: 116, sigHeight: 58, sigMaxW: 155, width: 245, stampLeft: 12, stampTop: -22, sigMarginLeft: 52 })}
-                            <div class="moul" style="font-size:15px;">${esc(principalName)}</div>
                         </div>
                         <div style="text-align:center;min-width:280px;">
                             <div>${esc(lunarDate)}</div>
                             <div>${esc(solarDate)}</div>
                             <div style="font-weight:700;margin-top:4px;">គ្រូបន្ទុកថ្នាក់</div>
                             ${renderTeacherSigHtml({ height: 64, sigHeight: 56, sigMaxW: 165 })}
-                            <div class="moul" style="font-size:15.5px;">${esc(teacherName)}</div>
+                            <div class="moul" style="font-size:15.5px;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
                         </div>
                     </div>
                 </div>
@@ -3134,14 +3132,13 @@ function renderTamdanPages(period, singleStudentId) {
                             <div style="font-size:15px;color:#000;">បានឃើញ និងឯកភាព</div>
                             <div class="moul" style="font-size:15px;color:#000;margin-top:4px;">នាយកសាលា</div>
                             ${renderPrincipalStampAndSigHtml({ height: 48, stampSize: 102, sigHeight: 48, sigMaxW: 140, width: 230, stampLeft: 10, stampTop: -26, sigMarginLeft: 46 })}
-                            <div class="moul" style="font-size:15px;color:#000;">${esc(principal)}</div>
                         </div>
                         <div style="text-align:center;width:54%;">
                             <div style="font-size:14.5px;color:#000;line-height:1.55;">${esc(lunarDate)}</div>
                             <div style="font-size:14.5px;color:#000;line-height:1.55;">${esc(solarDate)}</div>
                             <div style="font-size:15px;color:#000;margin-top:4px;font-weight:700;">គ្រូបន្ទុកថ្នាក់</div>
                             ${renderTeacherSigHtml({ height: 44, sigHeight: 44, sigMaxW: 150 })}
-                            <div class="moul" style="font-size:15.5px;color:#000;">${esc(teacherName)}</div>
+                            <div class="moul" style="font-size:15.5px;color:#000;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
                         </div>
                     </div>
 
@@ -3317,14 +3314,13 @@ function renderPritibatMonthPages(period, singleStudentId) {
                             <div class="moul" style="font-size:15px;color:#1d4ed8;">បានឃើញ និងឯកភាព</div>
                             <div class="moul" style="font-size:15px;color:#1d4ed8;margin-top:3px;">នាយកសាលា</div>
                             ${renderPrincipalStampAndSigHtml({ height: 42, stampSize: 100, sigHeight: 46, sigMaxW: 140, width: 230, stampLeft: 10, stampTop: -28, sigMarginLeft: 46 })}
-                            <div class="moul" style="font-size:15px;color:#1d4ed8;">${esc(principal)}</div>
                         </div>
                         <div style="text-align:center;width:54%;">
                             <div style="font-size:14.5px;color:#1d4ed8;line-height:1.55;">${esc(lunarDate)}</div>
                             <div style="font-size:14.5px;color:#1d4ed8;line-height:1.55;">${esc(solarDate)}</div>
                             <div class="moul" style="font-size:15px;color:#1d4ed8;margin-top:3px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
                             ${renderTeacherSigHtml({ height: 38, sigHeight: 42, sigMaxW: 150 })}
-                            <div class="moul" style="font-size:15.5px;color:#1d4ed8;">${esc(teacherName)}</div>
+                            <div class="moul" style="font-size:15.5px;color:#1d4ed8;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
                         </div>
                     </div>
 
@@ -3600,14 +3596,13 @@ function renderPritibatYearPages(singleStudentId) {
                         <div style="font-size:15px;color:#000;">បានឃើញ និងឯកភាព</div>
                         <div class="moul" style="font-size:15px;color:#000;margin-top:3px;">នាយកសាលា</div>
                         ${renderPrincipalStampAndSigHtml({ height: 46, stampSize: 102, sigHeight: 48, sigMaxW: 140, width: 230, stampLeft: 10, stampTop: -26, sigMarginLeft: 46 })}
-                        <div class="moul" style="font-size:15px;color:#000;">${esc(principal)}</div>
                     </div>
                     <div style="text-align:center;width:54%;">
                         <div style="font-size:14.5px;color:#000;line-height:1.55;">${esc(lunarDate)}</div>
                         <div style="font-size:14.5px;color:#000;line-height:1.55;">${esc(solarDate)}</div>
                         <div style="font-size:15px;color:#000;margin-top:3px;font-weight:700;">គ្រូបន្ទុកថ្នាក់</div>
                         ${renderTeacherSigHtml({ height: 42, sigHeight: 44, sigMaxW: 150 })}
-                        <div class="moul" style="font-size:15.5px;color:#000;">${esc(teacherName)}</div>
+                        <div class="moul" style="font-size:15.5px;color:#000;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
                     </div>
                 </div>
             </div>
@@ -3856,7 +3851,7 @@ function renderKearikPages(singleStudentId) {
                                 <div>ថ្ងៃទី........ខែ.............ឆ្នាំ........</div>
                                 <div class="moul" style="margin-top:2px;font-size:13.5px;color:#000;">គ្រូបន្ទុកថ្នាក់</div>
                                 ${renderTeacherSigHtml({ height: 42, sigHeight: 40, sigMaxW: 135 })}
-                                <div class="moul" style="padding-left:36px;font-size:13.5px;color:#000;">${esc(teacherName)}</div>
+                                <div class="moul" style="font-size:13.5px;color:#000;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
                             </div>
 
                             <div style="text-align:center;margin-top:10px;">
@@ -3865,7 +3860,6 @@ function renderKearikPages(singleStudentId) {
                                 <div>ថ្ងៃទី........ខែ.............ឆ្នាំ........</div>
                                 <div class="moul" style="margin-top:2px;font-size:13.5px;color:#000;">នាយកសាលា</div>
                                 ${renderPrincipalStampAndSigHtml({ height: 46, stampSize: 92, sigHeight: 42, sigMaxW: 125, width: 210, stampLeft: 12, stampTop: -22, sigMarginLeft: 44 })}
-                                <div class="moul" style="padding-left:36px;font-size:13.5px;color:#000;">${esc(principal)}</div>
                             </div>
                         </div>
                     </div>
@@ -4150,7 +4144,7 @@ function renderCardsTab() {
                                 <div><strong>ទូរស័ព្ទ៖</strong> ${esc(s.phone || '-')}</div>
                                 <div style="margin-top:4px;text-align:right;font-size:0.72rem;font-weight:700;position:relative;">
                                     ${(getDocSignatureSettings().showStamp && HR.teacher && HR.teacher.schoolStamp) ? `<img src="${esc(HR.teacher.schoolStamp)}" alt="ត្រា" style="position:absolute;left:0;top:-16px;width:44px;height:44px;object-fit:contain;opacity:0.88;mix-blend-mode:multiply;pointer-events:none;">` : ''}
-                                    <span>នាយកសាលា៖ ${esc(principal)}</span>
+                                    <span>នាយកសាលា</span>
                                 </div>
                             </div>
                         </div>
@@ -5067,13 +5061,12 @@ function renderAdminSubTab() {
                             <div>បានឃើញ និងឯកភាព</div>
                             <div class="moul" style="font-size:12px;margin-top:2px;">នាយកសាលា</div>
                             ${renderPrincipalStampAndSigHtml({ height: 66, stampSize: 102, sigHeight: 50, sigMaxW: 138, width: 230, stampLeft: 12, stampTop: -12, sigMarginLeft: 48 })}
-                            ${principal ? `<div class="moul" style="padding-left:${hasStamp ? '40px' : '0'};font-size:11.5px;margin-top:2px;">${esc(principal)}</div>` : ''}
                         </div>
                         <div style="padding-top:16px;">
                             <div>បានឃើញ និងឯកភាព</div>
                             <div class="moul" style="font-size:12px;margin-top:2px;">គ្រូបន្ទុកថ្នាក់ហើយក៏ជាទីប្រឹក្សា</div>
                             ${renderTeacherSigHtml({ height: 62, sigHeight: 50, sigMaxW: 145 })}
-                            <div id="cstrFooterAdvisorName" class="moul" style="font-size:12px;margin-top:2px;">${esc(cs.advisor || '')}</div>
+                            <div id="cstrFooterAdvisorName" class="moul" style="font-size:12px;margin-top:2px;text-align:left;padding-left:48%;white-space:nowrap;">${esc(cs.advisor || '')}</div>
                         </div>
                         <div>
                             <div>${esc(lunar)}</div>
@@ -5313,7 +5306,6 @@ function renderAdminSubTab() {
                             <div>${esc(solar)}</div>
                             <div class="moul" style="font-size:14px;color:#3b1d6e;margin-top:4px;">នាយកសាលា</div>
                             ${renderPrincipalStampAndSigHtml({ height: 82, stampSize: 112, sigHeight: 56, sigMaxW: 150, width: 250, stampLeft: 14, stampTop: -12, sigMarginLeft: 54 })}
-                            ${principal ? `<div class="moul" style="padding-left:${hasStamp ? '46px' : '0'};font-size:14px;color:#3b1d6e;margin-top:2px;">${esc(principal)}</div>` : ''}
                         </div>
                     </div>
                 </div>
@@ -6698,7 +6690,7 @@ function renderGeipStudentDraftPlanPages(singleStudentId) {
                         <div style="font-size:15px;color:#1d4ed8;">បានឃើញ &nbsp; និង ឯកភាព</div>
                         <div class="moul" style="font-size:14.5px;color:#1d4ed8;margin-top:4px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
                         ${renderTeacherSigHtml({ height: 64, sigHeight: 54, sigMaxW: 160 })}
-                        <div class="moul" style="font-size:15px;color:#dc2626;">${esc(teacherName)}</div>
+                        <div class="moul" style="font-size:15px;color:#dc2626;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
                     </div>
                     <div style="text-align:center;width:54%;">
                         <div style="font-size:14.5px;color:#1d4ed8;line-height:1.6;">${esc(lunarDate)}</div>
@@ -7143,7 +7135,7 @@ function renderGeipStudentStudyPlanPages(singleStudentId) {
                         <div>បានឃើញ និងឯកភាព</div>
                         <div style="font-weight:700;">គ្រូទទួលបន្ទុកថ្នាក់</div>
                         ${renderTeacherSigHtml({ height: 34, sigHeight: 34, sigMaxW: 120 })}
-                        <div class="moul" style="font-size:13px;color:#1d4ed8;">${esc(teacherName)}</div>
+                        <div class="moul" style="font-size:13px;color:#1d4ed8;text-align:left;padding-left:42%;white-space:nowrap;">${esc(teacherName)}</div>
                     </div>
                     <div style="padding-top:20px;">
                         <div>ហត្ថលេខាឬ</div>
@@ -7515,14 +7507,13 @@ function renderGeip3YearPlanPages() {
                     <div>បានឃើញ និងឯកភាព</div>
                     <div class="moul" style="font-size:14.5px;margin-top:2px;">នាយកសាលា</div>
                     ${renderPrincipalStampAndSigHtml({ height: 52, stampSize: 106, sigHeight: 48, sigMaxW: 145, width: 235, stampLeft: 10, stampTop: -24, sigMarginLeft: 48 })}
-                    ${principalVal ? `<div class="moul" style="font-size:14.5px;">${esc(principalVal)}</div>` : ''}
                 </div>
                 <div style="text-align:center;width:52%;">
                     <div>${esc(lunarDate)}</div>
                     <div>${esc(solarDate)}</div>
                     <div style="margin-top:2px;">រៀបចំដោយគ្រូបន្ទុកថ្នាក់</div>
                     ${renderTeacherSigHtml({ height: 48, sigHeight: 46, sigMaxW: 155 })}
-                    <div class="moul" style="font-size:15px;">${esc(teacherName)}</div>
+                    <div class="moul" style="font-size:15px;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
                 </div>
             </div>
             <div style="text-align:center;margin-top:10px;">
@@ -7896,14 +7887,13 @@ function renderGeip1Year3MonthPlanPages() {
                     <div>បានឃើញ និងឯកភាព</div>
                     <div class="moul" style="font-size:14px;margin-top:2px;">នាយកសាលា</div>
                     ${renderPrincipalStampAndSigHtml({ height: 50, stampSize: 104, sigHeight: 46, sigMaxW: 145, width: 235, stampLeft: 10, stampTop: -24, sigMarginLeft: 48 })}
-                    ${principalVal ? `<div class="moul" style="font-size:14px;">${esc(principalVal)}</div>` : ''}
                 </div>
                 <div style="text-align:center;width:44%;">
                     <div>${esc(lunarDate)}</div>
                     <div>${esc(solarDate)}</div>
                     <div style="margin-top:2px;">រៀបចំដោយគ្រូបន្ទុកថ្នាក់</div>
                     ${renderTeacherSigHtml({ height: 46, sigHeight: 44, sigMaxW: 155 })}
-                    <div class="moul" style="font-size:14.5px;">${esc(teacherName)}</div>
+                    <div class="moul" style="font-size:14.5px;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
                 </div>
             </div>
             <div style="text-align:center;margin-top:6px;">
@@ -8104,14 +8094,13 @@ function renderGeip6YearPlanPage() {
                     <div>បានឃើញ និងឯកភាព</div>
                     <div class="moul" style="font-size:14.5px;margin-top:2px;">នាយកសាលា</div>
                     ${renderPrincipalStampAndSigHtml({ height: 60, stampSize: 112, sigHeight: 52, sigMaxW: 150, width: 245, stampLeft: 12, stampTop: -22, sigMarginLeft: 50 })}
-                    ${principalVal ? `<div class="moul" style="font-size:15px;">${esc(principalVal)}</div>` : ''}
                 </div>
                 <div style="text-align:center;width:48%;">
                     <div>${esc(lunarDate)}</div>
                     <div>${esc(solarDate)}</div>
                     <div style="margin-top:2px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
                     ${renderTeacherSigHtml({ height: 56, sigHeight: 52, sigMaxW: 160 })}
-                    <div class="moul" style="font-size:15.5px;">${esc(teacherName)}</div>
+                    <div class="moul" style="font-size:15.5px;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
                 </div>
             </div>
         </div>
@@ -8627,14 +8616,13 @@ function renderGeipAgreementPages() {
                         <div>បានឃើញ និងឯកភាព</div>
                         <div class="moul" style="font-size:14px;margin-top:2px;">នាយកសាលា</div>
                         ${renderPrincipalStampAndSigHtml({ height: 54, stampSize: 108, sigHeight: 50, sigMaxW: 145, width: 235, stampLeft: 10, stampTop: -24, sigMarginLeft: 48 })}
-                        ${principalDefault ? `<div class="moul" style="font-size:14px;">${esc(principalDefault)}</div>` : ''}
                     </div>
                     <div style="text-align:center;width:52%;">
                         <div>${esc(lunarDate)}</div>
                         <div>${esc(solarDate)}</div>
                         <div style="margin-top:2px;">រៀបចំដោយគ្រូទទួលបន្ទុកថ្នាក់</div>
                         ${renderTeacherSigHtml({ height: 50, sigHeight: 48, sigMaxW: 155 })}
-                        <div class="moul" style="font-size:14.5px;">${esc(teacherName)}</div>
+                        <div class="moul" style="font-size:14.5px;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
                     </div>
                 </div>
                 <div style="text-align:center;margin-top:16px;">
@@ -11069,7 +11057,42 @@ window.addEventListener('resize', () => {
     }
 });
 
-// ==================== TAB: SEC BEGINNING-OF-YEAR REPORT (តារាងSECដើមឆ្នាំ — A4 PORTRAIT) ====================
+// ==================== TAB: SEC REPORTS (តារាងSECដើមឆ្នាំ A4 PORTRAIT & តារាងSECចុងឆ្នាំ A4 LANDSCAPE) ====================
+let ACTIVE_SEC_SUBTAB = 'BEGINNING';
+
+function switchSecSubTab(sub) {
+    ACTIVE_SEC_SUBTAB = (sub === 'END') ? 'END' : 'BEGINNING';
+    syncSecSubTabChrome();
+    renderSecReportTab();
+}
+
+function syncSecSubTabChrome() {
+    const isEnd = (ACTIVE_SEC_SUBTAB === 'END');
+    const btnBeg = document.getElementById('secSubTabBtnBeginning');
+    const btnEnd = document.getElementById('secSubTabBtnEnd');
+    const titleEl = document.getElementById('secPanelTitle');
+    const ageWrap = document.getElementById('secAgeRefYearWrap');
+    const begActs = document.getElementById('secBeginningActions');
+    const endActs = document.getElementById('secEndActions');
+    const dirtyBadge = document.getElementById('secEndDirtyBadge');
+    if (btnBeg) btnBeg.classList.toggle('active', !isEnd);
+    if (btnEnd) btnEnd.classList.toggle('active', isEnd);
+    if (titleEl) {
+        titleEl.textContent = isEnd
+            ? '📈 តារាង SEC ចុងឆ្នាំ (តារាងស្រង់ពិន្ទុតាមមុខវិជ្ជា — A4 ផ្ដេក)'
+            : '📊 តារាង SEC ដើមឆ្នាំ (តារាងចំនួនសិស្សតាមថ្នាក់ — A4 បញ្ឈរ)';
+    }
+    if (ageWrap) ageWrap.style.display = isEnd ? 'none' : 'inline-flex';
+    if (begActs) begActs.style.display = isEnd ? 'none' : 'flex';
+    if (endActs) endActs.style.display = isEnd ? 'flex' : 'none';
+    if (dirtyBadge && !isEnd) dirtyBadge.style.display = 'none';
+}
+
+function setSecEndDirty(dirty) {
+    const b = document.getElementById('secEndDirtyBadge');
+    if (b) b.style.display = (dirty && ACTIVE_SEC_SUBTAB === 'END') ? 'inline-flex' : 'none';
+}
+
 function secToAsciiDigits(str) {
     const kh = '០១២៣៤៥៦៧៨៩';
     return String(str || '').replace(/[០-៩]/g, ch => String(kh.indexOf(ch)));
@@ -11272,6 +11295,15 @@ function computeSecReportData(refYear) {
 }
 
 function renderSecReportTab() {
+    syncSecSubTabChrome();
+    if (ACTIVE_SEC_SUBTAB === 'END') {
+        renderSecEndReportTab();
+        return;
+    }
+    renderSecBeginningReportTab();
+}
+
+function renderSecBeginningReportTab() {
     const area = document.getElementById('secReportArea');
     if (!area) return;
 
@@ -11498,7 +11530,7 @@ function renderSecReportTab() {
                         <div>${esc(solar)}</div>
                         <div style="margin-top:4px;font-weight:700;">គ្រូបន្ទុកថ្នាក់</div>
                         ${renderTeacherSigHtml({ height: 52, sigHeight: 46, sigMaxW: 145 })}
-                        <div id="secFooterTeacherName" class="moul" style="font-size:12px;margin-top:2px;color:#000;">${esc(sec.teacherName || '.........................')}</div>
+                        <div id="secFooterTeacherName" class="moul" style="font-size:12px;margin-top:2px;color:#000;text-align:left;padding-left:48%;white-space:nowrap;">${esc(sec.teacherName || '.........................')}</div>
                     </div>
                 </div>
 
@@ -11555,8 +11587,611 @@ async function downloadSecReportA4Pdf() {
     await downloadA4PortraitSheetPdf(sheet, {
         buttonId: 'btnDownloadSecPdf',
         singlePage: true,
-        filename: `SEC_Report_A4_${HR.className || 'Class'}_${HR.academicYear || ''}.pdf`
+        filename: `SEC_Report_Beginning_A4_${HR.className || 'Class'}_${HR.academicYear || ''}.pdf`
     });
+}
+
+// ==================== SEC END-OF-YEAR REPORT (តារាងSECចុងឆ្នាំ — A4 LANDSCAPE) ====================
+const SEC_END_SUBJECTS = [
+    { key: 'khmer',     label: 'ភាសាខ្មែរ',      defaultMax: 100, keywords: ['ភាសាខ្មែរ', 'អក្សរសាស្ត្រខ្មែរ', 'ខ្មែរ', 'khmer'] },
+    { key: 'civics',    label: 'ពលរដ្ឋ',         defaultMax: 50,  keywords: ['ពលរដ្ឋ', 'សីលធម៌', 'civic', 'moral'] },
+    { key: 'history',   label: 'ប្រវត្តិវិទ្យា',    defaultMax: 50,  keywords: ['ប្រវត្តិវិទ្យា', 'ប្រវត្តិ', 'history'] },
+    { key: 'geography', label: 'ភូមិវិទ្យា',       defaultMax: 50,  keywords: ['ភូមិវិទ្យា', 'ភូមិ', 'geo'] },
+    { key: 'math',      label: 'គណិតវិទ្យា',     defaultMax: 100, keywords: ['គណិតវិទ្យា', 'គណិត', 'math'] },
+    { key: 'physics',   label: 'រូបវិទ្យា',        defaultMax: 50,  keywords: ['រូបវិទ្យា', 'រូប', 'phys'] },
+    { key: 'chemistry', label: 'គីមីវិទ្យា',       defaultMax: 50,  keywords: ['គីមីវិទ្យា', 'គីមី', 'chem'] },
+    { key: 'biology',   label: 'ជីវវិទ្យា',        defaultMax: 50,  keywords: ['ជីវវិទ្យា', 'ជីវ', 'bio'] },
+    { key: 'earth',     label: 'ផែនដីវិទ្យា',     defaultMax: 50,  keywords: ['ផែនដីវិទ្យា', 'ផែនដី', 'earth'] },
+    { key: 'foreign',   label: 'ភាសាបរទេស',     defaultMax: 50,  keywords: ['ភាសាបរទេស', 'អង់គ្លេស', 'បារាំង', 'english', 'french', 'foreign'] }
+];
+
+const SEC_END_BINS = [
+    { key: 'b0',  label: '0' },
+    { key: 'b1',  label: '1 - 10' },
+    { key: 'b2',  label: '11 - 20' },
+    { key: 'b3',  label: '21 - 30' },
+    { key: 'b4',  label: '31 - 40' },
+    { key: 'b5',  label: '41 - 50' },
+    { key: 'b6',  label: '51 - 60' },
+    { key: 'b7',  label: '61 - 70' },
+    { key: 'b8',  label: '71 - 80' },
+    { key: 'b9',  label: '81 - 90' },
+    { key: 'b10', label: '91 - 100' },
+    { key: 'b11', label: '101-110' },
+    { key: 'b12', label: '111-120' },
+    { key: 'b13', label: '121-130' },
+    { key: 'b14', label: '131-140' },
+    { key: 'b15', label: '141-150' }
+];
+
+function inferCommonStudentCommune() {
+    const counts = {};
+    let best = '';
+    let bestN = 0;
+    (HR.students || []).forEach(stu => {
+        const p = getStudentProfileObj(stu);
+        const c = String(p.addrCommune || p.pobCommune || stu.commune || '').trim();
+        if (!c) return;
+        counts[c] = (counts[c] || 0) + 1;
+        if (counts[c] > bestN) { bestN = counts[c]; best = c; }
+    });
+    return best;
+}
+
+function getSecEndReportConfig() {
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    if (!HR.admin.config.secEndReport || typeof HR.admin.config.secEndReport !== 'object') {
+        HR.admin.config.secEndReport = {};
+    }
+    const se = HR.admin.config.secEndReport;
+    const beg = getSecReportConfig();
+    if (!se.manualCells || typeof se.manualCells !== 'object') se.manualCells = {};
+
+    return {
+        province: se.province !== undefined ? se.province : beg.province,
+        district: se.district !== undefined ? se.district : beg.district,
+        commune: se.commune !== undefined ? se.commune : inferCommonStudentCommune(),
+        school: se.school !== undefined ? se.school : beg.school,
+        schoolCode: se.schoolCode !== undefined ? se.schoolCode : '',
+        fillerPhone: se.fillerPhone !== undefined ? se.fillerPhone : '',
+        classType: se.classType !== undefined ? se.classType : 'គ្មានប្រភេទថ្នាក់',
+        fillDay: se.fillDay !== undefined ? se.fillDay : '',
+        fillMonth: se.fillMonth !== undefined ? se.fillMonth : '',
+        fillYear: se.fillYear !== undefined ? se.fillYear : '',
+        fillerName: se.fillerName !== undefined ? se.fillerName : (beg.teacherName || (HR.teacher && HR.teacher.fullName) || ''),
+        manualCells: se.manualCells
+    };
+}
+
+function updateSecEndField(field, value) {
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    if (!HR.admin.config.secEndReport || typeof HR.admin.config.secEndReport !== 'object') {
+        HR.admin.config.secEndReport = {};
+    }
+    HR.admin.config.secEndReport[field] = value;
+    setSecEndDirty(true);
+}
+
+function matchClassSubjectForSecEnd(spec) {
+    if (!Array.isArray(HR.subjects) || HR.subjects.length === 0) return null;
+    const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
+    for (const kw of spec.keywords) {
+        const k = norm(kw);
+        const hit = HR.subjects.find(sub => norm(sub.subjectName).includes(k));
+        if (hit) return hit;
+    }
+    return null;
+}
+
+function getSecEndBinIndex(score) {
+    if (!isFinite(score) || score <= 0) return 0;
+    const idx = Math.ceil(score / 10);
+    return Math.max(1, Math.min(15, idx));
+}
+
+function computeSecEndAutoData() {
+    const rows = {};
+    let matchedSubjectsCount = 0;
+    let totalScoredEntries = 0;
+
+    const students = HR.students || [];
+    const femaleStudents = students.filter(s => getShortGender(s.gender) === 'ស');
+    const maleStudents = students.filter(s => getShortGender(s.gender) !== 'ស');
+
+    SEC_END_SUBJECTS.forEach(spec => {
+        const matchedSub = matchClassSubjectForSecEnd(spec);
+        if (matchedSub) matchedSubjectsCount++;
+        const maxScore = (matchedSub && Number(matchedSub.maxScore) > 0) ? Number(matchedSub.maxScore) : spec.defaultMax;
+        const passThreshold = maxScore / 2;
+
+        const calcGender = (list) => {
+            const bins = {};
+            SEC_END_BINS.forEach(b => { bins[b.key] = 0; });
+            let passed = 0;
+            list.forEach(stu => {
+                let avg = 0;
+                let hasAny = false;
+                if (matchedSub) {
+                    const raw1 = HR.scoreMap[`EXAM_S1_${stu.id}_${matchedSub.id}`];
+                    const raw2 = HR.scoreMap[`EXAM_S2_${stu.id}_${matchedSub.id}`];
+                    const has1 = raw1 !== undefined && raw1 !== null && raw1 !== '' && !isNaN(Number(raw1));
+                    const has2 = raw2 !== undefined && raw2 !== null && raw2 !== '' && !isNaN(Number(raw2));
+                    if (has1 || has2) {
+                        hasAny = true;
+                        totalScoredEntries++;
+                        const v1 = has1 ? Number(raw1) : 0;
+                        const v2 = has2 ? Number(raw2) : 0;
+                        avg = (v1 + v2) / 2;
+                    }
+                }
+                const binIdx = getSecEndBinIndex(avg);
+                bins[SEC_END_BINS[binIdx].key]++;
+                if (hasAny && avg >= passThreshold) passed++;
+            });
+            return { bins, total: list.length, passed };
+        };
+
+        rows[spec.key] = {
+            spec,
+            matchedSub,
+            maxScore,
+            passThreshold,
+            F: calcGender(femaleStudents),
+            M: calcGender(maleStudents)
+        };
+    });
+
+    return {
+        rows,
+        matchedSubjectsCount,
+        totalScoredEntries,
+        totalStudents: students.length,
+        femaleCount: femaleStudents.length,
+        maleCount: maleStudents.length
+    };
+}
+
+function getSecEndEffectiveCellVal(autoData, manualCells, subjKey, genKey, cellKey) {
+    const mKey = `${subjKey}_${genKey}_${cellKey}`;
+    if (manualCells && manualCells[mKey] !== undefined && manualCells[mKey] !== '') {
+        const parsed = parseInt(secToAsciiDigits(manualCells[mKey]), 10);
+        return isNaN(parsed) ? 0 : Math.max(0, parsed);
+    }
+    const r = autoData.rows[subjKey]?.[genKey];
+    if (!r) return 0;
+    if (cellKey === 'pass') return r.passed || 0;
+    return r.bins[cellKey] || 0;
+}
+
+function updateSecEndCell(subjKey, genKey, cellKey, inputEl) {
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    if (!HR.admin.config.secEndReport || typeof HR.admin.config.secEndReport !== 'object') {
+        HR.admin.config.secEndReport = {};
+    }
+    if (!HR.admin.config.secEndReport.manualCells || typeof HR.admin.config.secEndReport.manualCells !== 'object') {
+        HR.admin.config.secEndReport.manualCells = {};
+    }
+    const raw = secToAsciiDigits(String(inputEl.value || '').trim());
+    const num = raw === '' ? 0 : Math.max(0, parseInt(raw, 10) || 0);
+    HR.admin.config.secEndReport.manualCells[`${subjKey}_${genKey}_${cellKey}`] = num;
+    inputEl.classList.toggle('is-zero', num === 0);
+    setSecEndDirty(true);
+
+    if (cellKey !== 'pass') {
+        // Recompute row total live from all 16 bin inputs
+        let sum = 0;
+        SEC_END_BINS.forEach(b => {
+            const el = document.getElementById(`secEndCell_${subjKey}_${genKey}_${b.key}`);
+            if (el) {
+                const v = parseInt(secToAsciiDigits(el.value || '0'), 10);
+                if (!isNaN(v) && v > 0) sum += v;
+            }
+        });
+        const totEl = document.getElementById(`secEndTot_${subjKey}_${genKey}`);
+        if (totEl) {
+            totEl.textContent = String(sum);
+            totEl.classList.toggle('is-zero', sum === 0);
+        }
+    }
+}
+
+async function recomputeSecEndReportFromScores() {
+    const se = getSecEndReportConfig();
+    const overrideCount = Object.keys(se.manualCells || {}).length;
+    if (overrideCount > 0) {
+        const res = await Swal.fire({
+            icon: 'question',
+            title: 'គណនាតារាង SEC ចុងឆ្នាំឡើងវិញ?',
+            text: `មានទិន្នន័យកែប្រែដោយដៃ ${overrideCount} ប្រឡោះ។ តើលោកគ្រូចង់ជំនួសដោយការគណនាស្វ័យប្រវត្តិពីពិន្ទុប្រឡងឆមាសទី១ + ឆមាសទី២ ទាំងអស់ទេ?`,
+            showCancelButton: true,
+            confirmButtonText: '🔄 គណនាស្វ័យប្រវត្តិឡើងវិញ',
+            cancelButtonText: 'បោះបង់',
+            confirmButtonColor: '#6d28d9'
+        });
+        if (!res.isConfirmed) return;
+        HR.admin.config.secEndReport.manualCells = {};
+        setSecEndDirty(true);
+    }
+    renderSecEndReportTab();
+    Swal.fire({
+        icon: 'success',
+        title: 'បានគណនាតារាង SEC ចុងឆ្នាំរួចរាល់!',
+        text: 'ប្រព័ន្ធបានស្រង់ពិន្ទុមធ្យម (ប្រឡងឆមាសទី១ + ប្រឡងឆមាសទី២) ÷ ២ តាមមុខវិជ្ជាទាំង ១០ ដោយស្វ័យប្រវត្តិ។',
+        timer: 2000,
+        showConfirmButton: false
+    });
+}
+
+function renderSecEndReportTab() {
+    const area = document.getElementById('secReportArea');
+    if (!area) return;
+
+    const se = getSecEndReportConfig();
+    const auto = computeSecEndAutoData();
+    const academicYearKh = toKhmerNum(String(HR.academicYear || '2025 - 2026').replace(/\s*-\s*/g, ' - '));
+    const classKhDisplay = toKhmerNum(HR.className || '');
+    const manualCount = Object.keys(se.manualCells || {}).length;
+
+    const noticeBar = document.getElementById('secAutoNoticeBar');
+    if (noticeBar) {
+        if (auto.totalStudents === 0) {
+            noticeBar.innerHTML = `
+                <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:9px;padding:9px 14px;margin-bottom:12px;font-size:0.83rem;color:#92400e;">
+                    ⚠️ មិនទាន់មានឈ្មោះសិស្សក្នុងថ្នាក់ «${esc(HR.className)}» នៅឡើយទេ — លោកគ្រូអាចបញ្ចូលទិន្នន័យដោយផ្ទាល់ក្នុងតារាង ឬបន្ថែមឈ្មោះសិស្ស និងពិន្ទុឆមាសជាមុនសិន។
+                </div>`;
+        } else if (auto.totalScoredEntries === 0) {
+            noticeBar.innerHTML = `
+                <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:9px;padding:9px 14px;margin-bottom:12px;font-size:0.83rem;color:#92400e;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <span>ℹ️ មិនទាន់មានពិន្ទុ <b>«ប្រឡងឆមាសទី១»</b> ឬ <b>«ប្រឡងឆមាសទី២»</b> ក្នុងផ្ទាំងស្រង់ពិន្ទុនៅឡើយទេ (ផ្គូផ្គងមុខវិជ្ជាបាន ${auto.matchedSubjectsCount}/10 • សិស្ស ${auto.totalStudents} នាក់ ស្រី ${auto.femaleCount} ប្រុស ${auto.maleCount}) — លោកគ្រូអាចបំពេញពិន្ទុឆមាស ឬចុចកែតួលេខផ្ទាល់ក្នុងតារាងខាងក្រោមបាន។</span>
+                    <button type="button" class="btn btn-sm" style="background:#f59e0b;color:#fff;" onclick="switchTab('tab-scores', document.querySelector('.hr-tab[data-tab=&quot;tab-scores&quot;]'))">📝 ទៅបញ្ចូលពិន្ទុឆមាស</button>
+                </div>`;
+        } else {
+            noticeBar.innerHTML = `
+                <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:9px;padding:8px 14px;margin-bottom:12px;font-size:0.82rem;color:#166534;font-weight:600;">
+                    ✅ តារាង SEC ចុងឆ្នាំត្រូវបានគណនាស្វ័យប្រវត្តិពី <b>(ប្រឡងឆមាសទី១ + ប្រឡងឆមាសទី២) ÷ ២</b> (ផ្គូផ្គងមុខវិជ្ជា ${auto.matchedSubjectsCount}/10 • សិស្សសរុប ${auto.totalStudents} នាក់៖ ស្រី ${auto.femaleCount}, ប្រុស ${auto.maleCount}${manualCount > 0 ? ` • មានការកែដោយដៃ ${manualCount} ប្រឡោះ` : ''}) — ចុចលើប្រឡោះណាមួយដើម្បីកែសម្រួលដោយផ្ទាល់ រួចចុច «💾 រក្សាទុក» ឬ «📥 ដោនឡូត PDF»។
+                </div>`;
+        }
+    }
+
+    const binHeadersHtml = SEC_END_BINS.map(b => `<th>${esc(b.label)}</th>`).join('');
+
+    const tbodyHtml = SEC_END_SUBJECTS.map(spec => {
+        const buildGenderRow = (genKey, genLabel, isFirstRow) => {
+            let rowSum = 0;
+            const binTds = SEC_END_BINS.map(b => {
+                const val = getSecEndEffectiveCellVal(auto, se.manualCells, spec.key, genKey, b.key);
+                rowSum += val;
+                return `<td><input type="text" inputmode="numeric" id="secEndCell_${spec.key}_${genKey}_${b.key}" class="sec-end-num-inp ${val === 0 ? 'is-zero' : ''}" value="${val}" oninput="updateSecEndCell('${spec.key}','${genKey}','${b.key}',this)"></td>`;
+            }).join('');
+            const passVal = getSecEndEffectiveCellVal(auto, se.manualCells, spec.key, genKey, 'pass');
+            const subjTd = isFirstRow
+                ? `<td rowspan="2" class="sec-end-subj">${esc(spec.label)}</td>`
+                : '';
+            return `<tr class="${isFirstRow ? 'sec-end-row-f' : 'sec-end-row-m'}">
+                ${subjTd}
+                <td class="sec-end-gen">${genLabel}</td>
+                ${binTds}
+                <td id="secEndTot_${spec.key}_${genKey}" class="sec-end-tot-cell ${rowSum === 0 ? 'is-zero' : ''}">${rowSum}</td>
+                <td><input type="text" inputmode="numeric" id="secEndCell_${spec.key}_${genKey}_pass" class="sec-end-num-inp ${passVal === 0 ? 'is-zero' : ''}" value="${passVal}" oninput="updateSecEndCell('${spec.key}','${genKey}','pass',this)"></td>
+            </tr>`;
+        };
+        return buildGenderRow('F', 'ស្រី', true) + buildGenderRow('M', 'ប្រុស', false);
+    }).join('');
+
+    area.innerHTML = `
+        <div class="sec-end-scroll-wrap">
+            <div id="secEndReportSheet" class="sec-end-a4-sheet">
+                <div style="text-align:center;line-height:1.8;margin-bottom:4px;">
+                    <div class="moul" style="font-size:15px;color:#000;">តារាងស្រង់ពិន្ទុតាមមុខវិជ្ជាសម្រាប់សាលាមធ្យមសិក្សាឆ្នាំ ${esc(academicYearKh)}</div>
+                    <div class="moul" style="font-size:14px;color:#000;">( សម្រាប់គ្រូ )</div>
+                </div>
+
+                <div class="sec-end-meta-grid">
+                    <table class="sec-end-meta-tbl">
+                        <colgroup>
+                            <col style="width:15%;">
+                            <col style="width:24%;">
+                            <col style="width:3.5%;">
+                            <col style="width:57.5%;">
+                        </colgroup>
+                        <tbody>
+                            <tr>
+                                <td>អាសយដ្ឋាន៖</td>
+                                <td>ឈ្មោះរាជធានី ខេត្ត</td>
+                                <td style="text-align:center;">៖</td>
+                                <td><input type="text" class="sec-end-meta-inp" value="${esc(se.province)}" oninput="updateSecEndField('province',this.value)" placeholder="ខេត្ត..."></td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>ឈ្មោះក្រុង ស្រុក ខណ្ឌ</td>
+                                <td style="text-align:center;">៖</td>
+                                <td><input type="text" class="sec-end-meta-inp" value="${esc(se.district)}" oninput="updateSecEndField('district',this.value)" placeholder="ស្រុក/ក្រុង..."></td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>ឈ្មោះឃុំ សង្កាត់</td>
+                                <td style="text-align:center;">៖</td>
+                                <td><input type="text" class="sec-end-meta-inp" value="${esc(se.commune)}" oninput="updateSecEndField('commune',this.value)" placeholder="ឃុំ/សង្កាត់..."></td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>ឈ្មោះសាលារៀន</td>
+                                <td style="text-align:center;">៖</td>
+                                <td><input type="text" class="sec-end-meta-inp" value="${esc(se.school)}" oninput="updateSecEndField('school',this.value)" placeholder="ឈ្មោះសាលា..."></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="sec-end-meta-tbl">
+                        <colgroup>
+                            <col style="width:37%;">
+                            <col style="width:5%;">
+                            <col style="width:58%;">
+                        </colgroup>
+                        <tbody>
+                            <tr>
+                                <td>&nbsp;</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>លេខកូតសាលា</td>
+                                <td style="text-align:center;">៖</td>
+                                <td><input type="text" class="sec-end-meta-inp is-regular" value="${esc(se.schoolCode)}" oninput="updateSecEndField('schoolCode',this.value)" placeholder=""></td>
+                            </tr>
+                            <tr>
+                                <td>លេខទូរស័ព្ទអ្នកបំពេញ</td>
+                                <td style="text-align:center;">៖</td>
+                                <td><input type="text" class="sec-end-meta-inp is-regular" value="${esc(se.fillerPhone)}" oninput="updateSecEndField('fillerPhone',this.value)" placeholder="012..."></td>
+                            </tr>
+                            <tr>
+                                <td>ប្រភេទថ្នាក់</td>
+                                <td style="text-align:center;">៖</td>
+                                <td><input type="text" class="sec-end-meta-inp" list="secEndClassTypeSuggestions" value="${esc(se.classType)}" oninput="updateSecEndField('classType',this.value)" placeholder="គ្មានប្រភេទថ្នាក់"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="text-align:center;margin:2px 0 4px;">
+                    <div class="moul" style="font-size:13.5px;color:#000;">លទ្ធផលសិក្សារបស់សិស្ស ថ្នាក់ទី ${esc(classKhDisplay)} ឆ្នាំសិក្សា ${esc(academicYearKh)}</div>
+                </div>
+
+                <table class="sec-end-tbl">
+                    <colgroup>
+                        <col style="width:9.6%;">
+                        <col style="width:4.4%;">
+                        <col style="width:3.8%;">
+                        <col style="width:4.55%;">
+                        <col style="width:4.55%;">
+                        <col style="width:4.55%;">
+                        <col style="width:4.55%;">
+                        <col style="width:4.55%;">
+                        <col style="width:4.55%;">
+                        <col style="width:4.55%;">
+                        <col style="width:4.55%;">
+                        <col style="width:5.0%;">
+                        <col style="width:5.15%;">
+                        <col style="width:5.15%;">
+                        <col style="width:5.15%;">
+                        <col style="width:5.15%;">
+                        <col style="width:5.15%;">
+                        <col style="width:5.15%;">
+                        <col style="width:4.6%;">
+                        <col style="width:5.3%;">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th rowspan="2">មុខវិជ្ជា</th>
+                            <th rowspan="2">ភេទ</th>
+                            <th colspan="16">ពិន្ទុមធ្យម(ប្រឡងឆមាសទី១+ប្រឡងឆមាសទី២) ចែកនឹង ២</th>
+                            <th rowspan="2">សរុប</th>
+                            <th rowspan="2" style="line-height:1.35;">សរុប<br>សិស្សជាប់</th>
+                        </tr>
+                        <tr class="sec-end-bin-row">
+                            ${binHeadersHtml}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tbodyHtml}
+                    </tbody>
+                </table>
+
+                <div class="sec-end-footer">
+                    <div class="sec-end-footer-box">
+                        <div style="display:flex;align-items:baseline;gap:2px;white-space:nowrap;">
+                            <span>បំពេញនៅថ្ងៃទី៖</span>
+                            <input type="text" class="sec-end-dot-sm" value="${esc(se.fillDay)}" oninput="updateSecEndField('fillDay',this.value)" placeholder="">
+                            <span>/</span>
+                            <input type="text" class="sec-end-dot-sm" value="${esc(se.fillMonth)}" oninput="updateSecEndField('fillMonth',this.value)" placeholder="">
+                            <span>/20</span>
+                            <input type="text" class="sec-end-dot-sm" style="width:46px;" value="${esc(se.fillYear)}" oninput="updateSecEndField('fillYear',this.value)" placeholder="">
+                        </div>
+                        <div style="display:flex;align-items:baseline;gap:6px;white-space:nowrap;margin-top:5px;">
+                            <span>បំពេញដោយ៖</span>
+                            <input type="text" class="sec-end-filler-inp" value="${esc(se.fillerName)}" oninput="updateSecEndField('fillerName',this.value)" placeholder="ឈ្មោះគ្រូ...">
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;position:relative;min-height:34px;margin-top:3px;">
+                            <span>ហត្ថលេខា ៖</span>
+                            <span style="display:inline-block;width:190px;border-bottom:1.2px dotted #000;position:relative;height:22px;">
+                                ${(() => {
+                                    const { showTeacherSig } = getDocSignatureSettings();
+                                    const hasSig = showTeacherSig && Boolean(HR.teacher && HR.teacher.signature);
+                                    return hasSig
+                                        ? `<img src="${HR.teacher.signature}" alt="ហត្ថលេខាគ្រូ" style="position:absolute;left:50%;bottom:2px;transform:translateX(-50%);max-height:42px;max-width:140px;object-fit:contain;mix-blend-mode:multiply;pointer-events:none;">`
+                                        : '';
+                                })()}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+async function saveSecEndReport() {
+    const btn = document.getElementById('btnSaveSecEndInfo');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ កំពុងរក្សាទុក...'; }
+    try {
+        HR.admin.config.secEndReport = getSecEndReportConfig();
+        await saveAdminField('configJson', JSON.stringify(HR.admin.config));
+        setSecEndDirty(false);
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+    }
+}
+
+async function downloadSecEndReportA4LandscapePdf() {
+    const sheet = document.getElementById('secEndReportSheet');
+    const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+    if (!sheet || typeof html2canvas === 'undefined' || !JsPdfCtor) {
+        printA4LandscapeDocument();
+        return;
+    }
+    const btn = document.getElementById('btnDownloadSecEndPdf');
+    const origBtnHtml = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ កំពុងបង្កើត PDF...'; }
+
+    if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+    }
+
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:1122px;z-index:-1;background:#ffffff;';
+    document.body.appendChild(host);
+
+    try {
+        const clone = sheet.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.style.setProperty('width', '1122px', 'important');
+        clone.style.setProperty('max-width', '1122px', 'important');
+        clone.style.setProperty('min-width', '1122px', 'important');
+        clone.style.setProperty('min-height', '793px', 'important');
+        clone.style.setProperty('margin', '0', 'important');
+        clone.style.setProperty('padding', '22px 30px 18px', 'important');
+        clone.style.setProperty('border', 'none', 'important');
+        clone.style.setProperty('box-shadow', 'none', 'important');
+        clone.style.setProperty('border-radius', '0', 'important');
+        clone.style.setProperty('background-color', '#ffffff', 'important');
+        clone.querySelectorAll('.no-print').forEach(el => el.remove());
+        clone.querySelectorAll('*').forEach(el => { el.style.letterSpacing = '0px'; });
+
+        const srcInputs = sheet.querySelectorAll('input');
+        const clnInputs = clone.querySelectorAll('input');
+        clnInputs.forEach((el, idx) => {
+            const orig = srcInputs[idx] || el;
+            const val = (orig.value || '').trim();
+            const span = document.createElement('div');
+            span.textContent = val;
+            if (el.classList.contains('sec-end-num-inp')) {
+                const isZero = el.classList.contains('is-zero') || val === '0';
+                span.style.cssText = `font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:13px;font-weight:400;line-height:1.38;text-align:center;color:${isZero ? '#d1d5db' : '#000000'};padding:1px 0;min-height:18px;letter-spacing:0px;`;
+            } else if (el.classList.contains('sec-end-meta-inp')) {
+                const fw = el.classList.contains('is-regular') ? '400' : '700';
+                span.style.cssText = `font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:13.5px;font-weight:${fw};line-height:1.55;text-align:left;color:#000000;padding:1px 4px;min-height:20px;letter-spacing:0px;`;
+            } else if (el.classList.contains('sec-end-filler-inp')) {
+                span.style.cssText = `display:inline-block;font-family:'Moul','Khmer OS Muol Light','Kantumruy Pro',serif;font-size:13.5px;font-weight:400;line-height:1.6;color:#000000;padding:0 6px;min-width:160px;letter-spacing:0px;`;
+            } else if (el.classList.contains('sec-end-dot-sm')) {
+                const w = el.style.width || '56px';
+                span.style.cssText = `display:inline-block;width:${w};border-bottom:1.1px dotted #000000;text-align:center;font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:13.5px;font-weight:400;color:#000000;min-height:18px;line-height:1.4;letter-spacing:0px;`;
+            } else {
+                span.style.cssText = `font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:13px;color:#000000;letter-spacing:0px;`;
+            }
+            el.parentNode.replaceChild(span, el);
+        });
+
+        host.appendChild(clone);
+        const canvas = await html2canvas(clone, {
+            scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 1122, windowWidth: 1160
+        });
+        const pdf = new JsPdfCtor({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth();  // 297mm
+        const pageH = pdf.internal.pageSize.getHeight(); // 210mm
+        const margin = 4;
+        const maxW = pageW - margin * 2;
+        const maxH = pageH - margin * 2;
+        const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+        const drawW = canvas.width * ratio;
+        const drawH = canvas.height * ratio;
+        const offsetX = margin + (maxW - drawW) / 2;
+        const offsetY = margin + (maxH - drawH) / 2;
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
+        pdf.save(`SEC_Report_EndOfYear_A4_Landscape_${HR.className || 'Class'}_${HR.academicYear || ''}.pdf`);
+    } catch (err) {
+        console.error('SEC End-of-Year A4 Landscape PDF error:', err);
+        printA4LandscapeDocument();
+    } finally {
+        host.remove();
+        if (btn) { btn.disabled = false; btn.innerHTML = origBtnHtml; }
+    }
+}
+
+function exportSecEndReportExcel() {
+    if (typeof XLSX === 'undefined') {
+        Swal.fire('កំហុស', 'មិនអាចទាញយក Excel បានទេ', 'error');
+        return;
+    }
+    const se = getSecEndReportConfig();
+    const auto = computeSecEndAutoData();
+    const academicYearKh = toKhmerNum(String(HR.academicYear || '2025 - 2026').replace(/\s*-\s*/g, ' - '));
+    const classKhDisplay = toKhmerNum(HR.className || '');
+
+    const aoa = [
+        [`តារាងស្រង់ពិន្ទុតាមមុខវិជ្ជាសម្រាប់សាលាមធ្យមសិក្សាឆ្នាំ ${academicYearKh}`],
+        ['( សម្រាប់គ្រូ )'],
+        ['អាសយដ្ឋាន៖', 'ឈ្មោះរាជធានី ខេត្ត ៖', se.province || '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+        ['', 'ឈ្មោះក្រុង ស្រុក ខណ្ឌ ៖', se.district || '', '', '', '', '', '', '', '', '', 'លេខកូតសាលា ៖', se.schoolCode || '', '', '', '', '', '', '', ''],
+        ['', 'ឈ្មោះឃុំ សង្កាត់ ៖', se.commune || '', '', '', '', '', '', '', '', '', 'លេខទូរស័ព្ទអ្នកបំពេញ ៖', se.fillerPhone || '', '', '', '', '', '', '', ''],
+        ['', 'ឈ្មោះសាលារៀន ៖', se.school || '', '', '', '', '', '', '', '', '', 'ប្រភេទថ្នាក់ ៖', se.classType || '', '', '', '', '', '', '', ''],
+        [`លទ្ធផលសិក្សារបស់សិស្ស ថ្នាក់ទី ${classKhDisplay} ឆ្នាំសិក្សា ${academicYearKh}`],
+        ['មុខវិជ្ជា', 'ភេទ', 'ពិន្ទុមធ្យម(ប្រឡងឆមាសទី១+ប្រឡងឆមាសទី២) ចែកនឹង ២', ...Array(15).fill(''), 'សរុប', 'សរុប សិស្សជាប់'],
+        ['', '', ...SEC_END_BINS.map(b => b.label), '', '']
+    ];
+
+    SEC_END_SUBJECTS.forEach(spec => {
+        ['F', 'M'].forEach((genKey, gIdx) => {
+            let sum = 0;
+            const binVals = SEC_END_BINS.map(b => {
+                const v = getSecEndEffectiveCellVal(auto, se.manualCells, spec.key, genKey, b.key);
+                sum += v;
+                return v;
+            });
+            const passVal = getSecEndEffectiveCellVal(auto, se.manualCells, spec.key, genKey, 'pass');
+            aoa.push([gIdx === 0 ? spec.label : '', genKey === 'F' ? 'ស្រី' : 'ប្រុស', ...binVals, sum, passVal]);
+        });
+    });
+
+    aoa.push([]);
+    aoa.push([...Array(12).fill(''), `បំពេញនៅថ្ងៃទី៖ ${se.fillDay || '.....'}/${se.fillMonth || '.....'}/20${se.fillYear || '....'}`]);
+    aoa.push([...Array(12).fill(''), `បំពេញដោយ៖ ${se.fillerName || ''}`]);
+    aoa.push([...Array(12).fill(''), 'ហត្ថលេខា ៖ ...................................']);
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 19 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 19 } },
+        { s: { r: 6, c: 0 }, e: { r: 6, c: 19 } },
+        { s: { r: 7, c: 0 }, e: { r: 8, c: 0 } },
+        { s: { r: 7, c: 1 }, e: { r: 8, c: 1 } },
+        { s: { r: 7, c: 2 }, e: { r: 7, c: 17 } },
+        { s: { r: 7, c: 18 }, e: { r: 8, c: 18 } },
+        { s: { r: 7, c: 19 }, e: { r: 8, c: 19 } }
+    ];
+    SEC_END_SUBJECTS.forEach((_, idx) => {
+        const r = 9 + idx * 2;
+        ws['!merges'].push({ s: { r, c: 0 }, e: { r: r + 1, c: 0 } });
+    });
+    ws['!cols'] = [
+        { wch: 15 }, { wch: 7 },
+        ...SEC_END_BINS.map((_, idx) => ({ wch: idx >= 10 ? 9 : 7 })),
+        { wch: 8 }, { wch: 11 }
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, `SEC_ចុងឆ្នាំ_${HR.className || 'Class'}`.slice(0, 31));
+    XLSX.writeFile(wb, `SEC_EndOfYear_${HR.className || 'Class'}_${HR.academicYear || ''}.xlsx`);
 }
 
 // ==================== TAB: CLASS WEEKLY SCHEDULE (កាលវិភាគប្រចាំសប្តាហ៍ — A4 PORTRAIT) ====================
@@ -11760,7 +12395,7 @@ function renderClassScheduleTab() {
         <div style="text-align:center;min-width:230px;padding-top:24px;">
             <div class="moul" style="font-size:13px;color:#000;">គ្រូបន្ទុកថ្នាក់</div>
             ${renderTeacherSigHtml({ height: 68, sigHeight: 54, sigMaxW: 155 })}
-            <div class="moul" style="font-size:13px;color:#000;margin-top:2px;">${esc(teacherName)}</div>
+            <div class="moul" style="font-size:13px;color:#000;margin-top:2px;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
         </div>
     ` : '<div></div>';
 
@@ -11818,7 +12453,6 @@ function renderClassScheduleTab() {
                     <div style="font-size:14px;">${esc(solar)}</div>
                     <div class="moul" style="font-size:14px;margin-top:4px;color:#000;">នាយកសាលា</div>
                     ${renderPrincipalStampAndSigHtml({ height: 84, stampSize: 116, sigHeight: 58, sigMaxW: 155, width: 255, stampLeft: 14, stampTop: -12, sigMarginLeft: 56 })}
-                    ${principal ? `<div class="moul" style="padding-left:${hasStamp ? '46px' : '0'};font-size:13.5px;color:#000;margin-top:2px;">${esc(principal)}</div>` : ''}
                 </div>
             </div>
         </div>

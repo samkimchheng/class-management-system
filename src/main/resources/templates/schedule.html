@@ -1267,7 +1267,6 @@
                                  th:src="${teacherAccount.principalSignature}" alt="ហត្ថលេខានាយក" class="doc-sig-principal"
                                  style="max-height:52px; max-width:150px; object-fit:contain; mix-blend-mode:multiply; position:relative; z-index:2; margin-left:48px;">
                         </div>
-                        <div><b th:text="${teacherAccount != null and teacherAccount.principalName != null and !teacherAccount.principalName.isEmpty() ? teacherAccount.principalName : 'ជា ប៊ុនហេង'}">ជា ប៊ុនហេង</b></div>
                     </div>
                     <div class="print-sig-col">
                         <div>ថ្ងៃ................... ខែ......... ឆ្នាំ២០២...</div>
@@ -1277,7 +1276,7 @@
                                  th:src="${teacherAccount.signature}" alt="ហត្ថលេខាគ្រូ" class="doc-sig-teacher"
                                  style="max-height:50px; max-width:155px; object-fit:contain; mix-blend-mode:multiply;">
                         </div>
-                        <div><b th:text="${teacherAccount != null and teacherAccount.fullName != null ? teacherAccount.fullName : (session.ACCOUNT_NAME != null ? session.ACCOUNT_NAME : 'សំ គឹមឆេង')}">សំ គឹមឆេង</b></div>
+                        <div style="text-align: left; padding-left: 48%; white-space: nowrap;"><b th:text="${teacherAccount != null and teacherAccount.fullName != null ? teacherAccount.fullName : (session.ACCOUNT_NAME != null ? session.ACCOUNT_NAME : 'សំ គឹមឆេង')}">សំ គឹមឆេង</b></div>
                     </div>
                 </div>
             </div>
