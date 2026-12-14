@@ -1090,7 +1090,7 @@ function getScorePeriodKhmerLabel(period) {
     return map[period] || period;
 }
 
-function buildMoeysGradeSummaryHtml(results) {
+function buildMoeysGradeSummaryHtml(results, opts = {}) {
     const total = results.length;
     const female = results.filter(r => getShortGender(r.student.gender) === 'ស').length;
     const counts = {
@@ -1110,39 +1110,57 @@ function buildMoeysGradeSummaryHtml(results) {
     const cfg = HR.admin.config || {};
     const lunarDate = cfg.lunarDate || 'ថ្ងៃ............ខែ............ឆ្នាំ............ ព.ស. ២៥......';
     const solarDate = cfg.solarDate || '............, ថ្ងៃទី...... ខែ............ ឆ្នាំ២០២......';
-    const principalName = cfg.principalName || HR.teacher.principalName || '';
     const teacherName = HR.teacher.fullName || '';
 
+    const fsStyle = opts.fontSizePx ? `font-size:${opts.fontSizePx}px;line-height:${opts.lineHeight || 1.9};` : '';
+    const sigFsStyle = opts.fontSizePx ? `font-size:${opts.fontSizePx}px;line-height:${opts.sigLineHeight || 1.75};` : '';
+    const moulFsStyle = opts.fontSizePx ? `font-size:${opts.fontSizePx}px;` : 'font-size:0.92rem;';
+    const pStampOpts = {
+        height: opts.sigBoxHeight || 64,
+        stampSize: opts.stampSize || 112,
+        sigHeight: opts.sigHeight || 54,
+        sigMaxW: opts.sigMaxW || 150,
+        width: opts.boxWidth || 240,
+        stampLeft: opts.stampLeft != null ? opts.stampLeft : 12,
+        stampTop: opts.stampTop != null ? opts.stampTop : -22,
+        sigMarginLeft: opts.sigMarginLeft != null ? opts.sigMarginLeft : 50
+    };
+    const tSigOpts = {
+        height: opts.teacherSigBoxHeight || 56,
+        sigHeight: opts.teacherSigHeight || 52,
+        sigMaxW: opts.teacherSigMaxW || 160
+    };
+
     return `
-        <div class="moeys-summary-grid">
+        <div class="moeys-summary-grid" style="${fsStyle}font-variant-numeric:tabular-nums;">
             <div>
                 <div>-បញ្ឈប់បញ្ជីត្រឹមចំនួនសិស្ស <b>${total}នាក់</b> ស្រី <b>${female}នាក់</b></div>
-                <div>-សិស្សនិទ្ទេស A &nbsp;&nbsp; សរុប៖ ${counts.A.t}នាក់ ស្រី ${counts.A.f}នាក់ ស្មើនឹង ${pct(counts.A.t)}%</div>
-                <div>-សិស្សនិទ្ទេស B &nbsp;&nbsp; សរុប៖ ${counts.B.t}នាក់ ស្រី ${counts.B.f}នាក់ ស្មើនឹង ${pct(counts.B.t)}%</div>
-                <div>-សិស្សនិទ្ទេស C &nbsp;&nbsp; សរុប៖ ${counts.C.t}នាក់ ស្រី ${counts.C.f}នាក់ ស្មើនឹង ${pct(counts.C.t)}%</div>
+                <div>-សិស្សនិទ្ទេស A &nbsp;&nbsp; សរុប៖ <b>${counts.A.t}នាក់</b> ស្រី <b>${counts.A.f}នាក់</b> ស្មើនឹង <b>${pct(counts.A.t)}%</b></div>
+                <div>-សិស្សនិទ្ទេស B &nbsp;&nbsp; សរុប៖ <b>${counts.B.t}នាក់</b> ស្រី <b>${counts.B.f}នាក់</b> ស្មើនឹង <b>${pct(counts.B.t)}%</b></div>
+                <div>-សិស្សនិទ្ទេស C &nbsp;&nbsp; សរុប៖ <b>${counts.C.t}នាក់</b> ស្រី <b>${counts.C.f}នាក់</b> ស្មើនឹង <b>${pct(counts.C.t)}%</b></div>
             </div>
             <div>
-                <div>-សិស្សនិទ្ទេស D &nbsp;&nbsp; សរុប៖ ${counts.D.t}នាក់ ស្រី ${counts.D.f}នាក់ ស្មើនឹង ${pct(counts.D.t)}%</div>
-                <div>-សិស្សនិទ្ទេស E &nbsp;&nbsp; សរុប៖ ${counts.E.t}នាក់ ស្រី ${counts.E.f}នាក់ ស្មើនឹង ${pct(counts.E.t)}%</div>
-                <div>-សិស្សនិទ្ទេស F &nbsp;&nbsp; សរុប៖ ${counts.F.t}នាក់ ស្រី ${counts.F.f}នាក់ ស្មើនឹង ${pct(counts.F.t)}%</div>
-                <div>-គ្មានចំណាត់ថ្នាក់ &nbsp; សរុប៖ ${counts.NONE.t}នាក់ ស្រី ${counts.NONE.f}នាក់ ស្មើនឹង ${pct(counts.NONE.t)}%</div>
+                <div>-សិស្សនិទ្ទេស D &nbsp;&nbsp; សរុប៖ <b>${counts.D.t}នាក់</b> ស្រី <b>${counts.D.f}នាក់</b> ស្មើនឹង <b>${pct(counts.D.t)}%</b></div>
+                <div>-សិស្សនិទ្ទេស E &nbsp;&nbsp; សរុប៖ <b>${counts.E.t}នាក់</b> ស្រី <b>${counts.E.f}នាក់</b> ស្មើនឹង <b>${pct(counts.E.t)}%</b></div>
+                <div>-សិស្សនិទ្ទេស F &nbsp;&nbsp; សរុប៖ <b>${counts.F.t}នាក់</b> ស្រី <b>${counts.F.f}នាក់</b> ស្មើនឹង <b>${pct(counts.F.t)}%</b></div>
+                <div>-គ្មានចំណាត់ថ្នាក់ &nbsp; សរុប៖ <b>${counts.NONE.t}នាក់</b> ស្រី <b>${counts.NONE.f}នាក់</b> ស្មើនឹង <b>${pct(counts.NONE.t)}%</b></div>
             </div>
         </div>
-        <div class="moeys-sig-row" style="display:grid;grid-template-columns:minmax(240px,auto) minmax(260px,auto);justify-content:space-between;align-items:start;column-gap:20px;row-gap:4px;">
+        <div class="moeys-sig-row" style="${sigFsStyle}display:grid;grid-template-columns:minmax(${opts.sigColMinW || 240}px,auto) minmax(${opts.sigColMinW || 260}px,auto);justify-content:space-between;align-items:start;column-gap:24px;row-gap:6px;">
             <div></div>
             <div style="text-align:center;">
                 <div>${esc(lunarDate)}</div>
-                <div style="margin-top:2px;">${esc(solarDate)}</div>
+                <div style="margin-top:3px;">${esc(solarDate)}</div>
             </div>
             <div style="text-align:center;">
                 <div>បានឃើញ និងឯកភាព</div>
                 <div style="margin-top:4px;font-weight:700;">នាយកសាលា</div>
-                ${renderPrincipalStampAndSigHtml({ height: 64, stampSize: 112, sigHeight: 54, sigMaxW: 150, width: 240, stampLeft: 12, stampTop: -22, sigMarginLeft: 50 })}
+                ${renderPrincipalStampAndSigHtml(pStampOpts)}
             </div>
             <div style="text-align:center;">
                 <div style="font-weight:700;">គ្រូបន្ទុកថ្នាក់</div>
-                ${renderTeacherSigHtml({ height: 56, sigHeight: 52, sigMaxW: 160 })}
-                <div class="moul" style="font-size:0.92rem;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
+                ${renderTeacherSigHtml(tSigOpts)}
+                <div class="moul" style="${moulFsStyle}text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
             </div>
         </div>`;
 }
@@ -1918,36 +1936,73 @@ async function downloadMoeysScoreSheetPdf() {
 
     const stage = document.getElementById('moeysPdfStage');
     stage.style.width = stageW + 'px';
-    const footerWrapHtml = `<div style="font-size:${hdrFont}px;">${buildMoeysGradeSummaryHtml(results)}</div>`;
+    const page1FooterHtml = buildMoeysGradeSummaryHtml(results, {
+        fontSizePx: 20,
+        lineHeight: 1.85,
+        sigLineHeight: 1.7,
+        sigBoxHeight: 74,
+        stampSize: 130,
+        sigHeight: 62,
+        sigMaxW: 175,
+        boxWidth: 270,
+        sigColMinW: 290,
+        teacherSigBoxHeight: 64,
+        teacherSigHeight: 60,
+        teacherSigMaxW: 185
+    });
+    // Dedicated Page 2 (when >28 students) uses a true readable A3/A4 standard width (1360px) with large 20px text & numbers
+    const page2W = 1360;
+    const page2FooterHtml = buildMoeysGradeSummaryHtml(results, {
+        fontSizePx: 20,
+        lineHeight: 2.0,
+        sigLineHeight: 1.8,
+        sigBoxHeight: 82,
+        stampSize: 142,
+        sigHeight: 68,
+        sigMaxW: 190,
+        boxWidth: 300,
+        sigColMinW: 320,
+        teacherSigBoxHeight: 72,
+        teacherSigHeight: 66,
+        teacherSigMaxW: 200
+    });
     let stageHtml = `
-        <div class="moeys-pdf-page pdf-export-clone" style="width:${stageW}px;background:#fff;padding:4px 4px 6px 4px;box-sizing:border-box;">
+        <div class="moeys-pdf-page pdf-export-clone" data-page-width="${stageW}" style="width:${stageW}px;background:#fff;padding:4px 4px 6px 4px;box-sizing:border-box;">
             ${bannerHtml}
             <table class="moeys-score-table" style="width:100%;min-width:100%;border-collapse:collapse;table-layout:fixed;font-size:${numFont}px;">
                 ${colgroupHtml}
                 ${theadHtml}
                 <tbody>${allBodyRows}</tbody>
             </table>
-            ${includeFooterOnPage1 ? footerWrapHtml : ''}
+            ${includeFooterOnPage1 ? page1FooterHtml : ''}
         </div>`;
     if (!includeFooterOnPage1) {
         stageHtml += `
-            <div class="moeys-pdf-page pdf-export-clone" style="width:${stageW}px;background:#fff;padding:18px 28px;box-sizing:border-box;">
-                ${footerWrapHtml}
+            <div class="moeys-pdf-page moeys-pdf-page-summary pdf-export-clone" data-page-width="${page2W}" style="width:${page2W}px;background:#fff;padding:24px 36px 28px;box-sizing:border-box;">
+                <div class="moeys-top-banner" style="font-size:21px;padding:10px 18px;margin-bottom:18px;border:1.5px solid #c7d2fe;">
+                    <span>សង្ខេបលទ្ធផល និងស្ថិតិនិទ្ទេស (${esc(periodKh)})</span>
+                    <span>ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</span>
+                    <span>សិស្សសរុប ${totalCount}នាក់ ស្រី ${femaleCount}នាក់</span>
+                </div>
+                <div style="border:1.5px solid #cbd5e1;border-radius:10px;padding:16px 26px 24px;background:#ffffff;">
+                    ${page2FooterHtml}
+                </div>
             </div>`;
     }
     stage.innerHTML = stageHtml;
 
     const pages = Array.from(stage.querySelectorAll('.moeys-pdf-page'));
-    // Measure actual DOM height of Page 1 and snap captureW to exact A3 Landscape ratio (415:292 = 0.7036)
-    // so the sheet fills 100% edge-to-edge left & right with zero white side margins and zero vertical squishing!
-    let captureW = stageW;
+    // Measure actual DOM height of Page 1 and snap Page 1's captureW to exact A3 Landscape ratio (415:292 = 0.7036)
+    // while keeping dedicated Page 2 at its crisp large-typography width (1360px)!
+    let page1CaptureW = stageW;
     if (pages[0]) {
         const actualH = Math.ceil(pages[0].scrollHeight || 0);
         const exactW = Math.ceil(actualH / 0.7036);
-        if (exactW > captureW) {
-            captureW = exactW;
-            stage.style.width = captureW + 'px';
-            pages.forEach(p => { p.style.width = captureW + 'px'; });
+        if (exactW > page1CaptureW) {
+            page1CaptureW = exactW;
+            stage.style.width = page1CaptureW + 'px';
+            pages[0].style.width = page1CaptureW + 'px';
+            pages[0].setAttribute('data-page-width', String(page1CaptureW));
         }
     }
 
@@ -1971,9 +2026,10 @@ async function downloadMoeysScoreSheetPdf() {
         for (let i = 0; i < pages.length; i++) {
             const prog = document.getElementById('moeysPdfProg');
             if (prog) prog.innerHTML = `ទំព័រទី <b>${i + 1}</b> / <b>${pages.length}</b>`;
+            const pw = Number(pages[i].getAttribute('data-page-width')) || page1CaptureW;
             await ensurePdfImagesReady(pages[i]);
             const canvas = await html2canvas(pages[i], {
-                scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: captureW, windowWidth: captureW + 40
+                scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: pw, windowWidth: pw + 40
             });
             canvases.push(canvas);
             await new Promise(r => setTimeout(r, 15));
