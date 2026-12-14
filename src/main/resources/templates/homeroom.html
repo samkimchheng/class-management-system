@@ -435,22 +435,25 @@
         }
         .att-pdf-table {
             width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0;
-            font-size: 12px; background: #fff; color: #000;
-            border-top: 1px solid #000; border-left: 1px solid #000;
+            font-family: 'Battambang', 'Khmer OS Siemreap', 'Kantumruy Pro', sans-serif;
+            font-size: 13.5px; background: #fff; color: #000;
+            border-top: 1.2px solid #000; border-left: 1.2px solid #000;
+            font-variant-numeric: tabular-nums;
         }
         .att-pdf-table th, .att-pdf-table td {
             border-right: 1px solid #000; border-bottom: 1px solid #000;
             padding: 5px 3px; text-align: center; vertical-align: middle; background: #fff;
+            font-family: 'Battambang', 'Khmer OS Siemreap', 'Kantumruy Pro', sans-serif;
         }
-        .att-pdf-table thead th { position: sticky; z-index: 5; background: #f8fafc; }
+        .att-pdf-table thead th { position: sticky; z-index: 5; background: #f8fafc; font-weight: 700; }
         .att-pdf-table thead tr:nth-child(1) th { top: 0; }
         .att-pdf-table th.att-col-fit, .att-pdf-table td.att-col-fit { width: 1%; white-space: nowrap; }
         .att-pdf-table .att-sticky-1 {
             position: sticky; left: 0; z-index: 4;
-            min-width: 44px; width: 44px; max-width: 44px; background: #fff;
+            min-width: 46px; width: 46px; max-width: 46px; background: #fff; font-weight: 600;
         }
         .att-pdf-table .att-sticky-2 {
-            position: sticky; left: 44px; z-index: 4; background: #fff;
+            position: sticky; left: 46px; z-index: 4; background: #fff;
             box-shadow: 3px 0 6px -2px rgba(15, 23, 42, 0.22);
         }
         .att-pdf-table thead .att-sticky-1,
@@ -458,16 +461,16 @@
         .att-pdf-table thead .att-sticky-12 {
             position: sticky; left: 0; z-index: 8; background: #f1f5f9;
         }
-        .att-pdf-table thead .att-sticky-2 { left: 44px; }
+        .att-pdf-table thead .att-sticky-2 { left: 46px; }
         .att-pdf-table thead .att-sticky-12 { box-shadow: 3px 0 6px -2px rgba(15, 23, 42, 0.22); }
         .att-pdf-table td.att-name {
-            text-align: left; padding: 5px 10px; white-space: nowrap; font-weight: 600; font-size: 12px; width: 1%;
+            text-align: left; padding: 5px 10px; white-space: nowrap; font-weight: 600; font-size: 14.5px; width: 1%;
         }
         .att-pdf-table tbody tr:hover td:not(.att-holiday):not(.att-today-cell) { background: #e0f2fe; }
         .att-pdf-table tbody tr:hover td.att-sticky-1,
         .att-pdf-table tbody tr:hover td.att-sticky-2 { background: #e0f2fe; }
-        .att-pdf-table .att-day-col { min-width: 38px; width: 38px; font-size: 12px; }
-        .att-pdf-table .att-day-wd { font-size: 11px; }
+        .att-pdf-table .att-day-col { min-width: 38px; width: 38px; font-size: 13px; }
+        .att-pdf-table .att-day-wd { font-size: 12px; }
         .att-pdf-table .att-today-head {
             background: #facc15 !important; color: #713f12 !important; font-weight: 800 !important;
             border-left: 2px solid #ca8a04 !important; border-right: 2px solid #ca8a04 !important;
@@ -486,7 +489,7 @@
             background-color: #ff0000 !important; color: #ffffff !important;
             -webkit-print-color-adjust: exact; print-color-adjust: exact;
         }
-        .att-pdf-table .att-cell { cursor: pointer; user-select: none; font-weight: 800; font-size: 12px; height: 32px; transition: background 0.12s; }
+        .att-pdf-table .att-cell { cursor: pointer; user-select: none; font-weight: 800; font-size: 14px; height: 34px; transition: background 0.12s; }
         .att-pdf-table .att-cell:hover:not(.att-holiday) { background: #bae6fd; }
         .att-pdf-table .att-cell-p { color: #1d4ed8; background: #eff6ff; }
         .att-pdf-table .att-cell-a { color: #dc2626; background: #fef2f2; }
@@ -494,7 +497,7 @@
         .att-pdf-table .att-cell-a.att-today-cell { color: #dc2626; background: #fed7aa !important; }
         .att-pdf-table .att-vhead {
             writing-mode: vertical-rl; transform: rotate(180deg);
-            white-space: nowrap; font-weight: 800; font-size: 12px; padding: 5px 2px; height: 72px;
+            white-space: nowrap; font-weight: 800; font-size: 13px; padding: 5px 2px; height: 78px;
         }
 
         /* Official MoEYS Multi-Subject Score Sheet Table (Standard Crisp Print & Large Student Names) */
@@ -725,12 +728,13 @@
         }
         .att-summary-bar {
             display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-            gap: 12px; margin-top: 10px; font-size: 0.84rem; color: #000;
+            gap: 12px; margin-top: 12px; font-family: 'Battambang', 'Khmer OS Siemreap', 'Kantumruy Pro', sans-serif;
+            font-size: 14px; color: #000; font-variant-numeric: tabular-nums;
         }
         .att-summary-item { display: inline-flex; align-items: center; gap: 6px; font-style: italic; font-weight: 600; }
         .att-summary-box {
-            border: 1px solid #000; padding: 2px 14px; min-width: 58px; text-align: center;
-            font-style: normal; font-weight: 800; background: #fff;
+            border: 1.2px solid #000; padding: 2px 14px; min-width: 60px; text-align: center;
+            font-style: normal; font-weight: 800; font-size: 14.5px; background: #fff;
         }
 
         /* Kearik (សៀវភៅសិក្ខាគារិក - Exact MoEYS 2-Column PDF Layout) */
@@ -3143,12 +3147,33 @@
             .att-scroll-wrap { overflow: visible !important; max-height: none !important; border: none !important; }
             .att-scroll-inner { display: block !important; width: 100% !important; }
             .att-scroll-spacer { display: none !important; }
-            .att-pdf-table { width: 100% !important; min-width: 100% !important; border-collapse: collapse !important; font-size: 12px !important; }
-            .att-pdf-table th, .att-pdf-table td { border: 1px solid #000 !important; position: static !important; box-shadow: none !important; }
-            .att-pdf-table td.att-name { font-size: 12px !important; padding: 3px 7px !important; width: 1% !important; }
-            .att-pdf-table .att-day-col { min-width: 24px !important; width: auto !important; font-size: 12px !important; }
-            .att-pdf-table .att-day-wd { font-size: 11px !important; }
+            .att-pdf-table {
+                width: 100% !important; min-width: 100% !important; border-collapse: collapse !important;
+                font-family: 'Battambang', 'Khmer OS Siemreap', 'Kantumruy Pro', sans-serif !important;
+                font-size: 13.5px !important; font-variant-numeric: tabular-nums !important;
+                border: 1.4px solid #000 !important;
+            }
+            .att-pdf-table thead { display: table-header-group !important; }
+            .att-pdf-table tr { page-break-inside: avoid !important; }
+            .att-pdf-table th, .att-pdf-table td {
+                border: 1px solid #000 !important; position: static !important; box-shadow: none !important;
+                padding: 3px 2px !important; line-height: 1.25 !important;
+            }
+            .att-pdf-table td.att-name { font-size: 15px !important; font-weight: 600 !important; padding: 3px 8px !important; width: 1% !important; }
+            .att-pdf-table .att-day-col { min-width: 24px !important; width: auto !important; font-size: 13px !important; font-weight: 700 !important; }
+            .att-pdf-table .att-day-wd { font-size: 12px !important; font-weight: 600 !important; }
+            .att-pdf-table .att-cell { font-size: 14px !important; font-weight: 800 !important; height: auto !important; }
+            .att-pdf-table .att-vhead { font-size: 13px !important; height: 82px !important; padding: 4px 2px !important; }
+            .att-pdf-table .att-today-head,
+            .att-pdf-table .att-today-cell {
+                background: #fff !important; color: #000 !important; border-left: 1px solid #000 !important; border-right: 1px solid #000 !important;
+            }
+            .att-pdf-table .att-cell-p.att-today-cell { color: #1d4ed8 !important; background: #eff6ff !important; }
+            .att-pdf-table .att-cell-a.att-today-cell { color: #dc2626 !important; background: #fef2f2 !important; }
             .att-today-badge { display: none !important; }
+            .att-summary-bar { font-size: 14.5px !important; margin-top: 12px !important; page-break-inside: avoid !important; }
+            .att-summary-box { font-size: 15px !important; padding: 3px 14px !important; border: 1.3px solid #000 !important; }
+            #tab-monthly-att .print-sheet .moul { font-size: 15px !important; }
             .moeys-top-banner { font-size: 15px !important; padding: 6px 12px !important; margin-bottom: 6px !important; }
             .moeys-score-table { width: 100% !important; min-width: 100% !important; border-collapse: collapse !important; font-size: 13.5px !important; }
             .moeys-score-table th, .moeys-score-table td { border: 1px solid #000 !important; position: static !important; box-shadow: none !important; padding: 3px 2px !important; }
@@ -5804,6 +5829,6 @@
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
     <script src="/js/moeys-logo.js?v=20261209"></script>
-    <script src="/js/homeroom.js?v=20261214sp_a3_full"></script>
+    <script src="/js/homeroom.js?v=20261214att_print"></script>
 </body>
 </html>

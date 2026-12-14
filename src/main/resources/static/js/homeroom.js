@@ -10352,8 +10352,8 @@ function renderMonthlyAttendance(preserveScroll = false) {
                 <td class="att-name att-sticky-2">${esc(st.name)}</td>
                 <td>${getShortGender(st.gender)}</td>
                 ${cells}
-                <td>${perm}</td>
-                <td>${unex}</td>
+                <td style="font-weight:700;color:#1d4ed8;">${perm}</td>
+                <td style="font-weight:700;color:#dc2626;">${unex}</td>
                 <td style="font-weight:800;">${tot}</td>
             </tr>`;
     }).join('');
@@ -10370,21 +10370,21 @@ function renderMonthlyAttendance(preserveScroll = false) {
     area.innerHTML = `
         <div class="print-sheet" style="padding:14px 16px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
-                <div style="text-align:left;font-weight:800;font-size:14px;min-width:220px;">
+                <div style="text-align:left;font-weight:800;font-size:15px;min-width:220px;">
                     <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
-                        ${getMoeysLogoHtml(44)}
-                        <div class="moul" style="font-size:14px;">${esc(school)}</div>
+                        ${getMoeysLogoHtml(48)}
+                        <div class="moul" style="font-size:15px;">${esc(school)}</div>
                     </div>
                 </div>
                 <div style="text-align:center;flex:1;">
-                    <div class="moul" style="font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                    <div class="moul" style="font-size:14px;margin-top:2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                    <div style="letter-spacing:3px;font-size:12px;">~❖~</div>
+                    <div class="moul" style="font-size:15px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div class="moul" style="font-size:15px;margin-top:2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                    <div style="letter-spacing:3px;font-size:13px;">~❖~</div>
                 </div>
                 <div style="min-width:220px;"></div>
             </div>
             <div style="text-align:center;margin:4px 0 10px;">
-                <div class="moul" style="font-size:14px;">
+                <div class="moul" style="font-size:15px;">
                     បញ្ជីស្រង់អវត្តមានសម្រាប់ខែ${esc(monthKh)} ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}
                 </div>
             </div>
@@ -10393,8 +10393,8 @@ function renderMonthlyAttendance(preserveScroll = false) {
                 <div class="att-scroll-inner">
                 <table class="att-pdf-table">
                     <thead>
-                        <tr>
-                            <th colspan="2" class="att-sticky-12" style="text-align:left;padding:4px 8px;font-weight:800;font-size:0.82rem;">ជ្រើសរើសថ្ងៃឈប់សម្រាក</th>
+                        <tr class="no-print">
+                            <th colspan="2" class="att-sticky-12" style="text-align:left;padding:4px 8px;font-weight:800;font-size:0.84rem;">ជ្រើសរើសថ្ងៃឈប់សម្រាក</th>
                             <th></th>
                             ${days.map(d => `
                                 <th class="att-day-col ${d.isToday && !d.isHoliday ? 'att-today-head' : ''}" style="padding:2px;">
@@ -10570,6 +10570,71 @@ function exportMonthlyAttendanceExcel() {
     XLSX.writeFile(wb, `Attendance_${HR.className}_${key}.xlsx`);
 }
 
+function buildMonthlyAttSummaryAndSigHtml(stats, opts = {}) {
+    const cfg = HR.admin.config || {};
+    const school = cfg.school || HR.teacher.schoolName || '';
+    const lunar = cfg.lunarDate || 'ថ្ងៃ............ ទី...... ខែ............ ឆ្នាំ............ ព.ស. ២៥......';
+    const solar = cfg.solarDate || getDefaultSolarDate(cfg, school);
+    const teacherName = HR.teacher.fullName || '.........................';
+
+    const textFs = opts.textFs || 18;
+    const boxFs = opts.boxFs || 19.5;
+    const sigFs = opts.sigFs || 18.5;
+    const padX = opts.padX || 90;
+    const mt = opts.mt || 14;
+
+    return `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-top:${mt}px;font-family:'Battambang','Khmer OS Siemreap','Kantumruy Pro',sans-serif;font-size:${textFs}px;color:#000;font-variant-numeric:tabular-nums;">
+            <div>
+                <div style="font-style:italic;font-weight:600;">ចំនួនពេលសរុបដែលសិស្សត្រូវមករៀន <span style="font-style:normal;font-weight:800;font-size:${boxFs}px;padding:0 12px;">${stats.totalRequired}</span></div>
+                <div style="font-style:italic;font-weight:600;margin-top:4px;padding-left:24px;">ពេលដែលសិស្សត្រូវរៀនក្នុង១ខែ <span style="font-style:normal;font-weight:800;font-size:${boxFs}px;padding:0 16px;">${stats.studyDays}</span></div>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:8px;font-style:italic;font-weight:600;">
+                <span>ចំនួនពេលអវត្តមាន</span>
+                <span style="border:1.4px solid #000;padding:3px 16px;min-width:68px;text-align:center;font-style:normal;font-weight:800;font-size:${boxFs}px;background:#fff;">${stats.grandTotalAbsent}</span>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:8px;font-style:italic;font-weight:600;">
+                <span>ចំនួនពេលដែលសិស្សបានមករៀនពិតប្រាកដ</span>
+                <span style="border:1.4px solid #000;padding:3px 16px;min-width:68px;text-align:center;font-style:normal;font-weight:800;font-size:${boxFs}px;background:#fff;">${stats.totalActualPresent}</span>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:8px;font-style:italic;font-weight:600;">
+                <span>ភាគរយនៃអវត្តមាន</span>
+                <span style="border:1.4px solid #000;padding:3px 16px;min-width:78px;text-align:center;font-style:normal;font-weight:800;font-size:${boxFs}px;background:#fff;">${stats.absentPercent}%</span>
+            </div>
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(290px,auto) minmax(330px,auto);justify-content:space-between;align-items:start;column-gap:32px;row-gap:4px;margin-top:${opts.sigMt || 18}px;padding:0 ${padX}px;font-family:'Battambang','Khmer OS Siemreap','Kantumruy Pro',sans-serif;font-size:${sigFs}px;line-height:1.72;color:#000;position:relative;z-index:2;">
+            <div></div>
+            <div style="text-align:center;">
+                <div>${esc(lunar)}</div>
+                <div>${esc(solar)}</div>
+            </div>
+            <div style="text-align:center;">
+                <div>បានឃើញ និងឯកភាព</div>
+                <div class="moul" style="font-size:${sigFs}px;margin-top:2px;">នាយកសាលា</div>
+                ${renderPrincipalStampAndSigHtml({
+                    height: opts.pHeight || 96,
+                    stampSize: opts.stampSize || 132,
+                    sigHeight: opts.sigHeight || 64,
+                    sigMaxW: opts.sigMaxW || 180,
+                    width: opts.boxWidth || 285,
+                    stampLeft: 16,
+                    stampTop: -14,
+                    sigMarginLeft: 60
+                })}
+            </div>
+            <div style="text-align:center;">
+                <div class="moul" style="font-size:${sigFs}px;">គ្រូបន្ទុកថ្នាក់</div>
+                ${renderTeacherSigHtml({
+                    height: opts.tHeight || 84,
+                    sigHeight: opts.tSigHeight || 60,
+                    sigMaxW: opts.tSigMaxW || 185
+                })}
+                <div class="moul" style="font-size:${sigFs}px;margin-top:2px;text-align:center;white-space:nowrap;">${esc(teacherName)}</div>
+            </div>
+        </div>
+    `;
+}
+
 async function downloadMonthlyAttendanceA3Pdf() {
     const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
     if (typeof html2canvas === 'undefined' || !JsPdfCtor) { window.print(); return; }
@@ -10594,21 +10659,25 @@ async function downloadMonthlyAttendanceA3Pdf() {
     }
 
     const totalStudents = HR.students.length;
+    const femaleCount = HR.students.filter(s => getShortGender(s.gender) === 'ស').length;
     const stageW = 1920;
-    const includeFooterOnPage1 = (totalStudents <= 34);
-    const availRowsH = includeFooterOnPage1 ? 820 : 1140;
-    const rowH = Math.max(21, Math.min(32, Math.floor(availRowsH / Math.max(totalStudents, 1))));
-    const rowFont = 14;
+    const page2W = 1360;
+    const includeFooterOnPage1 = (totalStudents <= 28);
+    const availRowsH = includeFooterOnPage1 ? 740 : 1120;
+    const rowH = Math.max(24, Math.min(34, Math.floor(availRowsH / Math.max(totalStudents, 1))));
+    const numFont = (totalStudents <= 40) ? 19 : 18;
+    const nameFont = (totalStudents <= 40) ? 21 : 20;
     const cellPad = '1px 2px';
 
     // Crisp 3x HiDPI vertical Khmer headers for summary columns
-    const vPermImg = makeVerticalKhmerHeaderImg('មានច្បាប់', true, 78, 30, 14);
-    const vUnexImg = makeVerticalKhmerHeaderImg('ឥតច្បាប់', true, 78, 30, 14);
-    const vTotImg = makeVerticalKhmerHeaderImg('សរុប', true, 78, 30, 14);
+    const vPermImg = makeVerticalKhmerHeaderImg('មានច្បាប់', true, 92, 36, 17);
+    const vUnexImg = makeVerticalKhmerHeaderImg('ឥតច្បាប់', true, 92, 36, 17);
+    const vTotImg = makeVerticalKhmerHeaderImg('សរុប', true, 92, 36, 17);
 
     let grandTotalAbsent = 0;
     const rowsHtml = HR.students.map((st, idx) => {
         let perm = 0, unex = 0;
+        const rowBg = (idx % 2 === 1) ? '#f8fafc' : '#ffffff';
         const cells = days.map(d => {
             if (d.isHoliday) {
                 return `<td style="background:#ff0000;border:1px solid #000;padding:${cellPad};"></td>`;
@@ -10617,20 +10686,20 @@ async function downloadMonthlyAttendanceA3Pdf() {
             if (mk === 'ច') perm++;
             else if (mk === 'អ') unex++;
             const color = mk === 'ច' ? '#1d4ed8' : (mk === 'អ' ? '#dc2626' : '#000');
-            const bg = mk === 'ច' ? '#eff6ff' : (mk === 'អ' ? '#fef2f2' : '#fff');
-            return `<td style="border:1px solid #000;padding:${cellPad};text-align:center;font-weight:700;color:${color};background:${bg};line-height:1.12;">${esc(mk)}</td>`;
+            const bg = mk === 'ច' ? '#eff6ff' : (mk === 'អ' ? '#fef2f2' : rowBg);
+            return `<td style="border:1px solid #000;padding:${cellPad};text-align:center;font-weight:800;font-size:${numFont}px;color:${color};background:${bg};line-height:1.15;">${esc(mk)}</td>`;
         }).join('');
         const tot = perm + unex;
         grandTotalAbsent += tot;
         return `
-            <tr style="height:${rowH}px;">
-                <td style="border:1px solid #000;text-align:center;padding:${cellPad};line-height:1.12;">${idx + 1}</td>
-                <td style="border:1px solid #000;text-align:left;padding:${cellPad} 10px;white-space:nowrap;font-size:${rowFont + 0.5}px;line-height:1.12;">${esc(st.name)}</td>
-                <td style="border:1px solid #000;text-align:center;padding:${cellPad};line-height:1.12;">${getShortGender(st.gender)}</td>
+            <tr style="height:${rowH}px;background:${rowBg};">
+                <td style="border:1px solid #000;text-align:center;padding:${cellPad};font-weight:700;font-size:${numFont}px;line-height:1.15;">${idx + 1}</td>
+                <td style="border:1px solid #000;text-align:left;padding:1px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:${nameFont}px;line-height:1.15;">${esc(st.name)}</td>
+                <td style="border:1px solid #000;text-align:center;padding:${cellPad};font-weight:600;font-size:${numFont}px;line-height:1.15;">${getShortGender(st.gender)}</td>
                 ${cells}
-                <td style="border:1px solid #000;text-align:center;padding:${cellPad};line-height:1.12;">${perm}</td>
-                <td style="border:1px solid #000;text-align:center;padding:${cellPad};line-height:1.12;">${unex}</td>
-                <td style="border:1px solid #000;text-align:center;padding:${cellPad};font-weight:700;line-height:1.12;">${tot}</td>
+                <td style="border:1px solid #000;text-align:center;padding:${cellPad};font-weight:700;font-size:${numFont}px;color:#1d4ed8;line-height:1.15;">${perm}</td>
+                <td style="border:1px solid #000;text-align:center;padding:${cellPad};font-weight:700;font-size:${numFont}px;color:#dc2626;line-height:1.15;">${unex}</td>
+                <td style="border:1px solid #000;text-align:center;padding:${cellPad};font-weight:800;font-size:${numFont}px;line-height:1.15;">${tot}</td>
             </tr>`;
     }).join('');
 
@@ -10643,86 +10712,98 @@ async function downloadMonthlyAttendanceA3Pdf() {
     const monthKh = KHMER_MONTHS[month] || month;
 
     const colgroupHtml = `<colgroup>
-        <col style="width:46px;">
-        <col style="width:225px;">
-        <col style="width:46px;">
+        <col style="width:50px;">
+        <col style="width:278px;">
+        <col style="width:48px;">
         ${days.map(() => `<col>`).join('')}
-        <col style="width:48px;">
-        <col style="width:48px;">
-        <col style="width:48px;">
+        <col style="width:52px;">
+        <col style="width:52px;">
+        <col style="width:54px;">
     </colgroup>`;
 
-    const summaryFooterHtml = `
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:15.5px;color:#000;">
-            <div>
-                <div style="font-style:italic;font-weight:600;">ចំនួនពេលសរុបដែលសិស្សត្រូវមករៀន <span style="font-style:normal;font-weight:800;padding:0 12px;">${totalRequired}</span></div>
-                <div style="font-style:italic;font-weight:600;margin-top:4px;padding-left:24px;">ពេលដែលសិស្សត្រូវរៀនក្នុង១ខែ <span style="font-style:normal;font-weight:800;padding:0 16px;">${studyDays}</span></div>
-            </div>
-            <div style="display:inline-flex;align-items:center;gap:8px;font-style:italic;font-weight:600;">
-                <span>ចំនួនពេលអវត្តមាន</span>
-                <span style="border:1px solid #000;padding:3px 16px;min-width:64px;text-align:center;font-style:normal;font-weight:800;">${grandTotalAbsent}</span>
-            </div>
-            <div style="display:inline-flex;align-items:center;gap:8px;font-style:italic;font-weight:600;">
-                <span>ចំនួនពេលដែលសិស្សបានមករៀនពិតប្រាកដ</span>
-                <span style="border:1px solid #000;padding:3px 16px;min-width:64px;text-align:center;font-style:normal;font-weight:800;">${totalActualPresent}</span>
-            </div>
-            <div style="display:inline-flex;align-items:center;gap:8px;font-style:italic;font-weight:600;">
-                <span>ភាគរយនៃអវត្តមាន</span>
-                <span style="border:1px solid #000;padding:3px 16px;min-width:70px;text-align:center;font-style:normal;font-weight:800;">${absentPercent}%</span>
-            </div>
-        </div>
-        ${getOfficialFooter()}`;
+    const attStats = { totalRequired, studyDays, grandTotalAbsent, totalActualPresent, absentPercent };
+    const page1FooterHtml = buildMonthlyAttSummaryAndSigHtml(attStats, {
+        textFs: 18, boxFs: 19.5, sigFs: 18.5, padX: 90, mt: 12, sigMt: 16
+    });
+    const page2FooterHtml = buildMonthlyAttSummaryAndSigHtml(attStats, {
+        textFs: 20, boxFs: 22, sigFs: 20, padX: 48, mt: 8, sigMt: 24,
+        pHeight: 108, stampSize: 142, sigHeight: 68, sigMaxW: 190, boxWidth: 300,
+        tHeight: 92, tSigHeight: 66, tSigMaxW: 200
+    });
 
     const stage = document.getElementById('attA3PdfStage');
     stage.style.width = stageW + 'px';
     let stageHtml = `
-        <div class="att-a3-page" style="width:${stageW}px;background:#fff;padding:4px 4px 6px 4px;box-sizing:border-box;color:#000;">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
-                <div style="text-align:left;min-width:280px;padding-top:2px;">
+        <div class="att-a3-page" data-page-width="${stageW}" style="width:${stageW}px;background:#fff;padding:6px 8px 8px;box-sizing:border-box;color:#000;font-family:'Battambang','Khmer OS Siemreap','Kantumruy Pro',sans-serif;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+                <div style="text-align:left;min-width:300px;padding-top:2px;">
                     <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
-                        ${getMoeysLogoHtml(48)}
-                        <div class="moul" style="font-size:16px;">${esc(school)}</div>
+                        ${getMoeysLogoHtml(56)}
+                        <div class="moul" style="font-size:18px;">${esc(school)}</div>
                     </div>
                 </div>
-                <div style="text-align:center;flex:1;">
-                    <div class="moul" style="font-size:16px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                    <div class="moul" style="font-size:16px;margin-top:2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                    <div class="moul" style="font-size:16px;margin-top:4px;">
+                <div style="text-align:center;flex:1;line-height:1.52;">
+                    <div class="moul" style="font-size:19px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div class="moul" style="font-size:19px;margin-top:2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                    <div class="moul" style="font-size:19.5px;margin-top:4px;color:#0f172a;">
                         បញ្ជីស្រង់អវត្តមានសម្រាប់ខែ${esc(monthKh)} ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}
                     </div>
                 </div>
-                <div style="min-width:280px;"></div>
+                <div style="min-width:300px;text-align:right;font-size:17px;font-weight:700;color:#0f172a;padding-top:12px;">
+                    សិស្សសរុប ${totalStudents} នាក់ (ស្រី ${femaleCount} នាក់)
+                </div>
             </div>
-            <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:${rowFont}px;color:#000;background:#fff;border:1.4px solid #000;">
+            <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-family:'Battambang','Khmer OS Siemreap','Kantumruy Pro',sans-serif;font-size:${numFont}px;font-variant-numeric:tabular-nums;color:#000;background:#fff;border:1.6px solid #000;">
                 ${colgroupHtml}
                 <thead>
                     <tr>
-                        <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;font-size:14px;font-weight:700;padding:4px;">ល.រ</th>
-                        <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;font-size:14px;font-weight:700;padding:4px;">គោត្តនាម និងនាម</th>
-                        <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;font-size:14px;font-weight:700;padding:4px;">ភេទ</th>
-                        ${days.map(d => `<th style="border:1px solid #000;padding:3px 1px;font-size:14px;font-weight:700;background:${d.isHoliday ? '#ff0000' : '#fff'};color:${d.isHoliday ? '#fff' : '#000'};">${d.label}</th>`).join('')}
-                        <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;padding:2px;">${vPermImg}</th>
-                        <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;padding:2px;">${vUnexImg}</th>
-                        <th rowspan="2" style="border:1px solid #000;background:#f1f5f9;padding:2px;">${vTotImg}</th>
+                        <th rowspan="2" style="border:1px solid #000;background:#e0f2fe;font-size:17px;font-weight:700;padding:4px;">ល.រ</th>
+                        <th rowspan="2" style="border:1px solid #000;background:#e0f2fe;font-size:18px;font-weight:700;padding:4px;">គោត្តនាម និងនាម</th>
+                        <th rowspan="2" style="border:1px solid #000;background:#e0f2fe;font-size:16.5px;font-weight:700;padding:4px;">ភេទ</th>
+                        ${days.map(d => `<th style="border:1px solid #000;padding:3px 1px;font-size:17px;font-weight:700;background:${d.isHoliday ? '#ff0000' : '#e0f2fe'};color:${d.isHoliday ? '#fff' : '#000'};">${d.label}</th>`).join('')}
+                        <th rowspan="2" style="border:1px solid #000;background:#e0f2fe;padding:2px;">${vPermImg}</th>
+                        <th rowspan="2" style="border:1px solid #000;background:#e0f2fe;padding:2px;">${vUnexImg}</th>
+                        <th rowspan="2" style="border:1px solid #000;background:#e0f2fe;padding:2px;">${vTotImg}</th>
                     </tr>
                     <tr>
-                        ${days.map(d => `<th style="border:1px solid #000;padding:2px 1px;font-size:12.5px;font-weight:600;background:${d.isHoliday ? '#ff0000' : '#fff'};color:${d.isHoliday ? '#fff' : '#000'};">${d.weekday}</th>`).join('')}
+                        ${days.map(d => `<th style="border:1px solid #000;padding:2px 1px;font-size:15px;font-weight:700;background:${d.isHoliday ? '#ff0000' : '#f1f5f9'};color:${d.isHoliday ? '#fff' : '#000'};">${d.weekday}</th>`).join('')}
                     </tr>
                 </thead>
                 <tbody>${rowsHtml}</tbody>
             </table>
-            ${includeFooterOnPage1 ? summaryFooterHtml : ''}
+            ${includeFooterOnPage1 ? page1FooterHtml : ''}
         </div>`;
 
     if (!includeFooterOnPage1) {
         stageHtml += `
-            <div class="att-a3-page" style="width:${stageW}px;background:#fff;padding:14px 22px;box-sizing:border-box;color:#000;">
-                ${summaryFooterHtml}
+            <div class="att-a3-page att-a3-page-summary" data-page-width="${page2W}" style="width:${page2W}px;background:#fff;padding:24px 36px 28px;box-sizing:border-box;color:#000;font-family:'Battambang','Khmer OS Siemreap','Kantumruy Pro',sans-serif;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 18px;margin-bottom:18px;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:8px;font-size:20px;font-weight:700;color:#1e3a8a;">
+                    <span>សង្ខេបអវត្តមានប្រចាំខែ${esc(monthKh)}</span>
+                    <span>ថ្នាក់ទី ${esc(HR.className)} • ឆ្នាំសិក្សា ${esc(HR.academicYear)}</span>
+                    <span>សិស្សសរុប ${totalStudents} នាក់ (ស្រី ${femaleCount} នាក់)</span>
+                </div>
+                <div style="border:1.5px solid #cbd5e1;border-radius:10px;padding:18px 28px 26px;background:#ffffff;">
+                    ${page2FooterHtml}
+                </div>
             </div>`;
     }
     stage.innerHTML = stageHtml;
 
     const pages = Array.from(stage.querySelectorAll('.att-a3-page'));
+    // Snap Page 1 captureW to exact A3 Landscape aspect ratio (415:292 = 0.7036) if tall class exceeds 1350px,
+    // while keeping dedicated Page 2 at its crisp large-typography width (1360px)!
+    let page1CaptureW = stageW;
+    if (pages[0]) {
+        const actualH = Math.ceil(pages[0].scrollHeight || 0);
+        const exactW = Math.ceil(actualH / 0.7036);
+        if (exactW > page1CaptureW) {
+            page1CaptureW = exactW;
+            stage.style.width = page1CaptureW + 'px';
+            pages[0].style.width = page1CaptureW + 'px';
+            pages[0].setAttribute('data-page-width', String(page1CaptureW));
+        }
+    }
+
     Swal.fire({
         title: 'កំពុងបង្កើត PDF អវត្តមាន (ក្រដាស A3 ផ្តេក)...',
         html: `<div id="attA3Prog">ទំព័រទី <b>1</b> / <b>${pages.length}</b></div>`,
@@ -10735,23 +10816,28 @@ async function downloadMonthlyAttendanceA3Pdf() {
         const pageW = pdf.internal.pageSize.getWidth();  // 420mm
         const pageH = pdf.internal.pageSize.getHeight(); // 297mm
         const marginX = 2.5;
-        const maxW = pageW - marginX * 2; // 415mm full edge-to-edge width!
-        const maxH = pageH - 5;
+        const marginY = 2.5;
+        const maxW = pageW - marginX * 2; // 415mm
+        const maxH = pageH - marginY * 2; // 292mm
 
         for (let i = 0; i < pages.length; i++) {
             const prog = document.getElementById('attA3Prog');
             if (prog) prog.innerHTML = `ទំព័រទី <b>${i + 1}</b> / <b>${pages.length}</b>`;
+            const pw = Number(pages[i].getAttribute('data-page-width')) || page1CaptureW;
             await ensurePdfImagesReady(pages[i]);
             const canvas = await html2canvas(pages[i], {
-                scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: stageW, windowWidth: stageW + 40
+                scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: pw, windowWidth: pw + 40
             });
             const imgData = canvas.toDataURL('image/jpeg', 0.96);
-            const drawW = maxW;
-            const drawH = Math.min(maxH, canvas.height * (maxW / canvas.width));
-            const topY = (i === 0) ? 2.5 : 5;
+            // Uniform aspect-ratio fit (never vertically squish Khmer glyphs!) centered cleanly on A3 Landscape
+            const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+            const drawW = canvas.width * ratio;
+            const drawH = canvas.height * ratio;
+            const offsetX = marginX + (maxW - drawW) / 2;
+            const topY = (i === 0) ? marginY : 6;
 
             if (i > 0) pdf.addPage('a3', 'landscape');
-            pdf.addImage(imgData, 'JPEG', marginX, topY, drawW, drawH, undefined, 'FAST');
+            pdf.addImage(imgData, 'JPEG', offsetX, topY, drawW, drawH, undefined, 'FAST');
             await new Promise(r => setTimeout(r, 15));
         }
 
