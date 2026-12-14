@@ -401,14 +401,31 @@ class HomeroomGeipPlanTest {
         var gUnknown = com.nubb.classroom.controller.AuthController.resolveTeacherGreeting(unknownAcc, null);
         assertEquals("លោកគ្រូ / អ្នកគ្រូ", gUnknown.title);
         assertFalse(gUnknown.genderKnown);
+        assertEquals("", gUnknown.teacherPhoto);
 
-        // 2. End-to-end login -> immediate one-time welcome modal + persistent banner on / + widened photo on /homeroom
+        // Safety checks for teacher photo URLs
+        assertTrue(com.nubb.classroom.controller.AuthController.isSafeTeacherPhotoSrc("data:image/jpeg;base64,/9j/4AAQ"));
+        assertTrue(com.nubb.classroom.controller.AuthController.isSafeTeacherPhotoSrc("data:image/png;base64,iVBORw0K"));
+        assertTrue(com.nubb.classroom.controller.AuthController.isSafeTeacherPhotoSrc("/uploads/images/teacher.jpg"));
+        assertFalse(com.nubb.classroom.controller.AuthController.isSafeTeacherPhotoSrc("javascript:alert(1)"));
+        assertFalse(com.nubb.classroom.controller.AuthController.isSafeTeacherPhotoSrc(""));
+
+        // 2. End-to-end login -> immediate one-time welcome modal + persistent banner on / WITH Homeroom 4x6 teacher photo
         long accountsBefore = accountRepository.count();
+        long hrAdminBefore = homeroomClassAdminRepository.count();
         Account temp = new Account("__welcome_test_f__", "WelcomePass#123", "TEACHER", "កែវ ស្រីនាង");
         temp.setGender("ស្រី");
         temp.setHomeroomPermission(true);
         temp.setActive(true);
         temp = accountRepository.save(temp);
+
+        String sampleTeacherPhoto = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==";
+        HomeroomClassAdmin tempHrAdmin = new HomeroomClassAdmin();
+        tempHrAdmin.setAccountId(temp.getId());
+        tempHrAdmin.setClassName("11F");
+        tempHrAdmin.setAcademicYear("២០២៦-២០២៧");
+        tempHrAdmin.setConfigJson("{\"teacherPhoto\":\"" + sampleTeacherPhoto + "\"}");
+        tempHrAdmin = homeroomClassAdminRepository.save(tempHrAdmin);
 
         try {
             var loginRes = mockMvc.perform(post("/login")
@@ -423,20 +440,24 @@ class HomeroomGeipPlanTest {
             assertNotNull(loggedInSession);
             assertEquals(Boolean.TRUE, loggedInSession.getAttribute("LOGIN_WELCOME_SHOW"));
 
-            // First landing on / shows BOTH immediate welcome modal & banner with exact អ្នកគ្រូ + name
+            // First landing on / shows BOTH immediate welcome modal & banner with exact អ្នកគ្រូ + name + Homeroom 4x6 photo!
             mockMvc.perform(get("/").session(loggedInSession))
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("id=\"cmsLoginWelcomeModal\"")))
                     .andExpect(content().string(containsString("id=\"cmsWelcomeBanner\"")))
+                    .andExpect(content().string(containsString("id=\"cmsWelcomeModalPhoto\"")))
+                    .andExpect(content().string(containsString("id=\"cmsWelcomeBannerPhoto\"")))
+                    .andExpect(content().string(containsString(sampleTeacherPhoto)))
                     .andExpect(content().string(containsString("អ្នកគ្រូ")))
                     .andExpect(content().string(containsString("កែវ ស្រីនាង")))
                     .andExpect(content().string(containsString("ដែលបានចូលប្រើប្រាស់ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន")));
 
-            // Second load of / does NOT re-pop the modal (one-time per login), while keeping the welcome banner
+            // Second load of / does NOT re-pop the modal (one-time per login), while keeping the welcome banner + photo
             mockMvc.perform(get("/").session(loggedInSession))
                     .andExpect(status().isOk())
                     .andExpect(content().string(not(containsString("id=\"cmsLoginWelcomeModal\""))))
-                    .andExpect(content().string(containsString("id=\"cmsWelcomeBanner\"")));
+                    .andExpect(content().string(containsString("id=\"cmsWelcomeBanner\"")))
+                    .andExpect(content().string(containsString("id=\"cmsWelcomeBannerPhoto\"")));
 
             // 1-tap gender update API updates ONLY the logged-in account's gender safely
             mockMvc.perform(post("/api/account/welcome-gender")
@@ -455,7 +476,9 @@ class HomeroomGeipPlanTest {
                     .andExpect(content().string(containsString("height: 146px;")))
                     .andExpect(content().string(containsString("/js/moeys-logo.js")));
         } finally {
+            homeroomClassAdminRepository.deleteById(tempHrAdmin.getId());
             accountRepository.deleteById(temp.getId());
+            assertEquals(hrAdminBefore, homeroomClassAdminRepository.count(), "Original HomeroomClassAdmin count must be 100% preserved");
             assertEquals(accountsBefore, accountRepository.count(), "Original account count must be 100% preserved");
         }
     }

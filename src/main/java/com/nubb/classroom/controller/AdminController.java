@@ -118,6 +118,7 @@ public class AdminController {
         model.addAttribute("welcomeDisplayName", welcomeGreeting.displayName);
         model.addAttribute("welcomeFullText", welcomeGreeting.welcomeText);
         model.addAttribute("welcomeGenderKnown", welcomeGreeting.genderKnown);
+        model.addAttribute("welcomeTeacherPhoto", welcomeGreeting.teacherPhoto);
         model.addAttribute("showLoginWelcome", showLoginWelcome);
         model.addAttribute("teacherAccount", currentAcc);
 

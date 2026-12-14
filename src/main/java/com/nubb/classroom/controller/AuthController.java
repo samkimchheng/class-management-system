@@ -47,14 +47,36 @@ public class AuthController {
         public final String displayName;
         public final String welcomeText;
         public final boolean genderKnown;
+        public final String teacherPhoto;
 
         public TeacherGreeting(String title, String cleanName, boolean genderKnown) {
+            this(title, cleanName, genderKnown, "");
+        }
+
+        public TeacherGreeting(String title, String cleanName, boolean genderKnown, String teacherPhoto) {
             this.title = title;
             this.cleanName = cleanName;
             this.displayName = cleanName.isEmpty() ? title : (title + " " + cleanName);
             this.welcomeText = "សូមស្វាគមន៍ " + this.displayName + " ដែលបានចូលប្រើប្រាស់ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន!";
             this.genderKnown = genderKnown;
+            this.teacherPhoto = (teacherPhoto != null) ? teacherPhoto : "";
         }
+    }
+
+    public static boolean isSafeTeacherPhotoSrc(String raw) {
+        if (raw == null) return false;
+        String s = raw.trim();
+        if (s.isEmpty()) return false;
+        String lower = s.toLowerCase();
+        return lower.startsWith("data:image/jpeg;base64,")
+                || lower.startsWith("data:image/jpg;base64,")
+                || lower.startsWith("data:image/png;base64,")
+                || lower.startsWith("data:image/webp;base64,")
+                || lower.startsWith("data:image/gif;base64,")
+                || s.startsWith("/uploads/")
+                || s.startsWith("/images/")
+                || lower.startsWith("https://")
+                || lower.startsWith("http://");
     }
 
     public static String detectTitleFromGender(String rawGender) {
@@ -100,22 +122,70 @@ public class AuthController {
         if (resolvedTitle == null && nameTitle != null) {
             resolvedTitle = nameTitle;
         }
-        // Fallback: check Homeroom SEC Beginning-of-Year saved teacherGender if Account.gender is still blank
-        if (resolvedTitle == null && acc != null && acc.getId() != null && hrRepo != null) {
+
+        // Read-only scan of the teacher's HomeroomClassAdmin configJson:
+        // 1) Resolve Homeroom Hero 4x6 photo (configJson.teacherPhoto) for the login welcome popup & banner
+        // 2) Fallback teacher gender from SEC report if Account.gender is still blank
+        String resolvedPhoto = "";
+        if (acc != null && acc.getId() != null && hrRepo != null) {
             try {
                 List<HomeroomClassAdmin> rows = hrRepo.findByAccountId(acc.getId());
-                if (rows != null) {
-                    for (HomeroomClassAdmin row : rows) {
+                if (rows != null && !rows.isEmpty()) {
+                    String assignedClass = acc.getHomeroomAssignedClass() != null ? acc.getHomeroomAssignedClass().trim() : "";
+                    String currentYear = acc.getCurrentAcademicYear() != null ? acc.getCurrentAcademicYear().trim() : "";
+                    List<HomeroomClassAdmin> sorted = new java.util.ArrayList<>(rows);
+                    sorted.sort((a, b) -> {
+                        boolean aCls = !assignedClass.isEmpty() && !"ALL".equalsIgnoreCase(assignedClass)
+                                && a != null && a.getClassName() != null && assignedClass.equalsIgnoreCase(a.getClassName().trim());
+                        boolean bCls = !assignedClass.isEmpty() && !"ALL".equalsIgnoreCase(assignedClass)
+                                && b != null && b.getClassName() != null && assignedClass.equalsIgnoreCase(b.getClassName().trim());
+                        if (aCls != bCls) return aCls ? -1 : 1;
+
+                        boolean aYr = !currentYear.isEmpty()
+                                && a != null && a.getAcademicYear() != null && currentYear.equalsIgnoreCase(a.getAcademicYear().trim());
+                        boolean bYr = !currentYear.isEmpty()
+                                && b != null && b.getAcademicYear() != null && currentYear.equalsIgnoreCase(b.getAcademicYear().trim());
+                        if (aYr != bYr) return aYr ? -1 : 1;
+
+                        java.time.LocalDateTime aUpd = (a != null) ? a.getUpdatedAt() : null;
+                        java.time.LocalDateTime bUpd = (b != null) ? b.getUpdatedAt() : null;
+                        if (aUpd != null && bUpd != null) {
+                            int cmp = bUpd.compareTo(aUpd);
+                            if (cmp != 0) return cmp;
+                        } else if (aUpd != null || bUpd != null) {
+                            return aUpd != null ? -1 : 1;
+                        }
+                        Long aId = (a != null && a.getId() != null) ? a.getId() : 0L;
+                        Long bId = (b != null && b.getId() != null) ? b.getId() : 0L;
+                        return Long.compare(bId, aId);
+                    });
+
+                    for (HomeroomClassAdmin row : sorted) {
                         if (row != null && row.getConfigJson() != null && !row.getConfigJson().isBlank()) {
-                            JsonNode root = WELCOME_JSON_MAPPER.readTree(row.getConfigJson());
-                            JsonNode secGender = root.path("secReport").path("teacherGender");
-                            if (secGender.isTextual()) {
-                                String t = detectTitleFromGender(secGender.asText());
-                                if (t != null) {
-                                    resolvedTitle = t;
+                            try {
+                                JsonNode root = WELCOME_JSON_MAPPER.readTree(row.getConfigJson());
+                                if (resolvedPhoto.isEmpty()) {
+                                    JsonNode photoNode = root.path("teacherPhoto");
+                                    if (photoNode.isTextual()) {
+                                        String cand = photoNode.asText().trim();
+                                        if (isSafeTeacherPhotoSrc(cand)) {
+                                            resolvedPhoto = cand;
+                                        }
+                                    }
+                                }
+                                if (resolvedTitle == null) {
+                                    JsonNode secGender = root.path("secReport").path("teacherGender");
+                                    if (secGender.isTextual()) {
+                                        String t = detectTitleFromGender(secGender.asText());
+                                        if (t != null) {
+                                            resolvedTitle = t;
+                                        }
+                                    }
+                                }
+                                if (!resolvedPhoto.isEmpty() && resolvedTitle != null) {
                                     break;
                                 }
-                            }
+                            } catch (Exception ignored) {}
                         }
                     }
                 }
@@ -126,7 +196,7 @@ public class AuthController {
         if (resolvedTitle == null) {
             resolvedTitle = "លោកគ្រូ / អ្នកគ្រូ";
         }
-        return new TeacherGreeting(resolvedTitle, cleanName, genderKnown);
+        return new TeacherGreeting(resolvedTitle, cleanName, genderKnown, resolvedPhoto);
     }
 
     public AuthController(AccountRepository accountRepository,

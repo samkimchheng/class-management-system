@@ -605,6 +605,7 @@ public class WebController {
         model.addAttribute("welcomeDisplayName", welcomeGreeting.displayName);
         model.addAttribute("welcomeFullText", welcomeGreeting.welcomeText);
         model.addAttribute("welcomeGenderKnown", welcomeGreeting.genderKnown);
+        model.addAttribute("welcomeTeacherPhoto", welcomeGreeting.teacherPhoto);
         model.addAttribute("showLoginWelcome", showLoginWelcome);
 
         java.time.LocalDate today = java.time.LocalDate.now();

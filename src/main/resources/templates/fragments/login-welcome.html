@@ -52,6 +52,23 @@
             flex-shrink: 0;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
         }
+        .cms-welcome-photo-thumb {
+            width: 50px;
+            height: 64px;
+            border-radius: 10px;
+            border: 2px solid #fde68a;
+            background: #ffffff;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 5px 14px rgba(15, 23, 42, 0.28);
+        }
+        .cms-welcome-photo-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
         .cms-welcome-text {
             min-width: 0;
         }
@@ -175,6 +192,38 @@
             font-size: 2rem;
             box-shadow: 0 8px 20px rgba(15, 23, 42, 0.24);
         }
+        .cms-lw-photo-wrap {
+            position: relative;
+            width: 102px;
+            height: 132px;
+            margin: 4px auto 6px;
+        }
+        .cms-lw-photo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            border-radius: 14px;
+            border: 3px solid #fde68a;
+            background: #ffffff;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.36);
+            display: block;
+        }
+        .cms-lw-photo-badge {
+            position: absolute;
+            right: -8px;
+            bottom: -8px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fef08a, #f59e0b);
+            border: 2px solid #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.26);
+        }
         .cms-lw-body {
             padding: 20px 22px 22px;
             text-align: center;
@@ -277,8 +326,10 @@
         @media screen and (max-width: 640px) {
             .cms-welcome-banner { padding: 12px 14px; gap: 10px; }
             .cms-welcome-icon { width: 42px; height: 42px; font-size: 1.35rem; }
+            .cms-welcome-photo-thumb { width: 44px; height: 56px; border-radius: 9px; }
             .cms-welcome-headline { font-size: 0.96rem; }
             .cms-welcome-sub { font-size: 0.8rem; }
+            .cms-lw-photo-wrap { width: 88px; height: 114px; }
             .cms-lw-body { padding: 16px 16px 18px; }
             .cms-lw-name { font-size: 1.2rem; }
             .cms-lw-sub { font-size: 0.88rem; }
@@ -288,7 +339,16 @@
     <!-- Permanent Personalized Khmer Welcome Banner on Dashboard -->
     <div id="cmsWelcomeBanner" class="cms-welcome-banner no-print" th:if="${welcomeName != null}">
         <div class="cms-welcome-left">
-            <div class="cms-welcome-icon" aria-hidden="true">🙏</div>
+            <th:block th:if="${welcomeTeacherPhoto != null and !welcomeTeacherPhoto.isEmpty()}">
+                <div class="cms-welcome-photo-thumb">
+                    <img id="cmsWelcomeBannerPhoto"
+                         th:src="${welcomeTeacherPhoto}"
+                         th:alt="${welcomeDisplayName}"
+                         onerror="this.parentElement.style.display='none';var fb=document.getElementById('cmsWelcomeBannerIconFallback');if(fb)fb.style.display='flex';">
+                </div>
+                <div id="cmsWelcomeBannerIconFallback" class="cms-welcome-icon" style="display:none;" aria-hidden="true">🙏</div>
+            </th:block>
+            <div class="cms-welcome-icon" th:if="${welcomeTeacherPhoto == null or welcomeTeacherPhoto.isEmpty()}" aria-hidden="true">🙏</div>
             <div class="cms-welcome-text">
                 <h2 class="cms-welcome-headline">
                     សូមស្វាគមន៍
@@ -325,7 +385,18 @@
             <div class="cms-lw-head">
                 <button type="button" class="cms-lw-close" onclick="closeCmsLoginWelcomeModal()" aria-label="បិទ">✕</button>
                 <div class="cms-lw-tag">✦ ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន ✦</div>
-                <div class="cms-lw-avatar" aria-hidden="true">🙏</div>
+                <th:block th:if="${welcomeTeacherPhoto != null and !welcomeTeacherPhoto.isEmpty()}">
+                    <div class="cms-lw-photo-wrap">
+                        <img id="cmsWelcomeModalPhoto"
+                             class="cms-lw-photo-img"
+                             th:src="${welcomeTeacherPhoto}"
+                             th:alt="${welcomeDisplayName}"
+                             onerror="this.parentElement.style.display='none';var fb=document.getElementById('cmsWelcomeModalAvatarFallback');if(fb)fb.style.display='flex';">
+                        <span class="cms-lw-photo-badge" aria-hidden="true">🙏</span>
+                    </div>
+                    <div id="cmsWelcomeModalAvatarFallback" class="cms-lw-avatar" style="display:none;" aria-hidden="true">🙏</div>
+                </th:block>
+                <div class="cms-lw-avatar" th:if="${welcomeTeacherPhoto == null or welcomeTeacherPhoto.isEmpty()}" aria-hidden="true">🙏</div>
             </div>
             <div class="cms-lw-body">
                 <div class="cms-lw-greeting-label">សូមស្វាគមន៍យ៉ាងកក់ក្ដៅ</div>
