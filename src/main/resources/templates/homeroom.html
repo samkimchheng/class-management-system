@@ -1782,13 +1782,135 @@
             color: #047857;
         }
         .sp-print-header { display: none; }
+        .sp-print-sheet-container { display: none; }
+
+        /* Official A3 Landscape Student Profiles Print & PDF Table (26 Cols: ល-រ -> ស្ថានភាពគ្រួសារ) */
+        .sp-a3-page {
+            background: #ffffff;
+            color: #000000;
+            font-family: 'Battambang', 'Khmer OS Siemreap', 'Kantumruy Pro', sans-serif;
+            box-sizing: border-box;
+        }
+        table.sp-a3-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-family: 'Battambang', 'Khmer OS Siemreap', 'Kantumruy Pro', sans-serif;
+            font-size: 15px;
+            color: #000000;
+            background: #ffffff;
+            border: 1.6px solid #000000;
+            font-variant-numeric: tabular-nums;
+        }
+        table.sp-a3-table th,
+        table.sp-a3-table td {
+            border: 1px solid #000000;
+            padding: 3px 2px;
+            text-align: center;
+            vertical-align: middle;
+            line-height: 1.28;
+            color: #000000;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            font-family: 'Battambang', 'Khmer OS Siemreap', 'Kantumruy Pro', sans-serif;
+        }
+        table.sp-a3-table thead th {
+            background: #e0f2fe !important;
+            color: #000000;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 4px 2px;
+            line-height: 1.24;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        table.sp-a3-table thead tr.sp-a3-subhdr th {
+            background: #f1f5f9 !important;
+            font-size: 13px;
+        }
+        table.sp-a3-table tbody td.sp-p-no {
+            font-weight: 700;
+            font-size: 15px;
+            white-space: nowrap;
+        }
+        table.sp-a3-table tbody td.sp-p-name {
+            text-align: left;
+            padding: 3px 5px 3px 6px;
+            font-size: 16.5px;
+            font-weight: 600;
+            color: #000000;
+        }
+        table.sp-a3-table tbody td.sp-p-nowrap {
+            white-space: nowrap;
+            word-break: normal;
+            overflow-wrap: normal;
+        }
+        table.sp-a3-table tbody td.sp-p-phone {
+            font-size: 14.5px;
+            word-break: normal;
+            overflow-wrap: break-word;
+        }
+        table.sp-a3-table tbody td.sp-p-left {
+            text-align: left;
+            padding: 3px 4px;
+        }
+        table.sp-a3-table tbody tr:nth-child(even) td {
+            background: #f8fafc;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        table.sp-a3-table tfoot td {
+            background: #eef2ff !important;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 5px 6px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
 
         @media print {
-            .sp-table-wrap { overflow: visible !important; max-height: none !important; border: none !important; }
-            table.sp-excel-table { width: 100% !important; min-width: 0 !important; font-family: 'Battambang', 'Kantumruy Pro', sans-serif !important; font-size: 10px !important; }
-            table.sp-excel-table th, table.sp-excel-table td { position: static !important; box-shadow: none !important; border: 1px solid #000 !important; padding: 2px 3px !important; font-family: 'Battambang', 'Kantumruy Pro', sans-serif !important; font-size: 10px !important; line-height: 1.45 !important; }
-            .sp-inp, .sp-sel { border: none !important; padding: 0 !important; font-family: 'Battambang', 'Kantumruy Pro', sans-serif !important; font-size: 10px !important; font-weight: 400 !important; min-width: 0 !important; min-height: 0 !important; appearance: none !important; -webkit-appearance: none !important; color: #000 !important; }
-            .sp-print-header { display: block !important; margin-bottom: 8px; }
+            #tab-student-profiles #studentProfilesArea,
+            #tab-student-profiles #spPrintHeader {
+                display: none !important;
+            }
+            #tab-student-profiles .sp-print-sheet-container {
+                display: block !important;
+                width: 100% !important;
+                overflow: visible !important;
+            }
+            #tab-student-profiles table.sp-a3-table {
+                width: 100% !important;
+                font-size: 13px !important;
+            }
+            #tab-student-profiles table.sp-a3-table thead {
+                display: table-header-group !important;
+            }
+            #tab-student-profiles table.sp-a3-table tr {
+                page-break-inside: avoid !important;
+            }
+            #tab-student-profiles table.sp-a3-table thead th {
+                font-size: 12.5px !important;
+                padding: 4px 2px !important;
+            }
+            #tab-student-profiles table.sp-a3-table thead tr.sp-a3-subhdr th {
+                font-size: 12px !important;
+            }
+            #tab-student-profiles table.sp-a3-table tbody td {
+                font-size: 13px !important;
+                padding: 3px 2px !important;
+            }
+            #tab-student-profiles table.sp-a3-table tbody td.sp-p-name {
+                font-size: 14.5px !important;
+                font-weight: 600 !important;
+                padding: 3px 5px !important;
+            }
+            #tab-student-profiles table.sp-a3-table tbody td.sp-p-phone {
+                font-size: 12.5px !important;
+            }
+            #tab-student-profiles table.sp-a3-table tfoot td {
+                font-size: 13px !important;
+                padding: 4px 5px !important;
+            }
         }
 
         .hr-tab-sec {
@@ -4045,9 +4167,6 @@
                 font-size: 0.88rem;
                 font-weight: 800;
             }
-            #tab-student-profiles .panel-header > div:last-child > button:last-child {
-                grid-column: 1 / -1;
-            }
             .sp-view-switch, .hsch-view-switch {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
@@ -4829,8 +4948,9 @@
                             <button type="button" class="btn btn-outline btn-sm" onclick="openBatchFillStudentProfilesModal()" title="បំពេញឃុំ ស្រុក ខេត្ត ឬមុខរបររួមឱ្យសិស្សទទេទាំងអស់ក្នុង ១ ឃ្លីក">⚡ បំពេញរួម (១ ឃ្លីក)</button>
                             <button type="button" class="btn btn-outline btn-sm" onclick="copyBirthplaceToAddressAll()" title="ចម្លងទីកន្លែងកំណើតទៅទីលំនៅបច្ចុប្បន្នសម្រាប់ប្រឡោះទទេ">📋 ចម្លងកំណើត→ទីលំនៅ</button>
                             <button type="button" class="btn btn-success btn-sm" id="btnSaveStudentProfiles" onclick="saveStudentProfiles()">💾 រក្សាទុកប្រវត្តិរូបសិស្ស</button>
-                            <button type="button" class="btn btn-primary btn-sm" onclick="exportStudentProfilesExcel()">📊 ទាញយក Excel (.xlsx)</button>
-                            <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ ព្រីន</button>
+                            <button type="button" class="btn btn-primary btn-sm" id="btnDownloadStudentProfilesA3Pdf" onclick="downloadStudentProfilesA3Pdf()" title="ដោនឡូតប្រវត្តិរូបសិស្សជា PDF ក្រដាស A3 ផ្តេក (ពី ល-រ ដល់ ស្ថានភាពគ្រួសារ)">📥 ដោនឡូត PDF (A3)</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="exportStudentProfilesExcel()">📊 ទាញយក Excel (.xlsx)</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="printStudentProfilesA3Landscape()" title="ព្រីនប្រវត្តិរូបសិស្សក្រដាស A3 ផ្តេក (ពី ល-រ ដល់ ស្ថានភាពគ្រួសារ)">🖨️ ព្រីន (A3)</button>
                         </div>
                     </div>
 
@@ -4893,6 +5013,8 @@
 
                     <div id="spPrintHeader" class="sp-print-header"></div>
                     <div id="studentProfilesArea"></div>
+                    <div id="spPrintSheetContainer" class="sp-print-sheet-container"></div>
+                    <div id="spA3PdfStage" style="position:fixed;left:-99999px;top:0;width:1920px;background:#fff;z-index:-1;"></div>
                 </div>
             </section>
 
@@ -5649,6 +5771,6 @@
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
     <script src="/js/moeys-logo.js?v=20261209"></script>
-    <script src="/js/homeroom.js?v=20261214scorep2"></script>
+    <script src="/js/homeroom.js?v=20261214sp_a3pdf"></script>
 </body>
 </html>
