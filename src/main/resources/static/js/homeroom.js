@@ -789,25 +789,25 @@ function getTotalMaxCoeff() {
 }
 
 function getMentionByAvg50(avg) {
-    // Standard Cambodian Secondary School 50-point average scale:
-    // >=40 (80%): A ល្អប្រសើរ | >=35 (70%): B ល្អ | >=30 (60%): C ល្អបង្គួរ | >=25 (50%): D មធ្យម | >=20 (40%): E ខ្សោយ | <20: F ធ្លាក់
+    // Official Cambodian MoEYS Secondary School 50-point average scale (Grades 7-12):
+    // >=45 (90%): A ល្អប្រសើរ | >=40 (80%): B ល្អណាស់ | >=35 (70%): C ល្អ | >=30 (60%): D ល្អបង្គួរ | >=25 (50%): E មធ្យម (ជាប់) | <25 (<50%): F ធ្លាក់
     if (avg === null || avg === undefined || isNaN(avg)) return { code: '-', kh: '-', pass: false };
-    if (avg >= 40) return { code: 'A', kh: 'ល្អប្រសើរ', pass: true };
-    if (avg >= 35) return { code: 'B', kh: 'ល្អ', pass: true };
-    if (avg >= 30) return { code: 'C', kh: 'ល្អបង្គួរ', pass: true };
-    if (avg >= 25) return { code: 'D', kh: 'មធ្យម', pass: true };
-    if (avg >= 20) return { code: 'E', kh: 'ខ្សោយ', pass: false };
+    if (avg >= 45) return { code: 'A', kh: 'ល្អប្រសើរ', pass: true };
+    if (avg >= 40) return { code: 'B', kh: 'ល្អណាស់', pass: true };
+    if (avg >= 35) return { code: 'C', kh: 'ល្អ', pass: true };
+    if (avg >= 30) return { code: 'D', kh: 'ល្អបង្គួរ', pass: true };
+    if (avg >= 25) return { code: 'E', kh: 'មធ្យម', pass: true };
     return { code: 'F', kh: 'ធ្លាក់', pass: false };
 }
 
 function getSubjectMention(score, maxScore) {
     if (score === null || score === undefined || !maxScore) return '-';
     const pct = (score / maxScore) * 100;
-    if (pct >= 80) return 'A';
-    if (pct >= 70) return 'B';
-    if (pct >= 60) return 'C';
-    if (pct >= 50) return 'D';
-    if (pct >= 40) return 'E';
+    if (pct >= 90) return 'A';
+    if (pct >= 80) return 'B';
+    if (pct >= 70) return 'C';
+    if (pct >= 60) return 'D';
+    if (pct >= 50) return 'E';
     return 'F';
 }
 
