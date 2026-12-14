@@ -1784,7 +1784,7 @@
         .sp-print-header { display: none; }
         .sp-print-sheet-container { display: none; }
 
-        /* Official A3 Landscape Student Profiles Print & PDF Table (26 Cols: ល-រ -> ស្ថានភាពគ្រួសារ) */
+        /* Official Single-Page A3 Landscape Student Profiles Print & PDF Table (26 Cols: ល-រ -> ស្ថានភាពគ្រួសារ, fits up to 60 students on 1 A3 sheet) */
         .sp-a3-page {
             background: #ffffff;
             color: #000000;
@@ -1796,7 +1796,7 @@
             border-collapse: collapse;
             table-layout: fixed;
             font-family: 'Battambang', 'Khmer OS Siemreap', 'Kantumruy Pro', sans-serif;
-            font-size: 15px;
+            font-size: 18px;
             color: #000000;
             background: #ffffff;
             border: 1.6px solid #000000;
@@ -1805,54 +1805,56 @@
         table.sp-a3-table th,
         table.sp-a3-table td {
             border: 1px solid #000000;
-            padding: 3px 2px;
+            padding: 2px 3px;
             text-align: center;
             vertical-align: middle;
-            line-height: 1.28;
+            line-height: 1.22;
             color: #000000;
-            word-break: break-word;
-            overflow-wrap: break-word;
             font-family: 'Battambang', 'Khmer OS Siemreap', 'Kantumruy Pro', sans-serif;
+            box-sizing: border-box;
         }
         table.sp-a3-table thead th {
             background: #e0f2fe !important;
             color: #000000;
             font-weight: 700;
-            font-size: 13.5px;
-            padding: 4px 2px;
-            line-height: 1.24;
+            font-size: 15.5px;
+            padding: 3px 2px;
+            line-height: 1.18;
+            word-break: break-word;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
         table.sp-a3-table thead tr.sp-a3-subhdr th {
             background: #f1f5f9 !important;
-            font-size: 13px;
+            font-size: 14.5px;
+            padding: 2px 2px;
+        }
+        /* Strictly single-line rows so up to 60 students fit cleanly on ONE A3 sheet (matching physical register book) */
+        table.sp-a3-table tbody td {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            height: 29px;
+            padding: 1.5px 3px;
+            font-size: 18px;
         }
         table.sp-a3-table tbody td.sp-p-no {
             font-weight: 700;
-            font-size: 15px;
-            white-space: nowrap;
+            padding: 1.5px 2px;
         }
         table.sp-a3-table tbody td.sp-p-name {
             text-align: left;
-            padding: 3px 5px 3px 6px;
-            font-size: 16.5px;
+            padding: 1.5px 5px 1.5px 7px;
+            font-size: 19.5px;
             font-weight: 600;
             color: #000000;
         }
-        table.sp-a3-table tbody td.sp-p-nowrap {
-            white-space: nowrap;
-            word-break: normal;
-            overflow-wrap: normal;
-        }
         table.sp-a3-table tbody td.sp-p-phone {
-            font-size: 14.5px;
-            word-break: normal;
-            overflow-wrap: break-word;
+            font-size: 17px;
         }
         table.sp-a3-table tbody td.sp-p-left {
             text-align: left;
-            padding: 3px 4px;
+            padding: 1.5px 5px;
         }
         table.sp-a3-table tbody tr:nth-child(even) td {
             background: #f8fafc;
@@ -1862,11 +1864,28 @@
         table.sp-a3-table tfoot td {
             background: #eef2ff !important;
             font-weight: 700;
-            font-size: 15px;
-            padding: 5px 6px;
+            font-size: 16.5px;
+            padding: 3px 6px;
+            height: 28px;
+            white-space: nowrap;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
+
+        /* Density Tiers on 2500px A3 PDF Stage: Spacious (<=35), Standard (36-48), Register-60 (49-60+) */
+        .sp-a3-page.sp-d-lg table.sp-a3-table thead th { font-size: 16px; padding: 4px 2px; }
+        .sp-a3-page.sp-d-lg table.sp-a3-table thead tr.sp-a3-subhdr th { font-size: 15px; }
+        .sp-a3-page.sp-d-lg table.sp-a3-table tbody td { height: 34px; font-size: 19px; padding: 2px 4px; }
+        .sp-a3-page.sp-d-lg table.sp-a3-table tbody td.sp-p-name { font-size: 20.5px; padding: 2px 6px 2px 8px; }
+        .sp-a3-page.sp-d-lg table.sp-a3-table tbody td.sp-p-phone { font-size: 18px; }
+        .sp-a3-page.sp-d-lg table.sp-a3-table tfoot td { height: 32px; font-size: 17.5px; }
+
+        .sp-a3-page.sp-d-60 table.sp-a3-table thead th { font-size: 15px; padding: 2.5px 2px; }
+        .sp-a3-page.sp-d-60 table.sp-a3-table thead tr.sp-a3-subhdr th { font-size: 14px; padding: 1.5px 2px; }
+        .sp-a3-page.sp-d-60 table.sp-a3-table tbody td { height: 24px; font-size: 16.5px; padding: 0.5px 2.5px; line-height: 1.18; }
+        .sp-a3-page.sp-d-60 table.sp-a3-table tbody td.sp-p-name { font-size: 18px; padding: 0.5px 5px 0.5px 6px; }
+        .sp-a3-page.sp-d-60 table.sp-a3-table tbody td.sp-p-phone { font-size: 15.5px; }
+        .sp-a3-page.sp-d-60 table.sp-a3-table tfoot td { height: 26px; font-size: 15.5px; padding: 2px 6px; }
 
         @media print {
             #tab-student-profiles #studentProfilesArea,
@@ -1876,11 +1895,15 @@
             #tab-student-profiles .sp-print-sheet-container {
                 display: block !important;
                 width: 100% !important;
-                overflow: visible !important;
+                overflow: hidden !important;
+            }
+            #tab-student-profiles .sp-a3-page {
+                width: 100% !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
             }
             #tab-student-profiles table.sp-a3-table {
                 width: 100% !important;
-                font-size: 13px !important;
             }
             #tab-student-profiles table.sp-a3-table thead {
                 display: table-header-group !important;
@@ -1888,29 +1911,48 @@
             #tab-student-profiles table.sp-a3-table tr {
                 page-break-inside: avoid !important;
             }
+            /* Standard Print Density (36-48 students on 1 single A3 sheet) */
             #tab-student-profiles table.sp-a3-table thead th {
-                font-size: 12.5px !important;
-                padding: 4px 2px !important;
+                font-size: 10.5px !important;
+                padding: 2px 1.5px !important;
+                line-height: 1.15 !important;
             }
             #tab-student-profiles table.sp-a3-table thead tr.sp-a3-subhdr th {
-                font-size: 12px !important;
+                font-size: 10px !important;
+                padding: 1.5px 1px !important;
             }
             #tab-student-profiles table.sp-a3-table tbody td {
-                font-size: 13px !important;
-                padding: 3px 2px !important;
+                font-size: 11.5px !important;
+                height: 18px !important;
+                padding: 0.5px 2px !important;
+                line-height: 1.16 !important;
             }
             #tab-student-profiles table.sp-a3-table tbody td.sp-p-name {
-                font-size: 14.5px !important;
+                font-size: 12.5px !important;
                 font-weight: 600 !important;
-                padding: 3px 5px !important;
+                padding: 0.5px 4px !important;
             }
             #tab-student-profiles table.sp-a3-table tbody td.sp-p-phone {
-                font-size: 12.5px !important;
+                font-size: 11px !important;
             }
             #tab-student-profiles table.sp-a3-table tfoot td {
-                font-size: 13px !important;
-                padding: 4px 5px !important;
+                font-size: 11.5px !important;
+                height: 20px !important;
+                padding: 2px 4px !important;
             }
+            /* Spacious Print Density (<=35 students on 1 single A3 sheet) */
+            #tab-student-profiles .sp-a3-page.sp-d-lg table.sp-a3-table thead th { font-size: 11.5px !important; padding: 3px 2px !important; }
+            #tab-student-profiles .sp-a3-page.sp-d-lg table.sp-a3-table thead tr.sp-a3-subhdr th { font-size: 10.5px !important; }
+            #tab-student-profiles .sp-a3-page.sp-d-lg table.sp-a3-table tbody td { font-size: 12.5px !important; height: 22px !important; padding: 1px 3px !important; }
+            #tab-student-profiles .sp-a3-page.sp-d-lg table.sp-a3-table tbody td.sp-p-name { font-size: 13.5px !important; padding: 1px 5px !important; }
+            #tab-student-profiles .sp-a3-page.sp-d-lg table.sp-a3-table tfoot td { font-size: 12px !important; height: 22px !important; }
+            /* Register-60 Print Density (49-60 students on 1 single A3 sheet!) */
+            #tab-student-profiles .sp-a3-page.sp-d-60 table.sp-a3-table thead th { font-size: 10px !important; padding: 1.5px 1px !important; line-height: 1.12 !important; }
+            #tab-student-profiles .sp-a3-page.sp-d-60 table.sp-a3-table thead tr.sp-a3-subhdr th { font-size: 9.5px !important; padding: 1px 1px !important; }
+            #tab-student-profiles .sp-a3-page.sp-d-60 table.sp-a3-table tbody td { font-size: 10.2px !important; height: 14.6px !important; padding: 0 1.5px !important; line-height: 1.14 !important; }
+            #tab-student-profiles .sp-a3-page.sp-d-60 table.sp-a3-table tbody td.sp-p-name { font-size: 11.2px !important; padding: 0 3px !important; }
+            #tab-student-profiles .sp-a3-page.sp-d-60 table.sp-a3-table tbody td.sp-p-phone { font-size: 9.8px !important; }
+            #tab-student-profiles .sp-a3-page.sp-d-60 table.sp-a3-table tfoot td { font-size: 10.5px !important; height: 18px !important; padding: 1px 4px !important; }
         }
 
         .hr-tab-sec {
@@ -4948,9 +4990,9 @@
                             <button type="button" class="btn btn-outline btn-sm" onclick="openBatchFillStudentProfilesModal()" title="បំពេញឃុំ ស្រុក ខេត្ត ឬមុខរបររួមឱ្យសិស្សទទេទាំងអស់ក្នុង ១ ឃ្លីក">⚡ បំពេញរួម (១ ឃ្លីក)</button>
                             <button type="button" class="btn btn-outline btn-sm" onclick="copyBirthplaceToAddressAll()" title="ចម្លងទីកន្លែងកំណើតទៅទីលំនៅបច្ចុប្បន្នសម្រាប់ប្រឡោះទទេ">📋 ចម្លងកំណើត→ទីលំនៅ</button>
                             <button type="button" class="btn btn-success btn-sm" id="btnSaveStudentProfiles" onclick="saveStudentProfiles()">💾 រក្សាទុកប្រវត្តិរូបសិស្ស</button>
-                            <button type="button" class="btn btn-primary btn-sm" id="btnDownloadStudentProfilesA3Pdf" onclick="downloadStudentProfilesA3Pdf()" title="ដោនឡូតប្រវត្តិរូបសិស្សជា PDF ក្រដាស A3 ផ្តេក (ពី ល-រ ដល់ ស្ថានភាពគ្រួសារ)">📥 ដោនឡូត PDF (A3)</button>
+                            <button type="button" class="btn btn-primary btn-sm" id="btnDownloadStudentProfilesA3Pdf" onclick="downloadStudentProfilesA3Pdf()" title="ដោនឡូតប្រវត្តិរូបសិស្សជា PDF ក្រដាស A3 ផ្តេក ១សន្លឹកគត់ សម្រាប់បិទលើសៀវភៅបញ្ជី (រហូតដល់ ៦០នាក់ • ពី ល-រ ដល់ ស្ថានភាពគ្រួសារ)">📥 ដោនឡូត PDF (A3)</button>
                             <button type="button" class="btn btn-outline btn-sm" onclick="exportStudentProfilesExcel()">📊 ទាញយក Excel (.xlsx)</button>
-                            <button type="button" class="btn btn-outline btn-sm" onclick="printStudentProfilesA3Landscape()" title="ព្រីនប្រវត្តិរូបសិស្សក្រដាស A3 ផ្តេក (ពី ល-រ ដល់ ស្ថានភាពគ្រួសារ)">🖨️ ព្រីន (A3)</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="printStudentProfilesA3Landscape()" title="ព្រីនប្រវត្តិរូបសិស្សក្រដាស A3 ផ្តេក ១សន្លឹកគត់ សម្រាប់បិទលើសៀវភៅបញ្ជី (រហូតដល់ ៦០នាក់ • ពី ល-រ ដល់ ស្ថានភាពគ្រួសារ)">🖨️ ព្រីន (A3)</button>
                         </div>
                     </div>
 
@@ -5014,7 +5056,7 @@
                     <div id="spPrintHeader" class="sp-print-header"></div>
                     <div id="studentProfilesArea"></div>
                     <div id="spPrintSheetContainer" class="sp-print-sheet-container"></div>
-                    <div id="spA3PdfStage" style="position:fixed;left:-99999px;top:0;width:1920px;background:#fff;z-index:-1;"></div>
+                    <div id="spA3PdfStage" style="position:fixed;left:-99999px;top:0;width:2500px;background:#fff;z-index:-1;"></div>
                 </div>
             </section>
 
@@ -5771,6 +5813,6 @@
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
     <script src="/js/moeys-logo.js?v=20261209"></script>
-    <script src="/js/homeroom.js?v=20261214sp_a3pdf"></script>
+    <script src="/js/homeroom.js?v=20261214sp_a3_1page"></script>
 </body>
 </html>
