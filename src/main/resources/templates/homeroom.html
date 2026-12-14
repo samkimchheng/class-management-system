@@ -573,6 +573,37 @@
             padding: 9px 14px; border-radius: 9px; margin-bottom: 10px; font-size: 0.84rem;
         }
         .score-paste-status-bar.show { display: flex; }
+        .score-coeff-info-bar {
+            display: flex; flex-direction: column; gap: 4px;
+            padding: 8px 13px; border-radius: 9px; margin-bottom: 8px;
+            font-size: 0.83rem; line-height: 1.5;
+            border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155;
+        }
+        .score-coeff-info-bar.is-adjusted {
+            background: #fffbeb; border-color: #f59e0b; color: #78350f;
+        }
+        .score-coeff-info-bar.is-full {
+            background: #eff6ff; border-color: #93c5fd; color: #1e3a8a;
+        }
+        .score-coeff-info-bar.is-empty {
+            background: #f8fafc; border-color: #cbd5e1; color: #475569;
+        }
+        .coeff-active-badge {
+            display: inline-block; padding: 1px 8px; border-radius: 999px;
+            background: #d97706; color: #fff; font-weight: 800; font-size: 0.84rem;
+            font-variant-numeric: tabular-nums;
+        }
+        .coeff-active-badge.is-full { background: #2563eb; }
+        .coeff-excl-chip {
+            display: inline-flex; align-items: center; gap: 3px;
+            padding: 1px 7px; border-radius: 6px;
+            background: #fef3c7; border: 1px solid #fcd34d; color: #92400e;
+            font-size: 0.78rem;
+        }
+        .moeys-score-table th.ms-sub-unscored {
+            background: #f1f5f9 !important; color: #64748b !important;
+        }
+        .moeys-score-table th.ms-sub-unscored .ms-vsub { opacity: 0.65; }
         .moeys-score-inp::-webkit-outer-spin-button,
         .moeys-score-inp::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         .moeys-score-table .ms-total { font-weight: 600; color: #000; }
@@ -3179,6 +3210,8 @@
             .moeys-score-table th, .moeys-score-table td { border: 1px solid #000 !important; position: static !important; box-shadow: none !important; padding: 3px 2px !important; }
             .moeys-score-table td.ms-name { font-size: 15.5px !important; font-weight: 500 !important; padding: 3px 8px !important; }
             .moeys-score-table .ms-sub-col { min-width: 28px !important; width: auto !important; }
+            .moeys-score-table th.ms-sub-unscored { background: #fff !important; color: #000 !important; }
+            .moeys-score-table th.ms-sub-unscored .ms-vsub { opacity: 1 !important; }
             .moeys-score-table .ms-vsub, .moeys-score-table .ms-vsum { font-size: 13px !important; height: 108px !important; }
             .moeys-score-inp { font-size: 13.5px !important; font-weight: 500 !important; min-width: 24px !important; padding: 2px 1px !important; }
             .moeys-score-table .ms-avg, .moeys-score-table .ms-rank, .moeys-score-table .ms-mention { font-size: 13.5px !important; font-weight: 700 !important; }
@@ -5257,6 +5290,7 @@
                         <span>💡 <b>គន្លឹះ Paste ពី Excel ផ្ទាល់៖</b> គ្រាន់តែ <b>Copy (Ctrl+C)</b> ពិន្ទុសិស្សពី Excel (១ មុខវិជ្ជា ឬច្រើនមុខវិជ្ជា) រួចចុចប្រឡោះសិស្សទី១ ក្នុងតារាងខាងក្រោម ហើយចុច <b>Paste (Ctrl+V)</b> — ប្រព័ន្ធនឹងបំពេញ និងគណនាស្វ័យប្រវត្តិភ្លាមៗ! (ចុច <b>↑ ↓ ← →</b> ឬ <b>Enter</b> ដើម្បីរំកិលប្រឡោះ)</span>
                     </div>
                     <div id="scorePasteStatusBar" class="score-paste-status-bar no-print"></div>
+                    <div id="scoreSheetCoeffInfo" class="score-coeff-info-bar no-print" style="display:none;"></div>
                     <div id="scoreSheetTopBanner"></div>
                     <div id="scoreScrollWrap" class="att-scroll-wrap">
                         <table class="moeys-score-table" id="scoreEntryTable">
@@ -5829,6 +5863,6 @@
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
     <script src="/js/moeys-logo.js?v=20261209"></script>
-    <script src="/js/homeroom.js?v=20261214moeys_grade"></script>
+    <script src="/js/homeroom.js?v=20261215active_coeff"></script>
 </body>
 </html>

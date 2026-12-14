@@ -779,13 +779,72 @@ async function toggleTeacherSigFromBar() {
 }
 
 // ==================== GRADING & RANKING ENGINE ====================
+function formatCoeffDisplay(val) {
+    const rounded = Math.round(Number(val || 0) * 10000) / 10000;
+    return String(rounded);
+}
+
+function getSubjectCoeffValue(sub) {
+    if (!sub) return 1;
+    const n = Number(sub.coefficient);
+    return (sub.coefficient !== null && sub.coefficient !== undefined && !isNaN(n) && n >= 0) ? n : 1;
+}
+
 function getTotalMaxCoeff() {
     let totalMax = 0, totalCoeff = 0;
     for (const s of HR.subjects) {
         totalMax += Number(s.maxScore || 50);
-        totalCoeff += Number(s.coefficient || 1);
+        totalCoeff += getSubjectCoeffValue(s);
     }
+    totalCoeff = Math.round(totalCoeff * 10000) / 10000;
     return { totalMax, totalCoeff: totalCoeff > 0 ? totalCoeff : 1 };
+}
+
+function getPeriodActiveCoeffInfo(period) {
+    const { totalMax, totalCoeff } = getTotalMaxCoeff();
+    const activeSubjectIds = new Set();
+    const excludedSubjects = [];
+    let activeMax = 0;
+    let activeCoeff = 0;
+    let hasAnyScoredSubject = false;
+
+    for (const sub of HR.subjects) {
+        let subHasScore = false;
+        for (const st of HR.students) {
+            const val = HR.scoreMap[`${period}_${st.id}_${sub.id}`];
+            if (val !== undefined && val !== null && !isNaN(Number(val)) && Number(val) > 0) {
+                subHasScore = true;
+                break;
+            }
+        }
+        const coeff = getSubjectCoeffValue(sub);
+        if (subHasScore) {
+            hasAnyScoredSubject = true;
+            activeSubjectIds.add(String(sub.id));
+            activeMax += Number(sub.maxScore || 50);
+            activeCoeff += coeff;
+        } else {
+            excludedSubjects.push({
+                id: sub.id,
+                subjectName: sub.subjectName || '',
+                coefficient: coeff
+            });
+        }
+    }
+
+    activeCoeff = Math.round(activeCoeff * 10000) / 10000;
+    const divisorCoeff = (hasAnyScoredSubject && activeCoeff > 0) ? activeCoeff : totalCoeff;
+    return {
+        totalMax,
+        totalCoeff,
+        activeMax,
+        activeCoeff: divisorCoeff,
+        hasAnyScoredSubject,
+        activeSubjectCount: activeSubjectIds.size,
+        totalSubjectCount: HR.subjects.length,
+        activeSubjectIds,
+        excludedSubjects
+    };
 }
 
 function getMentionByAvg50(avg) {
@@ -812,7 +871,8 @@ function getSubjectMention(score, maxScore) {
 }
 
 function computeSinglePeriod(period) {
-    const { totalCoeff } = getTotalMaxCoeff();
+    const coeffInfo = getPeriodActiveCoeffInfo(period);
+    const divisorCoeff = coeffInfo.activeCoeff;
     const rows = HR.students.map(st => {
         let total = 0;
         let hasAny = false;
@@ -827,7 +887,7 @@ function computeSinglePeriod(period) {
                 subScores[sub.id] = null;
             }
         }
-        const avg = hasAny ? (total / totalCoeff) : null;
+        const avg = hasAny ? (total / divisorCoeff) : null;
         const mention = getMentionByAvg50(avg);
         return { student: st, subScores, total: hasAny ? total : null, avg, mention, rank: null };
     });
@@ -1165,6 +1225,61 @@ function buildMoeysGradeSummaryHtml(results, opts = {}) {
         </div>`;
 }
 
+function updateScoreSheetCoeffUi(period) {
+    const p = period || document.getElementById('scorePeriodSelect')?.value || 'M1';
+    const infoBar = document.getElementById('scoreSheetCoeffInfo');
+    if (HR.subjects.length === 0) {
+        if (infoBar) {
+            infoBar.innerHTML = '';
+            infoBar.className = 'score-coeff-info-bar no-print';
+            infoBar.style.display = 'none';
+        }
+        return;
+    }
+
+    const coeffInfo = getPeriodActiveCoeffInfo(p);
+    const periodKh = getScorePeriodKhmerLabel(p);
+
+    document.querySelectorAll('#scoreEntryHead th[data-subid]').forEach(th => {
+        const subId = th.getAttribute('data-subid');
+        const isUnscored = coeffInfo.hasAnyScoredSubject && !coeffInfo.activeSubjectIds.has(String(subId));
+        th.classList.toggle('ms-sub-unscored', isUnscored);
+        th.title = isUnscored
+            ? 'មុខវិជ្ជានេះគ្មានពិន្ទុក្នុងខែនេះ — បានដកមេគុណចេញមិនយកមកចែកទេ'
+            : '';
+    });
+
+    if (!infoBar) return;
+    infoBar.style.display = 'flex';
+    const actTxt = formatCoeffDisplay(coeffInfo.activeCoeff);
+    const totTxt = formatCoeffDisplay(coeffInfo.totalCoeff);
+
+    if (!coeffInfo.hasAnyScoredSubject) {
+        infoBar.className = 'score-coeff-info-bar is-empty no-print';
+        infoBar.innerHTML = `
+            <span>📐 <b>មេគុណសរុបតាមការកំណត់ (${esc(periodKh)})៖</b> <b>${totTxt}</b> (${coeffInfo.totalSubjectCount} មុខវិជ្ជា) — មិនទាន់មានពិន្ទុបញ្ចូលនៅឡើយទេ (មុខវិជ្ជាគ្មានពិន្ទុនឹងត្រូវដកមេគុណចេញដោយស្វ័យប្រវត្តិ)</span>
+        `;
+    } else if (coeffInfo.excludedSubjects.length > 0) {
+        const excludedList = coeffInfo.excludedSubjects
+            .map(s => `<span class="coeff-excl-chip">${esc(s.subjectName)} <b>(-${formatCoeffDisplay(s.coefficient)})</b></span>`)
+            .join(' ');
+        infoBar.className = 'score-coeff-info-bar is-adjusted no-print';
+        infoBar.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                <span>📐 <b>មេគុណចែក${esc(periodKh)}៖</b> <span class="coeff-active-badge">${actTxt}</span> <span style="color:#78350f;">(ដើម ${totTxt} • គិតតែ <b>${coeffInfo.activeSubjectCount}/${coeffInfo.totalSubjectCount}</b> មុខវិជ្ជាដែលមានពិន្ទុ)</span></span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:0.79rem;">
+                <span style="font-weight:700;color:#92400e;">បានដកមេគុណមុខវិជ្ជាគ្មានពិន្ទុ៖</span> ${excludedList}
+            </div>
+        `;
+    } else {
+        infoBar.className = 'score-coeff-info-bar is-full no-print';
+        infoBar.innerHTML = `
+            <span>✅ <b>មេគុណចែក${esc(periodKh)}៖</b> <span class="coeff-active-badge is-full">${actTxt}</span> (គិតគ្រប់ទាំង <b>${coeffInfo.activeSubjectCount}/${coeffInfo.totalSubjectCount}</b> មុខវិជ្ជាដែលមានពិន្ទុ)</span>
+        `;
+    }
+}
+
 function renderScoreEntryTable() {
     const period = document.getElementById('scorePeriodSelect').value;
     const periodKh = getScorePeriodKhmerLabel(period);
@@ -1178,6 +1293,7 @@ function renderScoreEntryTable() {
         thead.innerHTML = '';
         tbody.innerHTML = `<tr><td style="padding:24px;color:#64748b;">សូមចូល Tab <b>«១. រៀបចំថ្នាក់ &amp; មុខវិជ្ជា»</b> ដើម្បីបង្កើតមុខវិជ្ជាជាមុនសិន។</td></tr>`;
         if (footer) footer.innerHTML = '';
+        updateScoreSheetCoeffUi(period);
         return;
     }
 
@@ -1206,10 +1322,10 @@ function renderScoreEntryTable() {
             <th rowspan="3" class="ms-shade" style="width:48px;"><div class="ms-vsum">និទ្ទេស</div></th>
         </tr>
         <tr>
-            ${HR.subjects.map(s => `<th class="ms-sub-col" style="font-size:13.5px;font-weight:600;background:#fff;padding:3px 2px;">${s.maxScore != null ? s.maxScore : 0}</th>`).join('')}
+            ${HR.subjects.map(s => `<th class="ms-sub-col" data-subid="${s.id}" style="font-size:13.5px;font-weight:600;background:#fff;padding:3px 2px;">${s.maxScore != null ? s.maxScore : 0}</th>`).join('')}
         </tr>
         <tr>
-            ${HR.subjects.map(s => `<th class="ms-sub-col" style="background:#fff;padding:2px;"><div class="ms-vsub">${esc(s.subjectName)}</div></th>`).join('')}
+            ${HR.subjects.map(s => `<th class="ms-sub-col" data-subid="${s.id}" style="background:#fff;padding:2px;"><div class="ms-vsub">${esc(s.subjectName)}</div></th>`).join('')}
         </tr>
     `;
 
@@ -1244,6 +1360,7 @@ function renderScoreEntryTable() {
     if (footer) {
         footer.innerHTML = buildMoeysGradeSummaryHtml(results);
     }
+    updateScoreSheetCoeffUi(period);
 }
 
 let HR_LAST_SCORE_PASTE_UNDO = null;
@@ -1265,6 +1382,7 @@ function recalcCurrentScoreSheetLive(period) {
     });
     const footer = document.getElementById('scoreSheetFooter');
     if (footer) footer.innerHTML = buildMoeysGradeSummaryHtml(results);
+    updateScoreSheetCoeffUi(p);
 }
 
 function onScoreInputLive(input) {
