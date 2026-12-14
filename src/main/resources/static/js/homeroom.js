@@ -2439,17 +2439,28 @@ function buildRankingsMobileViewHtml(view) {
 }
 
 async function downloadRankingA4PortraitPdf() {
-    const el = document.getElementById('rankingA4Sheet') || document.querySelector('#rankingsPrintArea .print-sheet');
+    const rankSheet = document.getElementById('rankingA4Sheet');
+    const detailSheet = !rankSheet ? document.querySelector('#rankingsPrintArea .rank-detail-sheet, #rankingsPrintArea .print-sheet') : null;
+    const el = rankSheet || detailSheet;
     if (!el) return;
     const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
-    if (typeof html2canvas === 'undefined' || !JsPdfCtor) { window.print(); return; }
+    if (typeof html2canvas === 'undefined' || !JsPdfCtor) { printA4PortraitDocument(); return; }
+
+    const view = document.getElementById('rankViewSelect').value;
+    const viewLabel = getScorePeriodKhmerLabel(view);
+
+    // Detailed 1-column / Promotion / Teacher-Ranks sheets use row-aware multi-page A4 Portrait pagination so text never shrinks!
+    if (!rankSheet && detailSheet) {
+        await downloadA4PortraitSheetPdf(detailSheet, {
+            singlePage: false,
+            filename: `Ranking_A4_${HR.className}_${viewLabel}_${HR.academicYear}.pdf`
+        });
+        return;
+    }
 
     if (document.fonts && document.fonts.ready) {
         try { await document.fonts.ready; } catch (e) {}
     }
-
-    const view = document.getElementById('rankViewSelect').value;
-    const viewLabel = getScorePeriodKhmerLabel(view);
 
     Swal.fire({
         title: 'កំពុងបង្កើតឯកសារ PDF (A4 បញ្ឈរ ១សន្លឹក)...',
@@ -2457,8 +2468,10 @@ async function downloadRankingA4PortraitPdf() {
         didOpen: () => Swal.showLoading()
     });
 
+    // Capture at true A4 Portrait width (824px) instead of oversized 960px so printed letters & numbers are large, sharp, and MoEYS-standard
+    const captureW = 824;
     const host = document.createElement('div');
-    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:960px;z-index:-1;background:#ffffff;';
+    host.style.cssText = `position:fixed;left:-10000px;top:0;width:${captureW}px;z-index:-1;background:#ffffff;`;
     document.body.appendChild(host);
 
     try {
@@ -2470,24 +2483,26 @@ async function downloadRankingA4PortraitPdf() {
         clone.style.setProperty('border', 'none', 'important');
         clone.style.setProperty('border-radius', '0', 'important');
         clone.style.setProperty('box-shadow', 'none', 'important');
-        clone.style.setProperty('width', '960px', 'important');
-        clone.style.setProperty('min-width', '960px', 'important');
-        clone.style.setProperty('max-width', '960px', 'important');
+        clone.style.setProperty('width', `${captureW}px`, 'important');
+        clone.style.setProperty('min-width', `${captureW}px`, 'important');
+        clone.style.setProperty('max-width', `${captureW}px`, 'important');
+        clone.style.setProperty('padding', '12px 10px 10px', 'important');
         clone.style.setProperty('margin', '0', 'important');
         clone.style.setProperty('background-color', '#ffffff', 'important');
         clone.querySelectorAll('.no-print').forEach(n => n.remove());
+        clone.querySelectorAll('.moul, .rank-hdr-moul, .rank-title-moul').forEach(n => { n.style.letterSpacing = '0px'; });
         if (typeof window.applyMoeysLogoDataUri === 'function') window.applyMoeysLogoDataUri(clone);
         host.appendChild(clone);
         await ensurePdfImagesReady(clone);
 
         const canvas = await html2canvas(clone, {
-            scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 960, windowWidth: 1000
+            scale: 2.5, useCORS: true, backgroundColor: '#ffffff', logging: false, width: captureW, windowWidth: captureW + 40
         });
 
         const pdf = new JsPdfCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         const pageW = pdf.internal.pageSize.getWidth();  // 210mm
         const pageH = pdf.internal.pageSize.getHeight(); // 297mm
-        const margin = 4;
+        const margin = 3.5;
         const maxW = pageW - margin * 2;
         const maxH = pageH - margin * 2;
 
@@ -2503,7 +2518,7 @@ async function downloadRankingA4PortraitPdf() {
     } catch (e) {
         console.error(e);
         Swal.close();
-        window.print();
+        printA4PortraitDocument();
     } finally {
         host.remove();
     }
@@ -2545,7 +2560,7 @@ function buildRankingsOfficialSheetHtml(view, colsMode) {
         const up = ann.filter(r => r.promoted === true).sort((a, b) => (a.rank || 999) - (b.rank || 999));
         const down = ann.filter(r => r.promoted === false);
         return `
-            <div class="print-sheet">
+            <div class="print-sheet rank-detail-sheet">
                 ${getOfficialHeader('បញ្ជីឈ្មោះសិស្សឡើងថ្នាក់ និងត្រួតថ្នាក់ប្រចាំឆ្នាំសិក្សា', `សិស្សឡើងថ្នាក់៖ ${up.length} នាក់ | សិស្សត្រួតថ្នាក់៖ ${down.length} នាក់`)}
                 <h4 style="color:#15803d;margin:10px 0 6px;">✅ ១. បញ្ជីឈ្មោះសិស្សត្រូវឡើងថ្នាក់ (${up.length} នាក់)</h4>
                 <table class="hr-table">
@@ -2584,7 +2599,7 @@ function buildRankingsOfficialSheetHtml(view, colsMode) {
         }).sort((a, b) => b.passPct - a.passPct);
 
         return `
-            <div class="print-sheet">
+            <div class="print-sheet rank-detail-sheet">
                 ${getOfficialHeader('តារាងរាប់និទ្ទេសតាមមុខវិជ្ជា និងចំណាត់ថ្នាក់គ្រូមុខវិជ្ជា', `ប្រចាំ ${PERIOD_LABELS[period] || period}`)}
                 <table class="hr-table">
                     <thead>
@@ -2628,7 +2643,8 @@ function buildRankingsOfficialSheetHtml(view, colsMode) {
         const cfg = HR.admin.config || {};
         const ministry = cfg.ministry || 'មន្ទីរអប់រំ យុវជន និងកីឡា';
         const school = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
-        const rkRowH = Math.max(24, Math.min(36, Math.floor(805 / Math.max(half, 1))));
+        // Calibrated for true A4 Portrait aspect (824x1165) so 1 full sheet fills A4 edge-to-edge with zero downscaling
+        const rkRowH = Math.max(24, Math.min(34, Math.floor(645 / Math.max(half, 1))));
 
         const headingPeriod = isSem1 ? 'ប្រចាំឆមាសទី១'
             : isSem2 ? 'ប្រចាំឆមាសទី២'
@@ -2652,14 +2668,14 @@ function buildRankingsOfficialSheetHtml(view, colsMode) {
                 const rankTxt = r.rank ? String(r.rank) : '-';
                 const mentionTxt = (c6 !== null && c6 !== undefined && r.mention) ? r.mention.code : '-';
                 return `
-                    <td class="${midCls}">${no}</td>
+                    <td class="rk-no ${midCls}">${no}</td>
                     <td class="rk-name">${esc(r.student.name)}</td>
-                    <td>${getShortGender(r.student.gender)}</td>
-                    <td>${fmt2(c4)}</td>
-                    <td>${fmt2(c5)}</td>
-                    <td>${fmt2(c6)}</td>
+                    <td class="rk-num">${getShortGender(r.student.gender)}</td>
+                    <td class="rk-num">${fmt2(c4)}</td>
+                    <td class="rk-num">${fmt2(c5)}</td>
+                    <td class="rk-avg">${fmt2(c6)}</td>
                     <td class="rk-rank">${rankTxt}</td>
-                    <td style="color:#1d4ed8;">${mentionTxt}</td>`;
+                    <td class="rk-mention">${mentionTxt}</td>`;
             };
 
             let rowsHtml = '';
@@ -2668,32 +2684,32 @@ function buildRankingsOfficialSheetHtml(view, colsMode) {
             }
 
             const semColgroup = `<colgroup>
-                <col style="width:30px;"><col style="width:146px;"><col style="width:30px;"><col style="width:52px;"><col style="width:52px;"><col style="width:56px;"><col style="width:46px;"><col style="width:46px;">
-                <col style="width:30px;"><col style="width:146px;"><col style="width:30px;"><col style="width:52px;"><col style="width:52px;"><col style="width:56px;"><col style="width:46px;"><col style="width:46px;">
+                <col style="width:3.25%;"><col style="width:17.0%;"><col style="width:3.25%;"><col style="width:5.25%;"><col style="width:5.25%;"><col style="width:6.0%;"><col style="width:5.125%;"><col style="width:4.875%;">
+                <col style="width:3.25%;"><col style="width:17.0%;"><col style="width:3.25%;"><col style="width:5.25%;"><col style="width:5.25%;"><col style="width:6.0%;"><col style="width:5.125%;"><col style="width:4.875%;">
             </colgroup>`;
 
             return `
                 <div id="rankingA4Sheet" class="rank-a4-sheet">
                     <div style="text-align:center;color:#000;line-height:1.6;">
-                        <div class="moul" style="font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                        <div class="moul" style="font-size:14px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                        <div class="moul rank-hdr-moul">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul rank-hdr-moul">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                         <div style="font-size:12px;letter-spacing:3px;margin-top:-2px;">~❖~</div>
                     </div>
-                    <div style="text-align:left;color:#000;margin-top:-42px;margin-bottom:6px;line-height:1.65;">
+                    <div style="text-align:left;color:#000;margin-top:-44px;margin-bottom:6px;line-height:1.65;">
                         <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
-                            ${getMoeysLogoHtml(44)}
-                            <div class="moul" style="font-size:14px;">${esc(ministry)}</div>
-                            <div class="moul" style="font-size:14px;">${esc(school)}</div>
+                            ${getMoeysLogoHtml(46)}
+                            <div class="moul rank-hdr-moul">${esc(ministry)}</div>
+                            <div class="moul rank-hdr-moul">${esc(school)}</div>
                         </div>
                     </div>
-                    <div style="text-align:center;color:#000;margin:4px 0 10px;line-height:1.65;">
-                        <div class="moul" style="font-size:14px;">ចំណាត់ថ្នាក់សម្រាប់ ${esc(headingPeriod)}</div>
-                        <div class="moul" style="font-size:14px;">ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
+                    <div style="text-align:center;color:#000;margin:4px 0 9px;line-height:1.65;">
+                        <div class="moul rank-title-moul">ចំណាត់ថ្នាក់សម្រាប់ ${esc(headingPeriod)}</div>
+                        <div class="moul rank-title-moul">ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
                     </div>
                     <table class="rank-a4-table">
                         ${semColgroup}
                         <thead>
-                            <tr style="height:34px;">
+                            <tr style="height:36px;">
                                 <th>ល.រ</th>
                                 <th>គោត្តនាម-នាម</th>
                                 <th>ភេទ</th>
@@ -2730,15 +2746,15 @@ function buildRankingsOfficialSheetHtml(view, colsMode) {
             const rankTxt = r.rank ? String(r.rank) : '-';
             const att = getMonthlyAttCountsForPeriod(view, r.student);
             return `
-                <td class="${midCls}">${no}</td>
+                <td class="rk-no ${midCls}">${no}</td>
                 <td class="rk-name">${esc(r.student.name)}</td>
-                <td>${getShortGender(r.student.gender)}</td>
-                <td>${totalTxt}</td>
-                <td>${avgTxt}</td>
+                <td class="rk-num">${getShortGender(r.student.gender)}</td>
+                <td class="rk-num">${totalTxt}</td>
+                <td class="rk-avg">${avgTxt}</td>
                 <td class="rk-rank">${rankTxt}</td>
-                <td>${att.perm}</td>
-                <td>${att.unex}</td>
-                <td>${att.tot}</td>`;
+                <td class="rk-num">${att.perm}</td>
+                <td class="rk-num">${att.unex}</td>
+                <td class="rk-num">${att.tot}</td>`;
         };
 
         let rowsHtml = '';
@@ -2749,29 +2765,29 @@ function buildRankingsOfficialSheetHtml(view, colsMode) {
         }
 
         const colgroup = `<colgroup>
-            <col style="width:28px;"><col style="width:136px;"><col style="width:26px;"><col style="width:44px;"><col style="width:46px;"><col style="width:44px;"><col style="width:24px;"><col style="width:28px;"><col style="width:30px;">
-            <col style="width:28px;"><col style="width:136px;"><col style="width:26px;"><col style="width:44px;"><col style="width:46px;"><col style="width:44px;"><col style="width:24px;"><col style="width:28px;"><col style="width:30px;">
+            <col style="width:3.125%;"><col style="width:16.0%;"><col style="width:3.125%;"><col style="width:5.75%;"><col style="width:5.625%;"><col style="width:5.125%;"><col style="width:3.625%;"><col style="width:3.875%;"><col style="width:3.75%;">
+            <col style="width:3.125%;"><col style="width:16.0%;"><col style="width:3.125%;"><col style="width:5.75%;"><col style="width:5.625%;"><col style="width:5.125%;"><col style="width:3.625%;"><col style="width:3.875%;"><col style="width:3.75%;">
         </colgroup>`;
 
         return `
             <div id="rankingA4Sheet" class="rank-a4-sheet">
                 <div style="text-align:center;color:#000;line-height:1.6;">
-                    <div class="moul" style="font-size:14px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                    <div class="moul" style="font-size:14px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                    <div class="moul rank-hdr-moul">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div class="moul rank-hdr-moul">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                     <div style="font-size:12px;letter-spacing:3px;margin-top:-2px;">~❖~</div>
                 </div>
-                <div style="text-align:left;color:#000;margin-top:-42px;margin-bottom:6px;line-height:1.65;">
+                <div style="text-align:left;color:#000;margin-top:-44px;margin-bottom:6px;line-height:1.65;">
                     <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
-                        ${getMoeysLogoHtml(44)}
-                        <div class="moul" style="font-size:14px;">${esc(ministry)}</div>
-                        <div class="moul" style="font-size:14px;">${esc(school)}</div>
+                        ${getMoeysLogoHtml(46)}
+                        <div class="moul rank-hdr-moul">${esc(ministry)}</div>
+                        <div class="moul rank-hdr-moul">${esc(school)}</div>
                     </div>
                 </div>
-                <div style="text-align:center;color:#000;margin:4px 0 10px;line-height:1.65;">
-                    <div class="moul" style="font-size:14px;">ចំណាត់ថ្នាក់សម្រាប់ ${esc(periodKh)}</div>
-                    <div class="moul" style="font-size:14px;">ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
+                <div style="text-align:center;color:#000;margin:4px 0 9px;line-height:1.65;">
+                    <div class="moul rank-title-moul">ចំណាត់ថ្នាក់សម្រាប់ ${esc(periodKh)}</div>
+                    <div class="moul rank-title-moul">ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
                 </div>
-                <table class="rank-a4-table">
+                <table class="rank-a4-table is-monthly">
                     ${colgroup}
                     <thead>
                         <tr>
@@ -2806,7 +2822,7 @@ function buildRankingsOfficialSheetHtml(view, colsMode) {
         : view === 'YEAR' ? '<th>មធ្យម.ឆ១</th><th>មធ្យម.ឆ២</th>' : '<th>ពិន្ទុសរុប</th>';
 
     return `
-        <div class="print-sheet">
+        <div class="print-sheet rank-detail-sheet">
             ${getOfficialHeader(title, subtitle)}
             <table class="hr-table">
                 <thead>
@@ -2819,11 +2835,11 @@ function buildRankingsOfficialSheetHtml(view, colsMode) {
                             : view === 'YEAR' ? `<td>${fmtNum(r.s1Avg)}</td><td>${fmtNum(r.s2Avg)}</td>`
                             : `<td>${fmtNum(r.total)}</td>`;
                         return `<tr>
-                            <td style="font-weight:800;">${r.rank || '-'}</td>
+                            <td style="font-weight:700;color:#dc2626;">${r.rank || '-'}</td>
                             <td class="text-left" style="font-weight:700;">${esc(r.student.name)}</td>
                             <td>${esc(r.student.gender)}</td>
                             ${extraCols}
-                            <td style="font-weight:800;color:#1d4ed8;">${fmtNum(r.avg)}</td>
+                            <td style="font-weight:700;color:#1d4ed8;">${fmtNum(r.avg)}</td>
                             <td><span class="badge badge-${r.mention.code}">${r.mention.code} (${r.mention.kh})</span></td>
                             <td>${r.student.absentPermission || 0}</td>
                             <td>${r.student.absentUnexcused || 0}</td>
