@@ -12616,76 +12616,30 @@ function buildStudentProfilesA3HeaderHtml(opts = {}) {
     const ministry = cfg.ministry || (HR.teacher.province ? `មន្ទីរអប់រំយុវជន និងកីឡា ${HR.teacher.province}` : 'មន្ទីរអប់រំយុវជន និងកីឡា');
     const school = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
 
-    const logoH = forPdf ? (isTight ? 42 : 48) : (isTight ? 30 : 36);
-    const orgFs = forPdf ? (isTight ? '15.5px' : '17px') : (isTight ? '10.5px' : '11.5px');
-    const mottoFs = forPdf ? (isTight ? '16.5px' : '18px') : (isTight ? '11.5px' : '12.5px');
-    const titleFs = forPdf ? (isTight ? '18px' : '20px') : (isTight ? '12px' : '13.5px');
-    const metaFs = forPdf ? (isTight ? '16px' : '17.5px') : (isTight ? '10.5px' : '11.5px');
-    const mb = forPdf ? (isTight ? '5px' : '7px') : (isTight ? '3px' : '5px');
+    const logoH = forPdf ? (isTight ? 48 : 54) : (isTight ? 34 : 38);
+    const orgFs = forPdf ? (isTight ? '16px' : '17.5px') : (isTight ? '11px' : '12px');
+    const mottoFs = forPdf ? (isTight ? '17.5px' : '19px') : (isTight ? '12px' : '13px');
+    const titleFs = forPdf ? (isTight ? '18.5px' : '20px') : (isTight ? '12.5px' : '13.5px');
+    const metaFs = forPdf ? (isTight ? '16.5px' : '18px') : (isTight ? '11px' : '12px');
+    const mb = forPdf ? (isTight ? '6px' : '8px') : (isTight ? '4px' : '5px');
 
     return `
-        <div style="display:grid;grid-template-columns:1.1fr 1.1fr 0.9fr;align-items:center;gap:12px;margin-bottom:${mb};color:#000;line-height:1.45;">
+        <div class="sp-a3-header-bar" style="display:grid;grid-template-columns:1.05fr 1.15fr 0.85fr;align-items:center;gap:12px;margin-bottom:${mb};color:#000;flex-shrink:0;">
             <div style="display:flex;align-items:center;gap:10px;justify-content:flex-start;">
                 <div style="flex-shrink:0;">${getMoeysLogoHtml(logoH)}</div>
-                <div style="text-align:left;line-height:1.52;">
+                <div style="text-align:left;line-height:1.56;">
                     <div class="moul" style="font-size:${orgFs};color:#000;">${esc(ministry)}</div>
                     <div class="moul" style="font-size:${orgFs};color:#000;">${esc(school)}</div>
                 </div>
             </div>
-            <div style="text-align:center;line-height:1.48;">
-                <div class="moul" style="font-size:${mottoFs};color:#000;">ព្រះរាជាណាចក្រកម្ពុជា • ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+            <div style="text-align:center;line-height:1.45;">
+                <div class="moul" style="font-size:${mottoFs};color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                <div class="moul" style="font-size:${mottoFs};color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                 <div class="moul" style="font-size:${titleFs};color:#0f172a;margin-top:2px;">បញ្ជីប្រវត្តិរូបសិស្សប្រចាំថ្នាក់</div>
             </div>
-            <div style="text-align:right;font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:${metaFs};font-weight:700;color:#0f172a;line-height:1.48;">
+            <div style="text-align:right;font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:${metaFs};font-weight:700;color:#0f172a;line-height:1.52;">
                 <div>ថ្នាក់ទី ${esc(HR.className)} &nbsp;•&nbsp; ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
                 <div>សិស្សសរុប ${st.total} នាក់ (ប្រុស ${st.male} • ស្រី ${st.female})</div>
-            </div>
-        </div>
-    `;
-}
-
-function buildStudentProfilesA3SignatureFooterHtml(opts = {}) {
-    const forPdf = Boolean(opts.forPdf);
-    const isTight = (opts.density === 'sp-d-60');
-    const cfg = HR.admin.config || {};
-    const school = cfg.school || HR.teacher.schoolName || '';
-    const lunar = cfg.lunarDate || 'ថ្ងៃ............ ទី...... ខែ............ ឆ្នាំ............ ព.ស. ២៥......';
-    const solar = cfg.solarDate || getDefaultSolarDate(cfg, school);
-    const teacherName = HR.teacher.fullName || '.........................';
-
-    const fs = forPdf ? (isTight ? '16px' : '17.5px') : (isTight ? '10px' : '11.5px');
-    const moulFs = forPdf ? (isTight ? '16px' : '17.5px') : (isTight ? '10px' : '11.5px');
-    const padX = forPdf ? '120px' : '72px';
-    const mt = forPdf ? (isTight ? '6px' : '10px') : (isTight ? '4px' : '7px');
-
-    const principalStampHtml = forPdf
-        ? (isTight
-            ? renderPrincipalStampAndSigHtml({ height: 64, stampSize: 92, sigHeight: 46, sigMaxW: 140, width: 240, stampLeft: 16, stampTop: -10, sigMarginLeft: 48 })
-            : renderPrincipalStampAndSigHtml({ height: 78, stampSize: 108, sigHeight: 54, sigMaxW: 160, width: 260, stampLeft: 16, stampTop: -12, sigMarginLeft: 54 }))
-        : (isTight
-            ? renderPrincipalStampAndSigHtml({ height: 42, stampSize: 64, sigHeight: 32, sigMaxW: 100, width: 175, stampLeft: 10, stampTop: -8, sigMarginLeft: 34 })
-            : renderPrincipalStampAndSigHtml({ height: 54, stampSize: 78, sigHeight: 38, sigMaxW: 118, width: 200, stampLeft: 12, stampTop: -10, sigMarginLeft: 40 }));
-
-    const teacherSigHtml = forPdf
-        ? (isTight
-            ? renderTeacherSigHtml({ height: 42, sigHeight: 36, sigMaxW: 145 })
-            : renderTeacherSigHtml({ height: 54, sigHeight: 46, sigMaxW: 165 }))
-        : (isTight
-            ? renderTeacherSigHtml({ height: 28, sigHeight: 24, sigMaxW: 105 })
-            : renderTeacherSigHtml({ height: 36, sigHeight: 30, sigMaxW: 125 }));
-
-    return `
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:32px;margin-top:${mt};padding:0 ${padX};font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:${fs};line-height:1.42;color:#000;page-break-inside:avoid;position:relative;z-index:2;">
-            <div style="text-align:center;min-width:${forPdf ? '270px' : '185px'};padding-top:${forPdf ? (isTight ? '12px' : '16px') : (isTight ? '8px' : '10px')};">
-                <div>បានឃើញ និងឯកភាព</div>
-                <div class="moul" style="font-size:${moulFs};margin-top:1px;">នាយកសាលា</div>
-                ${principalStampHtml}
-            </div>
-            <div style="text-align:center;min-width:${forPdf ? '340px' : '225px'};">
-                <div>${esc(lunar)} &nbsp;|&nbsp; ${esc(solar)}</div>
-                <div class="moul" style="font-size:${moulFs};margin-top:1px;">គ្រូបន្ទុកថ្នាក់</div>
-                ${teacherSigHtml}
-                <div class="moul" style="font-size:${moulFs};margin-top:1px;text-align:center;white-space:nowrap;">${esc(teacherName)}</div>
             </div>
         </div>
     `;
@@ -12702,7 +12656,9 @@ function syncStudentProfilesPrintSheet() {
     const density = getStudentProfilesA3DensityClass(count);
     const stats = computeStudentProfilesStats();
     const rowsHtml = HR.students.map((stu, idx) => buildStudentProfilesA3RowHtml(stu, idx)).join('');
-    // If a class ever exceeds 60 students, proportionally zoom so ALL students still stay on 1 single A3 sheet
+    // Compute per-row height so the student table fills the entire A3 Landscape sheet (289mm ≈ 1092px) down to the bottom
+    const estPrintAvailBody = 968;
+    const printRowH = Math.max(15.2, Math.min(46, estPrintAvailBody / count));
     const extraZoomStyle = (count > 60) ? `zoom:${Math.max(0.72, +(60 / count).toFixed(3))};` : '';
     container.innerHTML = `
         <div class="sp-a3-page ${density}" style="${extraZoomStyle}">
@@ -12711,11 +12667,12 @@ function syncStudentProfilesPrintSheet() {
                 ${buildStudentProfilesA3ColgroupHtml()}
                 ${buildStudentProfilesA3TheadHtml()}
                 <tbody>${rowsHtml}</tbody>
-                ${buildStudentProfilesA3FooterRowHtml(stats)}
             </table>
-            ${buildStudentProfilesA3SignatureFooterHtml({ forPdf: false, density })}
         </div>
     `;
+    container.querySelectorAll('table.sp-a3-table tbody tr').forEach(tr => {
+        tr.style.height = printRowH.toFixed(2) + 'px';
+    });
 }
 
 function setSpA3PrintPageStyle(enabled) {
@@ -12778,31 +12735,45 @@ async function downloadStudentProfilesA3Pdf() {
         const maxW = 420 - marginX * 2; // 414mm (A3 Landscape)
         const maxH = 297 - marginY * 2; // 291mm
         const a3RatioHW = maxH / maxW;  // 0.7029
+        const targetPageH = Math.floor(baseW * a3RatioHW); // 1757px (exact full A3 Landscape sheet height)
 
         const count = HR.students.length;
         const density = getStudentProfilesA3DensityClass(count);
         const stats = computeStudentProfilesStats();
         const rowsHtml = HR.students.map((stu, idx) => buildStudentProfilesA3RowHtml(stu, idx)).join('');
 
-        // Render ALL students (up to 60+!) onto ONE SINGLE A3 Landscape sheet ready to paste into the attendance register book
+        // Render ALL students (up to 60+!) onto ONE SINGLE full-bleed A3 Landscape sheet (NO summary/signature footer below)
         stage.style.width = baseW + 'px';
         stage.innerHTML = `
-            <div class="sp-a3-page sp-a3-pdf-page ${density} pdf-export-clone" style="width:${baseW}px;background:#ffffff;padding:8px 12px 8px;box-sizing:border-box;">
+            <div class="sp-a3-page sp-a3-pdf-page ${density} pdf-export-clone" style="width:${baseW}px;min-height:${targetPageH}px;background:#ffffff;padding:8px 12px 6px;box-sizing:border-box;">
                 ${buildStudentProfilesA3HeaderHtml({ forPdf: true, density, stats })}
                 <table class="sp-a3-table">
                     ${buildStudentProfilesA3ColgroupHtml()}
                     ${buildStudentProfilesA3TheadHtml()}
                     <tbody>${rowsHtml}</tbody>
-                    ${buildStudentProfilesA3FooterRowHtml(stats)}
                 </table>
-                ${buildStudentProfilesA3SignatureFooterHtml({ forPdf: true, density })}
             </div>
         `;
 
         const pageEl = stage.querySelector('.sp-a3-pdf-page');
         await ensurePdfImagesReady(pageEl);
 
-        // Measure actual height and snap captureW to exact A3 Landscape ratio if needed so 100% fits cleanly on 1 single page
+        // Stretch table rows evenly so the student table fills 100% of the A3 sheet all the way down to the bottom edge
+        const hdrEl = pageEl.querySelector('.sp-a3-header-bar');
+        const theadEl = pageEl.querySelector('table.sp-a3-table thead');
+        const hdrH = hdrEl ? Math.ceil(hdrEl.getBoundingClientRect().height) + 8 : 112;
+        const theadH = theadEl ? Math.ceil(theadEl.getBoundingClientRect().height) : 56;
+        const padV = 16; // top 8 + bottom 6 + border buffer 2
+        const availBodyH = Math.max(400, targetPageH - padV - hdrH - theadH);
+        const exactRowH = Math.max(22, availBodyH / count);
+        pageEl.querySelectorAll('table.sp-a3-table tbody tr').forEach(tr => {
+            tr.style.height = exactRowH.toFixed(2) + 'px';
+        });
+        pageEl.querySelectorAll('table.sp-a3-table tbody td').forEach(td => {
+            td.style.height = exactRowH.toFixed(2) + 'px';
+        });
+
+        // Safety guard: if N > 65 causes content taller than targetPageH, expand captureW to exact A3 ratio so it STILL fits 1 page
         let captureW = baseW;
         const actualH = Math.ceil(pageEl.scrollHeight || 0);
         const exactW = Math.ceil(actualH / a3RatioHW);
@@ -12813,8 +12784,8 @@ async function downloadStudentProfilesA3Pdf() {
         }
 
         Swal.fire({
-            title: 'កំពុងបង្កើត PDF ប្រវត្តិរូបសិស្ស (A3 ផ្តេក • ១សន្លឹកគត់)...',
-            html: `<div id="spA3PdfProg">សិស្សសរុប <b>${count}</b> នាក់ • ក្រដាស A3 ១សន្លឹក</div>`,
+            title: 'កំពុងបង្កើត PDF ប្រវត្តិរូបសិស្ស (A3 ផ្តេក • ១សន្លឹកពេញ)...',
+            html: `<div id="spA3PdfProg">សិស្សសរុប <b>${count}</b> នាក់ • ក្រដាស A3 ១សន្លឹកពេញ</div>`,
             allowOutsideClick: false,
             didOpen: () => Swal.showLoading()
         });
@@ -12830,7 +12801,7 @@ async function downloadStudentProfilesA3Pdf() {
 
         const pdf = new JsPdfCtor({ orientation: 'landscape', unit: 'mm', format: 'a3' });
         const imgData = canvas.toDataURL('image/jpeg', 0.96);
-        // Uniform aspect-ratio fit (never vertically squish Khmer glyphs!) centered cleanly on ONE single A3 Landscape sheet
+        // Uniform aspect-ratio fit (never vertically squish Khmer glyphs!) filling ONE single A3 Landscape sheet edge-to-edge
         const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
         const drawW = canvas.width * ratio;
         const drawH = canvas.height * ratio;
