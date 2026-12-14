@@ -1179,16 +1179,16 @@ function renderScoreEntryTable() {
     thead.innerHTML = `
         <tr>
             <th rowspan="3" class="ms-shade ms-sticky-1">ល.រ</th>
-            <th rowspan="3" class="ms-shade ms-sticky-2" style="min-width:165px;">គោត្តនាម-នាម</th>
-            <th rowspan="3" class="ms-shade" style="width:42px;">ភេទ</th>
-            <th colspan="${HR.subjects.length}" style="font-weight:700;font-size:12px;background:#fff;padding:6px;">តារាងស្រង់ពិន្ទុសម្រាប់${esc(periodKh)}</th>
-            <th rowspan="3" class="ms-shade" style="width:46px;"><div class="ms-vsum">ពិន្ទុសរុប</div></th>
-            <th rowspan="3" class="ms-shade" style="width:52px;"><div class="ms-vsum">មធ្យមភាគ</div></th>
-            <th rowspan="3" class="ms-shade" style="width:46px;"><div class="ms-vsum">ចំណាត់ថ្នាក់</div></th>
-            <th rowspan="3" class="ms-shade" style="width:46px;"><div class="ms-vsum">និទ្ទេស</div></th>
+            <th rowspan="3" class="ms-shade ms-sticky-2" style="min-width:190px;">គោត្តនាម-នាម</th>
+            <th rowspan="3" class="ms-shade" style="width:44px;">ភេទ</th>
+            <th colspan="${HR.subjects.length}" style="font-weight:700;font-size:14px;background:#fff;padding:6px;">តារាងស្រង់ពិន្ទុសម្រាប់${esc(periodKh)}</th>
+            <th rowspan="3" class="ms-shade" style="width:52px;"><div class="ms-vsum">ពិន្ទុសរុប</div></th>
+            <th rowspan="3" class="ms-shade" style="width:58px;"><div class="ms-vsum">មធ្យមភាគ</div></th>
+            <th rowspan="3" class="ms-shade" style="width:48px;"><div class="ms-vsum">ចំណាត់ថ្នាក់</div></th>
+            <th rowspan="3" class="ms-shade" style="width:48px;"><div class="ms-vsum">និទ្ទេស</div></th>
         </tr>
         <tr>
-            ${HR.subjects.map(s => `<th class="ms-sub-col" style="font-size:12px;background:#fff;padding:3px 2px;">${s.maxScore != null ? s.maxScore : 0}</th>`).join('')}
+            ${HR.subjects.map(s => `<th class="ms-sub-col" style="font-size:13.5px;font-weight:600;background:#fff;padding:3px 2px;">${s.maxScore != null ? s.maxScore : 0}</th>`).join('')}
         </tr>
         <tr>
             ${HR.subjects.map(s => `<th class="ms-sub-col" style="background:#fff;padding:2px;"><div class="ms-vsub">${esc(s.subjectName)}</div></th>`).join('')}
@@ -1216,8 +1216,8 @@ function renderScoreEntryTable() {
                 const v = r.subScores[sub.id];
                 return `<td class="ms-sub-col"><input type="number" step="0.25" min="0" max="${sub.maxScore}" class="score-input moeys-score-inp" data-sid="${r.student.id}" data-subid="${sub.id}" data-row="${i}" data-col="${ci}" value="${v !== null && v !== undefined ? v : ''}" onfocus="HR_LAST_FOCUSED_SCORE_SUBID='${sub.id}'" oninput="onScoreInputLive(this)" onpaste="onScoreCellPaste(event, this)" onkeydown="onScoreCellKeyDown(event, this)"></td>`;
             }).join('')}
-            <td class="cell-total">${totalTxt}</td>
-            <td class="cell-avg">${avgTxt}</td>
+            <td class="cell-total ms-total">${totalTxt}</td>
+            <td class="cell-avg ms-avg">${avgTxt}</td>
             <td class="cell-rank ms-rank">${rankTxt}</td>
             <td class="cell-mention ms-mention">${mentionTxt}</td>
         </tr>`;
@@ -1797,7 +1797,7 @@ function makeVerticalKhmerHeaderImg(text, isBold = false, heightPx = 118, widthP
     const ctx = c.getContext('2d');
     ctx.scale(scale, scale);
     ctx.fillStyle = '#000000';
-    ctx.font = `${isBold ? '600' : '400'} ${fontSizePx}px "Kantumruy Pro", "Battambang", sans-serif`;
+    ctx.font = `${isBold ? '700' : '500'} ${fontSizePx}px "Battambang", "Khmer OS Siemreap", "Kantumruy Pro", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.translate(widthPx / 2, heightPx / 2);
@@ -1809,7 +1809,7 @@ function makeVerticalKhmerHeaderImg(text, isBold = false, heightPx = 118, widthP
 async function downloadMoeysScoreSheetPdf() {
     if (HR.subjects.length === 0) return;
     const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
-    if (typeof html2canvas === 'undefined' || !JsPdfCtor) { window.print(); return; }
+    if (typeof html2canvas === 'undefined' || !JsPdfCtor) { printA4LandscapeDocument(); return; }
 
     // Ensure Khmer web fonts are fully loaded before drawing vertical canvas headers
     if (document.fonts && document.fonts.ready) {
@@ -1822,35 +1822,54 @@ async function downloadMoeysScoreSheetPdf() {
     const totalCount = results.length;
     const femaleCount = results.filter(r => getShortGender(r.student.gender) === 'ស').length;
 
-    // Put ALL students (e.g. #1 to #47) on Page 1 of A3 Landscape (420mm x 297mm) filling 100% edge-to-edge left & right with larger text
-    const stageW = 1920;
-    const includeFooterOnPage1 = (totalCount <= 32);
-    const availRowsH = includeFooterOnPage1 ? 820 : 1140;
-    const rowH = Math.max(21, Math.min(32, Math.floor(availRowsH / Math.max(totalCount, 1))));
-    const rowFont = 14;
+    // Exact A3 Landscape (415mm x 292mm => aspect 0.7036) sizing:
+    // Calibrate stageW to match true rendered height/0.7036 so ALL students fit on Page 1 edge-to-edge
+    // with LARGE student names (21-22px), crisp numbers (18.5-19.5px), bold rank/grade, and ZERO squishing!
+    const includeFooterOnPage1 = (totalCount <= 28);
+    const rowH = includeFooterOnPage1
+        ? Math.max(27, Math.min(34, Math.floor(720 / Math.max(totalCount, 1))))
+        : Math.max(24, Math.min(30, Math.floor(1140 / Math.max(totalCount, 1))));
+    const trueRowH = Math.max(rowH, 26); // actual rendered height with borders & 21px Khmer glyph box
+    const headerEstH = 205;
+    const footerEstH = includeFooterOnPage1 ? 245 : 0;
+    const estTotalH = headerEstH + (totalCount * trueRowH) + footerEstH + 16;
+    const stageW = Math.max(1620, Math.min(2040, Math.round(estTotalH / 0.7036)));
+
+    // Publication-grade large Khmer student names & crisp tabular numerals
+    const nameFont = rowH >= 28 ? 22 : 21;
+    const numFont = rowH >= 28 ? 19.5 : 18.5;
+    const hdrFont = rowH >= 28 ? 18.5 : 18;
+    const vHdrFont = rowH >= 28 ? 19 : 18.5;
+    const nameColW = Math.max(265, Math.min(305, Math.round(stageW * 0.145)));
+    const noColW = 50;
+    const genColW = 52;
+    const totColW = 86;
+    const avgColW = 90;
+    const rnkColW = 68;
+    const mntColW = 68;
     const cellPad = '1px 3px';
 
-    // Use 3x HiDPI canvas-rendered vertical Khmer labels (proportional to 12px on A4)
-    const vTotalImg = makeVerticalKhmerHeaderImg('ពិន្ទុសរុប', true, 102, 34, 14);
-    const vAvgImg = makeVerticalKhmerHeaderImg('មធ្យមភាគ', true, 102, 34, 14);
-    const vRankImg = makeVerticalKhmerHeaderImg('ចំណាត់ថ្នាក់', true, 102, 34, 14);
-    const vMentionImg = makeVerticalKhmerHeaderImg('និទ្ទេស', true, 102, 34, 14);
-    const subImgs = HR.subjects.map(s => makeVerticalKhmerHeaderImg(s.subjectName, false, 98, 32, 14));
+    // 3x HiDPI canvas-rendered vertical Khmer labels (large crisp Battambang typography)
+    const vTotalImg = makeVerticalKhmerHeaderImg('ពិន្ទុសរុប', true, 122, 42, vHdrFont);
+    const vAvgImg = makeVerticalKhmerHeaderImg('មធ្យមភាគ', true, 122, 42, vHdrFont);
+    const vRankImg = makeVerticalKhmerHeaderImg('ចំណាត់ថ្នាក់', true, 122, 42, vHdrFont);
+    const vMentionImg = makeVerticalKhmerHeaderImg('និទ្ទេស', true, 122, 42, vHdrFont);
+    const subImgs = HR.subjects.map(s => makeVerticalKhmerHeaderImg(s.subjectName, false, 118, 40, vHdrFont));
 
     const theadHtml = `
         <thead>
             <tr>
-                <th rowspan="3" class="ms-shade" style="width:46px;font-size:14px;">ល.រ</th>
-                <th rowspan="3" class="ms-shade" style="width:225px;font-size:14px;">គោត្តនាម-នាម</th>
-                <th rowspan="3" class="ms-shade" style="width:48px;font-size:14px;">ភេទ</th>
-                <th colspan="${HR.subjects.length}" style="font-weight:700;font-size:14px;background:#fff;padding:5px;">តារាងស្រង់ពិន្ទុសម្រាប់${esc(periodKh)}</th>
-                <th rowspan="3" class="ms-shade" style="width:66px;padding:2px;">${vTotalImg}</th>
-                <th rowspan="3" class="ms-shade" style="width:74px;padding:2px;">${vAvgImg}</th>
-                <th rowspan="3" class="ms-shade" style="width:64px;padding:2px;">${vRankImg}</th>
-                <th rowspan="3" class="ms-shade" style="width:64px;padding:2px;">${vMentionImg}</th>
+                <th rowspan="3" class="ms-shade" style="width:${noColW}px;font-size:${hdrFont}px;font-weight:700;">ល.រ</th>
+                <th rowspan="3" class="ms-shade" style="width:${nameColW}px;font-size:${hdrFont + 1}px;font-weight:700;">គោត្តនាម-នាម</th>
+                <th rowspan="3" class="ms-shade" style="width:${genColW}px;font-size:${hdrFont}px;font-weight:700;">ភេទ</th>
+                <th colspan="${HR.subjects.length}" style="font-weight:700;font-size:${hdrFont + 1}px;background:#fff;padding:5px;">តារាងស្រង់ពិន្ទុសម្រាប់${esc(periodKh)}</th>
+                <th rowspan="3" class="ms-shade" style="width:${totColW}px;padding:2px;">${vTotalImg}</th>
+                <th rowspan="3" class="ms-shade" style="width:${avgColW}px;padding:2px;">${vAvgImg}</th>
+                <th rowspan="3" class="ms-shade" style="width:${rnkColW}px;padding:2px;">${vRankImg}</th>
+                <th rowspan="3" class="ms-shade" style="width:${mntColW}px;padding:2px;">${vMentionImg}</th>
             </tr>
             <tr>
-                ${HR.subjects.map(s => `<th style="font-size:14px;background:#fff;padding:3px 2px;font-weight:400;">${s.maxScore != null ? s.maxScore : 0}</th>`).join('')}
+                ${HR.subjects.map(s => `<th style="font-size:${hdrFont}px;background:#fff;padding:3px 2px;font-weight:700;">${s.maxScore != null ? s.maxScore : 0}</th>`).join('')}
             </tr>
             <tr>
                 ${subImgs.map(img => `<th style="background:#fff;padding:2px 1px;">${img}</th>`).join('')}
@@ -1858,21 +1877,21 @@ async function downloadMoeysScoreSheetPdf() {
         </thead>`;
 
     const bannerHtml = `
-        <div class="moeys-top-banner" style="font-size:16px;padding:6px 14px;margin-bottom:4px;">
+        <div class="moeys-top-banner" style="font-size:${hdrFont + 2}px;padding:7px 16px;margin-bottom:5px;">
             <span>តារាងស្រង់ពិន្ទុសម្រាប់${esc(periodKh)}</span>
             <span>ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</span>
             <span>-បញ្ឈប់បញ្ជីត្រឹមចំនួនសិស្ស ${totalCount}នាក់ ស្រី ${femaleCount}នាក់</span>
         </div>`;
 
     const colgroupHtml = `<colgroup>
-        <col style="width:46px;">
-        <col style="width:225px;">
-        <col style="width:48px;">
+        <col style="width:${noColW}px;">
+        <col style="width:${nameColW}px;">
+        <col style="width:${genColW}px;">
         ${HR.subjects.map(() => `<col>`).join('')}
-        <col style="width:66px;">
-        <col style="width:74px;">
-        <col style="width:64px;">
-        <col style="width:64px;">
+        <col style="width:${totColW}px;">
+        <col style="width:${avgColW}px;">
+        <col style="width:${rnkColW}px;">
+        <col style="width:${mntColW}px;">
     </colgroup>`;
 
     const allBodyRows = results.map((r, ri) => {
@@ -1883,41 +1902,55 @@ async function downloadMoeysScoreSheetPdf() {
         const mentionTxt = (r.avg !== null && r.avg !== undefined && r.mention) ? r.mention.code : '-';
         return `
             <tr style="height:${rowH}px;">
-                <td style="padding:${cellPad};line-height:1.12;">${ri + 1}</td>
-                <td class="ms-name" style="position:static;box-shadow:none;font-size:${rowFont + 0.5}px;padding:${cellPad} 10px;line-height:1.12;">${esc(r.student.name)}</td>
-                <td style="padding:${cellPad};line-height:1.12;">${getShortGender(r.student.gender)}</td>
+                <td style="padding:${cellPad};line-height:1.18;font-size:${numFont}px;font-weight:600;">${ri + 1}</td>
+                <td class="ms-name" style="position:static;box-shadow:none;font-size:${nameFont}px;font-weight:500;padding:1px 8px 1px 10px;line-height:1.18;">${esc(r.student.name)}</td>
+                <td style="padding:${cellPad};line-height:1.18;font-size:${numFont}px;">${getShortGender(r.student.gender)}</td>
                 ${HR.subjects.map(sub => {
                     const v = r.subScores[sub.id];
-                    return `<td style="padding:${cellPad};line-height:1.12;">${v !== null && v !== undefined ? v : ''}</td>`;
+                    return `<td style="padding:${cellPad};line-height:1.18;font-size:${numFont}px;font-weight:500;">${v !== null && v !== undefined ? v : ''}</td>`;
                 }).join('')}
-                <td style="padding:${cellPad};line-height:1.12;">${totalTxt}</td>
-                <td style="padding:${cellPad};line-height:1.12;">${avgTxt}</td>
-                <td class="ms-rank" style="padding:${cellPad};line-height:1.12;">${rankTxt}</td>
-                <td class="ms-mention" style="padding:${cellPad};line-height:1.12;">${mentionTxt}</td>
+                <td class="ms-total" style="padding:${cellPad};line-height:1.18;font-size:${numFont}px;font-weight:600;">${totalTxt}</td>
+                <td class="ms-avg" style="padding:${cellPad};line-height:1.18;font-size:${numFont}px;font-weight:700;">${avgTxt}</td>
+                <td class="ms-rank" style="padding:${cellPad};line-height:1.18;font-size:${numFont + 0.5}px;font-weight:700;">${rankTxt}</td>
+                <td class="ms-mention" style="padding:${cellPad};line-height:1.18;font-size:${numFont + 0.5}px;font-weight:700;">${mentionTxt}</td>
             </tr>`;
     }).join('');
 
     const stage = document.getElementById('moeysPdfStage');
     stage.style.width = stageW + 'px';
+    const footerWrapHtml = `<div style="font-size:${hdrFont}px;">${buildMoeysGradeSummaryHtml(results)}</div>`;
     let stageHtml = `
-        <div class="moeys-pdf-page" style="width:${stageW}px;background:#fff;padding:2px 2px 4px 2px;box-sizing:border-box;">
+        <div class="moeys-pdf-page pdf-export-clone" style="width:${stageW}px;background:#fff;padding:4px 4px 6px 4px;box-sizing:border-box;">
             ${bannerHtml}
-            <table class="moeys-score-table" style="width:100%;min-width:100%;border-collapse:collapse;table-layout:fixed;font-size:${rowFont}px;">
+            <table class="moeys-score-table" style="width:100%;min-width:100%;border-collapse:collapse;table-layout:fixed;font-size:${numFont}px;">
                 ${colgroupHtml}
                 ${theadHtml}
                 <tbody>${allBodyRows}</tbody>
             </table>
-            ${includeFooterOnPage1 ? buildMoeysGradeSummaryHtml(results) : ''}
+            ${includeFooterOnPage1 ? footerWrapHtml : ''}
         </div>`;
     if (!includeFooterOnPage1) {
         stageHtml += `
-            <div class="moeys-pdf-page" style="width:${stageW}px;background:#fff;padding:10px 18px;box-sizing:border-box;">
-                ${buildMoeysGradeSummaryHtml(results)}
+            <div class="moeys-pdf-page pdf-export-clone" style="width:${stageW}px;background:#fff;padding:18px 28px;box-sizing:border-box;">
+                ${footerWrapHtml}
             </div>`;
     }
     stage.innerHTML = stageHtml;
 
     const pages = Array.from(stage.querySelectorAll('.moeys-pdf-page'));
+    // Measure actual DOM height of Page 1 and snap captureW to exact A3 Landscape ratio (415:292 = 0.7036)
+    // so the sheet fills 100% edge-to-edge left & right with zero white side margins and zero vertical squishing!
+    let captureW = stageW;
+    if (pages[0]) {
+        const actualH = Math.ceil(pages[0].scrollHeight || 0);
+        const exactW = Math.ceil(actualH / 0.7036);
+        if (exactW > captureW) {
+            captureW = exactW;
+            stage.style.width = captureW + 'px';
+            pages.forEach(p => { p.style.width = captureW + 'px'; });
+        }
+    }
+
     Swal.fire({
         title: 'កំពុងបង្កើតឯកសារ PDF (ក្រដាស A3 ផ្តេក)...',
         html: `<div id="moeysPdfProg">ទំព័រទី <b>1</b> / <b>${pages.length}</b></div>`,
@@ -1930,15 +1963,17 @@ async function downloadMoeysScoreSheetPdf() {
         const pageW = pdf.internal.pageSize.getWidth();  // 420mm
         const pageH = pdf.internal.pageSize.getHeight(); // 297mm
         const marginX = 2.5;
-        const maxW = pageW - marginX * 2; // 415mm full edge-to-edge width!
-        const maxH = pageH - 5;
+        const marginY = 2.5;
+        const maxW = pageW - marginX * 2; // 415mm
+        const maxH = pageH - marginY * 2; // 292mm
 
         const canvases = [];
         for (let i = 0; i < pages.length; i++) {
             const prog = document.getElementById('moeysPdfProg');
             if (prog) prog.innerHTML = `ទំព័រទី <b>${i + 1}</b> / <b>${pages.length}</b>`;
+            await ensurePdfImagesReady(pages[i]);
             const canvas = await html2canvas(pages[i], {
-                scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: stageW, windowWidth: stageW + 40
+                scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: captureW, windowWidth: captureW + 40
             });
             canvases.push(canvas);
             await new Promise(r => setTimeout(r, 15));
@@ -1947,13 +1982,15 @@ async function downloadMoeysScoreSheetPdf() {
         for (let i = 0; i < canvases.length; i++) {
             const cv = canvases[i];
             const imgData = cv.toDataURL('image/jpeg', 0.96);
-            // Always span 100% edge-to-edge left & right (415mm) while clamping height to maxH cleanly
-            const drawW = maxW;
-            const drawH = Math.min(maxH, cv.height * (maxW / cv.width));
-            const topY = (i === 0) ? 2.5 : 5;
+            // Uniform aspect-ratio fit (never vertically squish Khmer glyphs!) centered cleanly on A3 Landscape
+            const ratio = Math.min(maxW / cv.width, maxH / cv.height);
+            const drawW = cv.width * ratio;
+            const drawH = cv.height * ratio;
+            const offsetX = marginX + (maxW - drawW) / 2;
+            const topY = (i === 0) ? marginY : 6;
 
             if (i > 0) pdf.addPage('a3', 'landscape');
-            pdf.addImage(imgData, 'JPEG', marginX, topY, drawW, drawH, undefined, 'FAST');
+            pdf.addImage(imgData, 'JPEG', offsetX, topY, drawW, drawH, undefined, 'FAST');
         }
 
         pdf.save(`ScoreSheet_A3_Landscape_${HR.className}_${periodKh}_${HR.academicYear}.pdf`);
@@ -1961,7 +1998,7 @@ async function downloadMoeysScoreSheetPdf() {
     } catch (e) {
         console.error(e);
         Swal.close();
-        window.print();
+        printA4LandscapeDocument();
     } finally {
         stage.innerHTML = '';
     }
