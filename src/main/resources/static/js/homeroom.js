@@ -3577,6 +3577,7 @@ function renderReportDocs() {
 
     document.getElementById('reportStudentSelect').style.display = isSingleStu ? 'inline-block' : 'none';
     document.getElementById('reportPeriodSelect').style.display = needsPeriod ? 'inline-block' : 'none';
+    syncKearikHideCodeToggleUi();
 
     if (docType === 'TAMDAN_ONE' || docType === 'TAMDAN_ALL') {
         renderTamdanPages(period, docType === 'TAMDAN_ONE' ? stuId : null);
@@ -4321,6 +4322,43 @@ function renderPritibatYearPages(singleStudentId) {
     }).join('');
 }
 
+function stripTeacherHonorificForKearik(rawName) {
+    if (!rawName) return '';
+    let s = String(rawName).replace(/\u200B/g, '').trim();
+    // Remove leading លោកគ្រូ / អ្នកគ្រូ / ល.គ. / អ.គ. / គ្រូ so teachers have room to sign in Kearik
+    s = s.replace(/^(?:លោកគ្រូ|អ្នកគ្រូ|ល\.?គ\.?|អ\.?គ\.?)(?:\s*[:.\-]*\s*)/u, '').trim();
+    s = s.replace(/^(?:គ្រូ)\s+/u, '').trim();
+    s = s.replace(/^(?:Teacher|Mr\.?|Mrs\.?|Ms\.?|Miss)\s+/i, '').trim();
+    return s || String(rawName).trim();
+}
+
+function isKearikStudentCodeHidden() {
+    return Boolean(HR.admin && HR.admin.config && HR.admin.config.kearikHideStudentCode === true);
+}
+
+function syncKearikHideCodeToggleUi() {
+    const wrap = document.getElementById('kearikHideCodeWrap');
+    const chk = document.getElementById('kearikHideCodeChk');
+    const docType = document.getElementById('reportDocType')?.value || '';
+    const isKearik = (docType === 'KEARIK_ONE' || docType === 'KEARIK_ALL');
+    const hidden = isKearikStudentCodeHidden();
+    if (wrap) {
+        wrap.style.display = isKearik ? 'inline-flex' : 'none';
+        wrap.classList.toggle('is-active', hidden);
+    }
+    if (chk) chk.checked = hidden;
+}
+
+async function toggleKearikHideStudentCode(hide) {
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    HR.admin.config.kearikHideStudentCode = Boolean(hide);
+    syncKearikHideCodeToggleUi();
+    renderReportDocs();
+    try {
+        await saveAdminField('configJson', JSON.stringify(HR.admin.config), true);
+    } catch (_) {}
+}
+
 function renderKearikPages(singleStudentId) {
     const area = document.getElementById('reportDocsArea');
     const s1List = computeSemester(1), s2List = computeSemester(2), yrList = computeAnnual();
@@ -4359,6 +4397,7 @@ function renderKearikPages(singleStudentId) {
         return;
     }
 
+    const hideStudentCode = isKearikStudentCodeHidden();
     area.innerHTML = targetStudents.map((item, pageIdx) => {
         const st = item.st;
         const r1 = s1M[st.id] || {}, r2 = s2M[st.id] || {}, ry = yrM[st.id] || {};
@@ -4378,7 +4417,7 @@ function renderKearikPages(singleStudentId) {
             let scY = '-', rkY = '-', mnY = '-';
             let tName = '';
             if (matched) {
-                tName = matched.teacherName || '';
+                tName = stripTeacherHonorificForKearik(matched.teacherName || '');
                 const v1 = HR.scoreMap[`EXAM_S1_${st.id}_${matched.id}`];
                 const v2 = HR.scoreMap[`EXAM_S2_${st.id}_${matched.id}`];
                 if (v1 !== undefined) {
@@ -4429,7 +4468,7 @@ function renderKearikPages(singleStudentId) {
                             <tbody>
                                 <tr>
                                     <td style="font-weight:800;">${toKhmerNum(item.num)}</td>
-                                    <td>${esc(st.studentCode || '-')}</td>
+                                    <td>${hideStudentCode ? '' : esc(st.studentCode || '-')}</td>
                                     <td class="k-teal moul">${esc(st.name)}</td>
                                     <td>${esc(st.gender)}</td>
                                     <td>${esc(st.dob || '-')}</td>
@@ -12224,9 +12263,10 @@ function refreshStudentProfileMobileCardHeader(studentId) {
     if (metaEl) {
         const isF = p.gender === 'ស';
         const dobTxt = normalizeSpDateString(p.dob);
+        const showCode = !isSpStudentCodeHidden() && p.studentCode;
         metaEl.innerHTML = `
             <span class="sp-mgender-pill ${isF ? 'is-f' : 'is-m'}">${isF ? '👧 ស្រី' : '👦 ប្រុស'}</span>
-            ${p.studentCode ? `<span>អត្តលេខ៖ <b>${esc(p.studentCode)}</b></span>` : ''}
+            ${showCode ? `<span>អត្តលេខ៖ <b>${esc(p.studentCode)}</b></span>` : ''}
             ${dobTxt ? `<span>📅 ${esc(dobTxt)}</span>` : '<span style="color:#b45309;">⚠️ គ្មានថ្ងៃកំណើត</span>'}
         `;
     }
@@ -12268,7 +12308,9 @@ function buildStudentProfileMobileCardBodyHtml(stu) {
                 </div>
                 <div class="sp-mfield">
                     <label>អត្តលេខសិស្ស</label>
-                    <input type="text" value="${esc(p.studentCode)}" oninput="updateStudentProfileField(${sid},'studentCode',this.value)">
+                    ${isSpStudentCodeHidden()
+                        ? `<input type="text" class="sp-code-hidden" value="" placeholder="បានដោះចេញ (ទុកទទេបំពេញក្រៅ)" disabled>`
+                        : `<input type="text" value="${esc(p.studentCode)}" oninput="updateStudentProfileField(${sid},'studentCode',this.value)">`}
                 </div>
                 <div class="sp-mfield">
                     <label>ភេទ</label>
@@ -12431,6 +12473,7 @@ function renderStudentProfilesMobileCards(area) {
         const isF = p.gender === 'ស';
         const dobTxt = normalizeSpDateString(p.dob);
         const searchStr = `${p.name || ''} ${p.studentCode || ''} ${p.fatherName || ''} ${p.motherName || ''}`.toLowerCase();
+        const showCode = !isSpStudentCodeHidden() && p.studentCode;
         return `
             <div class="sp-mcard ${isOpen ? 'is-open' : ''}" data-sid="${stu.id}" data-search="${esc(searchStr)}" data-complete="${prog.isComplete ? '1' : '0'}">
                 <button type="button" class="sp-mcard-head" onclick="toggleStudentProfileMobileCard(${stu.id})">
@@ -12439,7 +12482,7 @@ function renderStudentProfilesMobileCards(area) {
                         <span class="sp-mcard-name" style="display:block;">${esc(p.name || '(គ្មានឈ្មោះ)')}</span>
                         <span class="sp-mcard-meta">
                             <span class="sp-mgender-pill ${isF ? 'is-f' : 'is-m'}">${isF ? '👧 ស្រី' : '👦 ប្រុស'}</span>
-                            ${p.studentCode ? `<span>អត្តលេខ៖ <b>${esc(p.studentCode)}</b></span>` : ''}
+                            ${showCode ? `<span>អត្តលេខ៖ <b>${esc(p.studentCode)}</b></span>` : ''}
                             ${dobTxt ? `<span>📅 ${esc(dobTxt)}</span>` : '<span style="color:#b45309;">⚠️ គ្មានថ្ងៃកំណើត</span>'}
                         </span>
                     </span>
@@ -12531,9 +12574,32 @@ function filterStudentProfilesRows(query) {
     });
 }
 
+function isSpStudentCodeHidden() {
+    return Boolean(HR.admin && HR.admin.config && HR.admin.config.spHideStudentCode === true);
+}
+
+function syncSpHideCodeToggleUi() {
+    const wrap = document.getElementById('spHideCodeWrap');
+    const chk = document.getElementById('spHideCodeChk');
+    const hidden = isSpStudentCodeHidden();
+    if (wrap) wrap.classList.toggle('is-active', hidden);
+    if (chk) chk.checked = hidden;
+}
+
+async function toggleSpHideStudentCode(hide) {
+    if (!HR.admin.config || typeof HR.admin.config !== 'object') HR.admin.config = {};
+    HR.admin.config.spHideStudentCode = Boolean(hide);
+    syncSpHideCodeToggleUi();
+    renderStudentProfilesTab();
+    try {
+        await saveAdminField('configJson', JSON.stringify(HR.admin.config), true);
+    } catch (_) {}
+}
+
 function renderStudentProfilesTab(forceTableMode) {
     const area = document.getElementById('studentProfilesArea');
     if (!area) return;
+    syncSpHideCodeToggleUi();
 
     const printHdr = document.getElementById('spPrintHeader');
     if (printHdr) {
@@ -12562,6 +12628,7 @@ function renderStudentProfilesTab(forceTableMode) {
         return `<th rowspan="2" class="${cls}">${esc(f.label)}</th>`;
     }).join('');
 
+    const hideCode = isSpStudentCodeHidden();
     const rowsHtml = HR.students.map((stu, idx) => {
         const p = getStudentProfileObj(stu);
         const sid = stu.id;
@@ -12572,7 +12639,9 @@ function renderStudentProfilesTab(forceTableMode) {
 
         return `<tr class="sp-row" data-search="${esc((p.name || '') + ' ' + (p.studentCode || '') + ' ' + (p.fatherName || '') + ' ' + (p.motherName || ''))}">
             <td class="sp-sticky-1" style="font-weight:400;color:#000000;">${idx + 1}</td>
-            <td class="sp-sticky-2"><input type="text" size="1" class="sp-inp sp-inp-sm" style="text-align:center;font-weight:400;" value="${esc(p.studentCode)}" oninput="updateStudentProfileField(${sid},'studentCode',this.value)"></td>
+            <td class="sp-sticky-2">${hideCode
+                ? `<input type="text" size="1" class="sp-inp sp-inp-sm sp-code-hidden" style="text-align:center;font-weight:400;" value="" placeholder="ទុកទទេ" disabled title="បានដោះអត្តលេខចេញសម្រាប់បំពេញក្រៅ">`
+                : `<input type="text" size="1" class="sp-inp sp-inp-sm" style="text-align:center;font-weight:400;" value="${esc(p.studentCode)}" oninput="updateStudentProfileField(${sid},'studentCode',this.value)">`}</td>
             <td class="sp-sticky-3"><input type="text" size="1" class="sp-inp sp-inp-lg" style="font-weight:400;color:#000000;" value="${esc(p.name)}" oninput="updateStudentProfileField(${sid},'name',this.value)"></td>
             <td>
                 <select class="sp-sel sp-sel-gender" onchange="updateStudentProfileField(${sid},'gender',this.value)">
@@ -12789,10 +12858,11 @@ function buildStudentProfilesA3RowHtml(stu, idx) {
     const p = getStudentProfileObj(stu);
     const genderTxt = (p.gender === 'ស') ? 'ស' : 'ប';
     const dobTxt = formatSpPrintDate(p.dob);
+    const codeTxt = isSpStudentCodeHidden() ? '' : (p.studentCode || '');
     return `
         <tr>
             <td class="sp-p-no">${idx + 1}</td>
-            <td>${esc(p.studentCode || '')}</td>
+            <td>${esc(codeTxt)}</td>
             <td class="sp-p-name">${esc(p.name || '')}</td>
             <td>${esc(genderTxt)}</td>
             <td>${esc(dobTxt)}</td>
@@ -13201,11 +13271,12 @@ function exportStudentProfilesExcel() {
 
     const aoa = [r0, r1, r2, r3];
 
+    const hideCode = isSpStudentCodeHidden();
     HR.students.forEach((stu, idx) => {
         const p = getStudentProfileObj(stu);
         const row = [
             idx + 1,
-            p.studentCode || '',
+            hideCode ? '' : (p.studentCode || ''),
             p.name || '',
             p.gender || '',
             p.dob || '',

@@ -806,6 +806,25 @@
         .k-blue { color: #1d4ed8 !important; font-weight: 600; }
         .k-red { color: #dc2626 !important; font-weight: 600; }
         .k-teal { color: #0f766e !important; font-size: 15.5px; }
+        .hr-hide-code-toggle {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 5px 11px; border-radius: 999px; cursor: pointer; user-select: none;
+            background: #f8fafc; border: 1.5px solid #cbd5e1; color: #334155;
+            font-size: 0.8rem; font-weight: 700; line-height: 1.3;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .hr-hide-code-toggle:hover { background: #f1f5f9; border-color: #94a3b8; }
+        .hr-hide-code-toggle input[type="checkbox"] {
+            width: 15px; height: 15px; margin: 0; accent-color: #d97706; cursor: pointer; flex-shrink: 0;
+        }
+        .hr-hide-code-toggle.is-active {
+            background: #fffbeb; border-color: #f59e0b; color: #92400e;
+        }
+        table.sp-excel-table input.sp-code-hidden,
+        .sp-mfield input.sp-code-hidden {
+            background: #f8fafc !important; color: #94a3b8 !important; font-style: italic;
+            cursor: not-allowed;
+        }
 
         /* Official A4 Portrait Report Cards (ព្រឹត្តិបត្រពិន្ទុ ប្រចាំខែ/ឆមាស & ប្រចាំឆ្នាំសិក្សា) */
         .pritibat-a4-page {
@@ -5074,6 +5093,10 @@
                         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                             <input type="text" id="spSearchInput" class="form-control" style="width:220px;padding:5px 10px;font-size:0.82rem;"
                                    placeholder="🔍 ស្វែងរកឈ្មោះ ឬ អត្តលេខសិស្ស..." oninput="filterStudentProfilesRows(this.value)">
+                            <label id="spHideCodeWrap" class="hr-hide-code-toggle no-print" title="ធីកដើម្បីដោះអត្តលេខសិស្សទាំងអស់ចេញ ទុកប្រឡោះទទេសម្រាប់បំពេញក្រៅតាមអត្តលេខសាលា (មិនលុបទិន្នន័យដើមឡើយ)">
+                                <input type="checkbox" id="spHideCodeChk" onchange="toggleSpHideStudentCode(this.checked)">
+                                <span>ដោះអត្តលេខសិស្សទាំងអស់ចេញ (ទុកទទេបំពេញក្រៅ)</span>
+                            </label>
                             <span id="spTableHintText" style="font-size:0.78rem;color:#475569;font-weight:600;">📌 ជួរឈរ «ល-រ • អត្តលេខ • គោត្តនាម-នាម» ចាក់សោនៅខាងឆ្វេង — ចុចប្រឡោះខាងស្តាំដើម្បីធីក <b>✓</b></span>
                         </div>
                         <div id="spJumpGroup" class="sp-jump-group">
@@ -5437,6 +5460,10 @@
                                 <option value="YEAR">ប្រចាំឆ្នាំសិក្សា</option>
                             </select>
                             <select id="reportStudentSelect" class="form-control" style="width:auto;" onchange="renderReportDocs()"></select>
+                            <label id="kearikHideCodeWrap" class="hr-hide-code-toggle no-print" style="display:none;" title="ធីកដើម្បីដោះអត្តលេខសិស្សទាំងអស់ចេញ ទុកប្រឡោះទទេសម្រាប់បំពេញក្រៅតាមអត្តលេខសាលា (មិនលុបទិន្នន័យដើមឡើយ)">
+                                <input type="checkbox" id="kearikHideCodeChk" onchange="toggleKearikHideStudentCode(this.checked)">
+                                <span>ដោះអត្តលេខសិស្សទាំងអស់ចេញ (ទុកទទេបំពេញក្រៅ)</span>
+                            </label>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
                             <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(4)" title="មើលវីដេអូណែនាំ YouTube ភាគទី ៤"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៤)</button>
@@ -5877,6 +5904,6 @@
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
     <script src="/js/moeys-logo.js?v=20261209"></script>
-    <script src="/js/homeroom.js?v=20261215report_fonts"></script>
+    <script src="/js/homeroom.js?v=20261215kearik_code_toggle"></script>
 </body>
 </html>
