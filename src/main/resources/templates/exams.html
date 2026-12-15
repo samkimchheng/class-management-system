@@ -3687,8 +3687,12 @@
                             <div style="font-weight: 700; font-size: 0.98rem;">📘 គំរូទី ១២៖ ថ្នាក់ទី ១១ — ប្រឡងប្រចាំខែវិច្ឆិកា (៥០ ពិន្ទុ)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុពេញ ៥០ ពិន្ទុ (I. Vocabulary Matching 10pt + II. Grammar 15pt + III. Language Use Matching 15pt + IV. Writing Traffic Accidents 10pt)</div>
                         </button>
+                        <button type="button" onclick="Swal.close(); loadMoeyseGrade11DecSample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #dc2626; background: #fef2f2; color: #991b1b; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.98rem;">📕 គំរូទី ១៣៖ ថ្នាក់ទី ១១ — ប្រឡងប្រចាំខែធ្នូ (៥០ ពិន្ទុ • Unit 2: Catching Up)</div>
+                            <div style="font-size: 0.83rem; color: #334155;">Unit 2: Catching Up + Practice Activity 1 + រូបភាពមេរៀនទាំង ៤ (I. Vicki's Holiday Gaps 10pt + II. Simple Past &amp; -ed Sounds 16pt + III. Reading &amp; London Pictures 14pt + IV. Writing "My Last Holiday" 10pt)</div>
+                        </button>
                         <button type="button" onclick="Swal.close(); loadMoeyseGrade11Sample();" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 0.98rem;">📗 គំរូទី ១៣៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
+                            <div style="font-weight: 700; font-size: 0.98rem;">📗 គំរូទី ១៤៖ ថ្នាក់ទី ១១ — ប្រឡងឆមាសទី ២ (MoEYS Standard)</div>
                             <div style="font-size: 0.83rem; color: #334155;">ពិន្ទុសរុប ៦៥ ពិន្ទុ (I. Gaps Filling 20pt + II. Grammar 15pt + III. Vocabulary 15pt + IV. Writing 15pt)</div>
                         </button>
                     </div>
@@ -5058,6 +5062,117 @@
                 confirmButtonText: 'យល់ព្រម',
                 confirmButtonColor: '#0e7490'
             });
+        }
+
+        function loadMoeyseGrade11DecSample() {
+            initEnglishContainers();
+            document.getElementById('currentExamId').value = '';
+            document.getElementById('subjectSelect').value = 'ភាសាអង់គ្លេស';
+
+            // Auto-select December month matching current academic year
+            const mSel = document.getElementById('monthSelect');
+            if (mSel) {
+                const decOpt = Array.from(mSel.options).find(o => o.value.includes('ធ្នូ'));
+                if (decOpt) mSel.value = decOpt.value;
+            }
+            onSubjectChanged();
+
+            // Auto-select all Grade 11 classes (supports both Khmer and Arabic numerals)
+            const normCls = (s) => (s || '').trim()
+                .replace(/[០-៩]/g, ch => String(ch.charCodeAt(0) - 0x17E0))
+                .replace(/ថ្នាក់ទី|ថ្នាក់|\s+/g, '')
+                .toUpperCase();
+            let matchedAny = false;
+            document.querySelectorAll('.exam-class-checkbox').forEach(cb => {
+                const hit = normCls(cb.value).startsWith('11');
+                cb.checked = hit;
+                if (hit) matchedAny = true;
+            });
+            if (!matchedAny) toggleAllExamClasses(true);
+
+            // Section I: Reading & Gaps Filling — Vicki's Family Holiday (Unit 2A, p. 8) (10 pts — 10 gaps x 1 pt)
+            document.getElementById('enSec1Title').value = "I. READING & GAPS FILLING — VICKI'S FAMILY HOLIDAY:";
+            document.getElementById('enSec1Instruction').value = "Read the text about Vicki's family holiday (Unit 2A) and fill in each gap [1]–[10] with the correct past simple verb from the Word Bank: (10pts)";
+            document.getElementById('enSec1MaxPoints').value = 10;
+            document.getElementById('enWordBank').value = 'had, visited, wanted, stayed, spent, swam, rode, ate, took, met';
+            document.getElementById('enReadingPassage').value =
+                "Last August, we [1] a long family holiday. We [2] our family in the U.K because my parents-in-law really [3] to see Tim and Lynn. Their house is in the countryside near the beach, so it is very beautiful. During our holiday, we [4] with them for about two weeks and we [5] one week with Richard's brother who lives in London. When we were at our parents' house, Tim and Lynn did a lot of fun things with their grandparents. They [6] at the nearby beach, played games, [7] bicycles, and [8] so much seafood! Then we went to London and stayed with Richard's brother. The children had a great time with their uncle. He [9] them to London Children's Museum and they even saw a show together there. Richard and I [10] some of our old friends and had a wonderful time together.";
+
+            const gapsContainer = document.getElementById('enGapsContainer');
+            gapsContainer.innerHTML = '';
+            enGapCounter = 0;
+            ['had', 'visited', 'wanted', 'stayed', 'spent', 'swam', 'rode', 'ate', 'took', 'met'].forEach(ans => addEnGap(ans));
+
+            // Section II: Grammar — Simple Past Tense (Practice Activity 1 + Unit 2A & 2B + -ed Pronunciation) (16 pts — 16 MCQs x 1 pt)
+            document.getElementById('enSec2Title').value = 'II. GRAMMAR — SIMPLE PAST TENSE & PRONUNCIATION (-ED):';
+            document.getElementById('enSec2Instruction').value = 'Part A (1-8): Simple Past Tense (Practice Activity 1). Part B (9-12): Regular/Irregular, Negative & Question forms. Part C (13-16): Ending sounds /t/, /d/, /id/. Choose A, B, C, or D: (16pts)';
+            document.getElementById('enSec2MaxPoints').value = 16;
+            const gramContainer = document.getElementById('enGrammarContainer');
+            gramContainer.innerHTML = '';
+            const g11DecUnit2Grammar = [
+                { questionText: '1. [Simple Past] Yesterday, Dara ______ (play) football with his friends.', optionA: 'play', optionB: 'played', optionC: 'plays', optionD: 'playing', correctOption: 'B' },
+                { questionText: '2. [Simple Past] My mother ______ (buy) fresh fruit at the market this morning.', optionA: 'buyed', optionB: 'buys', optionC: 'bought', optionD: 'buying', correctOption: 'C' },
+                { questionText: '3. [Simple Past] We ______ (study) English grammar last night.', optionA: 'studied', optionB: 'studyed', optionC: 'study', optionD: 'studying', correctOption: 'A' },
+                { questionText: '4. [Simple Past] They ______ (go) to Kampot two weeks ago.', optionA: 'goed', optionB: 'goes', optionC: 'going', optionD: 'went', correctOption: 'D' },
+                { questionText: '5. [Simple Past — Negative] She ______ (not / watch) TV yesterday evening.', optionA: 'did not watched', optionB: 'did not watch', optionC: 'does not watch', optionD: 'not watched', correctOption: 'B' },
+                { questionText: '6. [Simple Past — Question] ______ you ______ (eat) breakfast before school?', optionA: 'Did / eat', optionB: 'Did / ate', optionC: 'Do / ate', optionD: 'Were / eat', correctOption: 'A' },
+                { questionText: '7. [Simple Past] The bus ______ (stop) right in front of the school gate.', optionA: 'stoped', optionB: 'stops', optionC: 'stopped', optionD: 'stopping', correctOption: 'C' },
+                { questionText: '8. [Simple Past — To Be] Last year, my family ______ (be) very happy during Khmer New Year.', optionA: 'is', optionB: 'was', optionC: 'are', optionD: 'be', correctOption: 'B' },
+                { questionText: '9. [Regular vs. Irregular] Which group contains ONLY irregular past simple verbs (Unit 2A)?', optionA: 'had, went, swam, took', optionB: 'visited, wanted, played, stayed', optionC: 'liked, hated, cried, tried', optionD: 'cleaned, talked, looked, asked', correctOption: 'A' },
+                { questionText: '10. [Negative Form — Unit 2B] Channy and Kosal ______ a family holiday with their parents.', optionA: 'did not had', optionB: 'not have', optionC: 'did not have', optionD: 'does not have', correctOption: 'C' },
+                { questionText: '11. [Question Form — Unit 2A] What time ______ you go to bed last night? — I went to bed at 10 pm.', optionA: 'do', optionB: 'did', optionC: 'were', optionD: 'does', correctOption: 'B' },
+                { questionText: '12. [Spelling Rule — Unit 2A] Which regular verb correctly changes consonant + "y" to "-ied" in past simple?', optionA: 'stay → staied', optionB: 'play → plaied', optionC: 'enjoy → enjoied', optionD: 'try → tried', correctOption: 'D' },
+                { questionText: '13. [Pronunciation -ed] Which verb has the ending sound /id/?', optionA: 'visited', optionB: 'talked', optionC: 'played', optionD: 'cleaned', correctOption: 'A' },
+                { questionText: '14. [Pronunciation -ed] Which verb has the ending sound /t/?', optionA: 'stayed', optionB: 'wanted', optionC: 'looked', optionD: 'played', correctOption: 'C' },
+                { questionText: '15. [Pronunciation -ed] Which verb has the ending sound /d/?', optionA: 'talked', optionB: 'cleaned', optionC: 'visited', optionD: 'wanted', correctOption: 'B' },
+                { questionText: '16. [Pronunciation -ed] Both "visited" and "wanted" end with the same sound: ______.', optionA: '/t/', optionB: '/d/', optionC: '/s/', optionD: '/id/', correctOption: 'D' }
+            ];
+            g11DecUnit2Grammar.forEach(q => addEnGrammarQuestion(q));
+
+            // Section III: Reading Comprehension & Picture Stories (Unit 2A, pp. 8-9) (14 pts — 7 MCQs x 2 pts)
+            document.getElementById('enSec3Title').value = 'III. READING COMPREHENSION & PICTURE STORIES (UNIT 2):';
+            document.getElementById('enSec3Instruction').value = "Part A (1-4): Answer the questions about Vicki's family holiday in Section I (8pts). Part B (5-7): Look at the pictures of Richard and Vicki's day in London and choose the correct past simple sentence (6pts).";
+            document.getElementById('enSec3MaxPoints').value = 14;
+            const vocContainer = document.getElementById('enVocabContainer');
+            vocContainer.innerHTML = '';
+            const g11DecUnit2ReadingAndPics = [
+                { questionText: "1. [Reading: Vicki's Holiday] Look at the picture and reading text. Where did Vicki's family go for their holiday last August?", imageData: '/images/exams/g11-u2-catching-up/vicki_holiday.jpg', optionA: 'To Canada and America', optionB: 'To the U.K (countryside near the beach and London)', optionC: 'To Siem Reap and Kampot', optionD: 'To Thailand and Vietnam', correctOption: 'B' },
+                { questionText: "2. [Reading: Vicki's Holiday] How long did they stay at Tim and Lynn's grandparents' house?", optionA: 'About two weeks', optionB: 'One week', optionC: 'One month', optionD: 'Three days', correctOption: 'A' },
+                { questionText: "3. [Reading: Vicki's Holiday] What fun things did Tim and Lynn do with their grandparents?", optionA: 'They studied English and cleaned their rooms.', optionB: 'They went shopping at the night market.', optionC: 'They swam at the beach, played games, rode bicycles, and ate seafood.', optionD: 'They stayed indoors and watched TV all day.', correctOption: 'C' },
+                { questionText: "4. [Reading: Vicki's Holiday] Where did Richard's brother take the children in London?", optionA: 'To a football club near the beach', optionB: 'To their grandparents\' house in the countryside', optionC: 'To a fresh fruit market', optionD: "To London Children's Museum and to see a show", correctOption: 'D' },
+                { questionText: '5. [Picture Story — London Day] Look at the picture (7:30 AM). What did Richard and Vicki do?', imageData: '/images/exams/g11-u2-catching-up/london_730am.jpg', optionA: 'They got up at 7:30 AM.', optionB: 'They went to sleep at 11:00 PM.', optionC: 'They had dinner with friends.', optionD: 'They rode bicycles at the beach.', correctOption: 'A' },
+                { questionText: '6. [Picture Story — London Day] Look at the picture (11:00 AM). What did Richard and Vicki do?', imageData: '/images/exams/g11-u2-catching-up/london_1100am.jpg', optionA: 'They had breakfast at the hotel.', optionB: 'They played football in the park.', optionC: 'They visited an art gallery / museum at 11:00 AM.', optionD: 'They cooked dinner at home.', correctOption: 'C' },
+                { questionText: '7. [Picture Story — London Day] Look at the picture (Evening). What did Richard and Vicki do?', imageData: '/images/exams/g11-u2-catching-up/london_dinner.jpg', optionA: 'They woke up early in the morning.', optionB: 'They had dinner with their friends by the river.', optionC: 'They swam at the beach.', optionD: 'They studied grammar at school.', correctOption: 'B' }
+            ];
+            g11DecUnit2ReadingAndPics.forEach(q => addEnVocabQuestion(q));
+
+            // Section IV: Writing — My Last Holiday (Unit 2B, Activity 6, p. 12) (10 pts)
+            document.getElementById('enWritingEnabled').checked = true;
+            document.getElementById('enWritingContent').style.display = 'block';
+            document.getElementById('enSec4Title').value = 'IV. WRITING SECTION — MY LAST HOLIDAY:';
+            document.getElementById('enSec4Instruction').value = 'Write a short paragraph about the last holiday you had using Simple Past Tense (at least 80–100 words): (10pts)';
+            document.getElementById('enWritingPrompt').value =
+                "Write about the last holiday you had (80–100 words). Use the guiding questions below (Unit 2B, p. 12):\n" +
+                "• When was this holiday?\n" +
+                "• Where did you go?\n" +
+                "• Who did you spend your holiday with?\n" +
+                "• What did you do? (use positive Simple Past verbs)\n" +
+                "• What didn't you do? (use negative Simple Past: did not / didn't + verb)\n" +
+                "Example: My last holiday was in September. I went to Siem Reap with my family...";
+            document.getElementById('enWritingMaxPoints').value = 10;
+
+            updateEnSummaryBadges();
+            enableEditMode();
+            document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
+
+            Swal.fire({
+                icon: 'success',
+                title: 'បានផ្ទុកវិញ្ញាសាអង់គ្លេសថ្នាក់ទី១១ (ខែធ្នូ — Unit 2: Catching Up • ៥០ ពិន្ទុ)!',
+                text: 'Unit 2: Catching Up + Practice Activity 1 (ទាំង ៨ ប្រយោគ) + រូបភាពមេរៀនទាំង ៤ (I. Reading Gaps 10 + II. Simple Past & -ed 16 + III. Reading & London Pictures 14 + IV. Writing 10 = 50 ពិន្ទុ)។ សូមចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីរក្សាទុក!',
+                confirmButtonText: 'យល់ព្រម',
+                confirmButtonColor: '#dc2626'
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function loadMoeyseGrade11Sample() {
