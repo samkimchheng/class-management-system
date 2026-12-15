@@ -4880,7 +4880,7 @@
                 <input type="hidden" id="hrAssignedClass" th:value="${assignedHomeroomClass != null ? assignedHomeroomClass : ''}">
                 <input type="hidden" id="hrIsAdminRole" th:value="${isHomeroomAdmin == true ? 'true' : 'false'}">
                 <span class="hr-badge" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;" th:text="'ឆ្នាំសិក្សា ' + ${academicYear}">ឆ្នាំសិក្សា ២០២៦-២០២៧</span>
-                <button type="button" class="btn btn-yt-guide btn-sm no-print" onclick="openCurrentTabVideoGuide()" title="មើលវីដេអូណែនាំការប្រើប្រាស់ YouTube ទាំង ៧ ភាគ"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (៧ ភាគ)</button>
+                <button type="button" class="btn btn-yt-guide btn-sm no-print" onclick="openCurrentTabVideoGuide()" title="មើលវីដេអូណែនាំការប្រើប្រាស់ YouTube ទាំង ១០ ភាគ"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (១០ ភាគ)</button>
                 <a href="/homeroom/guide" class="btn btn-primary btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">📖 សៀវភៅណែនាំការប្រើប្រាស់ (.pdf)</a>
                 <button class="btn btn-outline btn-sm" onclick="downloadJsonBackup()">💾 រក្សាទុកបម្រុង</button>
             </div>
@@ -5067,6 +5067,7 @@
                             <span id="spDirtyBadge" style="display:none;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:3px 9px;border-radius:999px;font-size:0.76rem;font-weight:700;">● មានការកែប្រែមិនទាន់រក្សាទុក</span>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(8)" title="មើលវីដេអូណែនាំ YouTube 📋 បំពេញប្រវត្តិរូបសិស្ស"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៨)</button>
                             <input type="file" id="spExcelImportInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importStudentProfilesExcel(this)">
                             <button type="button" class="btn btn-sm" style="background:#0f766e;color:#fff;" onclick="document.getElementById('spExcelImportInput').click()" title="នាំចូលទិន្នន័យពីឯកសារ Excel ប្រវត្តិរូបសិស្សដោយស្វ័យប្រវត្តិ">📥 នាំចូលពី Excel</button>
                             <button type="button" class="btn btn-outline btn-sm" onclick="openBatchFillStudentProfilesModal()" title="បំពេញឃុំ ស្រុក ខេត្ត ឬមុខរបររួមឱ្យសិស្សទទេទាំងអស់ក្នុង ១ ឃ្លីក">⚡ បំពេញរួម (១ ឃ្លីក)</button>
@@ -5170,6 +5171,7 @@
                             </div>
                         </div>
                         <div id="secBeginningActions" style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(9)" title="មើលវីដេអូណែនាំ YouTube 📊 តារាងSEC (ដើមឆ្នាំ &amp; ចុងឆ្នាំ)"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៩)</button>
                             <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('tab-student-profiles', document.querySelector('.hr-tab[data-tab=&quot;tab-student-profiles&quot;]'))" title="ទៅកែប្រែ ឬបំពេញប្រវត្តិរូបសិស្ស">📋 បំពេញប្រវត្តិរូបសិស្ស</button>
                             <button type="button" class="btn btn-outline btn-sm" onclick="renderSecReportTab()" title="គណនាតារាង SEC ឡើងវិញពីប្រវត្តិរូបសិស្ស">🔄 គណនាឡើងវិញ</button>
                             <button type="button" class="btn btn-success btn-sm" id="btnSaveSecInfo" onclick="saveSecTeacherInfo()">💾 រក្សាទុកព័ត៌មានគ្រូ</button>
@@ -5177,6 +5179,7 @@
                             <button type="button" class="btn btn-outline btn-sm" onclick="printA4PortraitDocument()">🖨️ ព្រីន (A4 បញ្ឈរ)</button>
                         </div>
                         <div id="secEndActions" style="display:none;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(9)" title="មើលវីដេអូណែនាំ YouTube 📊 តារាងSEC (ដើមឆ្នាំ &amp; ចុងឆ្នាំ)"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ៩)</button>
                             <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('tab-scores', document.querySelector('.hr-tab[data-tab=&quot;tab-scores&quot;]'))" title="ទៅពិនិត្យ ឬបញ្ចូលពិន្ទុប្រឡងឆមាសទី១ និងទី២">📝 ទៅស្រង់ពិន្ទុ</button>
                             <button type="button" class="btn btn-outline btn-sm" onclick="recomputeSecEndReportFromScores()" title="គណនាស្វ័យប្រវត្តិឡើងវិញពីពិន្ទុប្រឡងឆមាសទី១ និងឆមាសទី២">🔄 គណនាពីពិន្ទុឆមាស</button>
                             <button type="button" class="btn btn-success btn-sm" id="btnSaveSecEndInfo" onclick="saveSecEndReport()">💾 រក្សាទុកតារាងSECចុងឆ្នាំ</button>
@@ -5206,6 +5209,7 @@
                             <span id="hschDirtyBadge" style="display:none;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:3px 9px;border-radius:999px;font-size:0.76rem;font-weight:700;">● មានការកែប្រែមិនទាន់រក្សាទុក</span>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-yt-guide btn-sm" onclick="openHomeroomVideoGuide(10)" title="មើលវីដេអូណែនាំ YouTube 🗓️ កាលវិភាគប្រចាំសប្តាហ៍"><span class="yt-play-dot">▶</span> វីដេអូណែនាំ (ភាគ១០)</button>
                             <button type="button" class="btn btn-outline btn-sm" onclick="addHomeroomScheduleRow('morning')" title="បន្ថែម ១ ម៉ោងពេលព្រឹក">➕ ម៉ោងព្រឹក</button>
                             <button type="button" class="btn btn-outline btn-sm" onclick="addHomeroomScheduleRow('afternoon')" title="បន្ថែម ១ ម៉ោងពេលរសៀល">➕ ម៉ោងរសៀល</button>
                             <button type="button" class="btn btn-success btn-sm" id="btnSaveClassSchedule" onclick="saveClassSchedule()">💾 រក្សាទុកកាលវិភាគ</button>
@@ -5904,6 +5908,6 @@
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
     <script src="/js/moeys-logo.js?v=20261209"></script>
-    <script src="/js/homeroom.js?v=20261215kearik_code_toggle"></script>
+    <script src="/js/homeroom.js?v=20261215videos10"></script>
 </body>
 </html>

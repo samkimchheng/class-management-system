@@ -11942,7 +11942,7 @@ function initExcelScoreDropzone() {
 }
 
 // ============================================================
-// HOMEROOM YOUTUBE VIDEO TUTORIAL GUIDE (7 EPISODES)
+// HOMEROOM YOUTUBE VIDEO TUTORIAL GUIDE (10 EPISODES)
 // Pure frontend UI modal — zero database or data modification
 // ============================================================
 const HOMEROOM_VIDEO_GUIDES = {
@@ -12001,6 +12001,30 @@ const HOMEROOM_VIDEO_GUIDES = {
         shortLabel: 'ភាគ ៧ • ផែនការ (GEIP/ជីព)',
         title: '▶️ ភាគទី ៧៖ 📈 ផែនការ (GEIP/ជីព) — គ្រប់ទម្រង់ផ្លូវការក្រសួងអប់រំ ៦ ទម្រង់',
         tabsDesc: 'គ្របដណ្តប់៖ Tab ៩ (ផែនការសិស្សព្រៀង, ផែនការសិក្សាសិស្ស, ៣ឆ្នាំ, ១ឆ្នាំ៣ខែ, ៦ឆ្នាំ, កិច្ចព្រមព្រៀង ៥ ទំព័រ & កំណត់ហេតុប្រជុំ)'
+    },
+    8: {
+        part: 8,
+        videoId: 'GkLPIM910Eg',
+        url: 'https://youtu.be/GkLPIM910Eg',
+        shortLabel: 'ភាគ ៨ • ប្រវត្តិរូបសិស្ស',
+        title: '▶️ ភាគទី ៨៖ 📋 បំពេញប្រវត្តិរូបសិស្ស (EMIS ៤៧ ជួរឈរ & PDF A3 ១ សន្លឹក)',
+        tabsDesc: 'គ្របដណ្តប់៖ 📋 បំពេញប្រវត្តិរូបសិស្ស (នាំចូល Excel, បំពេញរួម ១ ឃ្លីក, ដោះអត្តលេខ, ទូរស័ព្ទ Android/iOS & ដោនឡូត PDF/ព្រីន A3 ១ សន្លឹក ៦០ នាក់)'
+    },
+    9: {
+        part: 9,
+        videoId: 'K739rOncfAY',
+        url: 'https://youtu.be/K739rOncfAY',
+        shortLabel: 'ភាគ ៩ • តារាង SEC',
+        title: '▶️ ភាគទី ៩៖ 📊 តារាង SEC ដើមឆ្នាំ (A4 បញ្ឈរ) & ចុងឆ្នាំ (A4 ផ្ដេក)',
+        tabsDesc: 'គ្របដណ្តប់៖ 📊 តារាងSEC (គណនាស្វ័យប្រវត្តិពីប្រវត្តិរូបសិស្ស & ពិន្ទុឆមាស ១-២, កែតួលេខដោយដៃ, ទូរស័ព្ទ Android/iOS, Export Excel & PDF A4)'
+    },
+    10: {
+        part: 10,
+        videoId: 'WFbqtFhQItA',
+        url: 'https://youtu.be/WFbqtFhQItA',
+        shortLabel: 'ភាគ ១០ • កាលវិភាគ',
+        title: '▶️ ភាគទី ១០៖ 🗓️ កាលវិភាគប្រចាំសប្តាហ៍ (A4 បញ្ឈរ & កែតាមថ្ងៃលើទូរស័ព្ទ)',
+        tabsDesc: 'គ្របដណ្តប់៖ 🗓️ កាលវិភាគ (វេនព្រឹក/រសៀល, ឈ្មោះគ្រូមុខវិជ្ជាស្វ័យប្រវត្តិ, ត្រាសាលា & ហត្ថលេខា, ប៉ះដាក់ ១ ឃ្លីកលើទូរស័ព្ទ, Excel & PDF A4)'
     }
 };
 
@@ -15156,9 +15180,9 @@ function exportClassScheduleExcel() {
 
 const HOMEROOM_TAB_TO_VIDEO_PART = {
     'tab-setup': 1,
-    'tab-student-profiles': 1,
-    'tab-sec-report': 1,
-    'tab-class-schedule': 1,
+    'tab-student-profiles': 8,
+    'tab-sec-report': 9,
+    'tab-class-schedule': 10,
     'tab-monthly-att': 5,
     'tab-scores': 2,
     'tab-ranks': 3,
