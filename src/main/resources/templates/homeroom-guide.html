@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>សៀវភៅណែនាំការប្រើប្រាស់ប្រព័ន្ធគ្រូបន្ទុកថ្នាក់ (Homeroom Suite 2027)</title>
-    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700;800&family=Moul&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700;800&family=Moul&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/khmer-kbach.css?v=20261203kbach">
     <style>
         * { box-sizing: border-box; }
@@ -13,7 +13,7 @@
             font-family: 'Kantumruy Pro', sans-serif;
             background: #e2e8f0;
             color: #0f172a;
-            line-height: 1.75;
+            line-height: 1.72;
             font-size: 14.5px;
         }
         .toolbar {
@@ -23,11 +23,11 @@
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.22);
         }
-        .toolbar-title { font-weight: 800; font-size: 1rem; color: #fde68a; }
+        .toolbar-title { font-weight: 800; font-size: 0.98rem; color: #fde68a; }
         .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .tbtn {
             border: none; border-radius: 8px; padding: 8px 14px;
-            font-family: inherit; font-weight: 700; font-size: 0.88rem;
+            font-family: inherit; font-weight: 700; font-size: 0.86rem;
             text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
         }
         .tbtn-back { background: #334155; color: #fff; }
@@ -36,67 +36,142 @@
         .tbtn-tg { background: #0284c7; color: #fff; }
 
         .sheet {
-            max-width: 860px;
+            max-width: 880px;
             margin: 24px auto 48px;
             background: #ffffff;
-            padding: 38px 46px;
+            padding: 34px 42px;
             border-radius: 12px;
             box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
         }
         .moul { font-family: 'Moul', serif; font-weight: 400; }
 
-        .cover-top { text-align: center; line-height: 1.8; margin-bottom: 18px; }
+        .cover-top { text-align: center; line-height: 1.68; margin-bottom: 10px; }
+        .cover-logo {
+            width: 52px; height: auto; display: block; margin: 0 auto 6px;
+            object-fit: contain;
+        }
         .cover-hero {
             background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
-            color: #fff; padding: 28px 24px; border-radius: 14px; text-align: center;
-            margin: 18px 0 22px; border: 2px solid #fbbf24;
+            color: #fff; padding: 20px 22px 18px; border-radius: 14px; text-align: center;
+            margin: 12px 0 14px; border: 2px solid #fbbf24;
         }
-        .cover-hero h1 { font-family: 'Moul', serif; font-weight: 400; font-size: 1.55rem; margin: 0 0 10px; color: #fde68a; line-height: 1.75; }
-        .cover-hero p { margin: 0; font-size: 0.98rem; color: #e0f2fe; }
+        .cover-hero h1 {
+            font-family: 'Moul', serif; font-weight: 400; font-size: 1.36rem;
+            margin: 0 0 8px; color: #fde68a; line-height: 1.75;
+        }
+        .cover-hero p { margin: 0; font-size: 0.92rem; color: #e0f2fe; line-height: 1.6; }
+        .ver-pill {
+            display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 999px;
+            background: rgba(251, 191, 36, 0.18); border: 1px solid #fbbf24;
+            color: #fef08a; font-size: 0.8rem; font-weight: 700;
+        }
 
         .meta-box {
             background: #f8fafc; border: 1.5px solid #cbd5e1; border-left: 5px solid #2563eb;
-            border-radius: 10px; padding: 14px 18px; margin-bottom: 22px;
+            border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.89rem; line-height: 1.6;
         }
+        .meta-box div { margin-bottom: 2px; }
+        .meta-box div:last-child { margin-bottom: 0; }
+        .meta-box a { color: #1d4ed8; text-decoration: none; font-weight: 700; }
 
         h2.chap {
             background: linear-gradient(90deg, #1e3a8a, #2563eb);
-            color: #fff; padding: 9px 16px; border-radius: 8px;
-            font-size: 1.08rem; font-weight: 800; margin: 26px 0 12px;
-            page-break-after: avoid;
+            color: #fff; padding: 7.5px 14px; border-radius: 8px;
+            font-size: 1rem; font-weight: 800; margin: 16px 0 8px;
+            page-break-after: avoid; break-after: avoid;
         }
+        h2.chap.chap-teal { background: linear-gradient(90deg, #0f766e, #0d9488); }
+        h2.chap.chap-indigo { background: linear-gradient(90deg, #3730a3, #4f46e5); }
+        h2.chap.chap-amber { background: linear-gradient(90deg, #b45309, #d97706); }
+
         h3.sec {
-            color: #1e3a8a; font-size: 0.98rem; font-weight: 800;
-            margin: 14px 0 6px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 3px;
-            page-break-after: avoid;
+            color: #1e3a8a; font-size: 0.94rem; font-weight: 800;
+            margin: 10px 0 6px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 3px;
+            page-break-after: avoid; break-after: avoid;
         }
-        ul.steps { margin: 6px 0 12px; padding-left: 22px; }
-        ul.steps li { margin-bottom: 6px; }
+        .chap-block {
+            page-break-inside: avoid; break-inside: avoid;
+            margin-bottom: 8px;
+        }
+        ul.steps { margin: 4px 0 8px; padding-left: 20px; }
+        ul.steps li { margin-bottom: 4.5px; }
+        ul.steps ul { margin: 3px 0 5px; padding-left: 18px; }
+
+        code {
+            background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px;
+            padding: 0 5px; font-size: 0.88em; color: #0f172a; font-family: inherit; font-weight: 700;
+        }
+        .badge-new {
+            display: inline-block; padding: 0 6px; border-radius: 999px;
+            background: #dc2626; color: #fff; font-size: 0.7rem; font-weight: 800;
+            vertical-align: middle; margin-left: 4px;
+        }
+
         .tip-box {
             background: #fefce8; border: 1px solid #fde047; border-left: 5px solid #eab308;
-            border-radius: 8px; padding: 11px 15px; margin: 10px 0 14px; font-size: 0.92rem;
+            border-radius: 8px; padding: 9px 13px; margin: 8px 0 10px; font-size: 0.88rem; line-height: 1.62;
+            page-break-inside: avoid; break-inside: avoid;
         }
         .ok-box {
             background: #f0fdf4; border: 1px solid #86efac; border-left: 5px solid #16a34a;
-            border-radius: 8px; padding: 11px 15px; margin: 10px 0 14px; font-size: 0.92rem;
+            border-radius: 8px; padding: 9px 13px; margin: 7px 0 10px; font-size: 0.88rem; line-height: 1.6;
+            page-break-inside: avoid; break-inside: avoid;
         }
+        .info-box {
+            background: #eff6ff; border: 1px solid #93c5fd; border-left: 5px solid #2563eb;
+            border-radius: 8px; padding: 9px 13px; margin: 8px 0 4px; font-size: 0.88rem; line-height: 1.55;
+            page-break-inside: avoid; break-inside: avoid;
+        }
+
         table.toc {
-            width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 0.92rem;
+            width: 100%; border-collapse: collapse; margin: 6px 0 4px; font-size: 0.85rem;
         }
         table.toc th, table.toc td {
-            border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left;
+            border: 1px solid #cbd5e1; padding: 4.5px 8px; text-align: left; vertical-align: middle; line-height: 1.42;
         }
         table.toc th { background: #eff6ff; color: #1e3a8a; font-weight: 800; }
-        .page-break { page-break-after: always; }
+        table.toc tr:nth-child(even) td { background: #f8fafc; }
+
+        table.scale-tbl {
+            width: 100%; border-collapse: collapse; margin: 5px 0 8px; font-size: 0.84rem;
+            page-break-inside: avoid; break-inside: avoid;
+        }
+        table.scale-tbl th, table.scale-tbl td {
+            border: 1px solid #cbd5e1; padding: 4px 6px; text-align: center;
+        }
+        table.scale-tbl th { background: #1e3a8a; color: #fff; font-weight: 700; }
+        .g-pass { color: #15803d; font-weight: 800; }
+        .g-fail { color: #dc2626; font-weight: 800; }
+
+        .page-break { page-break-after: always; break-after: page; }
 
         @media print {
-            body { background: #fff !important; font-size: 12.5px; }
+            body { background: #fff !important; font-size: 11.6px; line-height: 1.52; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .toolbar { display: none !important; }
-            .sheet { max-width: 100%; margin: 0; padding: 12px 18px; box-shadow: none; border-radius: 0; }
-            @page { size: A4 portrait; margin: 10mm; }
+            .sheet { max-width: 100%; margin: 0; padding: 0 4px; box-shadow: none; border-radius: 0; }
+            .cover-top { margin-bottom: 6px; line-height: 1.55; }
+            .cover-logo { width: 44px; margin-bottom: 4px; }
+            .cover-hero { padding: 13px 16px 12px; margin: 8px 0 10px; border-radius: 10px; }
+            .cover-hero h1 { font-size: 1.18rem; margin-bottom: 5px; line-height: 1.65; }
+            .cover-hero p { font-size: 0.85rem; }
+            .ver-pill { margin-top: 6px; padding: 2px 10px; font-size: 0.74rem; }
+            .meta-box { padding: 7px 12px; margin-bottom: 9px; font-size: 0.82rem; line-height: 1.48; }
+            h3.sec { margin: 7px 0 4px; font-size: 0.88rem; }
+            table.toc { font-size: 0.76rem; margin: 4px 0 0; }
+            table.toc th, table.toc td { padding: 3.2px 6px; line-height: 1.32; }
+            h2.chap { margin: 11px 0 5px; padding: 5.5px 12px; font-size: 0.9rem; border-radius: 6px; }
+            .chap-block { margin-bottom: 6px; }
+            ul.steps { margin: 3px 0 6px; padding-left: 18px; }
+            ul.steps li { margin-bottom: 3px; }
+            .tip-box, .ok-box, .info-box { padding: 7px 11px; margin: 6px 0 8px; font-size: 0.82rem; line-height: 1.48; }
+            table.scale-tbl { font-size: 0.78rem; }
+            table.scale-tbl th, table.scale-tbl td { padding: 3px 5px; }
+            @page { size: A4 portrait; margin: 8mm 9mm 11mm 9mm; }
         }
         @media (max-width: 680px) {
-            .sheet { padding: 20px 16px; margin: 12px; }
+            .sheet { padding: 18px 14px; margin: 10px; }
+            .cover-hero h1 { font-size: 1.12rem; }
+            table.toc { font-size: 0.8rem; }
         }
     </style>
     <link rel="manifest" href="/manifest.json">
@@ -105,125 +180,205 @@
 <body>
     <div class="toolbar">
         <a href="/homeroom" class="tbtn tbtn-back">← ត្រឡប់ទៅគ្រូបន្ទុកថ្នាក់</a>
-        <div class="toolbar-title">🎓 សៀវភៅណែនាំការប្រើប្រាស់ប្រព័ន្ធគ្រូបន្ទុកថ្នាក់ (១០០%)</div>
+        <div class="toolbar-title">🎓 សៀវភៅណែនាំការប្រើប្រាស់ប្រព័ន្ធគ្រូបន្ទុកថ្នាក់ (១៣ ផ្នែកពេញលេញ)</div>
         <div class="toolbar-actions">
-            <a href="/docs/homeroom-guide.pdf" download="Homeroom_Teacher_Guide_CMS_2027.pdf" class="tbtn tbtn-pdf">📥 ដោនឡូត PDF</a>
-            <button onclick="window.print()" class="tbtn tbtn-print">🖨️ បោះពុម្ព</button>
+            <a href="/docs/homeroom-guide.pdf?v=20261215" download="Homeroom_Teacher_Guide_CMS_2027.pdf" class="tbtn tbtn-pdf">📥 ដោនឡូត PDF</a>
+            <button onclick="window.print()" class="tbtn tbtn-print">🖨 បោះពុម្ព</button>
             <a href="/guide" class="tbtn tbtn-back">📘 ណែនាំគ្រូទូទៅ</a>
             <a href="https://t.me/Kimchheng12" target="_blank" class="tbtn tbtn-tg">✈️ Telegram ជំនួយ</a>
         </div>
     </div>
 
     <div class="sheet">
-        <!-- COVER -->
+        <!-- ==================== PAGE 1: COVER & ALL 13 TABS TOC ==================== -->
         <div class="cover-top">
-            <div class="moul" style="font-size:1.15rem;color:#1e3a8a;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-            <div class="moul" style="font-size:1rem;color:#1e3a8a;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-            <div style="letter-spacing:3px;color:#64748b;">~❖~</div>
+            <img src="/images/moeys-logo.png?v=20261209" alt="ឡូហ្គូក្រសួងអប់រំ" class="cover-logo">
+            <div class="moul" style="font-size:1.06rem;color:#1e3a8a;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+            <div class="moul" style="font-size:0.94rem;color:#1e3a8a;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+            <div style="letter-spacing:3px;color:#64748b;font-size:0.84rem;">~❖~</div>
         </div>
 
         <div class="cover-hero">
             <h1>សៀវភៅណែនាំការប្រើប្រាស់ប្រព័ន្ធគ្រូបន្ទុកថ្នាក់<br>(Homeroom Management Suite 2027)</h1>
-            <p>មគ្គទេសក៍លម្អិតទាំង ៩ ផ្នែក — ជួយគ្រូបន្ទុកថ្នាក់ប្រើប្រាស់ប្រព័ន្ធប្រកបដោយប្រសិទ្ធភាព ១០០% តាមស្តង់ដារក្រសួងអប់រំ យុវជន និងកីឡា</p>
+            <p>មគ្គុទ្ទេសក៍លម្អិតទាំង ១៣ ផ្នែក — ស្តង់ដាក្រសួងអប់រំ យុវជន និងកីឡា • ប្រើបានរលូនទាំងកុំព្យូទ័រ និងទូរស័ព្ទដៃ (Android &amp; iOS)</p>
+            <div class="ver-pill">✨ កំណែទម្រង់ចុងក្រោយ ឆ្នាំសិក្សា ២០២៦-២០២៧ (ធ្វើបច្ចុប្បន្នភាព ខែធ្នូ ២០២៦)</div>
         </div>
 
         <div class="meta-box">
-            <div>🌐 <b>គេហទំព័រផ្លូវការ៖</b> <a href="https://class.mitpukae.com">https://class.mitpukae.com</a> (អាចដំឡើងជាកម្មវិធី App ឈ្មោះ <b>CMS</b> លើ Android, iOS &amp; កុំព្យូទ័រ)</div>
+            <div>🌐 <b>គេហទំព័រផ្លូវការ៖</b> <a href="https://class.mitpukae.com">https://class.mitpukae.com</a> (អាចដំឡើងជាកម្មវិធី App <b>CMS</b> លើ Android, iOS &amp; កុំព្យូទ័រ)</div>
             <div>✍️ <b>រៀបចំ និងចងក្រងដោយ៖</b> លោកគ្រូ <b>សំ គឹមឆេង (Sam Kimchheng)</b></div>
-            <div>✈️ <b>Telegram ជំនួយផ្ទាល់៖</b> <a href="https://t.me/Kimchheng12">t.me/Kimchheng12</a> (<b>@Kimchheng12</b>)</div>
-            <div>📅 <b>ឆ្នាំសិក្សា៖</b> ២០២៦ - ២០២៧ (កំណែទម្រង់ចុងក្រោយពេញលេញ)</div>
+            <div>✈️ <b>Telegram ជំនួយផ្ទាល់៖</b> <a href="https://t.me/Kimchheng12">t.me/Kimchheng12</a> (<b>@Kimchheng12</b>) • 🎬 <b>វីដេអូណែនាំ៖</b> YouTube ៧ ភាគ (មានប៊ូតុងក្នុងប្រព័ន្ធ)</div>
         </div>
 
-        <h3 class="sec">មាតិកាមុខងារទាំង ៩ ក្នុងប្រព័ន្ធគ្រូបន្ទុកថ្នាក់</h3>
+        <h3 class="sec">មាតិកាផ្ទាំងមុខងារទាំង ១៣ ក្នុងប្រព័ន្ធគ្រូបន្ទុកថ្នាក់</h3>
         <table class="toc">
             <thead>
-                <tr><th style="width:20%;">ផ្នែក / Tab</th><th>មុខងារសំខាន់ៗ និងឯកសារ PDF ដែលផលិតបាន</th></tr>
+                <tr><th style="width:5%;text-align:center;">ល.រ</th><th style="width:27%;">ឈ្មោះប៊ូតុងផ្ទាំង (Tab)</th><th>មុខងារសំខាន់ៗ និងឯកសារ PDF/Excel ដែលផលិតបាន</th></tr>
             </thead>
             <tbody>
-                <tr><td><b>Tab ១</b></td><td>ទិដ្ឋភាពទូទៅ, កំណត់មុខវិជ្ជាស្តង់ដារ ១ ចុច, និងព័ត៌មានក្បាលលិខិតសាលា</td></tr>
-                <tr><td><b>Tab ២</b></td><td>បញ្ចូលពិន្ទុប្រចាំខែ-ឆមាស និងដោនឡូត <b>តារាងស្រង់ពិន្ទុរួម (PDF A3 ផ្តេក)</b></td></tr>
-                <tr><td><b>Tab ៣</b></td><td>ស្រង់អវត្តមានតាមខែ, <b>ផ្តល់សិទ្ធិប្រធានថ្នាក់</b> និងដោនឡូត <b>PDF A3 ផ្តេក</b></td></tr>
-                <tr><td><b>Tab ៤</b></td><td><b>តារាងចំណាត់ថ្នាក់ (A4 បញ្ឈរ)</b>, <b>តារាងកិត្តិយស ២ ទម្រង់</b> និងប័ណ្ណសរសើរ</td></tr>
-                <tr><td><b>Tab ៥</b></td><td><b>សៀវភៅតាមដាន</b>, <b>ព្រឹត្តិបត្រពិន្ទុ (ខែ/ឆមាស &amp; ឆ្នាំ)</b>, <b>សិក្ខាគារិក</b> + ដោនឡូតសិស្សទាំងអស់ PDF</td></tr>
-                <tr><td><b>Tab ៦</b></td><td>Upload រូបថតសិស្ស, កាតសិស្ស, និង <b>សលាកបត្រឯកត្តជន (A4 បញ្ឈរ ២ ច្បាប់)</b></td></tr>
-                <tr><td><b>Tab ៧</b></td><td>វេនសម្អាតប្រចាំសប្តាហ៍, <b>ប្លង់តុអង្គុយ (១ តុ ២ នាក់)</b> និងក្រុមប្រឹក្សាយុវជន</td></tr>
-                <tr><td><b>Tab ៨ &amp; ៩</b></td><td>បញ្ជីសម្ភារៈថ្នាក់, ខ្ចី-សងសៀវភៅពុម្ព, ផែនការ (GEIP/ជីព) សម្រាប់សិស្សព្រៀង និងកំណត់ហេតុប្រជុំ</td></tr>
+                <tr><td style="text-align:center;"><b>១</b></td><td><b>🏠 រៀបចំថ្នាក់ &amp; មុខវិជ្ជា</b></td><td>រូបថតគ្រូ 4×6, កំណត់មុខវិជ្ជា-មេគុណ ១ ចុច, ក្បាលលិខិត, កាលបរិច្ឆេទចន្ទគតិ, ត្រា &amp; ហត្ថលេខា</td></tr>
+                <tr><td style="text-align:center;"><b>២</b></td><td><b>📋 បំពេញប្រវត្តិរូបសិស្ស</b></td><td>តារាង EMIS ៤៧ ជួរ, <b>ទម្រង់ទូរស័ព្ទ</b>, <b>ដោះអត្តលេខបំពេញក្រៅ</b>, Excel &amp; <b>PDF A3 ១សន្លឹក (៦០នាក់)</b></td></tr>
+                <tr><td style="text-align:center;"><b>៣</b></td><td><b>📊 តារាងSEC</b></td><td><b>SEC ដើមឆ្នាំ (A4 បញ្ឈរ)</b> គណនាពីប្រវត្តិរូប + <b>SEC ចុងឆ្នាំ (A4 ផ្តេក)</b> គណនាពីពិន្ទុឆមាស &amp; Excel</td></tr>
+                <tr><td style="text-align:center;"><b>៤</b></td><td><b>📅 កាលវិភាគ</b></td><td>កាលវិភាគថ្នាក់ព្រឹក-រសៀល (A4 បញ្ឈរ), <b>ទម្រង់កែតាមថ្ងៃលើទូរស័ព្ទ</b>, PDF &amp; Export Excel</td></tr>
+                <tr><td style="text-align:center;"><b>៥</b></td><td><b>📆 ស្រង់អវត្តមានតាមខែ</b></td><td>ស្រង់វត្តមាន ១–៣១, ថ្ងៃបុណ្យ, <b>ផ្តល់សិទ្ធិប្រធានថ្នាក់</b> និង <b>PDF/Print A3 ផ្តេក</b> អក្សរស្តង់ដា</td></tr>
+                <tr><td style="text-align:center;"><b>៦</b></td><td><b>📝 ស្រង់ពិន្ទុគ្រប់មុខវិជ្ជា</b></td><td>Paste/Import Excel, <b>ដកមេគុណមុខវិជ្ជាគ្មានពិន្ទុស្វ័យប្រវត្តិ</b>, និទ្ទេស ៥០ ពិន្ទុ, <b>PDF A3 ផ្តេក</b></td></tr>
+                <tr><td style="text-align:center;"><b>៧</b></td><td><b>🏆 ចំណាត់ថ្នាក់ ឆមាស &amp; ប្រចាំឆ្នាំ</b></td><td>ចំណាត់ថ្នាក់ខែ/ឆមាស/ឆ្នាំ (A4 ២ ជួរ &amp; ១ ជួរ), ឡើងថ្នាក់, ចំណាត់ថ្នាក់គ្រូ, Excel &amp; <b>ទម្រង់ទូរស័ព្ទ</b></td></tr>
+                <tr><td style="text-align:center;"><b>៨</b></td><td><b>🌟 តារាងកិត្តិយស &amp; ប័ណ្ណសរសើរ</b></td><td>តារាងកិត្តិយស ២ ទម្រង់ (<b>ចុចផ្ទាល់លើប្រអប់បញ្ចូលរូបថតសិស្ស</b>) &amp; ប័ណ្ណសរសើរ ៤ ពណ៌ស៊ុម</td></tr>
+                <tr><td style="text-align:center;"><b>៩</b></td><td><b>📋 ព្រឹត្តិបត្រពិន្ទុ &amp; តាមដាន</b></td><td>សៀវភៅតាមដាន, ព្រឹត្តិបត្រខែ/ឆមាស, ព្រឹត្តិបត្រឆ្នាំ, <b>សិក្ខាគារិក</b> (ដកលោកគ្រូ/អ្នកគ្រូ &amp; ដោះអត្តលេខ)</td></tr>
+                <tr><td style="text-align:center;"><b>១០</b></td><td><b>🪪 កាតសិស្ស &amp; សលាកបត្រ</b></td><td>Upload រូបថតសិស្ស, ព្រីនកាតសិស្ស និង <b>សលាកបត្រឯកត្តជន (A4 បញ្ឈរ ២ ច្បាប់/សន្លឹក)</b></td></tr>
+                <tr><td style="text-align:center;"><b>១១</b></td><td><b>🧹 វេនសម្អាត ប្លង់តុ &amp; យុវជន</b></td><td>វេនសម្អាត, ប្លង់តុ ១×២, រចនាសម្ព័ន្ធ (A4 ផ្តេក), គណៈកម្មការ (៣ ទំព័រ), យុវជន &amp; <b>ទម្រង់ទូរស័ព្ទ</b></td></tr>
+                <tr><td style="text-align:center;"><b>១២</b></td><td><b>📦 សារពើភ័ណ្ឌ &amp; ខ្ចីសៀវភៅ</b></td><td>បញ្ជីសារពើភ័ណ្ឌសម្ភារៈថ្នាក់, ខ្ចី-សងសៀវភៅពុម្ព, PDF/Print A4 បញ្ឈរ &amp; <b>ទម្រង់ទូរស័ព្ទ</b></td></tr>
+                <tr><td style="text-align:center;"><b>១៣</b></td><td><b>📈 ផែនការ (GEIP/ជីព)</b></td><td>ផែនការសិស្សព្រៀង/ជាក់ស្ដែង, ផែនការបង្រៀន ៣ឆ្នាំ/១ឆ្នាំ៣ខែ/៦ឆ្នាំ, កិច្ចព្រមព្រៀង (៥ទំព័រ) &amp; កំណត់ហេតុ</td></tr>
             </tbody>
         </table>
 
         <div class="page-break"></div>
 
-        <!-- TAB 1 -->
-        <h2 class="chap">ផ្នែកទី ១ (Tab ១)៖ ការចាប់ផ្តើមដំបូង — កំណត់មុខវិជ្ជា និងព័ត៌មានសាលា</h2>
-        <ul class="steps">
-            <li><b>ជំហានទី ១ (ជ្រើសថ្នាក់ និងឆ្នាំសិក្សា)៖</b> នៅរបារខាងលើបង្អស់ សូមជ្រើសថ្នាក់ដែលលោកគ្រូទទួលបន្ទុក (ឧ. <code>10E</code>) និងឆ្នាំសិក្សា (ឧ. <code>២០២៦-២០២៧</code>)។ *(បញ្ជីសិស្សត្រូវបញ្ចូលជាមុនក្នុងម៉ឺនុយ «បញ្ជីឈ្មោះសិស្ស»)*។</li>
-            <li><b>ជំហានទី ២ (បង្កើតមុខវិជ្ជាក្នុង ១ ចុច)៖</b> ចុចប៊ូតុង <b>⚡ ថ្នាក់ទី៧-៩</b>, <b>⚡ ថ្នាក់ទី១០</b> ឬ <b>⚡ ថ្នាក់ទី១១-១២</b> ដើម្បីបង្កើតមុខវិជ្ជាស្តង់ដារក្រសួងអប់រំ ពិន្ទុពេញ និងមេគុណដោយស្វ័យប្រវត្តិ។ អាចចុច <b>✏️ កែ</b> ដើម្បីបំពេញឈ្មោះគ្រូតាមមុខវិជ្ជានីមួយៗ។</li>
-            <li><b>ជំហានទី ៣ (ព័ត៌មានក្បាលលិខិតផ្លូវការ)៖</b> បំពេញឈ្មោះ <code>មន្ទីរអប់រំ</code>, <code>ឈ្មោះសាលា</code>, <code>ឈ្មោះនាយកសាលា</code> រួចចុចជ្រើសរើសថ្ងៃខែឆ្នាំ (ឬចុច <b>📆 ថ្ងៃនេះ</b>) ដើម្បីឱ្យប្រព័ន្ធបំពេញ <code>កាលបរិច្ឆេទចន្ទគតិ-សុរិយគតិ</code> ត្រឹមត្រូវដោយស្វ័យប្រវត្តិ ហើយចុច <b>💾 រក្សាទុកការកំណត់</b>។ ទិន្នន័យនេះនឹងលោតចូលគ្រប់ឯកសារ PDF ទាំងអស់ដោយស្វ័យប្រវត្តិ!</li>
-        </ul>
-
-        <!-- TAB 2 -->
-        <h2 class="chap">ផ្នែកទី ២ (Tab ២)៖ បញ្ចូលពិន្ទុប្រចាំខែ-ឆមាស &amp; តារាងស្រង់ពិន្ទុរួម (A3 PDF)</h2>
-        <ul class="steps">
-            <li>ជ្រើសរើសរយៈពេលពិន្ទុ៖ <b>ខែវិច្ឆិកា (M1) ដល់ ខែសីហា (M10)</b>, <b>ប្រឡងឆមាសទី១ (EXAM_S1)</b> ឬ <b>ប្រឡងឆមាសទី២ (EXAM_S2)</b>។</li>
-            <li>បញ្ចូលពិន្ទុតាមមុខវិជ្ជានីមួយៗ — ប្រព័ន្ធនឹងគណនា <b>ពិន្ទុសរុប, មធ្យមភាគ, និទ្ទេស (A–F), ចំណាត់ថ្នាក់</b> និងស្ថិតិជាប់/ធ្លាក់ភ្លាមៗ។</li>
-            <li>ចុច <b>💾 រក្សាទុកពិន្ទុ</b> រាល់ពេលបញ្ចូលរួច។</li>
-            <li>ចុច <b>📥 ដោនឡូត PDF (A3 ផ្តេក)</b> ដើម្បីទាញយកតារាងស្រង់ពិន្ទុរួមផ្លូវការក្រសួងអប់រំ ១០០% ពេញទំព័រ A3 ផ្តេកស្អាត។</li>
-        </ul>
-
-        <!-- TAB 3 -->
-        <h2 class="chap">ផ្នែកទី ៣ (Tab ៣)៖ បញ្ជីស្រង់អវត្តមានតាមខែ &amp; ផ្តល់សិទ្ធិប្រធានថ្នាក់</h2>
-        <ul class="steps">
-            <li>ជ្រើសរើសខែដែលត្រូវស្រង់ → ចុចលើប្រអប់ថ្ងៃទី ១–៣១ របស់សិស្សម្នាក់ៗ ដើម្បីប្តូរស្ថានភាព៖ <b>ទទេ (មករៀន) → ច (មានច្បាប់) → អ (អត់ច្បាប់)</b>។</li>
-            <li>ឈ្មោះសិស្ស និងលេខរៀងនៅជាប់ខាងឆ្វេងជានិច្ច ហើយអាចអូសថ្ងៃទី ១ ដល់ថ្ងៃចុងខែមកកៀកឈ្មោះសិស្សបានយ៉ាងងាយស្រួលទាំងលើទូរស័ព្ទ និងកុំព្យូទ័រ។</li>
-            <li><b>👑 ផ្តល់សិទ្ធិឱ្យប្រធានថ្នាក់ជួយស្រង់៖</b> ជ្រើសឈ្មោះប្រធានថ្នាក់ក្នុងប្រអប់ <b>«ប្រធានថ្នាក់»</b> រួចចុច <b>💾 កំណត់ប្រធានថ្នាក់</b>។ ពេលសិស្សនោះចូលគណនីសិស្ស (<code>/test</code>) គាត់នឹងឃើញប៊ូតុង <b>📋 ស្រង់អវត្តមានតាមខែ (ប្រធានថ្នាក់)</b> នៅខាងឆ្វេងប៊ូតុង «ពិន្ទុ &amp; និទ្ទេស» ដើម្បីជួយស្រង់រៀងរាល់ថ្ងៃ។</li>
-            <li>ចុច <b>💾 រក្សាទុកអវត្តមានខែនេះ</b> និងចុច <b>📥 ដោនឡូត PDF (A3 ផ្តេក)</b> ដើម្បីបោះពុម្ពតារាងវត្តមានប្រចាំខែ។</li>
-        </ul>
-
-        <!-- TAB 4 -->
-        <h2 class="chap">ផ្នែកទី ៤ (Tab ៤)៖ ចំណាត់ថ្នាក់ តារាងកិត្តិយស &amp; ប័ណ្ណសរសើរ</h2>
-        <ul class="steps">
-            <li><b>តារាងចំណាត់ថ្នាក់ (ខែ / ឆមាស / ប្រចាំឆ្នាំ)៖</b> ទិន្នន័យរៀបតាមលំដាប់ចំណាត់ថ្នាក់ពី <b>លេខ ១ ដល់ចុងក្រោយ</b> ជាទម្រង់ ២ ជួរឈរលើក្រដាស <b>A4 បញ្ឈរ ១ សន្លឹកពេញស្អាត</b> ព្រមទាំងតារាងសង្ខេបនិទ្ទេស A–F។</li>
-            <li><b>តារាងកិត្តិយស (២ ទម្រង់ផ្លូវការ A4 បញ្ឈរ)៖</b>
-                <ul>
-                    <li><b>ទម្រង់ទី ១ (គ្មានរូបថត)</b>៖ ប្រើបានភ្លាមៗសម្រាប់ Top 5 ប្រចាំខែ ឆមាស ឬឆ្នាំ។</li>
-                    <li><b>ទម្រង់ទី ២ (មានប្រអប់រូបថត ៤×៦)</b>៖ ទាញយករូបថតសិស្ស Top 5 ដោយស្វ័យប្រវត្តិពី <b>Tab ៦</b>!</li>
-                </ul>
-            </li>
-            <li><b>ប័ណ្ណសរសើរ៖</b> អាចបង្កើតសម្រាប់ Top 5 ទាំងអស់ ឬជ្រើសសិស្សម្នាក់ៗ ដោយជ្រើសពណ៌ស៊ុម (ខៀវ / ក្រហម / មាស)។</li>
-        </ul>
-
-        <!-- TAB 5 -->
-        <h2 class="chap">ផ្នែកទី ៥ (Tab ៥)៖ ព្រឹត្តិបត្រពិន្ទុ សៀវភៅតាមដាន &amp; សិក្ខាគារិក (១-Click All PDF)</h2>
-        <ul class="steps">
-            <li><b>📘 សៀវភៅតាមដានការសិក្សា (A4 បញ្ឈរ ១ សន្លឹក)៖</b> ជ្រើសខែ/ឆមាស/ឆ្នាំ មានពិន្ទុ ចំណាត់ថ្នាក់តាមមុខវិជ្ជា និទ្ទេស អវត្តមាន មូលវិចារគ្រូ និងមតិអាណាព្យាបាលពេញក្រដាសស្អាត។</li>
-            <li><b>📄 ព្រឹត្តិបត្រពិន្ទុ ប្រចាំខែ / ឆមាស (A4 បញ្ឈរ ពណ៌ខៀវ-ក្រហម)៖</b> តារាង ៩ ជួរឈរ (`និទ្ទេស A–F`), ពិន្ទុសរុប, មធ្យមភាគ, ចំណាត់ថ្នាក់, អវត្តមាន និងមតិអាណាព្យាបាល។</li>
-            <li><b>📄 ព្រឹត្តិបត្រពិន្ទុ ប្រចាំឆ្នាំសិក្សា (A4 បញ្ឈរ ស៊ុមខ្មៅ)៖</b> បង្ហាញពិន្ទុ និងចំណាត់ថ្នាក់ `ឆមាសទី១ / ឆមាសទី២ / ប្រចាំឆ្នាំ`, សីលធម៌, ពលកម្ម, សុខភាព និងអវត្តមានសរុប។</li>
-            <li><b>📕 សៀវភៅសិក្ខាគារិក (A4 ផ្តេក ២ ជួរឈរស្មើគ្នា)៖</b> ទម្រង់ផ្លូវការក្រសួងអប់រំ ១ សិស្ស = ១ ទំព័រ A4 ផ្តេក។</li>
-        </ul>
-        <div class="ok-box">
-            💡 <b>ប៊ូតុងពិសេស 📚 ដោនឡូតសិស្សទាំងអស់ (PDF)៖</b> លោកគ្រូមិនបាច់ដោនឡូតម្តងម្នាក់ទេ! ចុចតែ ១ ដង ប្រព័ន្ធនឹងបង្កើតឯកសារ PDF រួមមួយសម្រាប់សិស្សទាំងអស់ក្នុងថ្នាក់ (១ សិស្ស = ១ ទំព័រ គ្មានទំព័រទទេ) រួចអាចព្រីនតែម្តង!
+        <!-- ==================== DETAILED SECTIONS 0 - 13 ==================== -->
+        <div class="chap-block">
+            <h2 class="chap chap-teal">ចំណុចចាប់ផ្តើម៖ ការចូលប្រព័ន្ធ រូបថតគ្រូ ៤×៦ និងការប្រើប្រាស់លើទូរស័ព្ទ</h2>
+            <ul class="steps">
+                <li><b>ផ្ទាំងស្វាគមន៍ពេល Login ចូលប្រព័ន្ធ <span class="badge-new">ថ្មី</span>៖</b> រាល់ពេលលោកគ្រូ-អ្នកគ្រូ Login ចូលប្រព័ន្ធ នឹងមានផ្ទាំងស្វាគមន៍បង្ហាញងារ <b>លោកគ្រូ / អ្នកគ្រូ</b> និងឈ្មោះផ្ទាល់ខ្លួន រួមជាមួយ <b>រូបថត ៤×៦</b> ដែលបានតាំងនៅក្នុងផ្ទាំងគ្រូបន្ទុកថ្នាក់។</li>
+                <li><b>បញ្ចូលរូបថតគ្រូបន្ទុកថ្នាក់ (ទម្រង់ ៤×៦) <span class="badge-new">ថ្មី</span>៖</b> នៅជ្រុងខាងស្តាំនៃផ្ទាំងពណ៌ខៀវខាងលើ សូមចុចលើប្រអប់ <b>📷 រូបថតគ្រូ 4×6</b> ដើម្បីជ្រើសរូបថតផ្ទាល់ខ្លួន (រក្សាទុកស្វ័យប្រវត្តិ និងអាចចុច <code>✕</code> ដើម្បីដកចេញ)។</li>
+                <li><b>ជ្រើសថ្នាក់កាន់បន្ទុក &amp; សុវត្ថិភាព៖</b> ជ្រើសថ្នាក់កាន់បន្ទុកតែ ១ គត់នៅរបារខាងលើ។ បើត្រូវការប្តូរ/បន្ថែមថ្នាក់ សូមចុច <b>✈️ ប្តូរ/បន្ថែមថ្នាក់ (ទាក់ទង Admin)</b>។ ចុច <b>▶ វីដេអូណែនាំ (៧ ភាគ)</b> ដើម្បីមើលវីដេអូតាមផ្នែក ឬ <b>💾 រក្សាទុកបម្រុង</b> ដើម្បីទាញឯកសារ Backup ទុក។</li>
+                <li><b>ប្រើប្រាស់ងាយស្រួលលើទូរស័ព្ទ (Android &amp; iOS) <span class="badge-new">ថ្មី</span>៖</b> ផ្ទាំងសំខាន់ៗដូចជា ប្រវត្តិរូបសិស្ស, កាលវិភាគ, តារាង SEC, ចំណាត់ថ្នាក់, រដ្ឋបាលថ្នាក់ និងសារពើភ័ណ្ឌ មានប៊ូតុងប្តូររវាង <b>📱 ទម្រង់ទូរស័ព្ទ (ងាយកែ/មើល)</b> និង <b>📄 ទម្រង់ក្រដាស A4/Excel</b>។</li>
+            </ul>
         </div>
 
-        <!-- TAB 6 -->
-        <h2 class="chap">ផ្នែកទី ៦ (Tab ៦)៖ Upload រូបថតសិស្ស កាតសិស្ស &amp; សលាកបត្រឯកត្តជន</h2>
-        <ul class="steps">
-            <li><b>បំពេញប្រវត្តិបន្ថែម &amp; Upload រូបថត៖</b> ចុច <code>Choose File</code> ដើម្បី Upload រូបថតសិស្ស — រូបថតនឹងលោតចូល <b>តារាងកិត្តិយស ទម្រង់ទី ២</b>, <b>កាតសិស្ស</b> និង <b>សលាកបត្រឯកត្តជន</b> ដោយស្វ័យប្រវត្តិ។ អាចបំពេញថ្ងៃកំណើត ទីកន្លែងកំណើត លេខទូរស័ព្ទ និងមតិគ្រូបន្ទុកថ្នាក់ រួចចុច <b>💾</b>។</li>
-            <li><b>📄 សលាកបត្រឯកត្តជន (Salakabat A4 បញ្ឈរ ២ ច្បាប់)៖</b> រៀបចំ ២ ច្បាប់លើក្រដាស A4 បញ្ឈរ ១ សន្លឹក ខណ្ឌដោយបន្ទាត់កាត់ — ចុច <b>📥 ដោនឡូត PDF</b> (សិស្សម្នាក់) ឬ <b>📚 ដោនឡូតសិស្សទាំងអស់ (PDF)</b>។</li>
-        </ul>
+        <div class="chap-block">
+            <h2 class="chap">១. 🏠 រៀបចំថ្នាក់ &amp; មុខវិជ្ជា (Subject Teachers &amp; ការកំណត់ផ្លូវការ)</h2>
+            <ul class="steps">
+                <li><b>បញ្ជីមុខវិជ្ជា និងគ្រូបង្រៀនតាមមុខវិជ្ជា៖</b> ចុចប៊ូតុង ១ ឃ្លីក <b>⚡ ថ្នាក់ទី៧-៩</b>, <b>⚡ ថ្នាក់ទី១០</b>, <b>⚡ ថ្នាក់១១-១២ វិទ្យាសាស្ត្រ</b> ឬ <b>⚡ ថ្នាក់១១-១២ សង្គម</b> ដើម្បីបង្កើតមុខវិជ្ជា ពិន្ទុពេញ និងមេគុណស្តង់ដាក្រសួងអប់រំស្វ័យប្រវត្តិ។ ចុច <b>✏️ កែ</b> ដើម្បីកែឈ្មោះគ្រូ ពិន្ទុពេញ ឬមេគុណ ឬចុច <b>➕ បន្ថែមមុខវិជ្ជា</b>។</li>
+                <li><b>ការកំណត់ឯកសារផ្លូវការ៖</b> បំពេញឈ្មោះ <code>មន្ទីរអប់រំ</code>, <code>ឈ្មោះសាលា</code>, <code>នាយកសាលា</code>, ជ្រើសថ្ងៃខែឆ្នាំ (ប្រព័ន្ធបំប្លែងជា <b>ចន្ទគតិ-សុរិយគតិខ្មែរ</b> ស្វ័យប្រវត្តិ) និងធីកបើក/បិទ <b>ត្រាសាលា, ហត្ថលេខានាយក, ហត្ថលេខាគ្រូ</b> រួចចុច <b>💾 រក្សាទុកការកំណត់</b>។</li>
+            </ul>
+        </div>
 
-        <!-- TAB 7, 8, 9 -->
-        <h2 class="chap">ផ្នែកទី ៧, ៨ &amp; ៩៖ រដ្ឋបាលថ្នាក់ សម្ភារៈ សៀវភៅពុម្ព &amp; ផែនការ (GEIP/ជីព)</h2>
-        <ul class="steps">
-            <li><b>Tab ៧ (វេនសម្អាត ប្លង់តុ &amp; ក្រុមប្រឹក្សាយុវជន)៖</b> ចុច <b>⚡ ចែកវេនសម្អាតស្វ័យប្រវត្តិ</b>, រៀប <b>ប្លង់តុអង្គុយ ១ តុ ២ នាក់ (ឆ្វេង-ស្តាំ)</b> ដោយចុច <b>⚡ រៀបតុសិស្សស្វ័យប្រវត្តិ</b>, និងកត់ត្រាគណៈកម្មការថ្នាក់ រួចចុច <b>💾 រក្សាទុក</b>។</li>
-            <li><b>Tab ៨ (សម្ភារៈ &amp; សៀវភៅពុម្ព)៖</b> គ្រប់គ្រងបញ្ជីសម្ភារៈក្នុងថ្នាក់ (តុ កៅអី ក្តារខៀន កង្ហារ...) និងតាមដានការខ្ចី-សងសៀវភៅពុម្ពរបស់សិស្សម្នាក់ៗ។</li>
-            <li><b>Tab ៩ (ផែនការ GEIP/ជីព)៖</b> រៀបចំគ្រប់ឯកសារ GEIP ស្តង់ដារ៖ <b>ផែនការសិស្សព្រៀង (A4 បញ្ឈរ)</b>, <b>ផែនការសិក្សារបស់សិស្សតាមខែ-ជាក់ស្ដែង (A4 ផ្តេក)</b>, <b>ផែនការបង្រៀន ៣ឆ្នាំ (A4 បញ្ឈរ)</b>, <b>ផែនការបង្រៀន ១ឆ្នាំ និង៣ខែ (A4 ផ្តេក)</b>, <b>ផែនការបង្រៀន ៦ឆ្នាំ (A4 ផ្តេក)</b>, <b>កិច្ចព្រមព្រៀងលទ្ធផលការងារ (៥ ទំព័រ A4 បញ្ឈរ)</b>, ផែនការ GEIP និងកំណត់ហេតុប្រជុំជីវភាពថ្នាក់។</li>
-        </ul>
+        <div class="chap-block">
+            <h2 class="chap chap-indigo">២. 📋 បំពេញប្រវត្តិរូបសិស្ស (EMIS ៤៧ ជួរឈរ &amp; PDF A3 ១ សន្លឹក) <span class="badge-new">ថ្មី</span></h2>
+            <ul class="steps">
+                <li><b>បំពេញទិន្នន័យរហ័ស៖</b> ប្រើបានទាំង <b>📊 តារាង Excel (៤៧ ជួរឈរ)</b> និង <b>📱 ទម្រង់ទូរស័ព្ទ</b>។ មានប៊ូតុងជំនួយ <b>📥 នាំចូលពី Excel</b>, <b>⚡ បំពេញរួម (១ ឃ្លីក)</b> (បំពេញឃុំ/ស្រុក/ខេត្ត/មុខរបរទទេទាំងអស់ម្តង), <b>📋 ចម្លងកំណើត→ទីលំនៅ</b> និង <b>📊 ទាញយក Excel (.xlsx)</b>។ រាល់ពេលកែប្រែរួច សូមចុច <b>💾 រក្សាទុកប្រវត្តិរូបសិស្ស</b>។</li>
+                <li><b>ដោះអត្តលេខសិស្សទាំងអស់ចេញ (ទុកទទេបំពេញក្រៅ) <span class="badge-new">ថ្មី</span>៖</b> ធីកប្រអប់ <b>⬜ ដោះអត្តលេខសិស្សទាំងអស់ចេញ (ទុកទទេបំពេញក្រៅ)</b> នៅលើរបារឧបករណ៍ ដើម្បីទុកជួរឈរ «អត្តលេខ» ទទេស្អាតសម្រាប់សរសេរអត្តលេខសាលាចូលក្រៅ (ទាំង Print A3, PDF A3 និង Excel — <b>មិនលុបទិន្នន័យដើម</b> អាចដោះធីកដើម្បីបង្ហាញវិញបានគ្រប់ពេល)។</li>
+                <li><b>ព្រីន និងដោនឡូត PDF ក្រដាស A3 ១ សន្លឹកគត់ (សម្រាប់បិទលើសៀវភៅបញ្ជី) <span class="badge-new">ថ្មី</span>៖</b> ចុច <b>📥 ដោនឡូត PDF (A3)</b> ឬ <b>🖨 ព្រីន (A3)</b> — ប្រព័ន្ធនឹងទាញយកតែ <b>២៦ ជួរឈរ (ពី «ល-រ» ដល់ «ស្ថានភាពគ្រួសារ»)</b> គ្មានជួរសរុបខាងក្រោម ហើយពង្រីកអក្សរស្តង់ដាពេញក្រដាស <b>A3 ផ្តេក ១ សន្លឹកគត់</b> (ដាក់បានរហូតដល់ <b>៦០ នាក់</b>)។</li>
+            </ul>
+        </div>
+
+        <div class="chap-block">
+            <h2 class="chap">៣. 📊 តារាងSEC (ដើមឆ្នាំ A4 បញ្ឈរ &amp; ចុងឆ្នាំ A4 ផ្តេក) <span class="badge-new">ថ្មី</span></h2>
+            <ul class="steps">
+                <li><b>📊 តារាង SEC ដើមឆ្នាំ (A4 បញ្ឈរ)៖</b> ទាញទិន្នន័យពី «បំពេញប្រវត្តិរូបសិស្ស» មកគណនាចំនួនសិស្សតាមអាយុ ភេទ សិស្សថ្មី/ត្រួត ជនជាតិភាគតិច និងពិការភាពដោយស្វ័យប្រវត្តិ។ អាចកំណត់ <code>ឆ្នាំគណនាអាយុ</code>, បំពេញព័ត៌មានគ្រូ រួចចុច <b>💾 រក្សាទុកព័ត៌មានគ្រូ</b> និង <b>📥 ដោនឡូត PDF (A4 បញ្ឈរ)</b>។</li>
+                <li><b>📈 តារាង SEC ចុងឆ្នាំ (A4 ផ្តេក)៖</b> ចុច <b>🔄 គណនាពីពិន្ទុឆមាស</b> ដើម្បីឱ្យប្រព័ន្ធស្រង់ស្ថិតិពិន្ទុប្រឡងឆមាសទី១ និងឆមាសទី២ តាមមុខវិជ្ជានីមួយៗស្វ័យប្រវត្តិ រួចចុច <b>💾 រក្សាទុក</b>, <b>📊 Export Excel</b> ឬ <b>📥 ដោនឡូត PDF (A4 ផ្តេក)</b>។</li>
+            </ul>
+        </div>
+
+        <div class="chap-block">
+            <h2 class="chap">៤. 📅 កាលវិភាគប្រចាំសប្តាហ៍ (A4 បញ្ឈរ) <span class="badge-new">ថ្មី</span></h2>
+            <ul class="steps">
+                <li>រៀបចំកាលវិភាគថ្នាក់រៀនទាំងពេលព្រឹក និងរសៀល (ចុច <b>➕ ម៉ោងព្រឹក</b> / <b>➕ ម៉ោងរសៀល</b>) មានជម្រើសឈ្មោះមុខវិជ្ជាស្វ័យប្រវត្តិ។ លើទូរស័ព្ទដៃ អាចចុច <b>📱 កែតាមថ្ងៃ (ងាយស្រួលទូរស័ព្ទ)</b> រួចចុច <b>💾 រក្សាទុក</b>, <b>📥 PDF (A4 បញ្ឈរ)</b> ឬ <b>📊 Export Excel</b>។</li>
+            </ul>
+        </div>
+
+        <div class="chap-block">
+            <h2 class="chap chap-amber">៥. 📆 ស្រង់អវត្តមានតាមខែ &amp; ផ្តល់សិទ្ធិប្រធានថ្នាក់</h2>
+            <ul class="steps">
+                <li><b>ស្រង់អវត្តមានប្រចាំថ្ងៃ៖</b> ជ្រើសខែ (វិច្ឆិកា ដល់ សីហា) → ចុចលើប្រអប់ថ្ងៃទី ១–៣១ ដើម្បីប្តូរ៖ <b>ទទេ (មករៀន) → ច (មានច្បាប់) → អ (អត់ច្បាប់)</b>។ អាចធីកថ្ងៃអាទិត្យ/ថ្ងៃបុណ្យ ហើយទិន្នន័យភ្ជាប់ចូលតារាងចំណាត់ថ្នាក់ ព្រឹត្តិបត្រ និងសិក្ខាគារិកស្វ័យប្រវត្តិ។</li>
+                <li><b>👑 ផ្តល់សិទ្ធិប្រធានថ្នាក់៖</b> ជ្រើសឈ្មោះប្រធានថ្នាក់ រួចចុច <b>💾 កំណត់ប្រធានថ្នាក់</b> ដើម្បីជួយស្រង់តាមគណនីសិស្ស (<code>/test</code>)។ ចុច <b>💾 រក្សាទុកអវត្តមានខែនេះ</b> និង <b>📥 PDF (A3 ផ្តេក)</b> / <b>🖨 ព្រីន</b> (អក្សរ-លេខស្តង់ដាច្បាស់ល្អទាំង ២ សន្លឹក)។</li>
+            </ul>
+        </div>
+
+        <div class="chap-block">
+            <h2 class="chap">៦. 📝 ស្រង់ពិន្ទុគ្រប់មុខវិជ្ជា (Excel Paste/Import &amp; ដកមេគុណស្វ័យប្រវត្តិ)</h2>
+            <ul class="steps">
+                <li><b>ជ្រើសរយៈពេលពិន្ទុ៖</b> <code>តេស្តដើមឆ្នាំ (SEC)</code>, <code>ខែវិច្ឆិកា (M1) – ខែសីហា (M10)</code>, <code>ប្រឡងឆមាសទី១ (EXAM_S1)</code> ឬ <code>ប្រឡងឆមាសទី២ (EXAM_S2)</code>។</li>
+                <li><b>វិធីបញ្ចូលពិន្ទុរហ័ស ៤ បែប៖</b> (១) <b>វាយផ្ទាល់</b> ប្រើព្រួញ <code>↑ ↓ ← →</code> ឬ <code>Enter</code> • (២) <b>📋 Paste ពី Excel ផ្ទាល់</b> (<code>Ctrl+C</code> → <code>Ctrl+V</code> មានប៊ូតុង <b>↩️ Undo</b> ត្រឡប់ក្រោយបាន ១០០%) • (៣) <b>📥 បញ្ចូលពិន្ទុពីឯកសារ Excel</b> ផ្គូផ្គងឈ្មោះ/អត្តលេខស្វ័យប្រវត្តិ • (៤) <b>📋 ទាញពិន្ទុពីខែផ្សេង (១ ឃ្លីក)</b>។</li>
+                <li><b>រក្សាទុក &amp; ឯកសារ៖</b> ចុច <b>💾 រក្សាទុកពិន្ទុទាំងអស់</b> រួចចុច <b>📥 ដោនឡូត PDF (A3 ផ្តេក)</b>, <b>📊 Export Excel</b> ឬ <b>🖨 ព្រីន</b> (ឈ្មោះសិស្ស និងលេខទំហំធំច្បាស់ទាំងសន្លឹកទី១ និងសន្លឹកទី២)។</li>
+            </ul>
+
+            <div class="ok-box">
+                📐 <b>ដកមេគុណមុខវិជ្ជាគ្មានពិន្ទុដោយស្វ័យប្រវត្តិ <span class="badge-new">ថ្មី</span>៖</b> ក្នុងខែ ឬវគ្គនីមួយៗ ប្រសិនបើមុខវិជ្ជាណាមួយ <b>គ្មានពិន្ទុសោះ</b> (ទទេទាំងអស់ ឬសុទ្ធតែ 0) ប្រព័ន្ធនឹង <b>ដកមេគុណនៃមុខវិជ្ជានោះចេញ</b> មិនយកមកចែកឡើយ ដើម្បីឱ្យមធ្យមភាគសិស្សត្រឹមត្រូវ ១០០% ព្រមទាំងបង្ហាញរបារ <b>មេគុណចែកជាក់ស្តែង (Live)</b> នៅពីលើតារាង។
+            </div>
+
+            <h3 class="sec">តារាងនិទ្ទេសផ្លូវការក្រសួងអប់រំ (មាត្រដ្ឋានមធ្យមភាគ ៥០ ពិន្ទុ)</h3>
+            <table class="scale-tbl">
+                <thead>
+                    <tr><th>និទ្ទេស</th><th>A (ល្អប្រសើរ)</th><th>B (ល្អណាស់)</th><th>C (ល្អ)</th><th>D (ល្អបង្គួរ)</th><th>E (មធ្យម)</th><th>F (ធ្លាក់)</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><b>ភាគរយ</b></td><td>90% – 100%</td><td>80% – 89.9%</td><td>70% – 79.9%</td><td>60% – 69.9%</td><td>50% – 59.9%</td><td>&lt; 50%</td></tr>
+                    <tr><td><b>មធ្យមភាគ (/50)</b></td><td><b>≥ 45.00</b></td><td><b>40.00 – 44.99</b></td><td><b>35.00 – 39.99</b></td><td><b>30.00 – 34.99</b></td><td><b>25.00 – 29.99</b></td><td><b>&lt; 25.00</b></td></tr>
+                    <tr><td><b>លទ្ធផល</b></td><td class="g-pass">ជាប់</td><td class="g-pass">ជាប់</td><td class="g-pass">ជាប់</td><td class="g-pass">ជាប់</td><td class="g-pass">ជាប់</td><td class="g-fail">ធ្លាក់</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="chap-block">
+            <h2 class="chap">៧. 🏆 ចំណាត់ថ្នាក់ ឆមាស &amp; ប្រចាំឆ្នាំ</h2>
+            <ul class="steps">
+                <li>ជ្រើសមើលលទ្ធផល៖ <b>ប្រចាំខែ (M1–M10)</b>, <b>ឆមាសទី១ (S1)</b>, <b>ឆមាសទី២ (S2)</b>, <b>ប្រចាំឆ្នាំ (YEAR)</b>, <b>បញ្ជីឡើងថ្នាក់/ត្រួតថ្នាក់</b> និង <b>រាប់និទ្ទេសតាមមុខវិជ្ជា &amp; ចំណាត់ថ្នាក់គ្រូមុខវិជ្ជា</b>។</li>
+                <li>ជ្រើសទម្រង់ <b>២ ជួរ (A4 បញ្ឈរ ១ សន្លឹកពេញស្អាត)</b> ឬ <b>១ ជួរ (លម្អិត)</b> — អក្សរ-លេខព្រីនធំច្បាស់ស្តង់ដា មាន <b>📊 Export Excel (ទៅទីចាត់ការ)</b> និង <b>📱 ទម្រង់ទូរស័ព្ទ (ងាយមើល)</b>។</li>
+            </ul>
+        </div>
+
+        <div class="chap-block">
+            <h2 class="chap chap-amber">៨. 🌟 តារាងកិត្តិយស &amp; ប័ណ្ណសរសើរ</h2>
+            <ul class="steps">
+                <li><b>តារាងកិត្តិយស ២ ទម្រង់ផ្លូវការ (A4 បញ្ឈរ)៖</b> (១) <b>🌟 ទម្រង់ទី ១ (គ្មានរូបថត)</b> រៀបសមាមាត្រចុះក្រោមស្អាត និង (២) <b>📸 ទម្រង់ទី ២ (មានប្រអប់រូបថត ៤×៦) <span class="badge-new">ថ្មី</span></b> អាច <b>ចុចផ្ទាល់លើផ្ទាំងប្រអប់រូបថតនីមួយៗ</b> ដើម្បីបញ្ចូល/ប្តូររូបថតសិស្ស Top 5 ភ្លាមៗ (ភ្ជាប់ស្វ័យប្រវត្តិជាមួយកាតសិស្ស និងសលាកបត្រ)។</li>
+                <li><b>🏆 ប័ណ្ណសរសើរ៖</b> ជ្រើស <b>Top 5 ទាំងអស់</b> ឬ <b>សិស្សម្នាក់</b> និងពណ៌ស៊ុម ៤ ប្រភេទ (<code>ខៀវ</code>, <code>ក្រហម</code>, <code>មាស</code> ឬ <code>ផ្ទៃសទូទៅធម្មតា</code>) រួចដោនឡូត PDF ឬព្រីន។</li>
+            </ul>
+        </div>
+
+        <div class="chap-block">
+            <h2 class="chap chap-indigo">៩. 📋 ព្រឹត្តិបត្រពិន្ទុ &amp; តាមដាន (សៀវភៅតាមដាន, ព្រឹត្តិបត្រ &amp; សិក្ខាគារិក)</h2>
+            <ul class="steps">
+                <li><b>ឯកសារផ្លូវការទាំង ៤ ប្រភេទ (សិស្សម្នាក់ &amp; សិស្សទាំងអស់ — អក្សរស្តង់ដាធំច្បាស់ល្អ ១០០%) <span class="badge-new">ថ្មី</span>៖</b>
+                    <ul>
+                        <li><b>📘 សៀវភៅតាមដានការសិក្សា (A4 បញ្ឈរ)៖</b> ពិន្ទុ ចំណាត់ថ្នាក់តាមមុខវិជ្ជា និទ្ទេស អវត្តមាន មូលវិចារគ្រូ និងមតិអាណាព្យាបាល។</li>
+                        <li><b>📄 ព្រឹត្តិបត្រពិន្ទុ ប្រចាំខែ / ឆមាស (A4 បញ្ឈរ ខៀវ-ក្រហម)៖</b> តារាង ៩ ជួរឈរ (<code>និទ្ទេស A–F</code>), ពិន្ទុសរុប, មធ្យមភាគ, ចំណាត់ថ្នាក់ និងអវត្តមាន។</li>
+                        <li><b>📄 ព្រឹត្តិបត្រពិន្ទុ ប្រចាំឆ្នាំសិក្សា (A4 បញ្ឈរ ខ្មៅ)៖</b> បង្ហាញលទ្ធផល <code>ឆមាសទី១ / ឆមាសទី២ / ប្រចាំឆ្នាំ</code>, សីលធម៌, ពលកម្ម, សុខភាព និងអវត្តមាន។</li>
+                        <li><b>📕 សៀវភៅសិក្ខាគារិក (A4 ផ្តេក ២ ជួរឈរ) <span class="badge-new">ថ្មី</span>៖</b> <b>ដកពាក្យ «លោកគ្រូ / អ្នកគ្រូ» ចេញស្វ័យប្រវត្តិ</b> ក្នុងជួរឈរ «មូលវិចារ ហត្ថលេខា និងឈ្មោះគ្រូ» ដើម្បីទុកកន្លែងចុះហត្ថលេខា និងមានប្រអប់ធីក <b>⬜ ដោះអត្តលេខសិស្សទាំងអស់ចេញ (ទុកទទេបំពេញក្រៅ)</b> តាមអត្តលេខសាលា (មិនលុបទិន្នន័យដើមឡើយ)។</li>
+                    </ul>
+                </li>
+                <li><b>📚 ដោនឡូតសិស្សទាំងអស់ (PDF) &amp; 🖨 ព្រីនស្វ័យប្រវត្តិ៖</b> ចុចតែ ១ ដង បង្កើត PDF ១ នាក់ = ១ ទំព័រ គ្មានទំព័រទទេ ហើយប៊ូតុងព្រីនជ្រើសទម្រង់ A4 បញ្ឈរ/ផ្តេកដោយស្វ័យប្រវត្តិ។</li>
+            </ul>
+        </div>
+
+        <div class="chap-block">
+            <h2 class="chap">១០. 🪪 កាតសិស្ស &amp; សលាកបត្រឯកត្តជន</h2>
+            <ul class="steps">
+                <li><b>បំពេញព័ត៌មានបន្ថែម &amp; Upload រូបថតសិស្ស៖</b> ផ្ទុករូបថតសិស្ស ថ្ងៃកំណើត អាសយដ្ឋាន ឈ្មោះអាណាព្យាបាល និងមតិគ្រូ (ភ្ជាប់ស្វ័យប្រវត្តិជាមួយតារាងកិត្តិយស កាតសិស្ស និងសលាកបត្រ)។ ព្រីន <b>កាតសិស្ស</b> ឬដោនឡូត <b>📄 សលាកបត្រឯកត្តជន (A4 បញ្ឈរ ២ ច្បាប់/សន្លឹក)</b> ទាំងសិស្សម្នាក់ និង <b>📚 សិស្សទាំងអស់ (PDF)</b>។</li>
+            </ul>
+        </div>
+
+        <div class="chap-block">
+            <h2 class="chap chap-teal">១១. 🧹 វេនសម្អាត ប្លង់តុ &amp; យុវជន (៥ ឯកសាររដ្ឋបាល + ទម្រង់ទូរស័ព្ទ)</h2>
+            <ul class="steps">
+                <li>ជ្រើសប្រភេទឯកសារ៖ <b>🧹 វេនសម្អាតថ្នាក់ (ចន្ទ-សៅរ៍)</b> (ចែកវេនស្វ័យប្រវត្តិ), <b>🪑 ប្លង់តុអង្គុយសិស្ស (១ តុ ២ នាក់)</b> (ផ្ទៃក្បាច់ខ្មែរ/ស), <b>🏫 រចនាសម្ព័ន្ធថ្នាក់រៀន (A4 ផ្តេក)</b>, <b>👥 គណៈកម្មការគ្រប់គ្រងថ្នាក់រៀន (៣ ទំព័រ A4)</b> និង <b>🏅 ក្រុមប្រឹក្សាយុវជន</b> — មាន <b>📱 កែងាយស្រួលលើទូរស័ព្ទ</b>, <b>💾 រក្សាទុក</b> និង <b>📥 PDF/ព្រីន</b>។</li>
+            </ul>
+        </div>
+
+        <div class="chap-block">
+            <h2 class="chap">១២. 📦 សារពើភ័ណ្ឌសម្ភារៈ &amp; បញ្ជីខ្ចីសៀវភៅពុម្ព</h2>
+            <ul class="steps">
+                <li>គ្រប់គ្រង <b>📦 បញ្ជីសារពើភ័ណ្ឌសម្ភារៈថ្នាក់</b> (តុ កៅអី ក្តារខៀន កង្ហារ...) និង <b>📖 បញ្ជីខ្ចី-សងសៀវភៅពុម្ពសិស្ស</b> — ចុច <b>➕ បន្ថែមជួរ</b>, <b>📱 កែងាយស្រួលលើទូរស័ព្ទ</b>, <b>💾 រក្សាទុក</b> និង <b>📥 ដោនឡូត PDF (A4 បញ្ឈរ)</b>។</li>
+            </ul>
+        </div>
+
+        <div class="chap-block">
+            <h2 class="chap chap-indigo">១៣. 📈 ផែនការ (GEIP/ជីព) — ១០ ឯកសារស្តង់ដាគម្រោង GEIP</h2>
+            <ul class="steps">
+                <li><b>ផែនការសិក្សារបស់សិស្ស (១ នាក់ / សិស្សទាំងអស់ PDF)៖</b> <b>ផែនការរៀនសូត្រប្រចាំឆ្នាំ (សិស្សព្រៀង A4 បញ្ឈរ)</b> និង <b>ផែនការសិក្សាតាមខែ-ជាក់ស្ដែង (A4 ផ្តេក)</b> — ជ្រើសប្រភពពិន្ទុដើមឆ្នាំពី <code>SEC</code>, <code>M1</code> ឬ <code>ទទេ</code> និង <code>២០ មុខវិជ្ជាស្តង់ដា</code> ឬ <code>មុខវិជ្ជាតាមថ្នាក់</code>។</li>
+                <li><b>ផែនការបង្រៀន &amp; កិច្ចព្រមព្រៀង៖</b> <b>ផែនការបង្រៀន ៣ឆ្នាំ (A4 បញ្ឈរ)</b>, <b>១ឆ្នាំ និង ៣ខែ (A4 ផ្តេក)</b>, <b>៦ឆ្នាំ (A4 ផ្តេក)</b>, <b>កិច្ចព្រមព្រៀងលទ្ធផលការងារ (៥ ទំព័រ A4)</b>, <b>ផែនការ GEIP</b> និង <b>សៀវភៅកំណត់ហេតុប្រជុំជីវភាពថ្នាក់</b>។</li>
+            </ul>
+        </div>
 
         <div class="tip-box">
-            <b>🏆 លំដាប់ការងារណែនាំដើម្បីប្រសិទ្ធភាព ១០០%៖</b><br>
-            ១. <b>ដើមឆ្នាំសិក្សា៖</b> បញ្ចូលសិស្ស → Tab ១ កំណត់មុខវិជ្ជា &amp; ក្បាលលិខិត → Tab ៣ កំណត់ប្រធានថ្នាក់ → Tab ៦ Upload រូបថតសិស្ស → Tab ៧ រៀបវេនសម្អាត &amp; ប្លង់តុ។<br>
-            ២. <b>ប្រចាំខែ៖</b> ប្រធានថ្នាក់ស្រង់អវត្តមានប្រចាំថ្ងៃ → ចុងខែគ្រូបញ្ចូលពិន្ទុ Tab ២ → ចុចដោនឡូត PDF ភ្លាមៗ (តារាងពិន្ទុ, វត្តមាន, ចំណាត់ថ្នាក់, តារាងកិត្តិយស, សៀវភៅតាមដាន/ព្រឹត្តិបត្រពិន្ទុ)។<br>
-            ៣. <b>ចុងឆមាស / ចុងឆ្នាំ៖</b> បញ្ចូលពិន្ទុប្រឡងឆមាស → ចុច <b>📚 ដោនឡូតសិស្សទាំងអស់ (PDF)</b> សម្រាប់ព្រឹត្តិបត្រពិន្ទុប្រចាំឆ្នាំ និងសៀវភៅសិក្ខាគារិកក្នុងតែ ១ ចុច!
+            <b>🏆 លំដាប់ការងារណែនាំសម្រាប់គ្រូបន្ទុកថ្នាក់ (ប្រសិទ្ធភាព ១០០%)៖</b><br>
+            <b>១. ដើមឆ្នាំសិក្សា៖</b> បញ្ចូលឈ្មោះសិស្ស → <b>រៀបចំថ្នាក់ &amp; មុខវិជ្ជា</b> (រូបថតគ្រូ 4×6, មុខវិជ្ជា-មេគុណ, ក្បាលលិខិត) → <b>បំពេញប្រវត្តិរូបសិស្ស</b> (ព្រីន A3 បិទសៀវភៅបញ្ជី &amp; <b>តារាង SEC ដើមឆ្នាំ</b>) → <b>កាលវិភាគ</b>, កំណត់ <b>ប្រធានថ្នាក់</b>, <b>វេនសម្អាត &amp; ប្លង់តុ</b>, និង <b>សារពើភ័ណ្ឌ</b>។<br>
+            <b>២. ប្រចាំខែ៖</b> ប្រធានថ្នាក់ស្រង់ <b>អវត្តមានតាមខែ</b> → ចុងខែគ្រូបញ្ចូល/Paste ពិន្ទុក្នុង <b>ស្រង់ពិន្ទុគ្រប់មុខវិជ្ជា</b> (ដកមេគុណគ្មានពិន្ទុស្វ័យប្រវត្តិ) → ដោនឡូត PDF ភ្លាមៗ៖ តារាងពិន្ទុ (A3), អវត្តមាន (A3), ចំណាត់ថ្នាក់ (A4), តារាងកិត្តិយស, ប័ណ្ណសរសើរ និងសៀវភៅតាមដាន/ព្រឹត្តិបត្រពិន្ទុ។<br>
+            <b>៣. ចុងឆមាស &amp; ចុងឆ្នាំ៖</b> បញ្ចូលពិន្ទុប្រឡងឆមាស → ទាញ <b>តារាង SEC ចុងឆ្នាំ</b> → ចុច <b>📚 ដោនឡូតសិស្សទាំងអស់ (PDF)</b> សម្រាប់ព្រឹត្តិបត្រពិន្ទុប្រចាំឆ្នាំ សៀវភៅសិក្ខាគារិក និងផែនការ GEIP ក្នុងតែ ១ ចុច!
+        </div>
+
+        <div class="info-box" style="text-align:center;">
+            🔒 <b>សុវត្ថិភាពទិន្នន័យ ១០០%៖</b> រាល់ទិន្នន័យគ្រូបន្ទុកថ្នាក់ត្រូវបានរក្សាទុកដាច់ដោយឡែកតាមគណនី និងឆ្នាំសិក្សា។ ប្រសិនបើមានចម្ងល់ ឬត្រូវការជំនួយបច្ចេកទេស សូមទាក់ទង Telegram៖ <b><a href="https://t.me/Kimchheng12" style="color:#1d4ed8;text-decoration:none;">@Kimchheng12</a></b>
         </div>
     </div>
 </body>
