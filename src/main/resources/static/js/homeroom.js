@@ -3699,9 +3699,10 @@ function renderTamdanPages(period, singleStudentId) {
     });
 
     const subCount = displaySubjects.length || 1;
-    const rowH = Math.min(46, Math.max(25, Math.floor(485 / subCount)));
-    const tableFont = '12px';
-    const rowStyle = `height:${rowH}px;padding:2px 5px;`;
+    const tableFont = subCount <= 13 ? '16px' : (subCount <= 16 ? '15px' : '14px');
+    const hdrFont = subCount <= 13 ? '15px' : (subCount <= 16 ? '14.5px' : '13.5px');
+    const rowH = Math.min(38, Math.max(24, Math.floor(415 / subCount)));
+    const rowStyle = `height:${rowH}px;padding:3px 6px;`;
 
     area.innerHTML = list.map((r, idx) => {
         const st = r.student;
@@ -3747,26 +3748,26 @@ function renderTamdanPages(period, singleStudentId) {
                 <!-- TOP HEADER & MAIN TABLE -->
                 <div>
                     <div style="text-align:center;line-height:1.55;">
-                        <div class="moul" style="font-size:14px;color:#0f172a;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                        <div class="moul" style="font-size:14px;color:#0f172a;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                        <div style="font-size:12px;letter-spacing:3px;color:#0f172a;">~❖~</div>
+                        <div class="moul" style="font-size:16.5px;color:#0f172a;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul" style="font-size:16px;color:#0f172a;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                        <div style="font-size:13px;letter-spacing:3px;color:#0f172a;">~❖~</div>
                     </div>
-                    <div style="margin-top:-40px;line-height:1.55;">
+                    <div style="margin-top:-44px;line-height:1.55;">
                         <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
-                            ${getMoeysLogoHtml(44)}
-                            <div class="moul" style="font-size:14px;color:#0f172a;">${esc(school)}</div>
+                            ${getMoeysLogoHtml(46)}
+                            <div class="moul" style="font-size:15.5px;color:#0f172a;">${esc(school)}</div>
                         </div>
                     </div>
 
-                    <div style="text-align:center;margin-top:6px;line-height:1.85;">
-                        <div class="moul" style="font-size:14px;color:#0f172a;line-height:1.85;">សៀវភៅតាមដានការសិក្សា</div>
-                        <div class="moul" style="font-size:14px;color:#0f172a;margin-top:6px;line-height:1.8;">
+                    <div style="text-align:center;margin-top:4px;line-height:1.75;">
+                        <div class="moul" style="font-size:17.5px;color:#0f172a;line-height:1.75;">សៀវភៅតាមដានការសិក្សា</div>
+                        <div class="moul" style="font-size:16px;color:#0f172a;margin-top:4px;line-height:1.7;">
                             លទ្ធផលសិក្សាសម្រាប់
-                            <span class="moul" style="color:#dc2626;margin:0 14px;">${esc(periodShort)}</span>
+                            <span class="moul" style="color:#dc2626;margin:0 12px;">${esc(periodShort)}</span>
                             ឆ្នាំសិក្សា
-                            <span class="moul" style="color:#dc2626;margin-left:10px;">${esc(HR.academicYear)}</span>
+                            <span class="moul" style="color:#dc2626;margin-left:8px;">${esc(HR.academicYear)}</span>
                         </div>
-                        <div style="font-size:14px;color:#000;margin-top:6px;display:flex;justify-content:center;gap:34px;">
+                        <div style="font-size:16px;color:#000;margin-top:5px;display:flex;justify-content:center;gap:30px;">
                             <span>ថ្នាក់ទី <strong>"${esc(HR.className)}"</strong></span>
                             <span>ចំនួនសិស្សសរុប <strong>${totalStuKh} នាក់</strong></span>
                             <span>ស្រី <strong>${femaleStuKh} នាក់</strong></span>
@@ -3777,16 +3778,16 @@ function renderTamdanPages(period, singleStudentId) {
                     <table class="tamdan-a4-table" style="margin-top:8px;font-size:${tableFont};">
                         <thead>
                             <tr>
-                                <th colspan="5" style="padding:7px 8px;border-right:none;text-align:right;padding-right:16px;font-size:12px;" class="moul">លទ្ធផលនៃការសិក្សា របស់សិស្សឈ្មោះ</th>
-                                <th colspan="2" style="padding:7px 10px;border-left:none;text-align:left;color:#dc2626;font-size:12px;" class="moul">${esc(st.name)}</th>
+                                <th colspan="5" style="padding:7px 8px;border-right:none;text-align:right;padding-right:16px;font-size:15.5px;" class="moul">លទ្ធផលនៃការសិក្សា របស់សិស្សឈ្មោះ</th>
+                                <th colspan="2" style="padding:7px 10px;border-left:none;text-align:left;color:#dc2626;font-size:16.5px;" class="moul">${esc(st.name)}</th>
                             </tr>
-                            <tr style="font-size:12px;">
+                            <tr style="font-size:${hdrFont};">
                                 <th style="width:6%;padding:6px 4px;">ល.រ</th>
-                                <th style="width:22%;padding:6px 5px;">មុខវិជ្ជា</th>
+                                <th style="width:23%;padding:6px 5px;">មុខវិជ្ជា</th>
                                 <th style="width:13%;padding:6px 4px;">ពិន្ទុអតិបរមា</th>
                                 <th style="width:13%;padding:6px 4px;">ពិន្ទុទទួលបាន</th>
                                 <th style="width:15%;padding:6px 4px;">ចំណាត់ថ្នាក់ពិន្ទុ</th>
-                                <th style="width:11%;padding:6px 4px;">និទ្ទេស</th>
+                                <th style="width:10%;padding:6px 4px;">និទ្ទេស</th>
                                 <th style="width:20%;padding:6px 4px;">ផ្សេងៗ</th>
                             </tr>
                         </thead>
@@ -3794,22 +3795,22 @@ function renderTamdanPages(period, singleStudentId) {
                             ${subjectRowsHtml}
                             <!-- INTEGRATED SUMMARY ROW 1 -->
                             <tr>
-                                <td colspan="7" style="padding:7px 12px;border-top:1.5px solid #000;font-size:12px;">
+                                <td colspan="7" style="padding:7px 12px;border-top:1.5px solid #000;font-size:15.5px;">
                                     <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;">
-                                        <span>ពិន្ទុសរុប <span class="td-red" style="margin-left:10px;">${totalScoreDisplay}</span></span>
-                                        <span>មធ្យមភាគ <span class="td-red" style="margin-left:10px;">${fmtNum(r.avg)}</span></span>
-                                        <span>ចំណាត់ថ្នាក់ <span class="td-red" style="margin-left:10px;">${r.rank || '-'}</span></span>
-                                        <span>និទ្ទេសរួម <span class="td-red" style="margin-left:10px;">${formatMentionDisplay(r.mention)}</span></span>
+                                        <span>ពិន្ទុសរុប <span class="td-red" style="margin-left:8px;">${totalScoreDisplay}</span></span>
+                                        <span>មធ្យមភាគ <span class="td-red" style="margin-left:8px;">${fmtNum(r.avg)}</span></span>
+                                        <span>ចំណាត់ថ្នាក់ <span class="td-red" style="margin-left:8px;">${r.rank || '-'}</span></span>
+                                        <span>និទ្ទេសរួម <span class="td-red" style="margin-left:8px;">${formatMentionDisplay(r.mention)}</span></span>
                                     </div>
                                 </td>
                             </tr>
                             <!-- INTEGRATED SUMMARY ROW 2 -->
                             <tr>
-                                <td colspan="7" style="padding:7px 12px;font-size:12px;">
+                                <td colspan="7" style="padding:7px 12px;font-size:15.5px;">
                                     <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;">
-                                        <span>អវត្តមានមានច្បាប់ <span class="td-red" style="margin-left:14px;">${att.p}</span></span>
-                                        <span>អវត្តមានឥតច្បាប់ <span class="td-red" style="margin-left:14px;">${att.u}</span></span>
-                                        <span>សរុប <span class="td-red" style="margin-left:14px;">${att.t}</span></span>
+                                        <span>អវត្តមានមានច្បាប់ <span class="td-red" style="margin-left:12px;">${att.p}</span></span>
+                                        <span>អវត្តមានឥតច្បាប់ <span class="td-red" style="margin-left:12px;">${att.u}</span></span>
+                                        <span>សរុប <span class="td-red" style="margin-left:12px;">${att.t}</span></span>
                                     </div>
                                 </td>
                             </tr>
@@ -3817,7 +3818,7 @@ function renderTamdanPages(period, singleStudentId) {
                     </table>
 
                     <!-- TEACHER COMMENT -->
-                    <div style="margin-top:10px;display:flex;align-items:flex-start;gap:14px;font-size:15px;line-height:1.7;">
+                    <div style="margin-top:8px;display:flex;align-items:flex-start;gap:12px;font-size:16px;line-height:1.65;">
                         <div style="white-space:nowrap;font-weight:700;color:#000;">មូលវិចារគ្រូបន្ទុកថ្នាក់៖</div>
                         <div style="color:#0369a1;flex:1;">${esc(commentText)}</div>
                     </div>
@@ -3825,26 +3826,26 @@ function renderTamdanPages(period, singleStudentId) {
 
                 <!-- SIGNATURES & PARENT COMMENT -->
                 <div>
-                    <div style="display:grid;grid-template-columns:42% 54%;justify-content:space-between;align-items:start;row-gap:4px;margin-top:8px;padding:0 22px;">
+                    <div style="display:grid;grid-template-columns:42% 54%;justify-content:space-between;align-items:start;row-gap:3px;margin-top:6px;padding:0 18px;">
                         <div></div>
                         <div style="text-align:center;">
-                            <div style="font-size:14.5px;color:#000;line-height:1.55;">${esc(lunarDate)}</div>
-                            <div style="font-size:14.5px;color:#000;line-height:1.55;">${esc(solarDate)}</div>
+                            <div style="font-size:15.5px;color:#000;line-height:1.5;">${esc(lunarDate)}</div>
+                            <div style="font-size:15.5px;color:#000;line-height:1.5;">${esc(solarDate)}</div>
                         </div>
                         <div style="text-align:center;">
-                            <div style="font-size:15px;color:#000;">បានឃើញ និងឯកភាព</div>
-                            <div class="moul" style="font-size:15px;color:#000;margin-top:4px;">នាយកសាលា</div>
-                            ${renderPrincipalStampAndSigHtml({ height: 48, stampSize: 102, sigHeight: 48, sigMaxW: 140, width: 230, stampLeft: 10, stampTop: -26, sigMarginLeft: 46 })}
+                            <div style="font-size:15.5px;color:#000;">បានឃើញ និងឯកភាព</div>
+                            <div class="moul" style="font-size:15.5px;color:#000;margin-top:3px;">នាយកសាលា</div>
+                            ${renderPrincipalStampAndSigHtml({ height: 46, stampSize: 102, sigHeight: 48, sigMaxW: 140, width: 230, stampLeft: 10, stampTop: -26, sigMarginLeft: 46 })}
                         </div>
                         <div style="text-align:center;">
-                            <div style="font-size:15px;color:#000;font-weight:700;">គ្រូបន្ទុកថ្នាក់</div>
-                            ${renderTeacherSigHtml({ height: 44, sigHeight: 44, sigMaxW: 150 })}
-                            <div class="moul" style="font-size:15.5px;color:#000;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
+                            <div style="font-size:15.5px;color:#000;font-weight:700;">គ្រូបន្ទុកថ្នាក់</div>
+                            ${renderTeacherSigHtml({ height: 42, sigHeight: 44, sigMaxW: 150 })}
+                            <div class="moul" style="font-size:16px;color:#000;text-align:left;padding-left:46%;white-space:nowrap;">${esc(teacherName)}</div>
                         </div>
                     </div>
 
-                    <div style="margin-top:8px;">
-                        <div style="text-align:center;font-size:15.5px;font-weight:700;color:#000;">មតិរបស់អាណាព្យាបាល</div>
+                    <div style="margin-top:6px;">
+                        <div style="text-align:center;font-size:16px;font-weight:700;color:#000;">មតិរបស់អាណាព្យាបាល</div>
                         <div class="tamdan-dotted-line"></div>
                         <div class="tamdan-dotted-line"></div>
                         <div class="tamdan-dotted-line"></div>
@@ -3886,11 +3887,12 @@ function renderPritibatMonthPages(period, singleStudentId) {
     const scorePeriodKey = (period === 'S1') ? 'EXAM_S1' : (period === 'S2' ? 'EXAM_S2' : period);
     const displaySubjects = getReportDisplaySubjects();
 
-    // Dynamically calculate exact row height so table fills A4 Portrait cleanly with zero empty gap below
+    // Dynamically calculate exact row height so table fills A4 Portrait cleanly with crisp standard Khmer font
     const subCount = displaySubjects.length || 1;
-    const rowH = Math.min(42, Math.max(24, Math.floor(445 / subCount)));
-    const tableFont = '12px';
-    const rowStyle = `height:${rowH}px;padding:2px 5px;`;
+    const tableFont = subCount <= 13 ? '15.5px' : (subCount <= 16 ? '14.5px' : '13.8px');
+    const hdrFont = subCount <= 13 ? '14px' : (subCount <= 16 ? '13.5px' : '13px');
+    const rowH = Math.min(35, Math.max(23, Math.floor(380 / subCount)));
+    const rowStyle = `height:${rowH}px;padding:2.5px 5px;`;
 
     area.innerHTML = list.map((r, idx) => {
         const st = r.student;
@@ -3932,49 +3934,49 @@ function renderPritibatMonthPages(period, singleStudentId) {
             <div class="pritibat-a4-page pritibat-month-page ${idx < list.length - 1 ? 'page-break' : ''}">
                 <!-- TOP HEADER -->
                 <div>
-                    <div style="text-align:center;line-height:1.8;">
-                        <div class="moul" style="font-size:14px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                        <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                    <div style="text-align:center;line-height:1.7;">
+                        <div class="moul" style="font-size:16.5px;color:#1d4ed8;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul" style="font-size:16px;color:#1d4ed8;margin-top:2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
                     </div>
-                    <div style="margin-top:-38px;line-height:1.75;">
+                    <div style="margin-top:-38px;line-height:1.65;">
                         <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
-                            ${getMoeysLogoHtml(44)}
-                            <div class="moul" style="font-size:14px;color:#1d4ed8;">${esc(ministry)}</div>
-                            <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:2px;">${esc(school)}</div>
+                            ${getMoeysLogoHtml(45)}
+                            <div class="moul" style="font-size:15px;color:#1d4ed8;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:15px;color:#1d4ed8;margin-top:2px;">${esc(school)}</div>
                         </div>
                     </div>
-                    <div style="text-align:center;margin-top:6px;line-height:1.85;">
-                        <div class="moul" style="font-size:14px;color:#dc2626;line-height:1.85;">ព្រឹត្តិបត្រពិន្ទុ ${esc(periodTitle)}</div>
-                        <div class="moul" style="font-size:14px;color:#1d4ed8;margin-top:6px;line-height:1.8;">ថ្នាក់ទី ${esc(HR.className)} &nbsp; ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
+                    <div style="text-align:center;margin-top:4px;line-height:1.75;">
+                        <div class="moul" style="font-size:17.5px;color:#dc2626;line-height:1.75;">ព្រឹត្តិបត្រពិន្ទុ ${esc(periodTitle)}</div>
+                        <div class="moul" style="font-size:16px;color:#1d4ed8;margin-top:4px;line-height:1.7;">ថ្នាក់ទី ${esc(HR.className)} &nbsp; ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
                     </div>
 
                     <!-- STUDENT INFO -->
-                    <div style="margin-top:8px;font-size:14px;color:#1d4ed8;line-height:1.75;">
-                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;">
-                            <div>ព្រឹត្តិបត្រពិន្ទុសិស្សឈ្មោះ <span class="moul" style="font-size:14px;margin-left:8px;">${esc(st.name)}</span></div>
-                            <div>ភេទ <strong style="margin-left:6px;">${esc(st.gender || '-')}</strong></div>
+                    <div style="margin-top:6px;font-size:15.5px;color:#1d4ed8;line-height:1.68;">
+                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;">
+                            <div>ព្រឹត្តិបត្រពិន្ទុសិស្សឈ្មោះ <span class="moul" style="font-size:16px;margin-left:6px;">${esc(st.name)}</span></div>
+                            <div>ភេទ <strong style="margin-left:5px;">${esc(st.gender || '-')}</strong></div>
                             <div>ថ្ងៃខែឆ្នាំកំណើត៖ <strong style="margin-left:4px;">${esc(st.dob || '-')}</strong></div>
                         </div>
-                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;">
-                            <div><strong class="moul" style="font-size:14px;">ថ្នាក់ទី "${esc(HR.className)}"</strong> នៃ <span>${esc(school)}</span></div>
+                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;">
+                            <div><strong class="moul" style="font-size:15.5px;">ថ្នាក់ទី "${esc(HR.className)}"</strong> នៃ <span>${esc(school)}</span></div>
                             <div>សិស្សសរុប <strong>${totalStu}</strong> នាក់</div>
                             <div>ស្រី <strong>${femaleStu}</strong> នាក់</div>
                         </div>
                     </div>
 
                     <!-- SUBJECT SCORE TABLE -->
-                    <table class="pritibat-month-table" style="margin-top:8px;font-size:${tableFont};">
+                    <table class="pritibat-month-table" style="margin-top:7px;font-size:${tableFont};">
                         <thead>
-                            <tr style="font-size:12px;">
-                                <th style="width:24%;padding:6px 5px;">មុខវិជ្ជា</th>
-                                <th style="width:11%;padding:6px 4px;">ពិន្ទុអតិបរមា</th>
-                                <th style="width:12%;padding:6px 4px;">ពិន្ទុទទួលបាន</th>
-                                <th style="width:8.8%;padding:6px 3px;">និទ្ទេសA</th>
-                                <th style="width:8.8%;padding:6px 3px;">និទ្ទេសB</th>
-                                <th style="width:8.8%;padding:6px 3px;">និទ្ទេសC</th>
-                                <th style="width:8.8%;padding:6px 3px;">និទ្ទេសD</th>
-                                <th style="width:8.8%;padding:6px 3px;">និទ្ទេសE</th>
-                                <th class="pm-red" style="width:9%;padding:6px 3px;">និទ្ទេសF</th>
+                            <tr style="font-size:${hdrFont};">
+                                <th style="width:23%;padding:6px 5px;">មុខវិជ្ជា</th>
+                                <th style="width:11.5%;padding:6px 3px;">ពិន្ទុអតិបរមា</th>
+                                <th style="width:12.5%;padding:6px 3px;">ពិន្ទុទទួលបាន</th>
+                                <th style="width:8.8%;padding:6px 2px;white-space:nowrap;">និទ្ទេសA</th>
+                                <th style="width:8.8%;padding:6px 2px;white-space:nowrap;">និទ្ទេសB</th>
+                                <th style="width:8.8%;padding:6px 2px;white-space:nowrap;">និទ្ទេសC</th>
+                                <th style="width:8.8%;padding:6px 2px;white-space:nowrap;">និទ្ទេសD</th>
+                                <th style="width:8.8%;padding:6px 2px;white-space:nowrap;">និទ្ទេសE</th>
+                                <th class="pm-red" style="width:9%;padding:6px 2px;white-space:nowrap;">និទ្ទេសF</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -3983,20 +3985,20 @@ function renderPritibatMonthPages(period, singleStudentId) {
                     </table>
 
                     <!-- SUMMARY ROWS -->
-                    <div style="margin-top:10px;padding:0 10px;font-size:15px;color:#1d4ed8;line-height:1.85;">
-                        <div style="display:grid;grid-template-columns:1.05fr 1.05fr 1.05fr 1.15fr;gap:8px;">
-                            <div>ពិន្ទុសរុប <strong style="margin-left:6px;">${totalScoreVal}</strong></div>
-                            <div>មធ្យមភាគ <strong style="margin-left:6px;">${fmtNum(r.avg)}</strong></div>
-                            <div>ចំណាត់ថ្នាក់ <strong style="margin-left:6px;color:#dc2626;font-size:16px;">${r.rank || '-'}</strong></div>
-                            <div>និទ្ទេស <strong style="margin-left:6px;">${formatMentionDisplay(r.mention)}</strong></div>
+                    <div style="margin-top:8px;padding:0 8px;font-size:16px;color:#1d4ed8;line-height:1.78;">
+                        <div style="display:grid;grid-template-columns:1.05fr 1.05fr 1.05fr 1.15fr;gap:6px;">
+                            <div>ពិន្ទុសរុប <strong style="margin-left:5px;">${totalScoreVal}</strong></div>
+                            <div>មធ្យមភាគ <strong style="margin-left:5px;">${fmtNum(r.avg)}</strong></div>
+                            <div>ចំណាត់ថ្នាក់ <strong style="margin-left:5px;color:#dc2626;font-size:17.5px;">${r.rank || '-'}</strong></div>
+                            <div>និទ្ទេស <strong style="margin-left:5px;">${formatMentionDisplay(r.mention)}</strong></div>
                         </div>
-                        <div style="display:grid;grid-template-columns:1.05fr 1.05fr 1.05fr 1.15fr;gap:8px;">
+                        <div style="display:grid;grid-template-columns:1.05fr 1.05fr 1.05fr 1.15fr;gap:6px;">
                             <div>${attTitle}</div>
-                            <div>មានច្បាប់៖ <strong style="margin-left:6px;">${att.p}</strong></div>
-                            <div>អត់ច្បាប់៖ <strong style="margin-left:6px;">${att.u}</strong></div>
-                            <div>សរុប ៖ <strong style="margin-left:6px;">${att.t}</strong></div>
+                            <div>មានច្បាប់៖ <strong style="margin-left:5px;">${att.p}</strong></div>
+                            <div>អត់ច្បាប់៖ <strong style="margin-left:5px;">${att.u}</strong></div>
+                            <div>សរុប ៖ <strong style="margin-left:5px;">${att.t}</strong></div>
                         </div>
-                        <div style="display:grid;grid-template-columns:1.05fr 3.25fr;gap:8px;">
+                        <div style="display:grid;grid-template-columns:1.05fr 3.25fr;gap:6px;">
                             <div>សីលធម៌ រស់នៅ</div>
                             <div><strong>ល្អ</strong></div>
                         </div>
@@ -4005,31 +4007,31 @@ function renderPritibatMonthPages(period, singleStudentId) {
 
                 <!-- MIDDLE & BOTTOM: COMMENT, SIGNATURES, PARENT COMMENT -->
                 <div>
-                    <div style="text-align:center;margin-top:6px;">
-                        <div class="moul" style="font-size:15px;color:#1d4ed8;">មូលវិចាររបស់គ្រូទទួលបន្ទុកថ្នាក់</div>
-                        <div style="margin-top:4px;font-size:15px;color:#1d4ed8;min-height:22px;">${esc(commentText)}</div>
+                    <div style="text-align:center;margin-top:5px;">
+                        <div class="moul" style="font-size:15.5px;color:#1d4ed8;">មូលវិចាររបស់គ្រូទទួលបន្ទុកថ្នាក់</div>
+                        <div style="margin-top:3px;font-size:16px;color:#1d4ed8;min-height:22px;">${esc(commentText)}</div>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:42% 54%;justify-content:space-between;align-items:start;row-gap:3px;margin-top:8px;padding:0 18px;">
+                    <div style="display:grid;grid-template-columns:42% 54%;justify-content:space-between;align-items:start;row-gap:3px;margin-top:6px;padding:0 16px;">
                         <div></div>
                         <div style="text-align:center;">
-                            <div style="font-size:14.5px;color:#1d4ed8;line-height:1.55;">${esc(lunarDate)}</div>
-                            <div style="font-size:14.5px;color:#1d4ed8;line-height:1.55;">${esc(solarDate)}</div>
+                            <div style="font-size:15.5px;color:#1d4ed8;line-height:1.5;">${esc(lunarDate)}</div>
+                            <div style="font-size:15.5px;color:#1d4ed8;line-height:1.5;">${esc(solarDate)}</div>
                         </div>
                         <div style="text-align:center;">
-                            <div class="moul" style="font-size:15px;color:#1d4ed8;">បានឃើញ និងឯកភាព</div>
-                            <div class="moul" style="font-size:15px;color:#1d4ed8;margin-top:3px;">នាយកសាលា</div>
-                            ${renderPrincipalStampAndSigHtml({ height: 42, stampSize: 100, sigHeight: 46, sigMaxW: 140, width: 230, stampLeft: 10, stampTop: -28, sigMarginLeft: 46 })}
+                            <div class="moul" style="font-size:15.5px;color:#1d4ed8;">បានឃើញ និងឯកភាព</div>
+                            <div class="moul" style="font-size:15.5px;color:#1d4ed8;margin-top:2px;">នាយកសាលា</div>
+                            ${renderPrincipalStampAndSigHtml({ height: 40, stampSize: 98, sigHeight: 44, sigMaxW: 138, width: 230, stampLeft: 10, stampTop: -28, sigMarginLeft: 46 })}
                         </div>
                         <div style="text-align:center;">
-                            <div class="moul" style="font-size:15px;color:#1d4ed8;">គ្រូទទួលបន្ទុកថ្នាក់</div>
-                            ${renderTeacherSigHtml({ height: 38, sigHeight: 42, sigMaxW: 150 })}
-                            <div class="moul" style="font-size:15.5px;color:#1d4ed8;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
+                            <div class="moul" style="font-size:15.5px;color:#1d4ed8;">គ្រូទទួលបន្ទុកថ្នាក់</div>
+                            ${renderTeacherSigHtml({ height: 36, sigHeight: 40, sigMaxW: 148 })}
+                            <div class="moul" style="font-size:16px;color:#1d4ed8;text-align:left;padding-left:46%;white-space:nowrap;">${esc(teacherName)}</div>
                         </div>
                     </div>
 
-                    <div style="margin-top:6px;">
-                        <div class="moul" style="text-align:center;font-size:15px;color:#1d4ed8;">មតិរបស់អាណាព្យាបាលសិស្ស</div>
+                    <div style="margin-top:5px;">
+                        <div class="moul" style="text-align:center;font-size:15.5px;color:#1d4ed8;">មតិរបស់អាណាព្យាបាលសិស្ស</div>
                         <div class="pritibat-dotted-line"></div>
                         <div class="pritibat-dotted-line"></div>
                     </div>
@@ -4117,10 +4119,12 @@ function renderPritibatYearPages(singleStudentId) {
     }
 
     const subCount = displaySubjects.length || 1;
-    const rowH = Math.min(40, Math.max(22, Math.floor(435 / subCount)));
-    const cellPad = subCount >= 18 ? '2.5px 4px' : (subCount >= 14 ? '3.5px 4px' : '4.5px 4px');
+    const tableFont = subCount <= 13 ? '15px' : (subCount <= 15 ? '14.2px' : '13.5px');
+    const hdrFont = subCount <= 13 ? '14.5px' : (subCount <= 15 ? '14px' : '13.5px');
+    const teacherColFont = subCount <= 13 ? '14px' : '13.2px';
+    const rowH = Math.min(34, Math.max(22, Math.floor(380 / subCount)));
+    const cellPad = subCount >= 16 ? '2.5px 4px' : (subCount >= 14 ? '3px 4px' : '4px 5px');
     const rowStyle = `height:${rowH}px;padding:2px 4px;`;
-    const tableFont = '12px';
 
     area.innerHTML = targetStudents.map((st, idx) => {
         const r1 = s1M[st.id] || {}, r2 = s2M[st.id] || {}, ry = yrM[st.id] || {};
@@ -4149,7 +4153,7 @@ function renderPritibatYearPages(singleStudentId) {
                     <td class="py-rank" style="${rowStyle}">${rk2 || '-'}</td>
                     <td style="${rowStyle}">${vy !== undefined ? fmtNum(vy) : '-'}</td>
                     <td class="py-rank" style="${rowStyle}">${rky || '-'}</td>
-                    <td class="py-left" style="${rowStyle}font-size:12px;color:#334155;">${esc(sub.teacherName || '')}</td>
+                    <td class="py-left" style="${rowStyle}font-size:${teacherColFont};color:#1e293b;">${esc(sub.teacherName || '')}</td>
                 </tr>
             `;
         }).join('');
@@ -4159,25 +4163,25 @@ function renderPritibatYearPages(singleStudentId) {
                 <!-- TOP HEADER & TABLE -->
                 <div>
                     <div style="text-align:center;line-height:1.5;">
-                        <div class="moul" style="font-size:14px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
-                        <div class="moul" style="font-size:14px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-                        <div style="font-size:12px;letter-spacing:3px;color:#000;">~❖~</div>
+                        <div class="moul" style="font-size:16px;color:#000;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="moul" style="font-size:15.5px;color:#000;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                        <div style="font-size:13px;letter-spacing:3px;color:#000;">~❖~</div>
                     </div>
-                    <div style="margin-top:-42px;line-height:1.5;">
+                    <div style="margin-top:-44px;line-height:1.5;">
                         <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
-                            ${getMoeysLogoHtml(42)}
-                            <div class="moul" style="font-size:14px;color:#000;">${esc(ministry)}</div>
-                            <div class="moul" style="font-size:14px;color:#000;">${esc(school)}</div>
+                            ${getMoeysLogoHtml(44)}
+                            <div class="moul" style="font-size:14.5px;color:#000;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:14.5px;color:#000;">${esc(school)}</div>
                         </div>
                     </div>
-                    <div style="text-align:center;margin-top:4px;">
-                        <div class="moul" style="font-size:14px;color:#000;">ព្រឹត្តិបត្រពិន្ទុ ប្រចាំឆ្នាំសិក្សា</div>
+                    <div style="text-align:center;margin-top:3px;">
+                        <div class="moul" style="font-size:17px;color:#000;">ព្រឹត្តិបត្រពិន្ទុ ប្រចាំឆ្នាំសិក្សា</div>
                     </div>
 
                     <!-- STUDENT INFO -->
-                    <div style="margin-top:6px;font-size:14px;color:#000;line-height:1.7;">
+                    <div style="margin-top:5px;font-size:15px;color:#000;line-height:1.62;">
                         <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;">
-                            <div>ឈ្មោះសិស្ស <span class="moul" style="font-size:14px;margin-left:8px;">${esc(st.name)}</span></div>
+                            <div>ឈ្មោះសិស្ស <span class="moul" style="font-size:15.5px;margin-left:6px;">${esc(st.name)}</span></div>
                             <div>ភេទ <strong>${esc(st.gender || '-')}</strong></div>
                             <div>ថ្នាក់ទី <strong>${esc(HR.className)}</strong></div>
                             <div>ឆ្នាំសិក្សា <strong>${esc(HR.academicYear)}</strong></div>
@@ -4187,8 +4191,8 @@ function renderPritibatYearPages(singleStudentId) {
                     </div>
 
                     <!-- ANNUAL 9-COLUMN BLACK TABLE -->
-                    <table class="pritibat-year-table" style="margin-top:6px;font-size:${tableFont};">
-                        <thead>
+                    <table class="pritibat-year-table" style="margin-top:5px;font-size:${tableFont};">
+                        <thead style="font-size:${hdrFont};">
                             <tr>
                                 <th rowspan="2" style="width:5%;">ល.រ</th>
                                 <th rowspan="2" style="width:21%;">មុខវិជ្ជា</th>
@@ -4295,21 +4299,21 @@ function renderPritibatYearPages(singleStudentId) {
                 </div>
 
                 <!-- SIGNATURES (KEPT CLEANLY ON PAGE 1) -->
-                <div style="display:grid;grid-template-columns:42% 54%;justify-content:space-between;align-items:start;row-gap:3px;margin-top:10px;padding:0 18px;">
+                <div style="display:grid;grid-template-columns:42% 54%;justify-content:space-between;align-items:start;row-gap:3px;margin-top:8px;padding:0 16px;">
                     <div></div>
                     <div style="text-align:center;">
-                        <div style="font-size:14.5px;color:#000;line-height:1.55;">${esc(lunarDate)}</div>
-                        <div style="font-size:14.5px;color:#000;line-height:1.55;">${esc(solarDate)}</div>
+                        <div style="font-size:15px;color:#000;line-height:1.5;">${esc(lunarDate)}</div>
+                        <div style="font-size:15px;color:#000;line-height:1.5;">${esc(solarDate)}</div>
                     </div>
                     <div style="text-align:center;">
-                        <div style="font-size:15px;color:#000;">បានឃើញ និងឯកភាព</div>
-                        <div class="moul" style="font-size:15px;color:#000;margin-top:3px;">នាយកសាលា</div>
-                        ${renderPrincipalStampAndSigHtml({ height: 46, stampSize: 102, sigHeight: 48, sigMaxW: 140, width: 230, stampLeft: 10, stampTop: -26, sigMarginLeft: 46 })}
+                        <div style="font-size:15.5px;color:#000;">បានឃើញ និងឯកភាព</div>
+                        <div class="moul" style="font-size:15.5px;color:#000;margin-top:2px;">នាយកសាលា</div>
+                        ${renderPrincipalStampAndSigHtml({ height: 44, stampSize: 100, sigHeight: 46, sigMaxW: 138, width: 230, stampLeft: 10, stampTop: -26, sigMarginLeft: 46 })}
                     </div>
                     <div style="text-align:center;">
-                        <div style="font-size:15px;color:#000;font-weight:700;">គ្រូបន្ទុកថ្នាក់</div>
-                        ${renderTeacherSigHtml({ height: 42, sigHeight: 44, sigMaxW: 150 })}
-                        <div class="moul" style="font-size:15.5px;color:#000;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
+                        <div style="font-size:15.5px;color:#000;font-weight:700;">គ្រូបន្ទុកថ្នាក់</div>
+                        ${renderTeacherSigHtml({ height: 40, sigHeight: 42, sigMaxW: 148 })}
+                        <div class="moul" style="font-size:16px;color:#000;text-align:left;padding-left:46%;white-space:nowrap;">${esc(teacherName)}</div>
                     </div>
                 </div>
             </div>
@@ -4399,7 +4403,7 @@ function renderKearikPages(singleStudentId) {
                     <td>${sc1}</td><td>${rk1}</td><td class="k-blue">${mn1}</td>
                     <td>${sc2}</td><td>${rk2}</td><td class="k-blue">${mn2}</td>
                     <td>${scY}</td><td>${rkY}</td><td class="k-blue">${mnY}</td>
-                    <td class="k-left" style="font-size:0.66rem;">${esc(tName)}</td>
+                    <td class="k-left" style="font-size:13px;">${esc(tName)}</td>
                 </tr>`;
         }).join('');
 
@@ -4415,11 +4419,11 @@ function renderKearikPages(singleStudentId) {
                         <table class="kearik-table">
                             <thead>
                                 <tr>
-                                    <th style="width:28px;">ល.រ</th>
-                                    <th style="width:74px;">អត្តលេខ</th>
+                                    <th style="width:32px;">ល.រ</th>
+                                    <th style="width:82px;">អត្តលេខ</th>
                                     <th>គោត្តនាម និងនាម</th>
-                                    <th style="width:38px;">ភេទ</th>
-                                    <th style="width:95px;">ថ្ងៃខែឆ្នាំកំណើត</th>
+                                    <th style="width:44px;">ភេទ</th>
+                                    <th style="width:112px;">ថ្ងៃខែឆ្នាំកំណើត</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -4438,12 +4442,12 @@ function renderKearikPages(singleStudentId) {
                         <table class="kearik-table kearik-study-table" style="border-top:none;">
                             <thead>
                                 <tr>
-                                    <th rowspan="2" style="width:24px;">ល.រ</th>
-                                    <th rowspan="2" style="min-width:86px;">មុខវិជ្ជា</th>
+                                    <th rowspan="2" style="width:28px;">ល.រ</th>
+                                    <th rowspan="2" style="min-width:96px;">មុខវិជ្ជា</th>
                                     <th colspan="3">ឆមាសទី ១</th>
                                     <th colspan="3">ឆមាសទី ២</th>
                                     <th colspan="3">ប្រចាំឆ្នាំ</th>
-                                    <th rowspan="2" style="min-width:74px;font-size:0.65rem;">មូលវិចារ ហត្ថលេខា<br>និងឈ្មោះគ្រូ</th>
+                                    <th rowspan="2" style="min-width:86px;font-size:12.5px;line-height:1.25;">មូលវិចារ ហត្ថលេខា<br>និងឈ្មោះគ្រូ</th>
                                 </tr>
                                 <tr>
                                     <th>ពិន្ទុ</th><th>ចំ.</th><th>និ.</th>
@@ -4481,7 +4485,7 @@ function renderKearikPages(singleStudentId) {
                             </tbody>
                         </table>
 
-                        <div class="kearik-title-bar moul" style="font-size:0.78rem;">ចំនួនអវត្តមានក្នុងឆ្នាំសិក្សា</div>
+                        <div class="kearik-title-bar moul" style="font-size:15px;">ចំនួនអវត្តមានក្នុងឆ្នាំសិក្សា</div>
                         <table class="kearik-table" style="border-top:none;">
                             <thead>
                                 <tr>
@@ -4504,16 +4508,16 @@ function renderKearikPages(singleStudentId) {
                             <table class="kearik-table" style="border:none;">
                                 <tbody>
                                     <tr>
-                                        <td class="moul" style="border-top:none;border-left:none;font-size:0.74rem;padding:4px 5px;white-space:nowrap;">${esc(school)}</td>
-                                        <td style="border-top:none;border-right:none;font-weight:800;width:30%;font-size:0.78rem;white-space:nowrap;">សិស្សសរុប ${totalStuKh} នាក់</td>
+                                        <td class="moul" style="border-top:none;border-left:none;font-size:14.5px;padding:5px 6px;white-space:nowrap;">${esc(school)}</td>
+                                        <td style="border-top:none;border-right:none;font-weight:800;width:32%;font-size:14.5px;white-space:nowrap;">សិស្សសរុប ${totalStuKh} នាក់</td>
                                     </tr>
                                     <tr>
-                                        <td colspan="2" class="moul" style="border-left:none;border-right:none;font-size:0.8rem;padding:4px;">
+                                        <td colspan="2" class="moul" style="border-left:none;border-right:none;font-size:15px;padding:5px;">
                                             ថ្នាក់ទី ${esc(HR.className)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td colspan="2" class="moul" style="border-left:none;border-right:none;font-size:0.78rem;padding:3px;">ការវាយតម្លៃ</td>
+                                        <td colspan="2" class="moul" style="border-left:none;border-right:none;font-size:15px;padding:4px;">ការវាយតម្លៃ</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -4535,7 +4539,7 @@ function renderKearikPages(singleStudentId) {
                                 </tbody>
                             </table>
 
-                            <div style="text-align:center;font-weight:800;padding:4px;font-size:0.8rem;border-bottom:1px solid #000;" class="moul">ការសរសើរ</div>
+                            <div style="text-align:center;font-weight:800;padding:4px;font-size:15px;border-bottom:1px solid #000;" class="moul">ការសរសើរ</div>
                             <table class="kearik-table" style="border-left:none;border-right:none;border-top:none;">
                                 <tbody>
                                     <tr><td class="k-left" style="border-left:none;width:44%;font-weight:700;">បានទទួលការសរសើរ</td><td></td><td></td><td style="border-right:none;"></td></tr>
@@ -4545,27 +4549,27 @@ function renderKearikPages(singleStudentId) {
                                 </tbody>
                             </table>
 
-                            <div style="padding:6px 8px;border-bottom:1px solid #000;font-size:13.5px;color:#000;font-weight:400;">
-                                <div class="moul" style="text-align:center;margin-bottom:6px;font-size:13.5px;color:#000;">លទ្ធផលនៃការប្រឡងបញ្ចប់ភូមិសិក្សា ( ជាប់ ឬ ធ្លាក់ )</div>
-                                <div style="white-space:nowrap;">មណ្ឌលប្រឡង..........................................ខេត្ត.............បន្ទប់.......លេខតុ.......</div>
+                            <div style="padding:7px 8px;border-bottom:1px solid #000;font-size:14.5px;color:#000;font-weight:400;">
+                                <div class="moul" style="text-align:center;margin-bottom:6px;font-size:15px;color:#000;">លទ្ធផលនៃការប្រឡងបញ្ចប់ភូមិសិក្សា ( ជាប់ ឬ ធ្លាក់ )</div>
+                                <div style="white-space:nowrap;">មណ្ឌលប្រឡង.....................................ខេត្ត...............បន្ទប់.........លេខតុ.........</div>
                             </div>
                         </div>
 
-                        <div style="padding:8px 10px 10px;display:flex;flex-direction:column;justify-content:space-between;flex:1;font-size:14px;color:#000;font-weight:400;">
+                        <div style="padding:8px 10px 10px;display:flex;flex-direction:column;justify-content:space-between;flex:1;font-size:15px;color:#000;font-weight:400;">
                             <div style="text-align:center;">
-                                <div class="moul" style="font-size:13.5px;color:#000;">មូលវិចារ គ្រូទទួលបន្ទុកថ្នាក់</div>
-                                <div style="min-height:82px;padding:6px 4px;font-style:italic;color:#000;">${esc(st.teacherComment || '')}</div>
+                                <div class="moul" style="font-size:15px;color:#000;">មូលវិចារ គ្រូទទួលបន្ទុកថ្នាក់</div>
+                                <div style="min-height:52px;padding:6px 4px;font-style:italic;color:#000;">${esc(st.teacherComment || '')}</div>
                                 <div>ថ្ងៃទី........ខែ.............ឆ្នាំ........</div>
-                                <div class="moul" style="margin-top:2px;font-size:13.5px;color:#000;">គ្រូបន្ទុកថ្នាក់</div>
+                                <div class="moul" style="margin-top:2px;font-size:15px;color:#000;">គ្រូបន្ទុកថ្នាក់</div>
                                 ${renderTeacherSigHtml({ height: 42, sigHeight: 40, sigMaxW: 135 })}
-                                <div class="moul" style="font-size:13.5px;color:#000;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
+                                <div class="moul" style="font-size:15px;color:#000;text-align:left;padding-left:46%;white-space:nowrap;">${esc(teacherName)}</div>
                             </div>
 
-                            <div style="text-align:center;margin-top:10px;">
-                                <div class="moul" style="font-size:13.5px;color:#000;">មូលវិចារ នាយកសាលា</div>
-                                <div style="min-height:36px;"></div>
+                            <div style="text-align:center;margin-top:14px;">
+                                <div class="moul" style="font-size:15px;color:#000;">មូលវិចារ នាយកសាលា</div>
+                                <div style="min-height:30px;"></div>
                                 <div>ថ្ងៃទី........ខែ.............ឆ្នាំ........</div>
-                                <div class="moul" style="margin-top:2px;font-size:13.5px;color:#000;">នាយកសាលា</div>
+                                <div class="moul" style="margin-top:2px;font-size:15px;color:#000;">នាយកសាលា</div>
                                 ${renderPrincipalStampAndSigHtml({ height: 46, stampSize: 92, sigHeight: 42, sigMaxW: 125, width: 210, stampLeft: 12, stampTop: -22, sigMarginLeft: 44 })}
                             </div>
                         </div>
@@ -4574,6 +4578,18 @@ function renderKearikPages(singleStudentId) {
             </div>
         `;
     }).join('');
+}
+
+function printReportDocs() {
+    const docType = document.getElementById('reportDocType')?.value || 'TAMDAN_ONE';
+    const isLandscape = (docType === 'KEARIK_ONE' || docType === 'KEARIK_ALL');
+    if (isLandscape && typeof printA4LandscapeDocument === 'function') {
+        printA4LandscapeDocument();
+    } else if (!isLandscape && typeof printA4PortraitDocument === 'function') {
+        printA4PortraitDocument();
+    } else {
+        window.print();
+    }
 }
 
 async function downloadAllStudentsReportPdf() {
@@ -4607,8 +4623,12 @@ async function downloadReportDocsPdf() {
 
     const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
     if (typeof html2canvas === 'undefined' || !JsPdfCtor) {
-        window.print();
+        printReportDocs();
         return;
+    }
+
+    if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
     }
 
     const isPortraitReport = (
@@ -4657,7 +4677,7 @@ async function downloadReportDocsPdf() {
             el.style.boxShadow = 'none';
             el.style.marginBottom = '0';
 
-            const renderW = isPortraitReport ? 840 : 1220;
+            const renderW = isPortraitReport ? 840 : 1180;
             if (!isPortraitReport) {
                 el.style.padding = '2px';
             }
@@ -4894,8 +4914,12 @@ async function downloadSalakabatPdf(allStudents) {
 
     const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
     if (typeof html2canvas === 'undefined' || !JsPdfCtor) {
-        window.print();
+        printReportDocs();
         return;
+    }
+
+    if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
     }
 
     Swal.fire({
