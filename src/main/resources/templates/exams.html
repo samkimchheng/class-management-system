@@ -306,6 +306,95 @@
             align-items: center !important;
             gap: 6px;
         }
+        .btn-yt-guide {
+            background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
+            color: #ffffff !important;
+            border: 1px solid #991b1b !important;
+            font-weight: 700 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-family: inherit;
+            font-size: clamp(0.76rem, 2.6vw, 0.88rem);
+            cursor: pointer;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-yt-guide:hover {
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.36);
+        }
+        .yt-play-dot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.22);
+            font-size: 0.68rem;
+            line-height: 1;
+            padding-left: 1px;
+        }
+        .yt-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9500;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+        .yt-modal-dialog {
+            background: #ffffff;
+            width: 100%;
+            max-width: 920px;
+            max-height: 94vh;
+            border-radius: 16px;
+            box-shadow: 0 24px 56px rgba(15, 23, 42, 0.38);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .yt-modal-header {
+            padding: 14px 20px;
+            background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .yt-player-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #0f172a;
+        }
+        .yt-player-wrap iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .yt-modal-footer {
+            padding: 12px 18px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
         @media screen and (max-width: 768px) {
             .exam-section {
                 padding: 14px 12px !important;
@@ -320,17 +409,19 @@
                 white-space: nowrap !important;
             }
             .btn-create-exam,
-            .topbar .btn-primary {
+            .topbar .btn-primary,
+            .topbar .btn-yt-guide {
                 white-space: nowrap !important;
                 flex-shrink: 0 !important;
-                font-size: 0.82rem !important;
-                padding: 5px 10px !important;
+                font-size: 0.8rem !important;
+                padding: 5px 9px !important;
             }
         }
         @media screen and (max-width: 480px) {
             .btn-create-exam,
-            .topbar .btn-primary {
-                font-size: 0.78rem !important;
+            .topbar .btn-primary,
+            .topbar .btn-yt-guide {
+                font-size: 0.75rem !important;
                 padding: 4px 8px !important;
             }
         }
@@ -339,7 +430,7 @@
         #khPrintOfficialContainer { display: none; }
         @media print {
             body { background: #ffffff !important; color: #000000 !important; font-family: 'Battambang', 'Kantumruy Pro', sans-serif !important; }
-            .sidebar, .topbar, .content, #examSubmissionsModal, .swal2-container { display: none !important; }
+            .sidebar, .topbar, .content, #examSubmissionsModal, #examVideoGuideModal, .swal2-container { display: none !important; }
             .main-content { margin: 0 !important; padding: 0 !important; width: 100% !important; }
             #khPrintOfficialContainer {
                 display: block !important;
@@ -409,6 +500,9 @@
                 <h3>វិញ្ញាសាប្រឡង</h3>
             </div>
             <div class="topbar-right" style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
+                <button type="button" id="btnExamVideoGuide" class="btn-yt-guide" onclick="openExamVideoGuide()" title="មើលវីដេអូណែនាំការប្រើប្រាស់ វិញ្ញាសាប្រឡង លើ YouTube">
+                    <span class="yt-play-dot">▶</span><span>វីដេអូណែនាំ</span>
+                </button>
                 <button type="button" class="btn btn-primary btn-create-exam" onclick="resetNewExam()" style="display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0; font-size: clamp(0.78rem, 2.8vw, 0.92rem); padding: 6px 12px;">
                     <span>➕ បង្កើតវិញ្ញាសាថ្មី</span>
                 </button>
@@ -7158,6 +7252,50 @@ function switchAcademicYear(year) {
             </div>
         </div>
     </div>
+
+    <!-- Exam Tutorial Video Guide Modal (YouTube) -->
+    <div id="examVideoGuideModal" class="yt-modal-backdrop" onclick="if(event.target===this) closeExamVideoGuide()">
+        <div class="yt-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="examVideoGuideTitle">
+            <div class="yt-modal-header">
+                <div>
+                    <div id="examVideoGuideTitle" style="font-size:1.05rem;font-weight:800;">▶️ វីដេអូណែនាំការប្រើប្រាស់ — 📝 វិញ្ញាសាប្រឡង</div>
+                    <div style="font-size:0.82rem;opacity:0.92;margin-top:2px;">របៀបបង្កើតវិញ្ញាសា កំណត់ម៉ោងប្រឡងតាមមុខវិជ្ជា ផ្ទុកគំរូ ១ ឃ្លីក កែដោយ AI និងបោះពុម្ពក្រដាស A4</div>
+                </div>
+                <button type="button" onclick="closeExamVideoGuide()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;width:34px;height:34px;border-radius:10px;font-size:1.15rem;cursor:pointer;font-weight:800;flex-shrink:0;" aria-label="បិទ">✕</button>
+            </div>
+            <div class="yt-player-wrap">
+                <iframe id="examVideoGuideFrame" src="about:blank" title="វីដេអូណែនាំការប្រើប្រាស់វិញ្ញាសាប្រឡង" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <div class="yt-modal-footer">
+                <div style="font-size:0.84rem;color:#334155;font-weight:600;">🎬 វីដេអូណែនាំស្តង់ដារ ២០២៧ • ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <a id="examVideoGuideExtLink" href="https://youtu.be/X72GBFZ8GcA" target="_blank" rel="noopener noreferrer" class="btn-yt-guide" style="text-decoration:none;padding:7px 14px;font-size:0.85rem;">↗️ បើកមើលលើ YouTube</a>
+                    <button type="button" onclick="closeExamVideoGuide()" style="background:#64748b;color:#ffffff;border:none;padding:7px 16px;border-radius:8px;font-family:inherit;font-weight:700;font-size:0.85rem;cursor:pointer;">បិទ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function openExamVideoGuide() {
+            const modal = document.getElementById('examVideoGuideModal');
+            const frame = document.getElementById('examVideoGuideFrame');
+            if (!modal || !frame) return;
+            frame.src = 'https://www.youtube.com/embed/X72GBFZ8GcA?rel=0&modestbranding=1';
+            modal.style.display = 'flex';
+        }
+        function closeExamVideoGuide() {
+            const modal = document.getElementById('examVideoGuideModal');
+            const frame = document.getElementById('examVideoGuideFrame');
+            if (frame) frame.src = 'about:blank';
+            if (modal) modal.style.display = 'none';
+        }
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape') {
+                const modal = document.getElementById('examVideoGuideModal');
+                if (modal && modal.style.display === 'flex') closeExamVideoGuide();
+            }
+        });
+    </script>
 
     <div id="khPrintOfficialContainer"></div>
     <script src="/js/logout-confirm.js?v=20261113a"></script>
