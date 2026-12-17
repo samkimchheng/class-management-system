@@ -214,6 +214,11 @@ public class ExamApiController {
             map.put("subjectName", e.getSubjectName() != null ? e.getSubjectName() : "");
             map.put("openClasses", e.getOpenClasses() != null ? e.getOpenClasses() : "");
             map.put("questionCount", qCount);
+            boolean hasWriting = (e.getWritingPrompt() != null && !e.getWritingPrompt().trim().isEmpty())
+                    || (e.getWritingMaxPoints() != null && e.getWritingMaxPoints() > 0);
+            map.put("hasWriting", hasWriting);
+            map.put("writingMaxPoints", e.getWritingMaxPoints());
+            map.put("isEssayOnly", qCount == 0 && hasWriting);
             map.put("durationMinutes", e.getDurationMinutes() != null
                     ? e.getDurationMinutes()
                     : resolveDefaultDurationMinutes(e.getSubjectName()));

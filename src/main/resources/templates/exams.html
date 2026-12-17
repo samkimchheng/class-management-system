@@ -550,12 +550,28 @@
                 </div>
             </div>
 
-            <!-- Khmer Standard 4-Section Container (MoEYS Standard) -->
+            <!-- Khmer Standard Container (MoEYS Standard: 4-Section OR Grade 11-12 Social Science Essay-Only) -->
             <div id="section-khmer-container" style="display: none;">
+                <!-- Khmer Format Mode Switcher (4-Section vs Grade 11-12 Social Science Essay-Only) -->
+                <div style="background: #ffffff; border: 1.5px solid #fde68a; border-left: 5px solid #d97706; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 2px 5px rgba(217,119,6,0.08);">
+                    <div>
+                        <div style="font-weight: 800; color: #78350f; font-size: 0.96rem;">🇰🇭 ទម្រង់វិញ្ញាសាភាសាខ្មែរ (ស្តង់ដាក្រសួងអប់រំ MoEYS)</div>
+                        <div style="font-size: 0.82rem; color: #64748b; margin-top: 2px;">ជ្រើសរើសទម្រង់ ៤ ផ្នែក ឬ <strong>តែងសេចក្តីសុទ្ធសម្រាប់ថ្នាក់ទី ១១ និង ១២ សង្គម</strong> (១២៥ ពិន្ទុ / ១៥០ នាទី)</div>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" id="btnKhModeFull" class="kh-mode-btn" onclick="setKhmerExamMode('full', true)" style="padding: 8px 14px; border-radius: 8px; border: 1.5px solid #d97706; background: #fffbeb; color: #92400e; font-family: inherit; font-weight: 700; font-size: 0.86rem; cursor: pointer;">
+                            📘 ទម្រង់ ៤ ផ្នែក (ថ្នាក់ទី ៧-១០ / វិទ្យាសាស្ត្រ)
+                        </button>
+                        <button type="button" id="btnKhModeEssayOnly" class="kh-mode-btn" onclick="setKhmerExamMode('essay_only', true)" style="padding: 8px 14px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155; font-family: inherit; font-weight: 700; font-size: 0.86rem; cursor: pointer;">
+                            🏛️ តែងសេចក្តីសុទ្ធ (ថ្នាក់ទី ១១-១២ សង្គម • ១២៥ ពិន្ទុ)
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Live Total Points Banner for Khmer Exam -->
                 <div style="background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1.5px solid #fcd34d; border-radius: 12px; padding: 14px 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.03);">
                     <div>
-                        <span style="font-weight: 700; color: #78350f; font-size: 1.05rem;">🏛️ គម្រូវិញ្ញាសាស្តង់ដាភាសាខ្មែរ (ពិន្ទុសរុប):</span>
+                        <span id="khBannerTitleText" style="font-weight: 700; color: #78350f; font-size: 1.05rem;">🏛️ គម្រូវិញ្ញាសាស្តង់ដាភាសាខ្មែរ (ពិន្ទុសរុប):</span>
                         <span id="khTotalPointsDisplay" style="color: #b45309; font-size: 1.4rem; font-weight: 800; margin-left: 6px;">70</span>
                         <span style="font-weight: 700; color: #92400e; font-size: 1rem;"> ពិន្ទុ</span>
                     </div>
@@ -567,6 +583,7 @@
                     </div>
                 </div>
 
+                <div id="khObjectiveSectionsWrap">
                 <!-- Section I: Reading Comprehension -->
                 <div class="exam-section" style="border-left-color: #2563eb;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
@@ -645,19 +662,40 @@
                     <div id="khLiteratureContainer"></div>
                     <button type="button" class="add-q-btn" onclick="addKhLiteratureQuestion()" style="margin-top: 8px; background: #7c3aed; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-family: inherit; font-weight: bold; cursor: pointer;">➕ បន្ថែមសំណួរអក្សរសិល្ប៍</button>
                 </div>
+                </div><!-- /#khObjectiveSectionsWrap -->
 
                 <!-- Section IV: Essay / Composition Writing -->
                 <div class="exam-section" style="border-left-color: #e11d48;" id="section-khmer-writing">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
                         <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #be123c; font-size: 1.15rem; margin: 0; flex-wrap: wrap;">
                             <input type="checkbox" id="khWritingEnabled" onchange="toggleKhWritingSection()" style="width: 20px; height: 20px; cursor: pointer;" checked>
-                            <span>ផ្នែក IV៖ សំណេរ និងតែងសេចក្តី (សំណួរសរសេរ)</span>
+                            <span id="khWritingSectionHeading">ផ្នែក IV៖ សំណេរ និងតែងសេចក្តី (សំណួរសរសេរ)</span>
                             <span style="background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;">🤖 AI កែសំណេរ &amp; បូកពិន្ទុស្វ័យប្រវត្តិ</span>
                         </label>
                         <div style="display: flex; align-items: center; gap: 8px; background: #fff1f2; border: 1.5px solid #fecdd3; padding: 6px 14px; border-radius: 8px;">
                             <label for="khWritingMaxPoints" style="font-weight: 700; font-size: 0.9rem; color: #be123c; margin: 0; white-space: nowrap; cursor: pointer;">🎯 ពិន្ទុអតិបរមា៖</label>
-                            <input type="number" id="khWritingMaxPoints" class="form-control" style="width: 75px; text-align: center; font-weight: 800; color: #be123c; font-size: 1.05rem; background: #ffffff; border: 1.5px solid #f43f5e; border-radius: 6px; padding: 4px 6px;" value="25" min="1" max="100" oninput="updateKhSummaryBadges()">
+                            <input type="number" id="khWritingMaxPoints" class="form-control" style="width: 78px; text-align: center; font-weight: 800; color: #be123c; font-size: 1.05rem; background: #ffffff; border: 1.5px solid #f43f5e; border-radius: 6px; padding: 4px 6px;" value="25" min="1" max="200" oninput="updateKhSummaryBadges()">
                             <span style="font-weight: 700; font-size: 0.9rem; color: #be123c; white-space: nowrap;">ពិន្ទុ</span>
+                        </div>
+                    </div>
+
+                    <div id="khSocialEssayToolbar" style="display: none; background: linear-gradient(135deg, #fffbeb, #fff1f2); border: 1.5px solid #fda4af; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                            <span style="font-weight: 800; color: #9f1239; font-size: 0.92rem;">🏛️ កំណត់រហ័សស្តង់ដា MoEYS (ថ្នាក់ទី ១១-១២ សង្គម — តែងសេចក្តីសុទ្ធ)</span>
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                                <span style="font-size: 0.8rem; font-weight: 700; color: #475569;">ពិន្ទុពេញ៖</span>
+                                <button type="button" class="kh-essay-quick-btn" onclick="setKhEssayPointsPreset(50)" style="padding: 4px 10px; border-radius: 999px; border: 1px solid #fda4af; background: #fff; color: #9f1239; font-family: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer;">50</button>
+                                <button type="button" class="kh-essay-quick-btn" onclick="setKhEssayPointsPreset(75)" style="padding: 4px 10px; border-radius: 999px; border: 1px solid #fda4af; background: #fff; color: #9f1239; font-family: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer;">75</button>
+                                <button type="button" class="kh-essay-quick-btn" onclick="setKhEssayPointsPreset(100)" style="padding: 4px 10px; border-radius: 999px; border: 1px solid #fda4af; background: #fff; color: #9f1239; font-family: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer;">100</button>
+                                <button type="button" class="kh-essay-quick-btn" onclick="setKhEssayPointsPreset(125)" style="padding: 4px 10px; border-radius: 999px; border: 1.5px solid #e11d48; background: #ffe4e6; color: #9f1239; font-family: inherit; font-weight: 800; font-size: 0.8rem; cursor: pointer;">125 (សង្គម)</button>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                            <span style="font-size: 0.8rem; font-weight: 700; color: #475569;">ប្រភេទប្រធានស្តង់ដា៖</span>
+                            <button type="button" class="kh-essay-quick-btn" onclick="applyKhEssayTypeInstruction('explain')" style="padding: 4px 10px; border-radius: 6px; border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; font-family: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer;">📖 ប្រធានពន្យល់</button>
+                            <button type="button" class="kh-essay-quick-btn" onclick="applyKhEssayTypeInstruction('discuss')" style="padding: 4px 10px; border-radius: 6px; border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; font-family: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer;">💬 ប្រធានពិភាក្សា</button>
+                            <button type="button" class="kh-essay-quick-btn" onclick="applyKhEssayTypeInstruction('compare')" style="padding: 4px 10px; border-radius: 6px; border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; font-family: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer;">⚖️ ប្រធានប្រៀបធៀប</button>
+                            <span style="font-size: 0.78rem; color: #64748b; margin-left: 4px;">• គោលការណ៍វាយតម្លៃ៖ សេចក្តីផ្តើម • តួសេចក្តី • សេចក្តីបញ្ចប់ • រចនាបថ &amp; អក្ខរាវិរុទ្ធ</span>
                         </div>
                     </div>
 
@@ -1920,7 +1958,7 @@
             document.querySelectorAll('.exam-class-checkbox').forEach(el => el.disabled = true);
             const durInp = document.getElementById('examDurationMinutes');
             if (durInp) durInp.disabled = true;
-            document.querySelectorAll('.duration-preset-btn').forEach(btn => btn.disabled = true);
+            document.querySelectorAll('.duration-preset-btn, .kh-mode-btn, .kh-essay-quick-btn').forEach(btn => btn.disabled = true);
             document.querySelectorAll('#section-english-container input, #section-english-container textarea').forEach(el => el.disabled = true);
             document.querySelectorAll('#section-khmer-container input, #section-khmer-container textarea').forEach(el => el.disabled = true);
             document.querySelectorAll('#section-math-container input, #section-math-container textarea').forEach(el => el.disabled = true);
@@ -1940,7 +1978,7 @@
             document.querySelectorAll('.exam-class-checkbox').forEach(el => el.disabled = false);
             const durInp = document.getElementById('examDurationMinutes');
             if (durInp) durInp.disabled = false;
-            document.querySelectorAll('.duration-preset-btn').forEach(btn => btn.disabled = false);
+            document.querySelectorAll('.duration-preset-btn, .kh-mode-btn, .kh-essay-quick-btn').forEach(btn => btn.disabled = false);
             document.querySelectorAll('#section-english-container input, #section-english-container textarea').forEach(el => el.disabled = false);
             document.querySelectorAll('#section-khmer-container input, #section-khmer-container textarea').forEach(el => el.disabled = false);
             document.querySelectorAll('#section-math-container input, #section-math-container textarea').forEach(el => el.disabled = false);
@@ -1967,6 +2005,7 @@
             
             const subj = document.getElementById('subjectSelect').value;
             hasManualDurationEdit = false;
+            if (typeof setKhmerExamMode === 'function') setKhmerExamMode('full', false);
             setExamDurationMinutes(getDefaultExamDurationMinutes(subj), false);
             const isStd = !!(typeof STANDARD_SUBJECT_CONFIGS !== 'undefined' && STANDARD_SUBJECT_CONFIGS[subj]);
             if (subj === 'ភាសាអង់គ្លេស' || subj === 'ភាសាខ្មែរ' || subj === 'គណិតវិទ្យា' || subj === 'រូបវិទ្យា' || isStd) {
@@ -1983,8 +2022,117 @@
         // ============================================================
         // KHMER STANDARD EXAM HELPERS, PRESETS & PRINT
         // ============================================================
+        let khExamMode = 'full'; // 'full' (4 sections) or 'essay_only' (Grade 11-12 Social Science MoEYS standard)
+
+        function setKhmerExamMode(mode, applyDefaults = false) {
+            khExamMode = (mode === 'essay_only') ? 'essay_only' : 'full';
+            const isEssayOnly = (khExamMode === 'essay_only');
+            const objWrap = document.getElementById('khObjectiveSectionsWrap');
+            if (objWrap) objWrap.style.display = isEssayOnly ? 'none' : 'block';
+
+            const btnFull = document.getElementById('btnKhModeFull');
+            const btnEssay = document.getElementById('btnKhModeEssayOnly');
+            if (btnFull) {
+                btnFull.style.borderColor = isEssayOnly ? '#cbd5e1' : '#d97706';
+                btnFull.style.background = isEssayOnly ? '#f8fafc' : '#fffbeb';
+                btnFull.style.color = isEssayOnly ? '#334155' : '#92400e';
+            }
+            if (btnEssay) {
+                btnEssay.style.borderColor = isEssayOnly ? '#e11d48' : '#cbd5e1';
+                btnEssay.style.background = isEssayOnly ? 'linear-gradient(135deg, #be123c, #e11d48)' : '#f8fafc';
+                btnEssay.style.color = isEssayOnly ? '#ffffff' : '#334155';
+            }
+
+            const toolbar = document.getElementById('khSocialEssayToolbar');
+            if (toolbar) toolbar.style.display = isEssayOnly ? 'block' : 'none';
+
+            const heading = document.getElementById('khWritingSectionHeading');
+            if (heading) {
+                heading.textContent = isEssayOnly
+                    ? '🏛️ វិញ្ញាសាតែងសេចក្តីសុទ្ធ (ថ្នាក់ទី ១១-១២ សង្គម • ស្តង់ដាក្រសួងអប់រំ)'
+                    : 'ផ្នែក IV៖ សំណេរ និងតែងសេចក្តី (សំណួរសរសេរ)';
+            }
+
+            const bannerTitle = document.getElementById('khBannerTitleText');
+            if (bannerTitle) {
+                bannerTitle.textContent = isEssayOnly
+                    ? '🏛️ វិញ្ញាសាអក្សរសាស្ត្រខ្មែរ — តែងសេចក្តីសុទ្ធ (ថ្នាក់ទី ១១-១២ សង្គម):'
+                    : '🏛️ គម្រូវិញ្ញាសាស្តង់ដាភាសាខ្មែរ (ពិន្ទុសរុប):';
+            }
+
+            const wCheck = document.getElementById('khWritingEnabled');
+            const wContent = document.getElementById('khWritingContent');
+            if (isEssayOnly) {
+                if (wCheck) wCheck.checked = true;
+                if (wContent) wContent.style.display = 'block';
+                if (applyDefaults) {
+                    const maxInp = document.getElementById('khWritingMaxPoints');
+                    if (maxInp && (parseFloat(maxInp.value) || 0) <= 40) {
+                        maxInp.value = '125';
+                    }
+                    const tInp = document.getElementById('khSec4Title');
+                    if (tInp && (!tInp.value.trim() || tInp.value.trim().startsWith('IV.'))) {
+                        tInp.value = 'ប្រធានតែងសេចក្តី៖';
+                    }
+                    const iInp = document.getElementById('khSec4Instruction');
+                    if (iInp && (!iInp.value.trim() || iInp.value.includes('IV.'))) {
+                        iInp.value = 'ចូរតែងសេចក្តីឱ្យបានក្បោះក្បាយតាមក្បួនខ្នាតអក្សរសាស្ត្រខ្មែរ (សេចក្តីផ្តើម តួសេចក្តី និងសេចក្តីបញ្ចប់) ដោយលើកអំណះអំណាងពីអក្សរសិល្ប៍ ប្រវត្តិសាស្ត្រ និងសង្គមជាក់ស្តែងមកបញ្ជាក់៖';
+                    }
+                    if (!hasManualDurationEdit) {
+                        setExamDurationMinutes(150, false);
+                    }
+                }
+            } else if (applyDefaults) {
+                const s1 = document.getElementById('khSec1MaxPoints');
+                const s2 = document.getElementById('khSec2MaxPoints');
+                const s3 = document.getElementById('khSec3MaxPoints');
+                if (s1 && (parseFloat(s1.value) || 0) <= 0) s1.value = '15';
+                if (s2 && (parseFloat(s2.value) || 0) <= 0) s2.value = '15';
+                if (s3 && (parseFloat(s3.value) || 0) <= 0) s3.value = '15';
+                if (typeof initKhmerContainers === 'function') initKhmerContainers();
+                const maxInp = document.getElementById('khWritingMaxPoints');
+                if (maxInp && (parseFloat(maxInp.value) || 0) === 125) {
+                    maxInp.value = '25';
+                }
+                const tInp = document.getElementById('khSec4Title');
+                if (tInp && tInp.value.trim() === 'ប្រធានតែងសេចក្តី៖') {
+                    tInp.value = 'IV. សំណេរ / តែងសេចក្តី៖';
+                }
+                if (!hasManualDurationEdit) {
+                    setExamDurationMinutes(90, false);
+                }
+            }
+
+            updateKhSummaryBadges();
+        }
+
+        function setKhEssayPointsPreset(pts) {
+            const maxInp = document.getElementById('khWritingMaxPoints');
+            if (maxInp) maxInp.value = String(pts);
+            updateKhSummaryBadges();
+        }
+
+        function applyKhEssayTypeInstruction(type) {
+            const titleEl = document.getElementById('khSec4Title');
+            const instEl = document.getElementById('khSec4Instruction');
+            if (type === 'explain') {
+                if (titleEl) titleEl.value = 'ប្រធានតែងសេចក្តី (ប្រភេទពន្យល់)៖';
+                if (instEl) instEl.value = 'ចូរពន្យល់ទស្សនៈខាងក្រោមឱ្យបានក្បោះក្បាយតាមក្បួនខ្នាតតែងសេចក្តី (សេចក្តីផ្តើម តួសេចក្តី និងសេចក្តីបញ្ចប់) ដោយលើកឧទាហរណ៍ពីអក្សរសិល្ប៍ ប្រវត្តិសាស្ត្រ និងសង្គមជាក់ស្តែងមកបញ្ជាក់៖';
+            } else if (type === 'discuss') {
+                if (titleEl) titleEl.value = 'ប្រធានតែងសេចក្តី (ប្រភេទពិភាក្សា)៖';
+                if (instEl) instEl.value = 'ចូរពិភាក្សាទស្សនៈខាងក្រោមតាមក្បួនខ្នាតតែងសេចក្តីពិភាក្សា (សេចក្តីផ្តើម មតិស្រប មតិផ្ទុយ មតិសំយោគ និងសេចក្តីបញ្ចប់) ដោយលើកអំណះអំណាងពីអក្សរសិល្ប៍ ប្រវត្តិសាស្ត្រ និងសង្គមមកបញ្ជាក់៖';
+            } else if (type === 'compare') {
+                if (titleEl) titleEl.value = 'ប្រធានតែងសេចក្តី (ប្រភេទប្រៀបធៀប)៖';
+                if (instEl) instEl.value = 'ចូរប្រៀបធៀបតាមក្បួនខ្នាតតែងសេចក្តីប្រៀបធៀប (សេចក្តីផ្តើម លក្ខណៈដូចគ្នា លក្ខណៈខុសគ្នា សំយោគ និងសេចក្តីបញ្ចប់) ដោយលើកអំណះអំណាងពីស្នាដៃអក្សរសិល្ប៍មកបញ្ជាក់៖';
+            }
+        }
+
         function toggleKhWritingSection() {
-            const enabled = document.getElementById('khWritingEnabled').checked;
+            const wCheck = document.getElementById('khWritingEnabled');
+            if (khExamMode === 'essay_only' && wCheck && !wCheck.checked) {
+                wCheck.checked = true;
+            }
+            const enabled = wCheck ? wCheck.checked : true;
             document.getElementById('khWritingContent').style.display = enabled ? 'block' : 'none';
             updateKhSummaryBadges();
         }
@@ -2030,10 +2178,11 @@
         }
 
         function updateKhSummaryBadges() {
-            const p1 = parseFloat((document.getElementById('khSec1MaxPoints') || {}).value) || 0;
-            const p2 = parseFloat((document.getElementById('khSec2MaxPoints') || {}).value) || 0;
-            const p3 = parseFloat((document.getElementById('khSec3MaxPoints') || {}).value) || 0;
-            const isWOpen = (document.getElementById('khWritingEnabled') || {}).checked;
+            const isEssayOnly = (khExamMode === 'essay_only');
+            const p1 = isEssayOnly ? 0 : (parseFloat((document.getElementById('khSec1MaxPoints') || {}).value) || 0);
+            const p2 = isEssayOnly ? 0 : (parseFloat((document.getElementById('khSec2MaxPoints') || {}).value) || 0);
+            const p3 = isEssayOnly ? 0 : (parseFloat((document.getElementById('khSec3MaxPoints') || {}).value) || 0);
+            const isWOpen = isEssayOnly ? true : !!(document.getElementById('khWritingEnabled') || {}).checked;
             const p4 = isWOpen ? (parseFloat((document.getElementById('khWritingMaxPoints') || {}).value) || 0) : 0;
 
             const total = p1 + p2 + p3 + p4;
@@ -2052,35 +2201,51 @@
             updateCountBadge('khLiteratureContainer', 'khBadgeSec3Summary', p3);
 
             const b1 = document.getElementById('khBadgeSec1Pill');
-            if (b1) b1.textContent = 'អំណាន៖ ' + p1 + ' ពិន្ទុ';
+            if (b1) { b1.style.display = isEssayOnly ? 'none' : 'inline-block'; b1.textContent = 'អំណាន៖ ' + p1 + ' ពិន្ទុ'; }
             const b2 = document.getElementById('khBadgeSec2Pill');
-            if (b2) b2.textContent = 'វេយ្យាករណ៍៖ ' + p2 + ' ពិន្ទុ';
+            if (b2) { b2.style.display = isEssayOnly ? 'none' : 'inline-block'; b2.textContent = 'វេយ្យាករណ៍៖ ' + p2 + ' ពិន្ទុ'; }
             const b3 = document.getElementById('khBadgeSec3Pill');
-            if (b3) b3.textContent = 'អក្សរសិល្ប៍៖ ' + p3 + ' ពិន្ទុ';
+            if (b3) { b3.style.display = isEssayOnly ? 'none' : 'inline-block'; b3.textContent = 'អក្សរសិល្ប៍៖ ' + p3 + ' ពិន្ទុ'; }
             const b4 = document.getElementById('khBadgeSec4Pill');
-            if (b4) b4.textContent = isWOpen ? ('តែងសេចក្តី៖ ' + p4 + ' ពិន្ទុ') : 'តែងសេចក្តី៖ បិទ (0)';
+            if (b4) {
+                b4.textContent = isEssayOnly
+                    ? ('✍️ តែងសេចក្តីសុទ្ធ៖ ' + p4 + ' ពិន្ទុ (១០០%)')
+                    : (isWOpen ? ('តែងសេចក្តី៖ ' + p4 + ' ពិន្ទុ') : 'តែងសេចក្តី៖ បិទ (0)');
+            }
         }
 
         function loadKhmerSampleChooser() {
             Swal.fire({
                 title: '📥 ជ្រើសរើសគម្រូវិញ្ញាសាភាសាខ្មែរស្តង់ដា (MoEYS)',
-                html: `<div style="text-align: left; font-size: 0.95rem; line-height: 1.6;">
-                    <p style="margin-top: 0; color: #475569;">សូមជ្រើសរើសកម្រិតថ្នាក់សម្រាប់គម្រូវិញ្ញាសាស្តង់ដា (លោកគ្រូ-អ្នកគ្រូអាចកែប្រែខ្លឹមសារតាមក្រោយបាន)៖</p>
-                    <div style="display: flex; flex-direction: column; gap: 10px;">
-                        <button type="button" onclick="Swal.close(); applyKhmerStandardSample('lower');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #2563eb; background: #eff6ff; color: #1e3a8a; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 1rem;">📘 គំរូទី ១៖ អនុវិទ្យាល័យ (ថ្នាក់ទី ៧-៩ — ឧ. ថ្នាក់ទី ៨)</div>
-                            <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុសរុប ៧០ ពិន្ទុ (អំណាន ១៥ + វេយ្យាករណ៍ ១៥ + អក្សរសិល្ប៍ ១៥ + តែងសេចក្តី ២៥)</div>
+                html: `<div style="text-align: left; font-size: 0.94rem; line-height: 1.55;">
+                    <p style="margin-top: 0; color: #475569;">សូមជ្រើសរើសកម្រិតថ្នាក់ និងប្រភេទវិញ្ញាសាស្តង់ដាក្រសួងអប់រំ (លោកគ្រូ-អ្នកគ្រូអាចកែប្រែប្រធាន ពិន្ទុ និងម៉ោងតាមក្រោយបាន)៖</p>
+                    <div style="display: flex; flex-direction: column; gap: 9px; max-height: 62vh; overflow-y: auto; padding-right: 4px;">
+                        <button type="button" onclick="Swal.close(); applyKhmerStandardSample('g11_social_explain');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 2px solid #e11d48; background: #fff1f2; color: #881337; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.98rem;">🏛️ គំរូទី ១៖ ថ្នាក់ទី ១១ សង្គម — តែងសេចក្តីសុទ្ធ (ប្រធានពន្យល់ • ១២៥ ពិន្ទុ)</div>
+                            <div style="font-size: 0.84rem; color: #475569;">ស្តង់ដាក្រសួងអប់រំ ថ្នាក់សង្គម • តែងសេចក្តីសុទ្ធ ១២៥ ពិន្ទុ • រយៈពេល ១២០ នាទី (អក្សរសិល្ប៍ជាកញ្ចក់ឆ្លុះតថភាពសង្គម)</div>
                         </button>
-                        <button type="button" onclick="Swal.close(); applyKhmerStandardSample('upper');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 1rem;">📗 គំរូទី ២៖ វិទ្យាល័យ (ថ្នាក់ទី ១០-១២)</div>
-                            <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុសរុប ១០០ ពិន្ទុ (អំណាន ២០ + វេយ្យាករណ៍ ២០ + អក្សរសិល្ប៍ ២០ + តែងសេចក្តីពិភាក្សា ៤០)</div>
+                        <button type="button" onclick="Swal.close(); applyKhmerStandardSample('g12_social_discuss');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 2px solid #b45309; background: #fffbeb; color: #78350f; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.98rem;">🎓 គំរូទី ២៖ ថ្នាក់ទី ១២ សង្គម (បាក់ឌុប MoEYS) — តែងសេចក្តីសុទ្ធ (ប្រធានពិភាក្សា • ១២៥ ពិន្ទុ)</div>
+                            <div style="font-size: 0.84rem; color: #475569;">ស្តង់ដាប្រឡងសញ្ញាបត្រមធ្យមសិក្សាទុតិយភូមិ (ថ្នាក់សង្គម) • ១២៥ ពិន្ទុ • រយៈពេល ១៥០ នាទី (សន្តិភាព ការអប់រំ និងសេដ្ឋកិច្ច)</div>
+                        </button>
+                        <button type="button" onclick="Swal.close(); applyKhmerStandardSample('g12_social_compare');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 2px solid #7c3aed; background: #f5f3ff; color: #4c1d95; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.98rem;">⚖️ គំរូទី ៣៖ ថ្នាក់ទី ១២ សង្គម (បាក់ឌុប MoEYS) — តែងសេចក្តីសុទ្ធ (ប្រធានប្រៀបធៀប • ១២៥ ពិន្ទុ)</div>
+                            <div style="font-size: 0.84rem; color: #475569;">ស្តង់ដាបាក់ឌុប ថ្នាក់សង្គម • ១២៥ ពិន្ទុ • រយៈពេល ១៥០ នាទី (ប្រៀបធៀបតួអង្គ «នាងឃុននារី» និង «នាងវិធាវី»)</div>
+                        </button>
+                        <button type="button" onclick="Swal.close(); applyKhmerStandardSample('lower');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #2563eb; background: #eff6ff; color: #1e3a8a; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.96rem;">📘 គំរូទី ៤៖ អនុវិទ្យាល័យ (ថ្នាក់ទី ៧-៩ — ទម្រង់ ៤ ផ្នែក • ៧០ ពិន្ទុ)</div>
+                            <div style="font-size: 0.84rem; color: #334155;">ពិន្ទុសរុប ៧០ ពិន្ទុ (អំណាន ១៥ + វេយ្យាករណ៍ ១៥ + អក្សរសិល្ប៍ ១៥ + តែងសេចក្តី ២៥)</div>
+                        </button>
+                        <button type="button" onclick="Swal.close(); applyKhmerStandardSample('upper');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.96rem;">📗 គំរូទី ៥៖ វិទ្យាល័យ វិទ្យាសាស្ត្រ/ទូទៅ (ថ្នាក់ទី ១០-១២ — ទម្រង់ ៤ ផ្នែក • ១០០ ពិន្ទុ)</div>
+                            <div style="font-size: 0.84rem; color: #334155;">ពិន្ទុសរុប ១០០ ពិន្ទុ (អំណាន ២០ + វេយ្យាករណ៍ ២០ + អក្សរសិល្ប៍ ២០ + តែងសេចក្តីពិភាក្សា ៤០)</div>
                         </button>
                     </div>
                 </div>`,
                 showConfirmButton: false,
                 showCancelButton: true,
                 cancelButtonText: 'បោះបង់',
-                width: '580px'
+                width: '650px'
             });
         }
 
@@ -2091,6 +2256,70 @@
             if (getSelectedClasses().length === 0) {
                 toggleAllExamClasses(true);
             }
+
+            // MoEYS Official Grade 11 & 12 Social Science Essay-Only Presets (តែងសេចក្តីសុទ្ធ — ១២៥ ពិន្ទុ)
+            const socialPresets = {
+                g11_social_explain: {
+                    title: 'ប្រធានតែងសេចក្តី (ប្រភេទពន្យល់)៖',
+                    instruction: 'ចូរពន្យល់ទស្សនៈខាងក្រោមឱ្យបានក្បោះក្បាយតាមក្បួនខ្នាតតែងសេចក្តី (សេចក្តីផ្តើម តួសេចក្តី និងសេចក្តីបញ្ចប់) ដោយលើកអំណះអំណាងពីស្នាដៃអក្សរសិល្ប៍ខ្មែរដែលប្អូនបានសិក្សាមកបញ្ជាក់៖',
+                    prompt: 'ប្រធាន៖ មានទស្សនៈមួយលើកឡើងថា៖ «អក្សរសិល្ប៍គឺជាកញ្ចក់ឆ្លុះបញ្ចាំងពីតថភាពសង្គម»។\nចូរពន្យល់ទស្សនៈខាងលើ ដោយលើកយកឧទាហរណ៍ពីស្នាដៃអក្សរសិល្ប៍ខ្មែរ (ដូចជារឿងទុំទាវ រឿងផ្កាស្រពោន រឿងកុលាបប៉ៃលិន ឬរឿងភូមិតិរច្ឆាន) មកបកស្រាយបញ្ជាក់ឱ្យបានក្បោះក្បាយ។',
+                    maxPoints: 125,
+                    duration: 120,
+                    toastTitle: 'បានផ្ទុកគំរូ ថ្នាក់ទី ១១ សង្គម (តែងសេចក្តីសុទ្ធ — ១២៥ ពិន្ទុ)!'
+                },
+                g12_social_discuss: {
+                    title: 'ប្រធានតែងសេចក្តី (ប្រភេទពិភាក្សា)៖',
+                    instruction: 'ចូរពិភាក្សាទស្សនៈខាងក្រោមតាមក្បួនខ្នាតតែងសេចក្តីពិភាក្សាស្តង់ដាក្រសួងអប់រំ (សេចក្តីផ្តើម មតិស្រប មតិផ្ទុយ មតិសំយោគ និងសេចក្តីបញ្ចប់) ដោយលើកអំណះអំណាងពីអក្សរសិល្ប៍ ប្រវត្តិសាស្ត្រ និងតថភាពសង្គមជាក់ស្តែងមកបញ្ជាក់៖',
+                    prompt: 'ប្រធាន៖ មានទស្សនៈមួយពោលថា៖ «សន្តិភាព និងការអប់រំ គឺជាគ្រឹះដ៏រឹងមាំសម្រាប់កសាងវឌ្ឍនភាពសង្គមជាតិ» ប៉ុន្តែមតិខ្លះទៀតយល់ថា៖ «សេដ្ឋកិច្ច និងធនធានធម្មជាតិ ទើបជាកត្តាកំណត់ការអភិវឌ្ឍប្រទេសជាតិ»។\nចូរពិភាក្សាទស្សនៈទាំងពីរខាងលើ ដោយលើកអំណះអំណាងពីអក្សរសិល្ប៍ ប្រវត្តិសាស្ត្រ និងសង្គមជាក់ស្តែងមកបញ្ជាក់ឱ្យបានក្បោះក្បាយ។',
+                    maxPoints: 125,
+                    duration: 150,
+                    toastTitle: 'បានផ្ទុកគំរូ ថ្នាក់ទី ១២ សង្គម បាក់ឌុប (ប្រធានពិភាក្សា — ១២៥ ពិន្ទុ / ១៥០ នាទី)!'
+                },
+                g12_social_compare: {
+                    title: 'ប្រធានតែងសេចក្តី (ប្រភេទប្រៀបធៀប)៖',
+                    instruction: 'ចូរប្រៀបធៀបតួអង្គទាំងពីរតាមក្បួនខ្នាតតែងសេចក្តីប្រៀបធៀបស្តង់ដាក្រសួងអប់រំ (សេចក្តីផ្តើម លក្ខណៈដូចគ្នា លក្ខណៈខុសគ្នា សំយោគ និងសេចក្តីបញ្ចប់) ដោយលើកសក្ខីកម្មពីអត្ថបទរឿងមកបញ្ជាក់៖',
+                    prompt: 'ប្រធាន៖ ចូរប្រៀបធៀបលក្ខណៈសម្បត្តិ ឆន្ទៈ និងតម្លៃអប់រំរបស់តួអង្គ «នាងឃុននារី» ក្នុងរឿងកុលាបប៉ៃលិន និងតួអង្គ «នាងវិធាវី» ក្នុងរឿងផ្កាស្រពោន ដើម្បីបង្ហាញពីភាពដូចគ្នា និងភាពខុសគ្នានៃតួនាទីស្ត្រីខ្មែរក្នុងអក្សរសិល្ប៍សម័យទំនើប។',
+                    maxPoints: 125,
+                    duration: 150,
+                    toastTitle: 'បានផ្ទុកគំរូ ថ្នាក់ទី ១២ សង្គម បាក់ឌុប (ប្រធានប្រៀបធៀប — ១២៥ ពិន្ទុ / ១៥០ នាទី)!'
+                }
+            };
+
+            if (socialPresets[level]) {
+                const sp = socialPresets[level];
+                document.getElementById('khReadingPassage').value = '';
+                document.getElementById('khReadingContainer').innerHTML = '';
+                document.getElementById('khGrammarContainer').innerHTML = '';
+                document.getElementById('khLiteratureContainer').innerHTML = '';
+                document.getElementById('khSec1MaxPoints').value = 0;
+                document.getElementById('khSec2MaxPoints').value = 0;
+                document.getElementById('khSec3MaxPoints').value = 0;
+
+                document.getElementById('khWritingEnabled').checked = true;
+                document.getElementById('khWritingContent').style.display = 'block';
+                document.getElementById('khSec4Title').value = sp.title;
+                document.getElementById('khSec4Instruction').value = sp.instruction;
+                document.getElementById('khWritingPrompt').value = sp.prompt;
+                document.getElementById('khWritingMaxPoints').value = sp.maxPoints;
+
+                setKhmerExamMode('essay_only', false);
+                setExamDurationMinutes(sp.duration, true);
+                enableEditMode();
+                document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
+
+                Swal.fire({
+                    icon: 'success',
+                    title: sp.toastTitle,
+                    text: 'ទម្រង់តែងសេចក្តីសុទ្ធស្តង់ដាក្រសួងអប់រំ (MoEYS) ត្រូវបានរៀបចំរួចរាល់។ លោកគ្រូ-អ្នកគ្រូអាចកែប្រធាន ពិន្ទុ ម៉ោងប្រឡង ឬចុច «💾 រក្សាទុកវិញ្ញាសា» បានភ្លាមៗ!',
+                    timer: 2600,
+                    showConfirmButton: false
+                });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            setKhmerExamMode('full', false);
+            if (!hasManualDurationEdit) setExamDurationMinutes(90, false);
 
             const isUpper = (level === 'upper');
             const p1 = isUpper ? 20 : 15;
@@ -2203,7 +2432,7 @@
             document.getElementById('khSec3Instruction').value = exam.section3Instruction || 'ចូរជ្រើសរើសចម្លើយ A, B, C ឬ D ដែលត្រឹមត្រូវបំផុត៖';
             document.getElementById('khSec3MaxPoints').value = exam.section3MaxPoints != null ? exam.section3MaxPoints : 15;
 
-            const hasWriting = !!(exam.writingPrompt && exam.writingPrompt.trim().length > 0);
+            const hasWriting = !!((exam.writingPrompt && exam.writingPrompt.trim().length > 0) || (exam.writingMaxPoints != null && exam.writingMaxPoints > 0));
             document.getElementById('khWritingEnabled').checked = hasWriting;
             document.getElementById('khWritingContent').style.display = hasWriting ? 'block' : 'none';
             document.getElementById('khSec4Title').value = exam.section4Title || 'IV. សំណេរ / តែងសេចក្តី៖';
@@ -2215,13 +2444,15 @@
             const gQs = questions.filter(q => q.skillType === 'kh_grammar');
             const lQs = questions.filter(q => q.skillType === 'kh_literature');
             const legacyGeneral = questions.filter(q => q.skillType === 'general' || !q.skillType);
+            const hasReadingText = !!(exam.readingPassage && exam.readingPassage.trim().length > 0);
+            const isEssayOnlyExam = (questions.length === 0 && !hasReadingText && hasWriting);
 
             const rCont = document.getElementById('khReadingContainer');
             rCont.innerHTML = '';
             const readingSource = rQs.length > 0 ? rQs : (legacyGeneral.length > 0 && gQs.length === 0 ? legacyGeneral : []);
             if (readingSource.length > 0) {
                 readingSource.forEach(q => addKhReadingQuestion(q));
-            } else {
+            } else if (!isEssayOnlyExam) {
                 for (let i = 1; i <= 5; i++) addKhReadingQuestion();
             }
 
@@ -2229,7 +2460,7 @@
             gCont.innerHTML = '';
             if (gQs.length > 0) {
                 gQs.forEach(q => addKhGrammarQuestion(q));
-            } else {
+            } else if (!isEssayOnlyExam) {
                 for (let i = 1; i <= 5; i++) addKhGrammarQuestion();
             }
 
@@ -2237,10 +2468,10 @@
             lCont.innerHTML = '';
             if (lQs.length > 0) {
                 lQs.forEach(q => addKhLiteratureQuestion(q));
-            } else {
+            } else if (!isEssayOnlyExam) {
                 for (let i = 1; i <= 5; i++) addKhLiteratureQuestion();
             }
-            updateKhSummaryBadges();
+            setKhmerExamMode(isEssayOnlyExam ? 'essay_only' : 'full', false);
         }
 
         function collectSectionQuestions(containerId, skillType) {
@@ -2348,10 +2579,11 @@
             const classes = getSelectedClasses().join(', ') || '...................';
             const totalPts = document.getElementById('khTotalPointsDisplay').textContent || '70';
             const passage = document.getElementById('khReadingPassage').value || '';
-            const rQs = collectSectionQuestions('khReadingContainer', 'kh_reading');
-            const gQs = collectSectionQuestions('khGrammarContainer', 'kh_grammar');
-            const lQs = collectSectionQuestions('khLiteratureContainer', 'kh_literature');
-            const wOpen = document.getElementById('khWritingEnabled').checked;
+            const rQs = khExamMode === 'essay_only' ? [] : collectSectionQuestions('khReadingContainer', 'kh_reading');
+            const gQs = khExamMode === 'essay_only' ? [] : collectSectionQuestions('khGrammarContainer', 'kh_grammar');
+            const lQs = khExamMode === 'essay_only' ? [] : collectSectionQuestions('khLiteratureContainer', 'kh_literature');
+            const wOpen = khExamMode === 'essay_only' ? true : document.getElementById('khWritingEnabled').checked;
+            const isEssayOnlyPrint = (khExamMode === 'essay_only') || (rQs.length === 0 && gQs.length === 0 && lQs.length === 0 && !passage.trim() && wOpen);
 
             const renderPrintQs = (arr) => arr.map((q, idx) =>
                 '<div class="kh-print-q">' +
@@ -2366,28 +2598,62 @@
             ).join('');
 
             const meta = window.__EXAM_META__ || {};
-            container.innerHTML =
-                '<div class="kh-print-header">' +
-                    '<div>' +
-                        '<img src="' + (window.MOEYS_LOGO_URL || '/images/moeys-logo.png?v=20261209') + '" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" width="33" height="44" decoding="sync" loading="eager" style="height:44px;width:33px;min-width:33px;flex-shrink:0;display:block;margin:0 0 2px 46px;object-fit:contain;">' +
-                        '<div style="font-weight:bold;">ក្រសួងអប់រំ យុវជន និងកីឡា</div>' +
-                        '<div style="font-weight:bold;">' + escapeHtml(meta.schoolName || 'សាលារៀន') + '</div>' +
-                        '<div>វិញ្ញាសា៖ <b>ភាសាខ្មែរ</b> | ថ្នាក់៖ <b>' + escapeHtml(classes) + '</b></div>' +
-                        '<div>សម័យប្រឡង៖ <b>' + escapeHtml(month) + '</b> (' + escapeHtml(meta.academicYear || '២០២៦-២០២៧') + ')</div>' +
+            if (isEssayOnlyPrint) {
+                const essayTitle = document.getElementById('khSec4Title').value || 'ប្រធានតែងសេចក្តី៖';
+                const essayInst = document.getElementById('khSec4Instruction').value || '';
+                const essayPrompt = document.getElementById('khWritingPrompt').value || '';
+                container.innerHTML =
+                    '<div class="kh-print-header">' +
+                        '<div>' +
+                            '<img src="' + (window.MOEYS_LOGO_URL || '/images/moeys-logo.png?v=20261209') + '" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" width="33" height="44" decoding="sync" loading="eager" style="height:44px;width:33px;min-width:33px;flex-shrink:0;display:block;margin:0 0 2px 46px;object-fit:contain;">' +
+                            '<div style="font-weight:bold;">ក្រសួងអប់រំ យុវជន និងកីឡា</div>' +
+                            '<div style="font-weight:bold;">' + escapeHtml(meta.schoolName || 'សាលារៀន') + '</div>' +
+                            '<div>វិញ្ញាសា៖ <b>អក្សរសាស្ត្រខ្មែរ (ថ្នាក់សង្គម)</b> | ថ្នាក់៖ <b>' + escapeHtml(classes) + '</b></div>' +
+                            '<div>សម័យប្រឡង៖ <b>' + escapeHtml(month) + '</b> (' + escapeHtml(meta.academicYear || '២០២៦-២០២៧') + ')</div>' +
+                        '</div>' +
+                        '<div style="text-align:center;">' +
+                            '<div style="font-weight:bold; font-size:11.5pt;">ព្រះរាជាណាចក្រកម្ពុជា</div>' +
+                            '<div style="font-weight:bold;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>' +
+                            '<div style="margin-top:6px;">ពិន្ទុសរុប៖ <b>' + toKhmerDigits(totalPts) + ' ពិន្ទុ</b></div>' +
+                            '<div>រយៈពេល៖ <b>' + toKhmerDigits(getExamDurationMinutes()) + ' នាទី</b></div>' +
+                        '</div>' +
                     '</div>' +
-                    '<div style="text-align:center;">' +
-                        '<div style="font-weight:bold; font-size:11.5pt;">ព្រះរាជាណាចក្រកម្ពុជា</div>' +
-                        '<div style="font-weight:bold;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>' +
-                        '<div style="margin-top:6px;">ពិន្ទុសរុប៖ <b>' + escapeHtml(totalPts) + ' ពិន្ទុ</b></div>' +
-                        '<div>រយៈពេល៖ <b>' + toKhmerDigits(getExamDurationMinutes()) + ' នាទី</b></div>' +
+                    '<div style="text-align:center; font-weight:bold; font-size:12.5pt; border-top:2px solid #000; border-bottom:2px solid #000; padding:6px 0; margin:10px 0 14px;">វិញ្ញាសាប្រឡងអក្សរសាស្ត្រខ្មែរ — តែងសេចក្តី (ស្តង់ដាក្រសួងអប់រំ)</div>' +
+                    '<div style="font-weight:bold; font-size:11.5pt; margin-bottom:6px;">' + escapeHtml(essayTitle) + '</div>' +
+                    (essayInst.trim() ? '<div style="font-style:italic; margin-bottom:10px; line-height:1.7;">' + escapeHtml(essayInst) + '</div>' : '') +
+                    '<div style="border:1.5px solid #000; border-radius:4px; padding:16px 20px; background:#fafafa; font-size:11.5pt; line-height:1.95; text-align:justify; white-space:pre-wrap; margin:8px 0 16px;"><b>' + escapeHtml(essayPrompt) + '</b></div>' +
+                    '<div style="border:1px solid #475569; border-radius:4px; padding:10px 14px; margin-bottom:18px; font-size:10pt; line-height:1.65;">' +
+                        '<div style="font-weight:bold; margin-bottom:4px; text-decoration:underline;">គោលការណ៍វាយតម្លៃស្តង់ដាក្រសួងអប់រំ (បំណែងចែកគ្រោងតែងសេចក្តី)៖</div>' +
+                        '<div>១. <b>សេចក្តីផ្តើម៖</b> លំនាំបញ្ហា ចំណូលបញ្ហា និងចំណោទបញ្ហា ឱ្យបានច្បាស់លាស់។</div>' +
+                        '<div>២. <b>តួសេចក្តី៖</b> ឃ្លាភ្ជាប់សេចក្តី ពន្យល់ពាក្យគន្លឹះ បកស្រាយប្រធាន និងលើកអំណះអំណាងពីអក្សរសិល្ប៍ ប្រវត្តិសាស្ត្រ និងសង្គមជាក់ស្តែង។</div>' +
+                        '<div>៣. <b>សេចក្តីបញ្ចប់៖</b> វាយតម្លៃប្រធាន និងបង្ហាញទស្សនៈផ្ទាល់ខ្លួនសមស្រប។</div>' +
+                        '<div>៤. <b>រចនាបថ៖</b> ប្រើប្រាស់ពាក្យពេចន៍ ឃ្លាប្រយោគ អក្ខរាវិរុទ្ធត្រឹមត្រូវ និងបទបង្ហាញស្អាតមានរបៀប។</div>' +
                     '</div>' +
-                '</div>' +
-                '<div style="text-align:center; font-weight:bold; font-size:12pt; border-top:1.5px solid #000; border-bottom:1.5px solid #000; padding:4px 0; margin-bottom:8px;">វិញ្ញាសាប្រឡងមុខវិជ្ជាភាសាខ្មែរ (ទម្រង់ស្តង់ដា)</div>' +
-                (rQs.length > 0 || passage.trim() ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('khSec1Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('khSec1Instruction').value) + '</i></div>' + (passage.trim() ? '<div class="kh-print-passage">' + escapeHtml(passage) + '</div>' : '') + renderPrintQs(rQs) : '') +
-                (gQs.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('khSec2Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('khSec2Instruction').value) + '</i></div>' + renderPrintQs(gQs) : '') +
-                (lQs.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('khSec3Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('khSec3Instruction').value) + '</i></div>' + renderPrintQs(lQs) : '') +
-                (wOpen && document.getElementById('khWritingPrompt').value.trim() ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('khSec4Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('khSec4Instruction').value) + '</i></div><div style="margin-top:4px; font-weight:bold;">' + escapeHtml(document.getElementById('khWritingPrompt').value) + '</div>' : '') +
-                buildExamOfficialFooter('គ្រូមុខវិជ្ជាភាសាខ្មែរ');
+                    buildExamOfficialFooter('គ្រូមុខវិជ្ជាអក្សរសាស្ត្រខ្មែរ');
+            } else {
+                container.innerHTML =
+                    '<div class="kh-print-header">' +
+                        '<div>' +
+                            '<img src="' + (window.MOEYS_LOGO_URL || '/images/moeys-logo.png?v=20261209') + '" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" width="33" height="44" decoding="sync" loading="eager" style="height:44px;width:33px;min-width:33px;flex-shrink:0;display:block;margin:0 0 2px 46px;object-fit:contain;">' +
+                            '<div style="font-weight:bold;">ក្រសួងអប់រំ យុវជន និងកីឡា</div>' +
+                            '<div style="font-weight:bold;">' + escapeHtml(meta.schoolName || 'សាលារៀន') + '</div>' +
+                            '<div>វិញ្ញាសា៖ <b>ភាសាខ្មែរ</b> | ថ្នាក់៖ <b>' + escapeHtml(classes) + '</b></div>' +
+                            '<div>សម័យប្រឡង៖ <b>' + escapeHtml(month) + '</b> (' + escapeHtml(meta.academicYear || '២០២៦-២០២៧') + ')</div>' +
+                        '</div>' +
+                        '<div style="text-align:center;">' +
+                            '<div style="font-weight:bold; font-size:11.5pt;">ព្រះរាជាណាចក្រកម្ពុជា</div>' +
+                            '<div style="font-weight:bold;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>' +
+                            '<div style="margin-top:6px;">ពិន្ទុសរុប៖ <b>' + escapeHtml(totalPts) + ' ពិន្ទុ</b></div>' +
+                            '<div>រយៈពេល៖ <b>' + toKhmerDigits(getExamDurationMinutes()) + ' នាទី</b></div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div style="text-align:center; font-weight:bold; font-size:12pt; border-top:1.5px solid #000; border-bottom:1.5px solid #000; padding:4px 0; margin-bottom:8px;">វិញ្ញាសាប្រឡងមុខវិជ្ជាភាសាខ្មែរ (ទម្រង់ស្តង់ដា)</div>' +
+                    (rQs.length > 0 || passage.trim() ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('khSec1Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('khSec1Instruction').value) + '</i></div>' + (passage.trim() ? '<div class="kh-print-passage">' + escapeHtml(passage) + '</div>' : '') + renderPrintQs(rQs) : '') +
+                    (gQs.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('khSec2Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('khSec2Instruction').value) + '</i></div>' + renderPrintQs(gQs) : '') +
+                    (lQs.length > 0 ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('khSec3Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('khSec3Instruction').value) + '</i></div>' + renderPrintQs(lQs) : '') +
+                    (wOpen && document.getElementById('khWritingPrompt').value.trim() ? '<div class="kh-print-section-title">' + escapeHtml(document.getElementById('khSec4Title').value) + '</div><div><i>' + escapeHtml(document.getElementById('khSec4Instruction').value) + '</i></div><div style="margin-top:4px; font-weight:bold;">' + escapeHtml(document.getElementById('khWritingPrompt').value) + '</div>' : '') +
+                    buildExamOfficialFooter('គ្រូមុខវិជ្ជាភាសាខ្មែរ');
+            }
             if (typeof window.waitForImagesReady === 'function') {
                 window.waitForImagesReady(container, 1500).finally(() => window.print());
             } else {
@@ -5803,43 +6069,56 @@
                 };
 
             } else if (subjectName === 'ភាសាខ្មែរ') {
-                const questions = [
+                const isEssayOnly = (khExamMode === 'essay_only');
+                const questions = isEssayOnly ? [] : [
                     ...collectSectionQuestions('khReadingContainer', 'kh_reading'),
                     ...collectSectionQuestions('khGrammarContainer', 'kh_grammar'),
                     ...collectSectionQuestions('khLiteratureContainer', 'kh_literature')
                 ];
-                if (questions.length === 0) {
+                const writingEnabled = isEssayOnly ? true : document.getElementById('khWritingEnabled').checked;
+                const writingPromptVal = writingEnabled ? document.getElementById('khWritingPrompt').value.trim() : '';
+                if (isEssayOnly && !writingPromptVal) {
                     Swal.fire({
                         icon: 'warning',
-                        title: 'សូមបញ្ចូលសំណួរយ៉ាងតិច ១!',
-                        text: 'សូមបំពេញសំណួរក្នុងផ្នែកអំណាន វេយ្យាករណ៍ ឬអក្សរសិល្ប៍ ឬចុចប៊ូតុង «📥 ផ្ទុកគំរូវិញ្ញាសាភាសាខ្មែរស្តង់ដា»។',
+                        title: 'សូមបញ្ចូលប្រធានបទតែងសេចក្តី!',
+                        text: 'សម្រាប់វិញ្ញាសាភាសាខ្មែរតែងសេចក្តីសុទ្ធ (ថ្នាក់ទី ១១-១២ សង្គម) សូមបញ្ចូលប្រធានបទតែងសេចក្តី ឬចុច «📥 ផ្ទុកគំរូវិញ្ញាសាភាសាខ្មែរស្តង់ដា»។',
                         confirmButtonText: 'យល់ព្រម',
                         confirmButtonColor: '#4361ee'
                     });
                     return;
                 }
-                const writingEnabled = document.getElementById('khWritingEnabled').checked;
+                if (!isEssayOnly && questions.length === 0 && !writingPromptVal) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'សូមបញ្ចូលសំណួរ ឬប្រធានតែងសេចក្តី!',
+                        text: 'សូមបំពេញសំណួរក្នុងផ្នែកអំណាន វេយ្យាករណ៍ អក្សរសិល្ប៍ ឬបញ្ចូលប្រធានតែងសេចក្តី ឬចុចប៊ូតុង «📥 ផ្ទុកគំរូវិញ្ញាសាភាសាខ្មែរស្តង់ដា»។',
+                        confirmButtonText: 'យល់ព្រម',
+                        confirmButtonColor: '#4361ee'
+                    });
+                    return;
+                }
+                const effectiveEssayOnly = isEssayOnly || (questions.length === 0 && writingPromptVal.length > 0 && !document.getElementById('khReadingPassage').value.trim());
                 payload = {
                     id: examId ? parseInt(examId) : null,
                     month: month,
                     classes: selectedClasses,
                     subjectName: subjectName,
                     durationMinutes: durationMinutes,
-                    readingPassage: document.getElementById('khReadingPassage').value,
+                    readingPassage: effectiveEssayOnly ? '' : document.getElementById('khReadingPassage').value,
                     wordBank: null,
-                    section1Title: document.getElementById('khSec1Title').value,
-                    section1Instruction: document.getElementById('khSec1Instruction').value,
-                    section1MaxPoints: parseInt(document.getElementById('khSec1MaxPoints').value) || 15,
-                    section2Title: document.getElementById('khSec2Title').value,
-                    section2Instruction: document.getElementById('khSec2Instruction').value,
-                    section2MaxPoints: parseInt(document.getElementById('khSec2MaxPoints').value) || 15,
-                    section3Title: document.getElementById('khSec3Title').value,
-                    section3Instruction: document.getElementById('khSec3Instruction').value,
-                    section3MaxPoints: parseInt(document.getElementById('khSec3MaxPoints').value) || 15,
-                    section4Title: writingEnabled ? document.getElementById('khSec4Title').value : null,
+                    section1Title: effectiveEssayOnly ? null : document.getElementById('khSec1Title').value,
+                    section1Instruction: effectiveEssayOnly ? null : document.getElementById('khSec1Instruction').value,
+                    section1MaxPoints: effectiveEssayOnly ? 0 : (parseInt(document.getElementById('khSec1MaxPoints').value) || 15),
+                    section2Title: effectiveEssayOnly ? null : document.getElementById('khSec2Title').value,
+                    section2Instruction: effectiveEssayOnly ? null : document.getElementById('khSec2Instruction').value,
+                    section2MaxPoints: effectiveEssayOnly ? 0 : (parseInt(document.getElementById('khSec2MaxPoints').value) || 15),
+                    section3Title: effectiveEssayOnly ? null : document.getElementById('khSec3Title').value,
+                    section3Instruction: effectiveEssayOnly ? null : document.getElementById('khSec3Instruction').value,
+                    section3MaxPoints: effectiveEssayOnly ? 0 : (parseInt(document.getElementById('khSec3MaxPoints').value) || 15),
+                    section4Title: writingEnabled ? (document.getElementById('khSec4Title').value || (effectiveEssayOnly ? 'ប្រធានតែងសេចក្តី៖' : 'IV. សំណេរ / តែងសេចក្តី៖')) : null,
                     section4Instruction: writingEnabled ? document.getElementById('khSec4Instruction').value : null,
                     writingPrompt: writingEnabled ? document.getElementById('khWritingPrompt').value : null,
-                    writingMaxPoints: writingEnabled ? (parseInt(document.getElementById('khWritingMaxPoints').value) || 25) : null,
+                    writingMaxPoints: writingEnabled ? (parseInt(document.getElementById('khWritingMaxPoints').value) || (effectiveEssayOnly ? 125 : 25)) : null,
                     questions: questions
                 };
 
@@ -6143,7 +6422,7 @@
                                 📘 ${escapeHtml(item.subjectName || '')} — ${escapeHtml(item.month || '')}${matchTag}
                             </div>
                             <div style="font-size: 0.83rem; color: #475569; margin-top: 3px;">
-                                ថ្នាក់៖ <strong>${escapeHtml(item.className || 'មិនទាន់មានថ្នាក់')}</strong> • ⏱️ ${Number(item.durationMinutes || getDefaultExamDurationMinutes(item.subjectName))} នាទី • ${Number(item.questionCount || 0)} សំណួរ
+                                ថ្នាក់៖ <strong>${escapeHtml(item.className || 'មិនទាន់មានថ្នាក់')}</strong> • ⏱️ ${Number(item.durationMinutes || getDefaultExamDurationMinutes(item.subjectName))} នាទី • ${item.isEssayOnly ? `✍️ តែងសេចក្តីសុទ្ធ (${Number(item.writingMaxPoints || 125)} ពិន្ទុ)` : `${Number(item.questionCount || 0)} សំណួរ`}
                             </div>
                         </div>
                         <button type="button" onclick="selectExamForSubmissions(${Number(item.id)})" style="background: linear-gradient(135deg, #059669, #10b981); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-family: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;">
@@ -6234,9 +6513,9 @@
                                     </button>
                                 </td>
                                 <td style="padding: 12px 10px; text-align: center; white-space: nowrap;">
-                                    <span class="question-count-badge" style="background: #ecfdf5; color: #059669; padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 0.85rem; white-space: nowrap !important; display: inline-block;">
-                                        ${item.questionCount} សំណួរ
-                                    </span>
+                                    ${item.isEssayOnly
+                                        ? `<span class="question-count-badge" style="background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; padding: 3px 9px; border-radius: 12px; font-weight: bold; font-size: 0.82rem; white-space: nowrap !important; display: inline-block;">✍️ តែងសេចក្តី (${Number(item.writingMaxPoints || 125)} ពិន្ទុ)</span>`
+                                        : `<span class="question-count-badge" style="background: #ecfdf5; color: #059669; padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 0.85rem; white-space: nowrap !important; display: inline-block;">${item.questionCount} សំណួរ</span>`}
                                 </td>
                                 <td style="padding: 12px 10px; text-align: center; white-space: nowrap;">
                                     <button type="button" class="btn btn-sm" onclick="openSubmissionsModal(${item.id})" style="background: #10b981; color: white; border: none; padding: 6px 12px; border-radius: 5px; font-size: 0.85rem; font-weight: 700; cursor: pointer; margin-right: 5px;" title="តាមដានការប្រឡង មើលរូបក្រដាសផ្នែក IV និងកែសំណេរដោយ AI">

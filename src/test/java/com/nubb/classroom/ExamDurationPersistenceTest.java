@@ -5,10 +5,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nubb.classroom.model.Account;
 import com.nubb.classroom.model.Exam;
 import com.nubb.classroom.model.Question;
+import com.nubb.classroom.model.Score;
 import com.nubb.classroom.model.Student;
 import com.nubb.classroom.repository.AccountRepository;
 import com.nubb.classroom.repository.ExamRepository;
 import com.nubb.classroom.repository.QuestionRepository;
+import com.nubb.classroom.repository.ScoreRepository;
 import com.nubb.classroom.repository.StudentRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +48,9 @@ class ExamDurationPersistenceTest {
 
     @Autowired
     private StudentRepository studentRepository;
+
+    @Autowired
+    private ScoreRepository scoreRepository;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -234,5 +239,175 @@ class ExamDurationPersistenceTest {
         assertEquals(examsBefore, examRepository.count(), "Existing exams count must be 100% unchanged");
         assertEquals(questionsBefore, questionRepository.count(), "Existing questions count must be 100% unchanged");
         assertEquals(studentsBefore, studentRepository.count(), "Existing students count must be 100% unchanged");
+    }
+
+    @Test
+    void testKhmerSocialScienceEssayOnlyStandardZeroDataLoss() throws Exception {
+        long accountsBefore = accountRepository.count();
+        long examsBefore = examRepository.count();
+        long questionsBefore = questionRepository.count();
+        long studentsBefore = studentRepository.count();
+        long scoresBefore = scoreRepository.count();
+
+        Account teacher = accountRepository.findAll().stream().findFirst().orElse(null);
+        assertNotNull(teacher, "Expected at least one teacher/admin account");
+
+        Long createdExamId = null;
+        Long tempStudentId = null;
+
+        try {
+            // 1. Verify /exams renders Grade 11-12 Social Science Essay-Only mode switcher & MoEYS presets
+            mockMvc.perform(get("/exams")
+                            .sessionAttr("ACCOUNT_ID", teacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", teacher.getRole())
+                            .sessionAttr("ACCOUNT_NAME", teacher.getFullName())
+                            .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("btnKhModeEssayOnly")))
+                    .andExpect(content().string(containsString("g11_social_explain")))
+                    .andExpect(content().string(containsString("g12_social_discuss")))
+                    .andExpect(content().string(containsString("g12_social_compare")))
+                    .andExpect(content().string(containsString("តែងសេចក្តីសុទ្ធ")));
+
+            // 2. Save Grade 12 Social Science Essay-Only Khmer Exam (0 MCQ questions, 125 pts, 150 mins)
+            String uniqueMonth = "__TEST_KH_SOCIAL_ESSAY_2027__";
+            String uniqueClass = "12S_TEST_ESSAY";
+            String payload = """
+                    {
+                      "month": "__TEST_KH_SOCIAL_ESSAY_2027__",
+                      "classes": ["12S_TEST_ESSAY"],
+                      "subjectName": "ភាសាខ្មែរ",
+                      "durationMinutes": 150,
+                      "readingPassage": "",
+                      "section1MaxPoints": 0,
+                      "section2MaxPoints": 0,
+                      "section3MaxPoints": 0,
+                      "section4Title": "ប្រធានតែងសេចក្តី (ប្រភេទពិភាក្សា)៖",
+                      "section4Instruction": "ចូរពិភាក្សាទស្សនៈខាងក្រោមតាមក្បួនខ្នាតតែងសេចក្តីពិភាក្សាស្តង់ដាក្រសួងអប់រំ៖",
+                      "writingPrompt": "ប្រធាន៖ មានទស្សនៈមួយពោលថា៖ «សន្តិភាព និងការអប់រំ គឺជាគ្រឹះដ៏រឹងមាំសម្រាប់កសាងវឌ្ឍនភាពសង្គមជាតិ»។ ចូរពិភាក្សា។",
+                      "writingMaxPoints": 125,
+                      "questions": []
+                    }
+                    """;
+
+            MvcResult saveRes = mockMvc.perform(post("/api/exams/save")
+                            .sessionAttr("ACCOUNT_ID", teacher.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .characterEncoding(StandardCharsets.UTF_8)
+                            .content(payload))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.durationMinutes").value(150))
+                    .andReturn();
+
+            createdExamId = objectMapper.readTree(saveRes.getResponse().getContentAsString(StandardCharsets.UTF_8))
+                    .get("examId").asLong();
+
+            // 3. Verify /api/exams/list marks it as isEssayOnly=true with writingMaxPoints=125 & durationMinutes=150
+            MvcResult listRes = mockMvc.perform(get("/api/exams/list")
+                            .sessionAttr("ACCOUNT_ID", teacher.getId()))
+                    .andExpect(status().isOk())
+                    .andReturn();
+            JsonNode listArr = objectMapper.readTree(listRes.getResponse().getContentAsString(StandardCharsets.UTF_8));
+            boolean foundEssay = false;
+            for (JsonNode item : listArr) {
+                if (item.get("id").asLong() == createdExamId) {
+                    assertEquals(0, item.get("questionCount").asInt());
+                    assertTrue(item.get("isEssayOnly").asBoolean());
+                    assertTrue(item.get("hasWriting").asBoolean());
+                    assertEquals(125, item.get("writingMaxPoints").asInt());
+                    assertEquals(150, item.get("durationMinutes").asInt());
+                    foundEssay = true;
+                }
+            }
+            assertTrue(foundEssay, "Saved Essay-Only Khmer exam must appear in /api/exams/list");
+
+            // 4. Open class & verify student portal loads 0-MCQ Essay-Only exam & grades out of 125 pts!
+            mockMvc.perform(post("/api/exams/toggle-class-access")
+                            .param("examId", String.valueOf(createdExamId))
+                            .param("className", uniqueClass)
+                            .param("open", "true")
+                            .sessionAttr("ACCOUNT_ID", teacher.getId()))
+                    .andExpect(status().isOk());
+
+            Student stu = new Student();
+            stu.setName("សិស្សសង្គម តេស្ត");
+            stu.setGender("ស្រី");
+            stu.setClassName(uniqueClass);
+            stu.setStudentCode("__TEST_KH_SOC_STU_12__");
+            stu.setAccountId(teacher.getId());
+            stu.setAcademicYear("២០២៦-២០២៧");
+            stu = studentRepository.save(stu);
+            tempStudentId = stu.getId();
+
+            mockMvc.perform(get("/api/student-portal/exam")
+                            .param("month", uniqueMonth)
+                            .param("subjectName", "ភាសាខ្មែរ")
+                            .sessionAttr("loggedInStudent", stu))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.exam.writingMaxPoints").value(125))
+                    .andExpect(jsonPath("$.exam.durationMinutes").value(150))
+                    .andExpect(jsonPath("$.questions.length()").value(0));
+
+            String submitPayload = """
+                    {
+                      "month": "__TEST_KH_SOCIAL_ESSAY_2027__",
+                      "subjectName": "ភាសាខ្មែរ",
+                      "totalScore": 0,
+                      "objectivePoints": 0,
+                      "maxPossiblePoints": 125,
+                      "writingMaxPoints": 125,
+                      "studentWriting": "សេចក្តីផ្តើម នៅក្នុងសង្គមជាតិនីមួយៗ សន្តិភាព និងការអប់រំ មានតួនាទីសំខាន់ក្រៃលែង។ ដំបូង យើងឃើញថា សន្តិភាពជួយឱ្យប្រជាពលរដ្ឋរស់នៅប្រកបដោយសុវត្ថិភាព និងមានឱកាសសិក្សារៀនសូត្រ។ ម្យ៉ាងទៀត ការអប់រំជួយបណ្តុះធនធានមនុស្ស ប្រកបដោយចំណេះដឹង សីលធម៌ និងសមត្ថភាព ដូចដែលអក្សរសិល្ប៍ខ្មែរ និងប្រវត្តិសាស្ត្របានបង្ហាញ។ ទោះបីជា សេដ្ឋកិច្ច និងធនធានធម្មជាតិក៏សំខាន់ដែរ ប៉ុន្តែបើគ្មានសន្តិភាព និងធនធានមនុស្សទេ នោះមិនអាចអភិវឌ្ឍប្រទេសជាតិបានឡើយ។ សរុបមក ទាំងសន្តិភាព ការអប់រំ និងសេដ្ឋកិច្ចត្រូវតែដើរទន្ទឹមគ្នា ដើម្បីកសាងវឌ្ឍនភាពសង្គមជាតិប្រកបដោយចីរភាព។"
+                    }
+                    """;
+
+            MvcResult subRes = mockMvc.perform(post("/api/student-portal/submit")
+                            .sessionAttr("loggedInStudent", stu)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .characterEncoding(StandardCharsets.UTF_8)
+                            .content(submitPayload))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.aiGraded").value(true))
+                    .andExpect(jsonPath("$.writingMaxPoints").value(125.0))
+                    .andExpect(jsonPath("$.maxPossiblePoints").value(125.0))
+                    .andReturn();
+
+            JsonNode subJson = objectMapper.readTree(subRes.getResponse().getContentAsString(StandardCharsets.UTF_8));
+            double finalRaw = subJson.get("finalRawPoints").asDouble();
+            assertTrue(finalRaw > 0.0 && finalRaw <= 125.0, "AI essay score should be in (0, 125], got: " + finalRaw);
+
+            // 5. Verify teacher manual score override supports up to 125 pts (e.g. 112.5)
+            Score savedScore = scoreRepository.findByStudentIdAndMonthAndClassNameAndSubjectNameAndAccountId(
+                    stu.getId(), uniqueMonth, uniqueClass, "ភាសាខ្មែរ", teacher.getId()).orElseThrow();
+            mockMvc.perform(post("/api/exams/update-writing-score")
+                            .param("scoreId", String.valueOf(savedScore.getId()))
+                            .param("writingScore", "112.5")
+                            .param("examId", String.valueOf(createdExamId))
+                            .sessionAttr("ACCOUNT_ID", teacher.getId()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.writingScore").value(112.5))
+                    .andExpect(jsonPath("$.monthlyScore").value(112.5));
+        } finally {
+            if (tempStudentId != null) {
+                scoreRepository.findByStudentIdAndMonthAndClassNameAndSubjectNameAndAccountId(
+                        tempStudentId, "__TEST_KH_SOCIAL_ESSAY_2027__", "12S_TEST_ESSAY", "ភាសាខ្មែរ", teacher.getId())
+                        .ifPresent(scoreRepository::delete);
+                studentRepository.deleteById(tempStudentId);
+            }
+            if (createdExamId != null) {
+                List<Question> qs = questionRepository.findByExamIdAndAccountId(createdExamId, teacher.getId());
+                questionRepository.deleteAll(qs);
+                examRepository.deleteById(createdExamId);
+            }
+        }
+
+        // 6. Strict 100% Zero Data Loss check on all existing records
+        assertEquals(accountsBefore, accountRepository.count(), "Accounts count must be 100% unchanged");
+        assertEquals(examsBefore, examRepository.count(), "Existing exams count must be 100% unchanged");
+        assertEquals(questionsBefore, questionRepository.count(), "Existing questions count must be 100% unchanged");
+        assertEquals(studentsBefore, studentRepository.count(), "Existing students count must be 100% unchanged");
+        assertEquals(scoresBefore, scoreRepository.count(), "Existing scores count must be 100% unchanged");
     }
 }
