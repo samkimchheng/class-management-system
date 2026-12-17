@@ -3846,7 +3846,7 @@ function renderHonorAndCert() {
                             <div>${esc(solarDate)}</div>
                             <div class="moul" style="font-size:14px;margin-top:3px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
                             ${renderTeacherSigHtml({ height: 54, sigHeight: 48, sigMaxW: 155 })}
-                            <div class="moul" style="font-size:14.5px;margin-top:2px;">${esc(teacherName)}</div>
+                            <div class="moul" style="font-size:14.5px;margin-top:2px;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
                         </div>
                     </div>
                 </div>
@@ -3895,17 +3895,12 @@ function renderHonorAndCert() {
                                 </div>
                             </div>
 
-                            <!-- School Crest + Name + Ministry + 3 Values -->
-                            <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 4px;">
+                            <!-- School Crest + Ministry (top) + School Name (below) -->
+                            <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 6px;">
                                 <div style="flex-shrink:0;">${getMoeysLogoHtml(64)}</div>
-                                <div style="text-align:center;line-height:1.55;">
-                                    <div class="moul" style="font-size:19px;color:#1e3a8a;">${esc(school)}</div>
-                                    <div style="font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:14px;font-weight:700;color:#b91c1c;">${esc(ministry)}</div>
-                                    <div style="display:flex;justify-content:center;gap:22px;margin-top:2px;font-size:12.5px;color:#1e3a5f;font-weight:700;">
-                                        <span class="moul" style="font-size:12px;">វិន័យ</span>
-                                        <span class="moul" style="font-size:12px;">គុណធម៌</span>
-                                        <span class="moul" style="font-size:12px;">សុភមង្គល</span>
-                                    </div>
+                                <div style="text-align:center;line-height:1.72;">
+                                    <div class="moul" style="font-size:15.5px;color:#1e3a8a;">${esc(ministry)}</div>
+                                    <div class="moul" style="font-size:17.5px;color:#1e3a8a;">${esc(school)}</div>
                                 </div>
                             </div>
 
@@ -3955,7 +3950,7 @@ function renderHonorAndCert() {
                                 <div style="font-weight:600;">${esc(solarDate)}</div>
                                 <div class="moul" style="font-size:13.5px;color:#1e3a5f;margin-top:2px;">គ្រូបន្ទុកថ្នាក់</div>
                                 ${renderTeacherSigHtml({ height: 54, sigHeight: 48, sigMaxW: 155 })}
-                                <div class="moul" style="font-size:14px;color:#1e3a5f;margin-top:2px;">${esc(teacherName)}</div>
+                                <div class="moul" style="font-size:14px;color:#1e3a5f;margin-top:2px;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
                             </div>
                         </div>
                     </div>
@@ -4047,7 +4042,7 @@ function renderHonorAndCert() {
                             <div>${esc(solarDate)}</div>
                             <div class="moul" style="font-size:14.5px;margin-top:4px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
                             ${renderTeacherSigHtml({ height: 62, sigHeight: 54, sigMaxW: 160 })}
-                            <div class="moul" style="font-size:15px;margin-top:2px;">${esc(teacherName)}</div>
+                            <div class="moul" style="font-size:15px;margin-top:2px;text-align:left;padding-left:48%;white-space:nowrap;">${esc(teacherName)}</div>
                         </div>
                     </div>
                 </div>
