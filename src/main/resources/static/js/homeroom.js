@@ -3234,7 +3234,296 @@ function exportRankingsExcel() {
     XLSX.writeFile(wb, `Rankings_${HR.className}_${view}${isNoAttMode ? '_NoAtt' : ''}.xlsx`);
 }
 
-// ==================== TAB 4: HONOR ROLL (2 OFFICIAL PDF TEMPLATES) & CERTIFICATES ====================
+// ==================== TAB 4: HONOR ROLL (3 OFFICIAL PDF TEMPLATES) & CERTIFICATES ====================
+function buildHonorKbachClassicBorderSvg() {
+    const stamps = [];
+    // Top & bottom floral edge rows (every 18px)
+    for (let x = 18; x <= 822; x += 18) {
+        stamps.push(`<use href="#khBorderFlorets" x="${x}" y="15"/>`);
+        stamps.push(`<use href="#khBorderFlorets" x="${x}" y="1155"/>`);
+    }
+    // Left & right floral edge columns (every 18px, skipping corners already placed)
+    for (let y = 33; y <= 1137; y += 18) {
+        stamps.push(`<use href="#khBorderFlorets" x="18" y="${y}"/>`);
+        stamps.push(`<use href="#khBorderFlorets" x="822" y="${y}"/>`);
+    }
+    return `
+        <svg class="honor-kbach-border-svg" viewBox="0 0 840 1170" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+                <g id="khBorderFlorets">
+                    <path d="M-8,-4 C-5,-7 -2,-5 0,0 C-5,-2 -7,-1 -8,-4 Z" fill="#65a30d"/>
+                    <path d="M8,4 C5,7 2,5 0,0 C5,2 7,1 8,4 Z" fill="#65a30d"/>
+                    <path d="M-8,4 C-5,7 -2,5 0,0 C-5,2 -7,1 -8,4 Z" fill="#4d7c0f"/>
+                    <path d="M8,-4 C5,-7 2,-5 0,0 C5,-2 7,-1 8,-4 Z" fill="#4d7c0f"/>
+                    <ellipse cx="0" cy="-5.2" rx="2.4" ry="4.2" fill="#dc2626"/>
+                    <ellipse cx="0" cy="5.2" rx="2.4" ry="4.2" fill="#dc2626"/>
+                    <ellipse cx="-5.2" cy="0" rx="4.2" ry="2.4" fill="#b91c1c"/>
+                    <ellipse cx="5.2" cy="0" rx="4.2" ry="2.4" fill="#b91c1c"/>
+                    <ellipse cx="-3.6" cy="-3.6" rx="2.1" ry="3.4" transform="rotate(-45 -3.6 -3.6)" fill="#ef4444"/>
+                    <ellipse cx="3.6" cy="-3.6" rx="2.1" ry="3.4" transform="rotate(45 3.6 -3.6)" fill="#ef4444"/>
+                    <ellipse cx="-3.6" cy="3.6" rx="2.1" ry="3.4" transform="rotate(45 -3.6 3.6)" fill="#ef4444"/>
+                    <ellipse cx="3.6" cy="3.6" rx="2.1" ry="3.4" transform="rotate(-45 3.6 3.6)" fill="#ef4444"/>
+                    <circle cx="0" cy="0" r="2.7" fill="#fde047" stroke="#b45309" stroke-width="0.7"/>
+                </g>
+            </defs>
+            ${stamps.join('')}
+        </svg>`;
+}
+
+function buildHonorKbachClassicSlot(item, rankNum) {
+    const khRank = toKhmerNum(rankNum);
+    const nameText = item && item.student ? item.student.name : '..........................';
+    const gradId = `kbGold_${rankNum}`;
+    const numGradId = `kbNum_${rankNum}`;
+
+    // Left ornate Khmer kbach floral scroll bracket (mirrored cleanly for right edge)
+    const leftKbachBracket = `
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Outer main sweeping C-scroll -->
+            <path d="M56,12 C34,10 20,16 20,27 C20,35 28,38 33,34 C37,30 34,24 29,25" stroke="#155e75" stroke-width="3.2"/>
+            <path d="M56,84 C34,86 20,80 20,69 C20,61 28,58 33,62 C37,66 34,72 29,71" stroke="#155e75" stroke-width="3.2"/>
+            <!-- Center blooming Khmer kbach rosette & outer flames -->
+            <path d="M22,29 C10,33 6,41 11,48 C6,55 10,63 22,67" stroke="#0e7490" stroke-width="3"/>
+            <path d="M26,37 C17,40 15,45 19,48 C15,51 17,56 26,59" stroke="#164e63" stroke-width="2.6"/>
+            <path d="M36,24 C45,30 47,40 40,48 C47,56 45,66 36,72" stroke="#0e7490" stroke-width="2.2"/>
+            <!-- Decorative Khmer teardrop kbach petals -->
+            <path d="M51,14 C46,6 37,5 32,10 C39,10 43,14 44,18 Z" fill="#0e7490"/>
+            <path d="M51,82 C46,90 37,91 32,86 C39,86 43,82 44,78 Z" fill="#0e7490"/>
+            <path d="M18,22 C11,17 6,21 8,28 C12,24 15,25 19,27 Z" fill="#155e75"/>
+            <path d="M18,74 C11,79 6,75 8,68 C12,72 15,71 19,69 Z" fill="#155e75"/>
+            <path d="M11,48 C4,45 3,48 4,51 C7,50 9,49 11,48 Z" fill="#0891b2"/>
+            <path d="M24,48 C30,42 36,44 37,48 C36,52 30,54 24,48 Z" fill="#0e7490"/>
+            <circle cx="31" cy="48" r="2.2" fill="#ffffff"/>
+            <!-- Inner fine scroll tendrils -->
+            <path d="M48,18 C38,20 35,28 40,34" stroke="#0891b2" stroke-width="1.8"/>
+            <path d="M48,78 C38,76 35,68 40,62" stroke="#0891b2" stroke-width="1.8"/>
+            <circle cx="28" cy="28" r="2" fill="#0891b2"/>
+            <circle cx="28" cy="68" r="2" fill="#0891b2"/>
+            <circle cx="15" cy="39" r="1.9" fill="#155e75"/>
+            <circle cx="15" cy="57" r="1.9" fill="#155e75"/>
+        </g>`;
+
+    const crestSvg = `
+        <svg viewBox="0 0 160 72" width="158" height="70" style="display:block;">
+            <defs>
+                <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#92400e"/>
+                    <stop offset="28%" stop-color="#f59e0b"/>
+                    <stop offset="52%" stop-color="#fef08a"/>
+                    <stop offset="76%" stop-color="#d97706"/>
+                    <stop offset="100%" stop-color="#78350f"/>
+                </linearGradient>
+                <linearGradient id="${numGradId}" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#ea580c"/>
+                    <stop offset="55%" stop-color="#dc2626"/>
+                    <stop offset="100%" stop-color="#991b1b"/>
+                </linearGradient>
+            </defs>
+            <!-- Left & right sweeping golden Khmer wings -->
+            <path d="M52,55 C34,58 18,52 8,43 C20,46 32,45 46,43 C34,50 22,52 14,49 C26,56 42,60 58,59 Z" fill="url(#${gradId})" stroke="#78350f" stroke-width="0.9"/>
+            <path d="M108,55 C126,58 142,52 152,43 C140,46 128,45 114,43 C126,50 138,52 146,49 C134,56 118,60 102,59 Z" fill="url(#${gradId})" stroke="#78350f" stroke-width="0.9"/>
+            <!-- Secondary wing curls -->
+            <path d="M48,47 C36,41 32,33 38,27 C39,35 45,39 54,42 Z" fill="url(#${gradId})" stroke="#78350f" stroke-width="0.8"/>
+            <path d="M112,47 C124,41 128,33 122,27 C121,35 115,39 106,42 Z" fill="url(#${gradId})" stroke="#78350f" stroke-width="0.8"/>
+            <!-- Top pointed Khmer crown spire -->
+            <path d="M80,2 C76,9 72,13 65,15 C73,16 76,18 80,21 C84,18 87,16 95,15 C88,13 84,9 80,2 Z" fill="url(#${gradId})" stroke="#78350f" stroke-width="0.9"/>
+            <!-- Ornate circular golden wreath ring -->
+            <circle cx="80" cy="39" r="24.5" fill="url(#${gradId})" stroke="#78350f" stroke-width="1.1"/>
+            <circle cx="80" cy="39" r="19.5" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+            <!-- Decorative beaded wreath dots around gold ring -->
+            <circle cx="58" cy="35" r="2.2" fill="#fef08a" stroke="#92400e" stroke-width="0.6"/>
+            <circle cx="62" cy="24" r="2.2" fill="#fef08a" stroke="#92400e" stroke-width="0.6"/>
+            <circle cx="102" cy="35" r="2.2" fill="#fef08a" stroke="#92400e" stroke-width="0.6"/>
+            <circle cx="98" cy="24" r="2.2" fill="#fef08a" stroke="#92400e" stroke-width="0.6"/>
+            <circle cx="63" cy="54" r="2.2" fill="#fef08a" stroke="#92400e" stroke-width="0.6"/>
+            <circle cx="97" cy="54" r="2.2" fill="#fef08a" stroke="#92400e" stroke-width="0.6"/>
+            <!-- Red-orange Khmer numeral inside medallion (authentic thick Moul) -->
+            <text x="80" y="48" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:26px;" fill="#ffffff" stroke="#ffffff" stroke-width="3.5">${khRank}</text>
+            <text x="80" y="48" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:26px;" fill="url(#${numGradId})">${khRank}</text>
+            <!-- Small teal floral clasp joining medallion to kbach frame -->
+            <path d="M72,66 Q80,60 88,66 Q80,71 72,66 Z" fill="#0e7490"/>
+            <circle cx="80" cy="66" r="2" fill="#fde047"/>
+        </svg>`;
+
+    const frameSvg = `
+        <svg viewBox="0 0 356 96" width="356" height="96" style="position:absolute;inset:0;z-index:1;">
+            <!-- Crisp white interior background -->
+            <rect x="44" y="12" width="268" height="72" rx="8" fill="#ffffff"/>
+            <!-- Top & bottom teal lines -->
+            <line x1="54" y1="12" x2="164" y2="12" stroke="#155e75" stroke-width="1.7"/>
+            <line x1="192" y1="12" x2="302" y2="12" stroke="#155e75" stroke-width="1.7"/>
+            <line x1="54" y1="84" x2="164" y2="84" stroke="#155e75" stroke-width="1.7"/>
+            <line x1="192" y1="84" x2="302" y2="84" stroke="#155e75" stroke-width="1.7"/>
+            <!-- Center top & bottom diamond-floral ornaments -->
+            <path d="M166,12 Q178,5 190,12 Q178,19 166,12 Z" fill="#0e7490"/>
+            <circle cx="178" cy="12" r="2.1" fill="#ffffff"/>
+            <path d="M166,84 Q178,77 190,84 Q178,91 166,84 Z" fill="#0e7490"/>
+            <circle cx="178" cy="84" r="2.1" fill="#ffffff"/>
+            <!-- Left kbach scroll bracket -->
+            ${leftKbachBracket}
+            <!-- Right mirrored kbach scroll bracket -->
+            <g transform="translate(356, 0) scale(-1, 1)">
+                ${leftKbachBracket}
+            </g>
+        </svg>`;
+
+    return `
+        <div class="honor-kbach-slot">
+            <div class="honor-kbach-crest">${crestSvg}</div>
+            <div class="honor-kbach-frame">
+                ${frameSvg}
+                <div class="honor-kbach-name">${esc(nameText)}</div>
+            </div>
+        </div>`;
+}
+
+function buildHonorRoyalCornerSvg(posClass) {
+    return `
+        <svg class="honor-royal-corner ${posClass}" viewBox="0 0 100 100" aria-hidden="true">
+            <g fill="none" stroke="#b91c1c" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Outer L-spine & sweeping Khmer kbach corner tendrils -->
+                <path d="M6,6 C28,5 52,6 92,8 C72,14 58,13 42,16" stroke-width="2.6"/>
+                <path d="M6,6 C5,28 6,52 8,92 C14,72 13,58 16,42" stroke-width="2.6"/>
+                <path d="M12,12 C28,12 40,22 36,34 C33,43 22,42 22,34 C22,28 28,26 31,30" stroke-width="2.4"/>
+                <path d="M12,12 C12,28 22,40 34,36" stroke-width="2.2"/>
+                <path d="M40,14 C50,24 64,20 74,12" stroke-width="2"/>
+                <path d="M14,40 C24,50 20,64 12,74" stroke-width="2"/>
+                <path d="M34,34 C46,34 52,26 56,16" stroke-width="1.8"/>
+                <path d="M34,34 C34,46 26,52 16,56" stroke-width="1.8"/>
+            </g>
+            <!-- Solid crimson Khmer flame leaves & rosette -->
+            <path d="M7,7 C18,7 24,13 21,21 C13,24 7,18 7,7 Z" fill="#dc2626"/>
+            <circle cx="14" cy="14" r="2.8" fill="#ffffff"/>
+            <path d="M46,8 C56,4 66,5 72,10 C62,11 54,14 46,8 Z" fill="#b91c1c"/>
+            <path d="M8,46 C4,56 5,66 10,72 C11,62 14,54 8,46 Z" fill="#b91c1c"/>
+            <path d="M26,26 C34,20 40,22 41,28 C35,30 30,30 26,26 Z" fill="#dc2626"/>
+            <path d="M26,26 C20,34 22,40 28,41 C30,35 30,30 26,26 Z" fill="#dc2626"/>
+            <path d="M74,8 C82,5 89,6 95,9 C87,11 81,12 74,8 Z" fill="#dc2626"/>
+            <path d="M8,74 C5,82 6,89 9,95 C11,87 12,81 8,74 Z" fill="#dc2626"/>
+            <circle cx="48" cy="22" r="2" fill="#b91c1c"/>
+            <circle cx="22" cy="48" r="2" fill="#b91c1c"/>
+            <circle cx="62" cy="16" r="1.8" fill="#dc2626"/>
+            <circle cx="16" cy="62" r="1.8" fill="#dc2626"/>
+        </svg>`;
+}
+
+function buildHonorRoyalPhotoSlot(item, rankNum) {
+    const khRank = toKhmerNum(rankNum);
+    const nameText = item && item.student ? item.student.name : '..........................';
+    const photoUrl = item && item.student && item.student.photoUrl ? item.student.photoUrl : '';
+    const stuId = item && item.student && item.student.id ? item.student.id : null;
+    const clickAttrs = stuId
+        ? `onclick="triggerHonorPhotoUpload(${stuId})" title="ចុចដើម្បីបញ្ចូល ឬប្ដូររូបថតសិស្ស ${esc(nameText)}"`
+        : '';
+    const boxContent = photoUrl
+        ? `<img src="${esc(photoUrl)}" alt="Photo">${stuId ? '<div class="honor-photo-overlay no-print">📷 ប្ដូររូបថត</div>' : ''}`
+        : (stuId ? '<div class="honor-photo-hint no-print"><span style="font-size:22px;line-height:1;">📷</span><span>ចុចបញ្ចូល<br>រូបថតសិស្ស</span></div>' : '');
+
+    const ribGradId = `hrGoldRib_${rankNum}`;
+    const ribbonSvg = `
+        <svg viewBox="0 0 214 42" width="214" height="42" style="position:absolute;inset:0;z-index:1;">
+            <defs>
+                <linearGradient id="${ribGradId}" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#fde047"/>
+                    <stop offset="50%" stop-color="#f59e0b"/>
+                    <stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+            </defs>
+            <!-- Left folded tail -->
+            <polygon points="2,13 30,13 30,39 2,39 14,26" fill="#eab308" stroke="#b45309" stroke-width="0.9" stroke-linejoin="round"/>
+            <polygon points="22,33 30,33 30,39" fill="#92400e"/>
+            <!-- Right folded tail -->
+            <polygon points="212,13 184,13 184,39 212,39 200,26" fill="#eab308" stroke="#b45309" stroke-width="0.9" stroke-linejoin="round"/>
+            <polygon points="192,33 184,33 184,39" fill="#92400e"/>
+            <!-- Center golden ribbon body -->
+            <rect x="22" y="4" width="170" height="29" rx="3" fill="url(#${ribGradId})" stroke="#b45309" stroke-width="1"/>
+        </svg>`;
+
+    return `
+        <div class="honor-royal-slot">
+            <div class="honor-royal-rank-lbl">លេខ ${khRank}</div>
+            <div class="honor-royal-photo-frame">
+                <div id="${stuId ? `honorPhotoBox_${stuId}` : ''}" class="honor-royal-photo-inner ${stuId ? 'is-clickable' : ''}" ${clickAttrs}>
+                    ${boxContent}
+                </div>
+            </div>
+            <div class="honor-royal-ribbon-wrap">
+                ${ribbonSvg}
+                <div class="honor-royal-ribbon-name">${esc(nameText)}</div>
+            </div>
+        </div>`;
+}
+
+function buildHonorKbachPhotoPillSlot(item, rankNum) {
+    const khRank = toKhmerNum(rankNum);
+    const nameText = item && item.student ? item.student.name : '..........................';
+    const photoUrl = item && item.student && item.student.photoUrl ? item.student.photoUrl : '';
+    const stuId = item && item.student && item.student.id ? item.student.id : null;
+    const clickAttrs = stuId
+        ? `onclick="triggerHonorPhotoUpload(${stuId})" title="ចុចដើម្បីបញ្ចូល ឬប្ដូររូបថតសិស្ស ${esc(nameText)}"`
+        : '';
+    const boxContent = photoUrl
+        ? `<img src="${esc(photoUrl)}" alt="Photo">${stuId ? '<div class="honor-photo-overlay no-print">📷 ប្ដូររូបថត</div>' : ''}`
+        : (stuId ? '<div class="honor-photo-hint no-print"><span style="font-size:22px;line-height:1;">📷</span><span>ចុចបញ្ចូល<br>រូបថតសិស្ស</span></div>' : '');
+
+    // Exact 5-color chevron scheme & inward direction matching the classic school Honor Roll:
+    // 1=Blue (left), 2=Pink (right), 3=Green (left), 4=Red (right), 5=Orange (left)
+    const styles = {
+        1: { side: 'left',  c1: '#38bdf8', c2: '#0284c7', stroke: '#0369a1', numFill: '#dc2626', numStroke: '#ffffff' },
+        2: { side: 'right', c1: '#f472b6', c2: '#db2777', stroke: '#be185d', numFill: '#dc2626', numStroke: '#ffffff' },
+        3: { side: 'left',  c1: '#4ade80', c2: '#16a34a', stroke: '#15803d', numFill: '#dc2626', numStroke: '#ffffff' },
+        4: { side: 'right', c1: '#f87171', c2: '#dc2626', stroke: '#991b1b', numFill: '#fef08a', numStroke: '#991b1b' },
+        5: { side: 'left',  c1: '#fbbf24', c2: '#f59e0b', stroke: '#b45309', numFill: '#dc2626', numStroke: '#ffffff' }
+    };
+    const st = styles[rankNum] || styles[1];
+    const gPill = `hpPillBg_${rankNum}`;
+    const gChev = `hpChevBg_${rankNum}`;
+    const isRight = (st.side === 'right');
+
+    const chevronPath = isRight
+        ? 'M 216,2 L 260,2 Q 272,2 272,14 L 272,34 Q 272,46 260,46 L 216,46 L 200,24 Z'
+        : 'M 14,2 L 58,2 L 74,24 L 58,46 L 14,46 Q 2,46 2,34 L 2,14 Q 2,2 14,2 Z';
+    const numX = isRight ? 242 : 32;
+    const namePad = isRight ? 'padding-right: 68px; padding-left: 12px;' : 'padding-left: 68px; padding-right: 12px;';
+
+    const pillSvg = `
+        <svg viewBox="0 0 274 48" width="274" height="48" style="position:absolute;inset:0;z-index:1;">
+            <defs>
+                <linearGradient id="${gPill}" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="65%" stop-color="#f1f5f9"/>
+                    <stop offset="100%" stop-color="#cbd5e1"/>
+                </linearGradient>
+                <linearGradient id="${gChev}" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="${st.c1}"/>
+                    <stop offset="100%" stop-color="${st.c2}"/>
+                </linearGradient>
+            </defs>
+            <!-- Glossy silver-white rounded pill body -->
+            <rect x="2" y="2" width="270" height="44" rx="12" fill="url(#${gPill})" stroke="${st.stroke}" stroke-width="1.5"/>
+            <!-- Colored directional chevron badge -->
+            <path d="${chevronPath}" fill="url(#${gChev})" stroke="${st.stroke}" stroke-width="1.3" stroke-linejoin="round"/>
+            <!-- Top glossy highlight sheen -->
+            <rect x="8" y="4" width="258" height="10" rx="5" fill="rgba(255,255,255,0.34)"/>
+            <!-- Bold Moul Khmer rank number -->
+            <text x="${numX}" y="34" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:24px;" fill="${st.numStroke}" stroke="${st.numStroke}" stroke-width="3.5" stroke-linejoin="round">${khRank}</text>
+            <text x="${numX}" y="34" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:24px;" fill="${st.numFill}">${khRank}</text>
+        </svg>`;
+
+    return `
+        <div class="honor-pill-slot">
+            <div class="honor-blue-photo-frame">
+                <div id="${stuId ? `honorPhotoBox_${stuId}` : ''}" class="honor-blue-photo-inner ${stuId ? 'is-clickable' : ''}" ${clickAttrs}>
+                    ${boxContent}
+                </div>
+            </div>
+            <div class="honor-chevron-pill">
+                ${pillSvg}
+                <div class="honor-chevron-name" style="${namePad}">${esc(nameText)}</div>
+            </div>
+        </div>`;
+}
+
 function buildHonorRibbonSlot(item, rankNum, withPhoto) {
     const khRank = toKhmerNum(rankNum);
     const nameText = item && item.student ? item.student.name : '..........................';
@@ -3442,7 +3731,7 @@ async function downloadHonorA4PortraitPdf() {
 
         const filename = isCert
             ? `Certificate_${mode === 'CERT_TOP5' ? 'Top5' : 'Single'}_A4_Landscape_${HR.className}_${periodLabel}_${HR.academicYear}.pdf`
-            : `HonorRoll_${mode === 'HONOR_WITH_PHOTO' ? 'WithPhoto' : 'NoPhoto'}_A4_${HR.className}_${periodLabel}_${HR.academicYear}.pdf`;
+            : `HonorRoll_${mode === 'HONOR_WITH_PHOTO' ? 'WithPhoto' : (mode === 'HONOR_KBACH_CLASSIC' ? 'KbachClassic' : (mode === 'HONOR_ROYAL_PHOTO' ? 'RoyalPhoto' : (mode === 'HONOR_KBACH_PHOTO_PILL' ? 'KbachPhotoPill' : 'NoPhoto')))}_A4_${HR.className}_${periodLabel}_${HR.academicYear}.pdf`;
         pdf.save(filename);
         Swal.close();
     } catch (e) {
@@ -3460,7 +3749,7 @@ function renderHonorAndCert() {
     const isCert = (mode === 'CERT_TOP5' || mode === 'CERT_ONE');
     stuSel.style.display = mode === 'CERT_ONE' ? 'inline-block' : 'none';
     const themeSel = document.getElementById('certThemeSelect');
-    if (themeSel) themeSel.style.display = 'inline-block';
+    if (themeSel) themeSel.style.display = (mode === 'HONOR_KBACH_CLASSIC' || mode === 'HONOR_ROYAL_PHOTO' || mode === 'HONOR_KBACH_PHOTO_PILL') ? 'none' : 'inline-block';
     const pdfBtn = document.getElementById('btnHonorPdf');
     if (pdfBtn) {
         pdfBtn.innerHTML = isCert ? '📥 ដោនឡូត PDF (A4 ផ្តេក)' : '📥 ដោនឡូត PDF (A4 បញ្ឈរ)';
@@ -3471,6 +3760,300 @@ function renderHonorAndCert() {
     const area = document.getElementById('honorCertArea');
     const themeClass = theme === 'red' ? 'theme-red' : theme === 'gold' ? 'theme-gold' : theme === 'white' ? 'theme-white' : '';
     const accentColor = theme === 'red' ? '#b91c1c' : theme === 'gold' ? '#b45309' : theme === 'white' ? '#0f2a5c' : '#1d4ed8';
+
+    if (mode === 'HONOR_KBACH_PHOTO_PILL') {
+        const cfg = HR.admin.config || {};
+        const ministry = cfg.ministry || 'មន្ទីរអប់រំ យុវជន និងកីឡា';
+        const school = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
+        const lunarDate = cfg.lunarDate || 'ថ្ងៃ............ខែ............ឆ្នាំ............ព.ស.២៥......';
+        const solarDate = cfg.solarDate || '............ត្រូវនឹងថ្ងៃទី......ខែ............ឆ្នាំ២០......';
+        const teacherName = HR.teacher.fullName || '';
+        const periodTitle = period === 'S1' ? 'ប្រចាំឆមាសទី១'
+            : period === 'S2' ? 'ប្រចាំឆមាសទី២'
+            : period === 'YEAR' ? 'ប្រចាំឆ្នាំសិក្សា'
+            : getScorePeriodKhmerLabel(period);
+
+        area.innerHTML = `
+            <div style="overflow-x:auto;">
+                <div id="honorA4Sheet" class="honor-a4-sheet honor-kbach-classic theme-white">
+                    ${buildHonorKbachClassicBorderSvg()}
+                    <div style="position:relative;z-index:2;">
+                        <div style="text-align:center;color:#000;line-height:1.58;">
+                            <div class="moul" style="font-size:15.5px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                            <div class="moul" style="font-size:15.5px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                            <div style="display:flex;justify-content:center;margin-top:2px;">
+                                <svg width="118" height="16" viewBox="0 0 118 16">
+                                    <path d="M4,8 Q22,3 38,8 T52,8 M114,8 Q96,3 80,8 T66,8" fill="none" stroke="#1e293b" stroke-width="1.3" stroke-linecap="round"/>
+                                    <path d="M49,8 C53,2 56,2 59,8 C62,2 65,2 69,8 C65,14 62,14 59,8 C56,14 53,14 49,8 Z" fill="#1e293b"/>
+                                    <circle cx="59" cy="8" r="2.2" fill="#ffffff"/>
+                                    <circle cx="34" cy="8" r="1.4" fill="#1e293b"/>
+                                    <circle cx="84" cy="8" r="1.4" fill="#1e293b"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div style="text-align:left;color:#000;margin-top:0;margin-bottom:0;line-height:1.68;padding-left:6px;">
+                            <div class="moul" style="font-size:13px;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:13px;">${esc(school)}</div>
+                            <div class="moul" style="font-size:13px;">ថ្នាក់ទី ${esc(HR.className)} &nbsp;•&nbsp; ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
+                        </div>
+
+                        <div style="text-align:center;margin:-6px 0 2px;">
+                            <svg width="580" height="88" viewBox="0 0 580 88" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+                                <defs>
+                                    <linearGradient id="honorPillRainbowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#1e3a8a"/>
+                                        <stop offset="18%" stop-color="#6d28d9"/>
+                                        <stop offset="36%" stop-color="#dc2626"/>
+                                        <stop offset="52%" stop-color="#ea580c"/>
+                                        <stop offset="70%" stop-color="#dc2626"/>
+                                        <stop offset="86%" stop-color="#4338ca"/>
+                                        <stop offset="100%" stop-color="#1d4ed8"/>
+                                    </linearGradient>
+                                </defs>
+                                <text x="293" y="64" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:52px;" fill="rgba(15,23,42,0.22)">តារាងកិត្តិយស</text>
+                                <text x="290" y="61" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:52px;" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">តារាងកិត្តិយស</text>
+                                <text x="290" y="61" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:52px;" fill="url(#honorPillRainbowGrad)">តារាងកិត្តិយស</text>
+                            </svg>
+                            <div class="moul" style="font-size:18.5px;color:#1e3a8a;margin-top:-6px;">${esc(periodTitle)}</div>
+                        </div>
+                    </div>
+
+                    <div class="honor-pill-pyramid">
+                        <div class="honor-pill-row-top">
+                            ${buildHonorKbachPhotoPillSlot(top5[0], 1)}
+                        </div>
+                        <div class="honor-pill-row-2">
+                            ${buildHonorKbachPhotoPillSlot(top5[1], 2)}
+                            ${buildHonorKbachPhotoPillSlot(top5[2], 3)}
+                        </div>
+                        <div class="honor-pill-row-2" style="margin-bottom:0;">
+                            ${buildHonorKbachPhotoPillSlot(top5[3], 4)}
+                            ${buildHonorKbachPhotoPillSlot(top5[4], 5)}
+                        </div>
+                    </div>
+
+                    <div style="position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;padding:0 18px;margin-top:4px;font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:14px;color:#000;line-height:1.72;">
+                        <div style="text-align:center;padding-top:22px;">
+                            <div style="font-weight:700;">បានឃើញ និងឯកភាព</div>
+                            <div>${esc(lunarDate)}</div>
+                            <div>${esc(solarDate)}</div>
+                            <div class="moul" style="font-size:14px;margin-top:3px;">នាយកសាលា</div>
+                            ${renderPrincipalStampAndSigHtml({ height: 56, stampSize: 106, sigHeight: 48, sigMaxW: 145, width: 230, stampLeft: 10, stampTop: -20, sigMarginLeft: 46 })}
+                        </div>
+                        <div style="text-align:center;">
+                            <div>${esc(lunarDate)}</div>
+                            <div>${esc(solarDate)}</div>
+                            <div class="moul" style="font-size:14px;margin-top:3px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
+                            ${renderTeacherSigHtml({ height: 54, sigHeight: 48, sigMaxW: 155 })}
+                            <div class="moul" style="font-size:14.5px;margin-top:2px;">${esc(teacherName)}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        return;
+    }
+
+    if (mode === 'HONOR_ROYAL_PHOTO') {
+        const cfg = HR.admin.config || {};
+        const ministry = cfg.ministry || 'មន្ទីរអប់រំ យុវជន និងកីឡា';
+        const school = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
+        const lunarDate = cfg.lunarDate || 'ថ្ងៃ............ខែ............ឆ្នាំ............ព.ស.២៥......';
+        const solarDate = cfg.solarDate || '............, ថ្ងៃទី...... ខែ............ ឆ្នាំ២០២......';
+        const principalName = cfg.principalName || cfg.principal || HR.teacher.principalName || '';
+        const teacherName = HR.teacher.fullName || '';
+        const periodTitle = period === 'S1' ? 'ប្រចាំឆមាសទី១'
+            : period === 'S2' ? 'ប្រចាំឆមាសទី២'
+            : period === 'YEAR' ? 'ប្រចាំឆ្នាំសិក្សា'
+            : getScorePeriodKhmerLabel(period);
+
+        area.innerHTML = `
+            <div style="overflow-x:auto;">
+                <div id="honorA4Sheet" class="honor-a4-sheet honor-royal-photo">
+                    <div class="honor-royal-inner">
+                        ${buildHonorRoyalCornerSvg('tl')}
+                        ${buildHonorRoyalCornerSvg('tr')}
+                        ${buildHonorRoyalCornerSvg('bl')}
+                        ${buildHonorRoyalCornerSvg('br')}
+                        <div class="honor-royal-watermark">
+                            ${getMoeysLogoHtml(450)}
+                        </div>
+
+                        <div style="position:relative;z-index:3;">
+                            <!-- National Motto -->
+                            <div style="text-align:center;color:#1e3a5f;line-height:1.58;">
+                                <div class="moul" style="font-size:16px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                                <div class="moul" style="font-size:14.5px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                                <div style="display:flex;justify-content:center;margin-top:2px;">
+                                    <svg width="110" height="14" viewBox="0 0 110 14">
+                                        <path d="M6,7 L40,7 M70,7 L104,7" stroke="#1e3a5f" stroke-width="1.2"/>
+                                        <path d="M46,7 L55,2 L64,7 L55,12 Z" fill="#1e3a5f"/>
+                                        <circle cx="55" cy="7" r="2" fill="#ffffff"/>
+                                        <circle cx="42" cy="7" r="1.4" fill="#1e3a5f"/>
+                                        <circle cx="68" cy="7" r="1.4" fill="#1e3a5f"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- School Crest + Name + Ministry + 3 Values -->
+                            <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 4px;">
+                                <div style="flex-shrink:0;">${getMoeysLogoHtml(64)}</div>
+                                <div style="text-align:center;line-height:1.55;">
+                                    <div class="moul" style="font-size:19px;color:#1e3a8a;">${esc(school)}</div>
+                                    <div style="font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:14px;font-weight:700;color:#b91c1c;">${esc(ministry)}</div>
+                                    <div style="display:flex;justify-content:center;gap:22px;margin-top:2px;font-size:12.5px;color:#1e3a5f;font-weight:700;">
+                                        <span class="moul" style="font-size:12px;">វិន័យ</span>
+                                        <span class="moul" style="font-size:12px;">គុណធម៌</span>
+                                        <span class="moul" style="font-size:12px;">សុភមង្គល</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Arched Crimson Title + Class + Period/Year -->
+                            <div style="text-align:center;margin:0 0 2px;">
+                                <svg width="480" height="72" viewBox="0 0 480 72" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+                                    <defs>
+                                        <path id="honorRoyalArcPath" d="M 30,64 Q 240,18 450,64" fill="none"/>
+                                    </defs>
+                                    <text class="moul" font-family="Moul" font-size="35" fill="rgba(127,29,29,0.22)">
+                                        <textPath href="#honorRoyalArcPath" font-family="Moul" startOffset="50%" text-anchor="middle" dy="2.5">តារាងកិត្តិយស</textPath>
+                                    </text>
+                                    <text class="moul" font-family="Moul" font-size="35" fill="#dc2626" stroke="#991b1b" stroke-width="0.9">
+                                        <textPath href="#honorRoyalArcPath" font-family="Moul" startOffset="50%" text-anchor="middle">តារាងកិត្តិយស</textPath>
+                                    </text>
+                                </svg>
+                                <div class="moul" style="font-size:18.5px;color:#1e3a8a;margin-top:-6px;">ថ្នាក់ទី ${esc(HR.className)}</div>
+                                <div class="moul" style="font-size:16.5px;color:#1e3a8a;margin-top:2px;">${esc(periodTitle)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
+                            </div>
+                        </div>
+
+                        <!-- Staggered Top 5 Golden Photo Pyramid -->
+                        <div class="honor-royal-pyramid">
+                            <div class="honor-royal-row-top">
+                                ${buildHonorRoyalPhotoSlot(top5[0], 1)}
+                            </div>
+                            <div class="honor-royal-row-2">
+                                ${buildHonorRoyalPhotoSlot(top5[1], 2)}
+                                ${buildHonorRoyalPhotoSlot(top5[2], 3)}
+                            </div>
+                            <div class="honor-royal-row-2" style="margin-bottom:0;">
+                                ${buildHonorRoyalPhotoSlot(top5[3], 4)}
+                                ${buildHonorRoyalPhotoSlot(top5[4], 5)}
+                            </div>
+                        </div>
+
+                        <!-- Bottom Signatures -->
+                        <div style="position:relative;z-index:3;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;padding:0 16px;margin-top:4px;font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:13.5px;color:#1e293b;line-height:1.7;">
+                            <div style="text-align:center;padding-top:26px;">
+                                <div class="moul" style="font-size:13.5px;color:#1e3a5f;">បានឃើញ និងឯកភាព</div>
+                                <div class="moul" style="font-size:13.5px;color:#1e3a5f;margin-top:2px;">នាយកសាលា</div>
+                                ${renderPrincipalStampAndSigHtml({ height: 58, stampSize: 108, sigHeight: 50, sigMaxW: 148, width: 230, stampLeft: 8, stampTop: -22, sigMarginLeft: 44 })}
+                                ${principalName ? `<div class="moul" style="font-size:14px;color:#b91c1c;margin-top:2px;">${esc(principalName)}</div>` : ''}
+                            </div>
+                            <div style="text-align:center;">
+                                <div style="font-weight:600;">${esc(lunarDate)}</div>
+                                <div style="font-weight:600;">${esc(solarDate)}</div>
+                                <div class="moul" style="font-size:13.5px;color:#1e3a5f;margin-top:2px;">គ្រូបន្ទុកថ្នាក់</div>
+                                ${renderTeacherSigHtml({ height: 54, sigHeight: 48, sigMaxW: 155 })}
+                                <div class="moul" style="font-size:14px;color:#1e3a5f;margin-top:2px;">${esc(teacherName)}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        return;
+    }
+
+    if (mode === 'HONOR_KBACH_CLASSIC') {
+        const cfg = HR.admin.config || {};
+        const ministry = cfg.ministry || 'មន្ទីរអប់រំ យុវជន និងកីឡា';
+        const school = cfg.school || HR.teacher.schoolName || 'វិទ្យាល័យ';
+        const lunarDate = cfg.lunarDate || 'ថ្ងៃ............ខែ............ឆ្នាំ............ព.ស.២៥......';
+        const solarDate = cfg.solarDate || '............ត្រូវនឹងថ្ងៃទី......ខែ............ឆ្នាំ២០......';
+        const teacherName = HR.teacher.fullName || '';
+        const periodTitle = period === 'S1' ? 'ប្រចាំឆមាសទី១'
+            : period === 'S2' ? 'ប្រចាំឆមាសទី២'
+            : period === 'YEAR' ? 'ប្រចាំឆ្នាំសិក្សា'
+            : getScorePeriodKhmerLabel(period);
+
+        area.innerHTML = `
+            <div style="overflow-x:auto;">
+                <div id="honorA4Sheet" class="honor-a4-sheet honor-kbach-classic theme-white">
+                    ${buildHonorKbachClassicBorderSvg()}
+                    <div style="position:relative;z-index:2;">
+                        <div style="text-align:center;color:#000;line-height:1.62;">
+                            <div class="moul" style="font-size:15.5px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                            <div class="moul" style="font-size:15.5px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                            <div style="display:flex;justify-content:center;margin-top:2px;">
+                                <svg width="118" height="16" viewBox="0 0 118 16">
+                                    <path d="M4,8 Q22,3 38,8 T52,8 M114,8 Q96,3 80,8 T66,8" fill="none" stroke="#1e293b" stroke-width="1.3" stroke-linecap="round"/>
+                                    <path d="M49,8 C53,2 56,2 59,8 C62,2 65,2 69,8 C65,14 62,14 59,8 C56,14 53,14 49,8 Z" fill="#1e293b"/>
+                                    <circle cx="59" cy="8" r="2.2" fill="#ffffff"/>
+                                    <circle cx="34" cy="8" r="1.4" fill="#1e293b"/>
+                                    <circle cx="84" cy="8" r="1.4" fill="#1e293b"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div style="text-align:left;color:#000;margin-top:2px;margin-bottom:2px;line-height:1.72;padding-left:6px;font-family:'Battambang','Kantumruy Pro',sans-serif;font-weight:700;font-size:14.5px;">
+                            <div class="moul" style="font-size:13.5px;font-weight:400;">${esc(ministry)}</div>
+                            <div class="moul" style="font-size:13.5px;font-weight:400;">${esc(school)}</div>
+                            <div class="moul" style="font-size:13.5px;font-weight:400;">ថ្នាក់ទី ${esc(HR.className)} &nbsp;•&nbsp; ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
+                        </div>
+
+                        <div style="text-align:center;margin:-4px 0 2px;">
+                            <svg width="600" height="96" viewBox="0 0 600 96" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+                                <defs>
+                                    <linearGradient id="honorRainbowTitleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#1e3a8a"/>
+                                        <stop offset="18%" stop-color="#6d28d9"/>
+                                        <stop offset="36%" stop-color="#dc2626"/>
+                                        <stop offset="52%" stop-color="#ea580c"/>
+                                        <stop offset="70%" stop-color="#dc2626"/>
+                                        <stop offset="86%" stop-color="#4338ca"/>
+                                        <stop offset="100%" stop-color="#1d4ed8"/>
+                                    </linearGradient>
+                                </defs>
+                                <text x="303" y="69" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:54px;" fill="rgba(15,23,42,0.22)">តារាងកិត្តិយស</text>
+                                <text x="300" y="66" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:54px;" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">តារាងកិត្តិយស</text>
+                                <text x="300" y="66" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:54px;" fill="url(#honorRainbowTitleGrad)">តារាងកិត្តិយស</text>
+                            </svg>
+                            <div class="moul" style="font-size:20px;color:#1e3a8a;margin-top:-4px;text-shadow:0 1px 0 #fff;">${esc(periodTitle)}</div>
+                        </div>
+                    </div>
+
+                    <div class="honor-kbach-pyramid">
+                        ${buildHonorKbachClassicSlot(top5[0], 1)}
+                        <div class="honor-kbach-row-2">
+                            ${buildHonorKbachClassicSlot(top5[1], 2)}
+                            ${buildHonorKbachClassicSlot(top5[2], 3)}
+                        </div>
+                        <div class="honor-kbach-row-2">
+                            ${buildHonorKbachClassicSlot(top5[3], 4)}
+                            ${buildHonorKbachClassicSlot(top5[4], 5)}
+                        </div>
+                    </div>
+
+                    <div style="position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;padding:0 18px;margin-top:8px;font-family:'Battambang','Kantumruy Pro',sans-serif;font-size:14.5px;color:#000;line-height:1.78;">
+                        <div style="text-align:center;padding-top:26px;">
+                            <div style="font-weight:700;">បានឃើញ និងឯកភាព</div>
+                            <div>${esc(lunarDate)}</div>
+                            <div>${esc(solarDate)}</div>
+                            <div class="moul" style="font-size:14.5px;margin-top:4px;">នាយកសាលា</div>
+                            ${renderPrincipalStampAndSigHtml({ height: 64, stampSize: 112, sigHeight: 54, sigMaxW: 150, width: 240, stampLeft: 10, stampTop: -22, sigMarginLeft: 48 })}
+                        </div>
+                        <div style="text-align:center;">
+                            <div>${esc(lunarDate)}</div>
+                            <div>${esc(solarDate)}</div>
+                            <div class="moul" style="font-size:14.5px;margin-top:4px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
+                            ${renderTeacherSigHtml({ height: 62, sigHeight: 54, sigMaxW: 160 })}
+                            <div class="moul" style="font-size:15px;margin-top:2px;">${esc(teacherName)}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        return;
+    }
 
     if (mode === 'HONOR_NO_PHOTO' || mode === 'HONOR_WITH_PHOTO') {
         const withPhoto = (mode === 'HONOR_WITH_PHOTO');

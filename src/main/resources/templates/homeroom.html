@@ -754,6 +754,167 @@
             position: relative; z-index: 2; font-family: 'Moul', serif; font-size: 18.5px;
             color: #0f2a5c; text-align: center; padding: 0 46px 10px; white-space: nowrap;
         }
+        /* Honor Roll Template 3: Classic Khmer Floral Border + Golden Crest + Teal Kbach Frame */
+        .honor-a4-sheet.honor-kbach-classic {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 36px 42px 34px;
+            position: relative;
+            overflow: hidden;
+        }
+        .honor-kbach-border-svg {
+            position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
+        }
+        .honor-kbach-pyramid {
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column; align-items: center;
+            gap: 24px; margin: 2px 0 8px;
+        }
+        .honor-kbach-row-2 {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            width: 100%; gap: 16px;
+        }
+        .honor-kbach-slot {
+            display: flex; flex-direction: column; align-items: center;
+            width: 362px; position: relative;
+        }
+        .honor-kbach-crest {
+            position: relative; width: 158px; height: 68px; margin-bottom: -8px; z-index: 3;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .honor-kbach-frame {
+            position: relative; width: 356px; height: 96px; z-index: 2;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .honor-kbach-name {
+            position: relative; z-index: 3;
+            font-family: 'Moul', serif; font-size: 19px; color: #0f2a5c;
+            text-align: center; padding: 0 48px; line-height: 1.45;
+            max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        /* Honor Roll Template 4: Royal Blue-Red Tricolor Frame + Gold Photo Frames + Golden Ribbon */
+        .honor-a4-sheet.honor-royal-photo {
+            background: #ffffff !important;
+            border: 15px solid #1e40af !important;
+            border-radius: 2px;
+            padding: 12px !important;
+            position: relative;
+            overflow: hidden;
+        }
+        .honor-royal-inner {
+            border: 5px solid #dc2626;
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 1110px;
+            padding: 20px 30px 22px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            background: #ffffff;
+            overflow: hidden;
+        }
+        .honor-royal-corner {
+            position: absolute; width: 92px; height: 92px; pointer-events: none; z-index: 2;
+        }
+        .honor-royal-corner.tl { top: 4px; left: 4px; }
+        .honor-royal-corner.tr { top: 4px; right: 4px; transform: scaleX(-1); }
+        .honor-royal-corner.bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+        .honor-royal-corner.br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+        .honor-royal-watermark {
+            position: absolute; left: 50%; top: 53%; transform: translate(-50%, -50%);
+            width: 470px; height: 470px; opacity: 0.085; pointer-events: none; z-index: 1;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .honor-royal-watermark img { width: 100%; height: 100%; object-fit: contain; }
+        .honor-royal-pyramid {
+            position: relative; z-index: 3;
+            display: flex; flex-direction: column; align-items: center;
+            margin: 4px 0 6px;
+        }
+        .honor-royal-row-top {
+            display: flex; justify-content: center; width: 100%; margin-bottom: -58px; position: relative; z-index: 4;
+        }
+        .honor-royal-row-2 {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            width: 100%; padding: 0 38px; margin-bottom: 14px; box-sizing: border-box;
+        }
+        .honor-royal-slot {
+            display: flex; flex-direction: column; align-items: center; width: 220px; position: relative;
+        }
+        .honor-royal-rank-lbl {
+            font-family: 'Moul', serif; font-size: 20px; color: #dc2626; line-height: 1.35;
+            margin-bottom: 4px;
+            text-shadow: 0 0 3px #fde047, 1px 1px 0 #fef08a, -1px -1px 0 #fef08a;
+        }
+        .honor-royal-photo-frame {
+            width: 132px; height: 158px; border-radius: 9px; padding: 4px;
+            background: linear-gradient(145deg, #b45309 0%, #f59e0b 30%, #fef08a 52%, #d97706 78%, #92400e 100%);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+            box-sizing: border-box; position: relative; z-index: 2;
+        }
+        .honor-royal-photo-inner {
+            width: 100%; height: 100%; border-radius: 5px; background: #f8fafc;
+            overflow: hidden; display: flex; align-items: center; justify-content: center;
+            position: relative;
+        }
+        .honor-royal-photo-inner.is-clickable { cursor: pointer; transition: filter 0.15s ease; }
+        .honor-royal-photo-inner.is-clickable:hover { filter: brightness(0.96); }
+        .honor-royal-photo-inner.is-clickable:hover .honor-photo-overlay { opacity: 1; }
+        .honor-royal-photo-inner img { width: 100%; height: 100%; object-fit: cover; }
+        .honor-royal-ribbon-wrap {
+            position: relative; width: 214px; height: 42px; margin-top: -12px; z-index: 4;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .honor-royal-ribbon-name {
+            position: relative; z-index: 2; font-family: 'Moul', serif; font-size: 14.5px;
+            color: #b91c1c; text-align: center; padding: 0 24px 4px; white-space: nowrap;
+            max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+            text-shadow: 0 0 3px #ffffff, 1px 1px 0 #ffffff, -1px -1px 0 #ffffff, 1px -1px 0 #ffffff, -1px 1px 0 #ffffff;
+        }
+        /* Honor Roll Template 5: Floral Border + Blue Patterned Photo Frame + 5-Color Chevron Pills */
+        .honor-pill-pyramid {
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column; align-items: center;
+            margin: 4px 0 6px;
+        }
+        .honor-pill-row-top {
+            display: flex; justify-content: center; width: 100%; margin-bottom: -74px; position: relative; z-index: 4;
+        }
+        .honor-pill-row-2 {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            width: 100%; padding: 0 18px; margin-bottom: 14px; box-sizing: border-box;
+        }
+        .honor-pill-slot {
+            display: flex; flex-direction: column; align-items: center; width: 280px; position: relative;
+        }
+        .honor-blue-photo-frame {
+            width: 140px; height: 164px; padding: 7px; box-sizing: border-box;
+            background: repeating-linear-gradient(45deg, #1d4ed8 0px, #1d4ed8 4px, #ffffff 4px, #ffffff 8px);
+            border: 1.8px solid #1e3a8a;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+            margin-bottom: 6px; position: relative; z-index: 2;
+        }
+        .honor-blue-photo-inner {
+            width: 100%; height: 100%; background: #ffffff; border: 1.2px solid #1e3a8a;
+            overflow: hidden; display: flex; align-items: center; justify-content: center;
+            position: relative; box-sizing: border-box;
+        }
+        .honor-blue-photo-inner.is-clickable { cursor: pointer; transition: filter 0.15s ease; }
+        .honor-blue-photo-inner.is-clickable:hover { filter: brightness(0.96); }
+        .honor-blue-photo-inner.is-clickable:hover .honor-photo-overlay { opacity: 1; }
+        .honor-blue-photo-inner img { width: 100%; height: 100%; object-fit: cover; }
+        .honor-chevron-pill {
+            position: relative; width: 274px; height: 48px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .honor-chevron-name {
+            position: relative; z-index: 2; font-family: 'Moul', serif; font-size: 15.5px;
+            color: #0f2a5c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            max-width: 196px; text-align: center;
+        }
         .att-holiday-toggle {
             cursor: pointer; width: 15px; height: 15px; accent-color: #dc2626; margin: 0; vertical-align: middle;
         }
@@ -5413,6 +5574,9 @@
                             <select id="honorModeSelect" class="form-control" style="width:auto;font-weight:700;" onchange="renderHonorAndCert()">
                                 <option value="HONOR_NO_PHOTO" selected>🌟 តារាងកិត្តិយស ទម្រង់ទី ១ (គ្មានរូបថត)</option>
                                 <option value="HONOR_WITH_PHOTO">🖼️ តារាងកិត្តិយស ទម្រង់ទី ២ (មានប្រអប់រូបថត ៤×៦)</option>
+                                <option value="HONOR_KBACH_CLASSIC">🏵️ តារាងកិត្តិយស ទម្រង់ទី ៣ (លំនាំក្បាច់ខ្មែរពណ៌មាស-ខៀវ)</option>
+                                <option value="HONOR_ROYAL_PHOTO">👑 តារាងកិត្តិយស ទម្រង់ទី ៤ (ស៊ុមខៀវ-ក្រហម &amp; រូបថតស៊ុមមាស)</option>
+                                <option value="HONOR_KBACH_PHOTO_PILL">📸 តារាងកិត្តិយស ទម្រង់ទី ៥ (ស៊ុមផ្កា • រូបថតស៊ុមខៀវ &amp; ស្លាកពណ៌)</option>
                                 <option value="CERT_TOP5">🏆 ប័ណ្ណសរសើរ (Top 5 ទាំងអស់)</option>
                                 <option value="CERT_ONE">🎓 ប័ណ្ណសរសើរ (ជ្រើសរើសសិស្សម្នាក់)</option>
                             </select>
@@ -5910,6 +6074,6 @@
 
     <script src="/js/khmer-lunar.js?v=20261203"></script>
     <script src="/js/moeys-logo.js?v=20261209"></script>
-    <script src="/js/homeroom.js?v=20261217rankfmt"></script>
+    <script src="/js/homeroom.js?v=20261217kbach5"></script>
 </body>
 </html>

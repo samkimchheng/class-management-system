@@ -326,7 +326,10 @@ class ExamDurationPersistenceTest {
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("value=\"2_NO_ATT\"")))
                     .andExpect(content().string(containsString("value=\"1_NO_ATT\"")))
-                    .andExpect(content().string(containsString("homeroom.js?v=20261217rankfmt")));
+                    .andExpect(content().string(containsString("value=\"HONOR_KBACH_CLASSIC\"")))
+                    .andExpect(content().string(containsString("value=\"HONOR_ROYAL_PHOTO\"")))
+                    .andExpect(content().string(containsString("value=\"HONOR_KBACH_PHOTO_PILL\"")))
+                    .andExpect(content().string(containsString("homeroom.js?v=20261217kbach5")));
 
             // 2. Save Grade 12 Social Science Essay-Only Khmer Exam (0 MCQ questions, 125 pts, 150 mins)
             String uniqueMonth = "__TEST_KH_SOCIAL_ESSAY_2027__";
