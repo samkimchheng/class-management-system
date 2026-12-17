@@ -272,6 +272,17 @@ class ExamDurationPersistenceTest {
                     .andExpect(content().string(containsString("g12_social_compare")))
                     .andExpect(content().string(containsString("តែងសេចក្តីសុទ្ធ")));
 
+            // Verify /profile renders Profile YouTube tutorial video guide button & embedded modal
+            mockMvc.perform(get("/profile")
+                            .sessionAttr("ACCOUNT_ID", teacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", teacher.getRole())
+                            .sessionAttr("ACCOUNT_NAME", teacher.getFullName())
+                            .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("btnProfileVideoGuide")))
+                    .andExpect(content().string(containsString("https://youtu.be/fGAOML1CcxM")))
+                    .andExpect(content().string(containsString("https://www.youtube.com/embed/fGAOML1CcxM")));
+
             // 2. Save Grade 12 Social Science Essay-Only Khmer Exam (0 MCQ questions, 125 pts, 150 mins)
             String uniqueMonth = "__TEST_KH_SOCIAL_ESSAY_2027__";
             String uniqueClass = "12S_TEST_ESSAY";

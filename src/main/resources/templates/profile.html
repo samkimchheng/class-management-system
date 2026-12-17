@@ -66,6 +66,104 @@
         .btn-preset-amber { background: #fef3c7; color: #b45309; }
         .btn-preset-green { background: #f0fdf4; color: #16a34a; }
         .btn-preset-purple { background: #faf5ff; color: #7c3aed; }
+        .btn-yt-guide {
+            background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
+            color: #ffffff !important;
+            border: 1px solid #991b1b !important;
+            font-weight: 700 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-family: inherit;
+            font-size: clamp(0.76rem, 2.6vw, 0.88rem);
+            cursor: pointer;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-yt-guide:hover {
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.36);
+        }
+        .yt-play-dot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.22);
+            font-size: 0.68rem;
+            line-height: 1;
+            padding-left: 1px;
+        }
+        .yt-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9500;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+        .yt-modal-dialog {
+            background: #ffffff;
+            width: 100%;
+            max-width: 920px;
+            max-height: 94vh;
+            border-radius: 16px;
+            box-shadow: 0 24px 56px rgba(15, 23, 42, 0.38);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .yt-modal-header {
+            padding: 14px 20px;
+            background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .yt-player-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #0f172a;
+        }
+        .yt-player-wrap iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .yt-modal-footer {
+            padding: 12px 18px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        @media screen and (max-width: 768px) {
+            .topbar .btn-yt-guide {
+                font-size: 0.8rem !important;
+                padding: 5px 9px !important;
+            }
+        }
+        @media print {
+            #profileVideoGuideModal { display: none !important; }
+        }
     </style>
     <!-- CMS Progressive Web App (Installable App on Android, iOS & Desktop) -->
     <link rel="manifest" href="/manifest.json">
@@ -120,7 +218,10 @@
             <div class="topbar-left">
                 <h3 style="margin: 0; font-size: 1.35rem; color: var(--dark); font-weight: 700;">បំពេញព័ត៌មានផ្ទាល់ខ្លួន</h3>
             </div>
-            <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <button type="button" id="btnProfileVideoGuide" class="btn-yt-guide" onclick="openProfileVideoGuide()" title="មើលវីដេអូណែនាំការប្រើប្រាស់ បំពេញព័ត៌មានផ្ទាល់ខ្លួន លើ YouTube">
+                    <span class="yt-play-dot">▶</span><span>វីដេអូណែនាំ</span>
+                </button>
                 <div class="academic-year-badge" style="display: inline-flex; align-items: center; gap: 8px; background: #eef2ff; color: #3730a3; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 0.95rem; border: 1px solid #c7d2fe;">
                     <span>📅<span class="year-label-text"> ឆ្នាំសិក្សា៖</span></span>
                     <select id="academicYearSelect" onchange="switchAcademicYear(this.value)" style="border: none; background: transparent; font-weight: bold; color: #1e1b4b; cursor: pointer; outline: none; font-size: 0.95rem; font-family: inherit;">
@@ -498,6 +599,50 @@ function switchAcademicYear(year) {
     }
 }
 </script>
+
+    <!-- Profile Tutorial Video Guide Modal (YouTube) -->
+    <div id="profileVideoGuideModal" class="yt-modal-backdrop" onclick="if(event.target===this) closeProfileVideoGuide()">
+        <div class="yt-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="profileVideoGuideTitle">
+            <div class="yt-modal-header">
+                <div>
+                    <div id="profileVideoGuideTitle" style="font-size:1.05rem;font-weight:800;">▶️ វីដេអូណែនាំការប្រើប្រាស់ — 👤 បំពេញព័ត៌មានផ្ទាល់ខ្លួន</div>
+                    <div style="font-size:0.82rem;opacity:0.92;margin-top:2px;">របៀបបំពេញឈ្មោះនាយកសាលា ឈ្មោះគ្រូ ភេទ តួនាទី សាលារៀន មុខវិជ្ជា ខេត្ត និងរក្សាទុកភ្ជាប់ស្វ័យប្រវត្តិគ្រប់ឯកសារ</div>
+                </div>
+                <button type="button" onclick="closeProfileVideoGuide()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;width:34px;height:34px;border-radius:10px;font-size:1.15rem;cursor:pointer;font-weight:800;flex-shrink:0;" aria-label="បិទ">✕</button>
+            </div>
+            <div class="yt-player-wrap">
+                <iframe id="profileVideoGuideFrame" src="about:blank" title="វីដេអូណែនាំការប្រើប្រាស់ បំពេញព័ត៌មានផ្ទាល់ខ្លួន" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <div class="yt-modal-footer">
+                <div style="font-size:0.84rem;color:#334155;font-weight:600;">🎬 វីដេអូណែនាំស្តង់ដារ ២០២៧ • ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <a id="profileVideoGuideExtLink" href="https://youtu.be/fGAOML1CcxM" target="_blank" rel="noopener noreferrer" class="btn-yt-guide" style="text-decoration:none;padding:7px 14px;font-size:0.85rem;">↗️ បើកមើលលើ YouTube</a>
+                    <button type="button" onclick="closeProfileVideoGuide()" style="background:#64748b;color:#ffffff;border:none;padding:7px 16px;border-radius:8px;font-family:inherit;font-weight:700;font-size:0.85rem;cursor:pointer;">បិទ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function openProfileVideoGuide() {
+            const modal = document.getElementById('profileVideoGuideModal');
+            const frame = document.getElementById('profileVideoGuideFrame');
+            if (!modal || !frame) return;
+            frame.src = 'https://www.youtube.com/embed/fGAOML1CcxM?rel=0&modestbranding=1';
+            modal.style.display = 'flex';
+        }
+        function closeProfileVideoGuide() {
+            const modal = document.getElementById('profileVideoGuideModal');
+            const frame = document.getElementById('profileVideoGuideFrame');
+            if (frame) frame.src = 'about:blank';
+            if (modal) modal.style.display = 'none';
+        }
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape') {
+                const modal = document.getElementById('profileVideoGuideModal');
+                if (modal && modal.style.display === 'flex') closeProfileVideoGuide();
+            }
+        });
+    </script>
 
     <script src="/js/logout-confirm.js?v=20261113a"></script>
     <script src="/js/mobile-nav.js?v=20261029h"></script>
