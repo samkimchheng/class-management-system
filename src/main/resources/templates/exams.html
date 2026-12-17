@@ -182,6 +182,109 @@
         .btn-quick-toggle:hover {
             background: #eff6ff;
         }
+        .exam-duration-box {
+            display: flex;
+            flex-direction: column;
+        }
+        .exam-duration-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .exam-duration-input-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 2px 10px 2px 4px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .exam-duration-input-group:focus-within {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+            background: #ffffff;
+        }
+        .exam-duration-input-group input#examDurationMinutes {
+            width: 72px;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 6px 4px !important;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.96rem;
+            color: #1e3a8a;
+            outline: none;
+        }
+        .exam-duration-input-group input#examDurationMinutes:disabled {
+            color: #475569;
+            cursor: not-allowed;
+        }
+        .exam-duration-unit {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #475569;
+            white-space: nowrap;
+        }
+        .duration-preset-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .duration-preset-btn {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+            white-space: nowrap;
+            min-height: 32px;
+        }
+        .duration-preset-btn:hover:not(:disabled) {
+            background: #dbeafe;
+            border-color: #60a5fa;
+            color: #1d4ed8;
+        }
+        .duration-preset-btn.active {
+            background: #2563eb;
+            border-color: #1d4ed8;
+            color: #ffffff;
+            box-shadow: 0 2px 5px rgba(37, 99, 235, 0.25);
+        }
+        .duration-preset-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        .badge-duration-edit {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.18s;
+        }
+        .badge-duration-edit:hover {
+            background: #dbeafe;
+            border-color: #3b82f6;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.18);
+        }
     
         .exam-list-title {
             white-space: nowrap !important;
@@ -363,6 +466,22 @@
                                 <option value="ផែនដីវិទ្យា">ផែនដីវិទ្យា</option>
                                 <option value="កុំព្យូទ័រ">កុំព្យូទ័រ</option>
                             </select>
+                        </div>
+                        <div class="exam-duration-box">
+                            <label for="examDurationMinutes" style="display:block; font-size: 0.85rem; font-weight: bold; color: #475569; margin-bottom: 4px;">⏱️ រយៈពេលប្រឡង (នាទី)</label>
+                            <div class="exam-duration-wrap">
+                                <div class="exam-duration-input-group">
+                                    <input type="number" id="examDurationMinutes" min="5" max="300" step="5" value="90" inputmode="numeric" title="កំណត់រយៈពេលប្រឡងដោយខ្លួនឯង (៥ ដល់ ៣០០ នាទី)" oninput="onExamDurationInputChanged()">
+                                    <span class="exam-duration-unit">នាទី</span>
+                                </div>
+                                <div class="duration-preset-group" role="group" aria-label="ជម្រើសរយៈពេលប្រឡងរហ័ស">
+                                    <button type="button" class="duration-preset-btn" data-mins="30" onclick="selectDurationPreset(30)" title="កំណត់ ៣០ នាទី">30'</button>
+                                    <button type="button" class="duration-preset-btn" data-mins="45" onclick="selectDurationPreset(45)" title="កំណត់ ៤៥ នាទី">45'</button>
+                                    <button type="button" class="duration-preset-btn" data-mins="60" onclick="selectDurationPreset(60)" title="កំណត់ ៦០ នាទី">60'</button>
+                                    <button type="button" class="duration-preset-btn" data-mins="90" onclick="selectDurationPreset(90)" title="កំណត់ ៩០ នាទី">90'</button>
+                                    <button type="button" class="duration-preset-btn" data-mins="120" onclick="selectDurationPreset(120)" title="កំណត់ ១២០ នាទី">120'</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -1212,13 +1331,14 @@
                                 <th class="exam-th" style="padding: 10px 8px; font-weight: 700; color: #0f172a; white-space: nowrap;">ខែ / ឆមាស</th>
                                 <th class="exam-th" style="padding: 10px 8px; font-weight: 700; color: #0f172a; white-space: nowrap;">មុខវិជ្ជា</th>
                                 <th class="exam-th" style="padding: 10px 8px; font-weight: 700; color: #0f172a; white-space: nowrap;">ថ្នាក់រៀនដែលអាចប្រឡងបាន</th>
+                                <th class="exam-th" style="padding: 10px 8px; text-align: center; width: 118px; font-weight: 700; color: #0f172a; white-space: nowrap;">រយៈពេល</th>
                                 <th class="exam-th" style="padding: 10px 8px; text-align: center; width: 100px; font-weight: 700; color: #0f172a; white-space: nowrap;">ចំនួនសំណួរ</th>
                                 <th class="exam-th" style="padding: 10px 8px; text-align: center; width: 160px; font-weight: 700; color: #0f172a; white-space: nowrap;">សកម្មភាព</th>
                             </tr>
                         </thead>
                         <tbody id="examListTableBody">
                             <tr>
-                                <td colspan="6" style="text-align: center; padding: 25px; color: #64748b;">
+                                <td colspan="7" style="text-align: center; padding: 25px; color: #64748b;">
                                     កំពុងទាញយកទិន្នន័យ...
                                 </td>
                             </tr>
@@ -1284,6 +1404,122 @@
         }
         let qIdCounter = 0;
         let isEditing = true;
+        let hasManualDurationEdit = false;
+
+        function toKhmerDigits(val) {
+            const kh = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+            return String(val == null ? '' : val).replace(/[0-9]/g, d => kh[Number(d)]);
+        }
+
+        function getDefaultExamDurationMinutes(subjectName) {
+            return subjectName === 'ភាសាអង់គ្លេស' ? 60 : 90;
+        }
+
+        function getExamDurationMinutes() {
+            const input = document.getElementById('examDurationMinutes');
+            const subj = document.getElementById('subjectSelect') ? document.getElementById('subjectSelect').value : '';
+            const fallback = getDefaultExamDurationMinutes(subj);
+            if (!input) return fallback;
+            const parsed = parseInt(input.value, 10);
+            if (Number.isNaN(parsed) || parsed <= 0) return fallback;
+            return Math.max(5, Math.min(300, parsed));
+        }
+
+        function syncDurationPresetButtons(mins) {
+            document.querySelectorAll('.duration-preset-btn').forEach(btn => {
+                const btnMins = parseInt(btn.getAttribute('data-mins'), 10);
+                btn.classList.toggle('active', btnMins === mins);
+            });
+        }
+
+        function setExamDurationMinutes(mins, markManual = false) {
+            const subj = document.getElementById('subjectSelect') ? document.getElementById('subjectSelect').value : '';
+            const fallback = getDefaultExamDurationMinutes(subj);
+            const parsed = parseInt(mins, 10);
+            const clean = (!Number.isNaN(parsed) && parsed > 0) ? Math.max(5, Math.min(300, parsed)) : fallback;
+            const input = document.getElementById('examDurationMinutes');
+            if (input) input.value = String(clean);
+            syncDurationPresetButtons(clean);
+            hasManualDurationEdit = !!markManual;
+            return clean;
+        }
+
+        function onExamDurationInputChanged() {
+            hasManualDurationEdit = true;
+            const input = document.getElementById('examDurationMinutes');
+            const parsed = input ? parseInt(input.value, 10) : NaN;
+            syncDurationPresetButtons(Number.isNaN(parsed) ? -1 : parsed);
+        }
+
+        function selectDurationPreset(mins) {
+            if (!isEditing) return;
+            setExamDurationMinutes(mins, true);
+        }
+
+        async function quickEditExamDuration(examId, currentMins, subjectName, month) {
+            const initialMins = (currentMins && Number(currentMins) > 0) ? Number(currentMins) : getDefaultExamDurationMinutes(subjectName);
+            const { value: chosenMins } = await Swal.fire({
+                title: '⏱️ កំណត់រយៈពេលប្រឡង',
+                html: `
+                    <div style="text-align: left; font-size: 0.92rem; color: #334155; margin-bottom: 12px;">
+                        <div>មុខវិជ្ជា៖ <strong style="color:#1e3a8a;">${escapeHtml(subjectName || '')}</strong></div>
+                        <div>សម័យប្រឡង៖ <strong>${escapeHtml(month || '')}</strong></div>
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;">
+                        ${[30, 45, 60, 75, 90, 120].map(m =>
+                            `<button type="button" onclick="const el=document.getElementById('swalExamDurationInput'); if(el){el.value='${m}';}" style="padding: 6px 12px; border-radius: 999px; border: 1.5px solid ${m === initialMins ? '#2563eb' : '#cbd5e1'}; background: ${m === initialMins ? '#eff6ff' : '#f8fafc'}; color: ${m === initialMins ? '#1d4ed8' : '#334155'}; font-family: inherit; font-weight: 700; cursor: pointer; font-size: 0.86rem;">${m} នាទី</button>`
+                        ).join('')}
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <input type="number" id="swalExamDurationInput" value="${initialMins}" min="5" max="300" step="5" inputmode="numeric" style="width: 120px; padding: 9px 12px; border: 2px solid #2563eb; border-radius: 8px; text-align: center; font-size: 1.15rem; font-weight: 800; color: #1e3a8a; font-family: inherit;">
+                        <span style="font-weight: 700; color: #334155; font-size: 1rem;">នាទី (៥ - ៣០០)</span>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 0.8rem; color: #059669; font-weight: 600;">
+                        ✅ កែប្រែតែរយៈពេលប្រឡងប៉ុណ្ណោះ — មិនប៉ះពាល់សំណួរ ឬពិន្ទុសិស្សឡើយ!
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: '💾 រក្សាទុករយៈពេល',
+                cancelButtonText: 'បោះបង់',
+                confirmButtonColor: '#2563eb',
+                preConfirm: () => {
+                    const val = parseInt(document.getElementById('swalExamDurationInput').value, 10);
+                    if (Number.isNaN(val) || val < 5 || val > 300) {
+                        Swal.showValidationMessage('សូមបញ្ចូលរយៈពេលចន្លោះពី ៥ ដល់ ៣០០ នាទី!');
+                        return false;
+                    }
+                    return val;
+                }
+            });
+
+            if (!chosenMins) return;
+
+            try {
+                const res = await fetch(`/api/exams/update-duration?examId=${examId}&durationMinutes=${chosenMins}`, {
+                    method: 'POST'
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
+                    const curId = document.getElementById('currentExamId')?.value;
+                    if (curId && String(curId) === String(examId)) {
+                        setExamDurationMinutes(data.durationMinutes || chosenMins, false);
+                    }
+                    loadExamsList();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'ជោគជ័យ!',
+                        text: data.message || `បានកំណត់រយៈពេលប្រឡង ${chosenMins} នាទីដោយជោគជ័យ!`,
+                        timer: 1800,
+                        showConfirmButton: false
+                    });
+                } else {
+                    Swal.fire({ icon: 'error', title: 'បរាជ័យ', text: data.message || 'មិនអាចកែប្រែរយៈពេលប្រឡងបានទេ' });
+                }
+            } catch (e) {
+                console.error(e);
+                Swal.fire({ icon: 'error', title: 'កំហុសបណ្តាញ', text: 'មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេបានឡើយ' });
+            }
+        }
 
         function getSelectedClasses() {
             const checkedBoxes = document.querySelectorAll('.exam-class-checkbox:checked');
@@ -1358,6 +1594,11 @@
             else if (isMath) updateMathSummaryBadges();
             else if (isPhysics) updatePhysicsSummaryBadges();
             else if (isStd && typeof applyStdConfigUI === 'function') applyStdConfigUI(subject);
+
+            const curIdEl = document.getElementById('currentExamId');
+            if ((!curIdEl || !curIdEl.value) && !hasManualDurationEdit) {
+                setExamDurationMinutes(getDefaultExamDurationMinutes(subject), false);
+            }
         }
 
         function compressExamImageFile(file, maxWidth = 1280, quality = 0.84) {
@@ -1677,6 +1918,9 @@
             
             document.querySelectorAll('.question-card input').forEach(el => el.disabled = true);
             document.querySelectorAll('.exam-class-checkbox').forEach(el => el.disabled = true);
+            const durInp = document.getElementById('examDurationMinutes');
+            if (durInp) durInp.disabled = true;
+            document.querySelectorAll('.duration-preset-btn').forEach(btn => btn.disabled = true);
             document.querySelectorAll('#section-english-container input, #section-english-container textarea').forEach(el => el.disabled = true);
             document.querySelectorAll('#section-khmer-container input, #section-khmer-container textarea').forEach(el => el.disabled = true);
             document.querySelectorAll('#section-math-container input, #section-math-container textarea').forEach(el => el.disabled = true);
@@ -1694,6 +1938,9 @@
             
             document.querySelectorAll('.question-card input').forEach(el => el.disabled = false);
             document.querySelectorAll('.exam-class-checkbox').forEach(el => el.disabled = false);
+            const durInp = document.getElementById('examDurationMinutes');
+            if (durInp) durInp.disabled = false;
+            document.querySelectorAll('.duration-preset-btn').forEach(btn => btn.disabled = false);
             document.querySelectorAll('#section-english-container input, #section-english-container textarea').forEach(el => el.disabled = false);
             document.querySelectorAll('#section-khmer-container input, #section-khmer-container textarea').forEach(el => el.disabled = false);
             document.querySelectorAll('#section-math-container input, #section-math-container textarea').forEach(el => el.disabled = false);
@@ -1719,6 +1966,8 @@
             renderExamGallery('std');
             
             const subj = document.getElementById('subjectSelect').value;
+            hasManualDurationEdit = false;
+            setExamDurationMinutes(getDefaultExamDurationMinutes(subj), false);
             const isStd = !!(typeof STANDARD_SUBJECT_CONFIGS !== 'undefined' && STANDARD_SUBJECT_CONFIGS[subj]);
             if (subj === 'ភាសាអង់គ្លេស' || subj === 'ភាសាខ្មែរ' || subj === 'គណិតវិទ្យា' || subj === 'រូបវិទ្យា' || isStd) {
                 onSubjectChanged();
@@ -2060,7 +2309,7 @@
                         '<div style="font-weight:bold; font-size:11.5pt;">ព្រះរាជាណាចក្រកម្ពុជា</div>' +
                         '<div style="font-weight:bold;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>' +
                         '<div style="margin-top:6px;">ពិន្ទុសរុប៖ <b>' + escapeHtml(totalPts) + ' ពិន្ទុ</b></div>' +
-                        '<div>រយៈពេល៖ ៦០ នាទី</div>' +
+                        '<div>រយៈពេល៖ <b>' + toKhmerDigits(getExamDurationMinutes()) + ' នាទី</b></div>' +
                     '</div>' +
                 '</div>' +
                 '<div style="text-align:center; font-weight:bold; font-size:12pt; border-top:1.5px solid #000; border-bottom:1.5px solid #000; padding:4px 0; margin-bottom:8px;">ENGLISH EXAMINATION SHEET (MoEYS Standard)</div>' +
@@ -2130,7 +2379,7 @@
                         '<div style="font-weight:bold; font-size:11.5pt;">ព្រះរាជាណាចក្រកម្ពុជា</div>' +
                         '<div style="font-weight:bold;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>' +
                         '<div style="margin-top:6px;">ពិន្ទុសរុប៖ <b>' + escapeHtml(totalPts) + ' ពិន្ទុ</b></div>' +
-                        '<div>រយៈពេល៖ ៩០ នាទី</div>' +
+                        '<div>រយៈពេល៖ <b>' + toKhmerDigits(getExamDurationMinutes()) + ' នាទី</b></div>' +
                     '</div>' +
                 '</div>' +
                 '<div style="text-align:center; font-weight:bold; font-size:12pt; border-top:1.5px solid #000; border-bottom:1.5px solid #000; padding:4px 0; margin-bottom:8px;">វិញ្ញាសាប្រឡងមុខវិជ្ជាភាសាខ្មែរ (ទម្រង់ស្តង់ដា)</div>' +
@@ -2458,7 +2707,7 @@
                         '<div style="font-weight:bold; font-size:11.5pt;">ព្រះរាជាណាចក្រកម្ពុជា</div>' +
                         '<div style="font-weight:bold;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>' +
                         '<div style="margin-top:6px;">ពិន្ទុសរុប៖ <b>' + escapeHtml(totalPts) + ' ពិន្ទុ</b></div>' +
-                        '<div>រយៈពេល៖ ៩០ នាទី</div>' +
+                        '<div>រយៈពេល៖ <b>' + toKhmerDigits(getExamDurationMinutes()) + ' នាទី</b></div>' +
                     '</div>' +
                 '</div>' +
                 '<div style="text-align:center; font-weight:bold; font-size:12pt; border-top:1.5px solid #000; border-bottom:1.5px solid #000; padding:4px 0; margin-bottom:8px;">វិញ្ញាសាប្រឡងមុខវិជ្ជាគណិតវិទ្យា (ទម្រង់ស្តង់ដា)</div>' +
@@ -2846,7 +3095,7 @@
                         '<div style="font-weight:bold; font-size:11.5pt;">ព្រះរាជាណាចក្រកម្ពុជា</div>' +
                         '<div style="font-weight:bold;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>' +
                         '<div style="margin-top:6px;">ពិន្ទុសរុប៖ <b>' + escapeHtml(totalPts) + ' ពិន្ទុ</b></div>' +
-                        '<div>រយៈពេល៖ ៩០ នាទី</div>' +
+                        '<div>រយៈពេល៖ <b>' + toKhmerDigits(getExamDurationMinutes()) + ' នាទី</b></div>' +
                     '</div>' +
                 '</div>' +
                 '<div style="text-align:center; font-weight:bold; font-size:12pt; border-top:1.5px solid #000; border-bottom:1.5px solid #000; padding:4px 0; margin-bottom:8px;">វិញ្ញាសាប្រឡងមុខវិជ្ជារូបវិទ្យា (ទម្រង់ស្តង់ដា)</div>' +
@@ -3615,7 +3864,7 @@
                         '<div style="font-weight:bold; font-size:11.5pt;">ព្រះរាជាណាចក្រកម្ពុជា</div>' +
                         '<div style="font-weight:bold;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>' +
                         '<div style="margin-top:6px;">ពិន្ទុសរុប៖ <b>' + escapeHtml(totalPts) + ' ពិន្ទុ</b></div>' +
-                        '<div>រយៈពេល៖ ៩០ នាទី</div>' +
+                        '<div>រយៈពេល៖ <b>' + toKhmerDigits(getExamDurationMinutes()) + ' នាទី</b></div>' +
                     '</div>' +
                 '</div>' +
                 '<div style="text-align:center; font-weight:bold; font-size:12pt; border-top:1.5px solid #000; border-bottom:1.5px solid #000; padding:4px 0; margin-bottom:8px;">វិញ្ញាសាប្រឡងមុខវិជ្ជា' + escapeHtml(subj) + ' (ទម្រង់ស្តង់ដា)</div>' +
@@ -5267,6 +5516,7 @@
                         document.getElementById('subjectSelect').value = data.exam.subjectName;
                         setSelectedClasses(data.exam.className);
                         onSubjectChanged();
+                        setExamDurationMinutes(data.exam.durationMinutes || getDefaultExamDurationMinutes(data.exam.subjectName), false);
 
                         if (data.exam.subjectName === 'ភាសាអង់គ្លេស') {
                             populateEnglishExamData(data.exam, data.questions || []);
@@ -5329,6 +5579,7 @@
                     if (data.exam) {
                         document.getElementById('currentExamId').value = data.exam.id || '';
                         setSelectedClasses(data.exam.className);
+                        setExamDurationMinutes(data.exam.durationMinutes || getDefaultExamDurationMinutes(data.exam.subjectName), false);
 
                         if (data.exam.subjectName === 'ភាសាអង់គ្លេស') {
                             populateEnglishExamData(data.exam, data.questions || []);
@@ -5363,6 +5614,7 @@
                 disableEditMode();
             } else {
                 document.getElementById('currentExamId').value = '';
+                setExamDurationMinutes(getDefaultExamDurationMinutes(subjectName), false);
                 if (subjectName !== 'ភាសាអង់គ្លេស' && subjectName !== 'ភាសាខ្មែរ' && subjectName !== 'គណិតវិទ្យា' && subjectName !== 'រូបវិទ្យា' && !STANDARD_SUBJECT_CONFIGS[subjectName]) {
                     clearAllQuestions();
                     addQuestion('general');
@@ -5438,6 +5690,8 @@
             const subjectName = document.getElementById('subjectSelect').value;
             const selectedClasses = getSelectedClasses();
             const examId = document.getElementById('currentExamId').value;
+            const durationMinutes = getExamDurationMinutes();
+            setExamDurationMinutes(durationMinutes, true);
             
             if (selectedClasses.length === 0) {
                 Swal.fire({
@@ -5529,6 +5783,7 @@
                     month: month,
                     classes: selectedClasses,
                     subjectName: subjectName,
+                    durationMinutes: durationMinutes,
                     readingPassage: document.getElementById('enReadingPassage').value,
                     wordBank: document.getElementById('enWordBank').value,
                     section1Title: document.getElementById('enSec1Title').value,
@@ -5569,6 +5824,7 @@
                     month: month,
                     classes: selectedClasses,
                     subjectName: subjectName,
+                    durationMinutes: durationMinutes,
                     readingPassage: document.getElementById('khReadingPassage').value,
                     wordBank: null,
                     section1Title: document.getElementById('khSec1Title').value,
@@ -5610,6 +5866,7 @@
                     month: month,
                     classes: selectedClasses,
                     subjectName: subjectName,
+                    durationMinutes: durationMinutes,
                     readingPassage: document.getElementById('mathFormulaNote').value,
                     wordBank: null,
                     examImagesJson: examGalleryStore.math.length > 0 ? JSON.stringify(examGalleryStore.math) : null,
@@ -5652,6 +5909,7 @@
                     month: month,
                     classes: selectedClasses,
                     subjectName: subjectName,
+                    durationMinutes: durationMinutes,
                     readingPassage: document.getElementById('physicsFormulaNote').value,
                     wordBank: null,
                     examImagesJson: physicsUploadedImages.length > 0 ? JSON.stringify(physicsUploadedImages) : null,
@@ -5695,6 +5953,7 @@
                     month: month,
                     classes: selectedClasses,
                     subjectName: subjectName,
+                    durationMinutes: durationMinutes,
                     readingPassage: document.getElementById('stdFormulaNote').value,
                     wordBank: null,
                     examImagesJson: examGalleryStore.std.length > 0 ? JSON.stringify(examGalleryStore.std) : null,
@@ -5761,6 +6020,7 @@
                     month: month,
                     classes: selectedClasses,
                     subjectName: subjectName,
+                    durationMinutes: durationMinutes,
                     questions: questions
                 };
             }
@@ -5780,7 +6040,7 @@
                     Swal.fire({
                         icon: 'success',
                         title: 'ជោគជ័យ!',
-                        text: `វិញ្ញាសាត្រូវបានរក្សាទុកដោយជោគជ័យ សម្រាប់ថ្នាក់៖ ${selectedClasses.join(', ')}`,
+                        text: `វិញ្ញាសាត្រូវបានរក្សាទុកដោយជោគជ័យ (រយៈពេល ${data.durationMinutes || durationMinutes} នាទី) សម្រាប់ថ្នាក់៖ ${selectedClasses.join(', ')}`,
                         timer: 2500,
                         showConfirmButton: false
                     });
@@ -5883,7 +6143,7 @@
                                 📘 ${escapeHtml(item.subjectName || '')} — ${escapeHtml(item.month || '')}${matchTag}
                             </div>
                             <div style="font-size: 0.83rem; color: #475569; margin-top: 3px;">
-                                ថ្នាក់៖ <strong>${escapeHtml(item.className || 'មិនទាន់មានថ្នាក់')}</strong> • ${Number(item.questionCount || 0)} សំណួរ
+                                ថ្នាក់៖ <strong>${escapeHtml(item.className || 'មិនទាន់មានថ្នាក់')}</strong> • ⏱️ ${Number(item.durationMinutes || getDefaultExamDurationMinutes(item.subjectName))} នាទី • ${Number(item.questionCount || 0)} សំណួរ
                             </div>
                         </div>
                         <button type="button" onclick="selectExamForSubmissions(${Number(item.id)})" style="background: linear-gradient(135deg, #059669, #10b981); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-family: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;">
@@ -5922,7 +6182,7 @@
                     if (!list || list.length === 0) {
                         tbody.innerHTML = `
                             <tr>
-                                <td colspan="6" style="text-align: center; padding: 30px; color: #94a3b8;">
+                                <td colspan="7" style="text-align: center; padding: 30px; color: #94a3b8;">
                                     មិនទាន់មានវិញ្ញាសាដែលបានបង្កើតនៅក្នុងប្រព័ន្ធនៅឡើយទេ។
                                 </td>
                             </tr>
@@ -5956,6 +6216,9 @@
                             </div>
                         ` : '';
                         
+                        const durMins = Number(item.durationMinutes) > 0 ? Number(item.durationMinutes) : getDefaultExamDurationMinutes(item.subjectName);
+                        const safeSubjAttr = escapeHtml(item.subjectName || '').replace(/'/g, "\\'");
+                        const safeMonthAttr = escapeHtml(item.month || '').replace(/'/g, "\\'");
                         rows += `
                             <tr style="border-bottom: 1px solid #f1f5f9;">
                                 <td style="padding: 12px 10px; font-weight: bold; color: #64748b;">${index + 1}</td>
@@ -5964,6 +6227,11 @@
                                 <td style="padding: 12px 10px;">
                                     ${classBadges || '<span style="color:#ef4444;">មិនទាន់មានថ្នាក់</span>'}
                                     ${quickActions}
+                                </td>
+                                <td style="padding: 12px 10px; text-align: center; white-space: nowrap;">
+                                    <button type="button" class="badge-duration-edit" onclick="quickEditExamDuration(${item.id}, ${durMins}, '${safeSubjAttr}', '${safeMonthAttr}')" title="ចុចដើម្បីកែប្រែរយៈពេលប្រឡងដោយផ្ទាល់">
+                                        <span>⏱️</span><span>${durMins} នាទី</span><span style="font-size:0.74rem; opacity:0.85;">✏️</span>
+                                    </button>
                                 </td>
                                 <td style="padding: 12px 10px; text-align: center; white-space: nowrap;">
                                     <span class="question-count-badge" style="background: #ecfdf5; color: #059669; padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 0.85rem; white-space: nowrap !important; display: inline-block;">
@@ -5990,7 +6258,7 @@
                 console.error("Error loading exams list:", e);
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" style="text-align: center; padding: 20px; color: #ef4444;">
+                        <td colspan="7" style="text-align: center; padding: 20px; color: #ef4444;">
                             មានបញ្ហាក្នុងការទាញយកបញ្ជីវិញ្ញាសា!
                         </td>
                     </tr>

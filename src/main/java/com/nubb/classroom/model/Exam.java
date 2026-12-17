@@ -18,6 +18,8 @@ public class Exam {
     @Column(length = 2000)
     private String openClasses; // Comma-separated list of classes currently open for taking exam
 
+    private Integer durationMinutes; // Nullable custom exam duration in minutes (safe for existing exams)
+
     public Long getId() {
         return id;
     }
@@ -130,6 +132,9 @@ public class Exam {
 
     public String getOpenClasses() { return openClasses; }
     public void setOpenClasses(String openClasses) { this.openClasses = openClasses; }
+
+    public Integer getDurationMinutes() { return durationMinutes; }
+    public void setDurationMinutes(Integer durationMinutes) { this.durationMinutes = durationMinutes; }
 
     public boolean isOpenForClass(String targetClass) {
         if (targetClass == null || targetClass.trim().isEmpty()) return false;

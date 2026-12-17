@@ -24,7 +24,9 @@
         body { font-family: 'Kantumruy Pro', 'Battambang', sans-serif; background-color: var(--bg); margin: 0; padding: 15px; color: var(--dark); }
         .container { max-width: 960px; margin: 0 auto; }
         .header { background: white; padding: 18px 24px; border-radius: 12px; box-shadow: var(--card-shadow); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; border-top: 4px solid var(--primary); }
-        .timer-badge { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; padding: 7px 15px; border-radius: 20px; font-weight: bold; display: flex; align-items: center; gap: 6px; font-size: 0.95rem; }
+        .timer-badge { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; padding: 7px 15px; border-radius: 20px; font-weight: bold; display: flex; align-items: center; gap: 6px; font-size: 0.95rem; transition: all 0.2s ease; }
+        .timer-badge.timer-urgent { background: #dc2626; color: #ffffff; border-color: #991b1b; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25); animation: timerPulse 1s infinite; }
+        @keyframes timerPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
         
         /* Official MoEYS Exam Paper Style Header */
         .moeys-exam-header {
@@ -575,28 +577,83 @@
         let currentQuestions = [];
         let wordBankList = [];
         let gapSelections = {}; // gapIndex (1..10) -> word
-        let timeRemaining = 60 * 60; // 60 mins
+        let timeRemaining = 60 * 60; // dynamic seconds per exam
         let timerInterval = null;
 
-        function startTimer() {
-            timeRemaining = 60 * 60;
-            document.getElementById('timerBadge').style.display = 'flex';
+        function toKhmerDigits(val) {
+            const kh = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+            return String(val == null ? '' : val).replace(/[0-9]/g, d => kh[Number(d)]);
+        }
+
+        function getEffectiveExamDurationMinutes(exam) {
+            if (exam && exam.durationMinutes != null && Number(exam.durationMinutes) > 0) {
+                const n = Math.round(Number(exam.durationMinutes));
+                return Math.max(5, Math.min(300, n));
+            }
+            if (exam && exam.subjectName === 'ភាសាអង់គ្លេស') return 60;
+            return 90;
+        }
+
+        function formatCountdownTime(totalSeconds) {
+            const safe = Math.max(0, Math.floor(totalSeconds || 0));
+            const m = Math.floor(safe / 60).toString().padStart(2, '0');
+            const s = (safe % 60).toString().padStart(2, '0');
+            return m + ':' + s;
+        }
+
+        function updateTimerDisplay() {
+            const textEl = document.getElementById('timeText');
+            const badgeEl = document.getElementById('timerBadge');
+            if (textEl) textEl.innerText = formatCountdownTime(timeRemaining);
+            if (badgeEl) {
+                badgeEl.classList.toggle('timer-urgent', timeRemaining > 0 && timeRemaining <= 300);
+            }
+        }
+
+        function startTimerInterval() {
             clearInterval(timerInterval);
             timerInterval = setInterval(() => {
                 timeRemaining--;
-                const m = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
-                const s = (timeRemaining % 60).toString().padStart(2, '0');
-                document.getElementById('timeText').innerText = m + ':' + s;
+                updateTimerDisplay();
                 if (timeRemaining <= 0) {
                     clearInterval(timerInterval);
-                    submitExam();
+                    submitExam(true);
                 }
             }, 1000);
         }
 
+        function startTimer(durationMinutes) {
+            const mins = (durationMinutes != null && Number(durationMinutes) > 0)
+                ? Math.max(5, Math.min(300, Math.round(Number(durationMinutes))))
+                : getEffectiveExamDurationMinutes(currentExam);
+            timeRemaining = mins * 60;
+            const badgeEl = document.getElementById('timerBadge');
+            if (badgeEl) {
+                badgeEl.style.display = 'flex';
+                badgeEl.title = `រយៈពេលប្រឡងសរុប៖ ${mins} នាទី`;
+            }
+            updateTimerDisplay();
+            startTimerInterval();
+        }
+
+        function resumeTimer() {
+            const badgeEl = document.getElementById('timerBadge');
+            if (badgeEl) badgeEl.style.display = 'flex';
+            updateTimerDisplay();
+            if (timeRemaining <= 0) {
+                submitExam(true);
+                return;
+            }
+            startTimerInterval();
+        }
+
         function stopTimer() {
             clearInterval(timerInterval);
-            document.getElementById('timerBadge').style.display = 'none';
+            const badgeEl = document.getElementById('timerBadge');
+            if (badgeEl) {
+                badgeEl.style.display = 'none';
+                badgeEl.classList.remove('timer-urgent');
+            }
         }
 
         async function loadSubjectsForMonth() {
@@ -695,7 +752,7 @@
 
                 if (currentQuestions.length > 0) {
                     renderExam(currentExam, currentQuestions);
-                    startTimer();
+                    startTimer(getEffectiveExamDurationMinutes(currentExam));
                 } else {
                     container.innerHTML = '<h3 style="text-align: center; color: #ef4444; margin-top: 50px;">មិនទាន់មានសំណួរនៅក្នុងវិញ្ញាសានេះទេ!</h3>';
                 }
@@ -927,7 +984,16 @@
 
         function renderStandardExam(exam, questions) {
             const container = document.getElementById('examContent');
-            let html = '';
+            const durationMins = getEffectiveExamDurationMinutes(exam);
+            let html = `
+            <div style="background: white; border: 1.5px solid #cbd5e1; border-left: 4px solid var(--primary); border-radius: 10px; padding: 12px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div style="font-weight: 700; color: #1e3a8a; font-size: 1rem;">
+                    📘 វិញ្ញាសា៖ ${escapeHtml(exam ? (exam.subjectName || '') : '')} ${exam && exam.month ? '— ' + escapeHtml(exam.month) : ''}
+                </div>
+                <div style="font-size: 0.92rem; font-weight: 700; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; padding: 4px 12px; border-radius: 999px;">
+                    ⏱️ រយៈពេល៖ ${toKhmerDigits(durationMins)} នាទី
+                </div>
+            </div>`;
             
             questions.forEach((q, idx) => {
                 const qId = q.id || idx;
@@ -1027,7 +1093,7 @@
                         <div class="moeys-title-kh" style="color: #047857;">វិញ្ញាសា៖ ភាសាអង់គ្លេស</div>
                         <div class="moeys-subtitle" style="font-size: 0.95rem;">បេក្ខជន៖ <strong>${escapeHtml(studentName)}</strong></div>
                         <div class="moeys-meta">
-                            រយៈពេល៖ <strong>៦០ នាទី</strong><br>
+                            រយៈពេល៖ <strong>${toKhmerDigits(getEffectiveExamDurationMinutes(exam))} នាទី</strong><br>
                             ពិន្ទុសរុប៖ <strong>${totalPossiblePoints} ពិន្ទុ (ស្មើនឹង ១០០%)</strong>
                         </div>
                     </div>
@@ -1211,7 +1277,7 @@
                         <div class="moeys-title-kh" style="color: #047857;">វិញ្ញាសា៖ ភាសាខ្មែរ</div>
                         <div class="moeys-subtitle" style="font-size: 0.95rem;">បេក្ខជន៖ <strong>${escapeHtml(studentName)}</strong></div>
                         <div class="moeys-meta">
-                            រយៈពេល៖ <strong>៩០ នាទី</strong><br>
+                            រយៈពេល៖ <strong>${toKhmerDigits(getEffectiveExamDurationMinutes(exam))} នាទី</strong><br>
                             ពិន្ទុសរុប៖ <strong>${totalPossiblePoints} ពិន្ទុ (ស្មើនឹង ១០០%)</strong>
                         </div>
                     </div>
@@ -1347,7 +1413,7 @@
                         <div class="moeys-title-kh" style="color: #1d4ed8;">វិញ្ញាសា៖ គណិតវិទ្យា</div>
                         <div class="moeys-subtitle" style="font-size: 0.95rem;">បេក្ខជន៖ <strong>${escapeHtml(studentName)}</strong></div>
                         <div class="moeys-meta">
-                            រយៈពេល៖ <strong>៩០ នាទី</strong><br>
+                            រយៈពេល៖ <strong>${toKhmerDigits(getEffectiveExamDurationMinutes(exam))} នាទី</strong><br>
                             ពិន្ទុសរុប៖ <strong>${totalPossiblePoints} ពិន្ទុ (ស្មើនឹង ១០០%)</strong>
                         </div>
                     </div>
@@ -1509,7 +1575,7 @@
                         <div class="moeys-title-kh" style="color: ${cfg.color};">វិញ្ញាសា៖ ${escapeHtml(subj)}</div>
                         <div class="moeys-subtitle" style="font-size: 0.95rem;">បេក្ខជន៖ <strong>${escapeHtml(studentName)}</strong></div>
                         <div class="moeys-meta">
-                            រយៈពេល៖ <strong>៩០ នាទី</strong><br>
+                            រយៈពេល៖ <strong>${toKhmerDigits(getEffectiveExamDurationMinutes(exam))} នាទី</strong><br>
                             ពិន្ទុសរុប៖ <strong>${totalPossiblePoints} ពិន្ទុ (ស្មើនឹង ១០០%)</strong>
                         </div>
                     </div>
@@ -1647,7 +1713,7 @@
                         <div class="moeys-title-kh" style="color: #0e7490;">វិញ្ញាសា៖ រូបវិទ្យា</div>
                         <div class="moeys-subtitle" style="font-size: 0.95rem;">បេក្ខជន៖ <strong>${escapeHtml(studentName)}</strong></div>
                         <div class="moeys-meta">
-                            រយៈពេល៖ <strong>៩០ នាទី</strong><br>
+                            រយៈពេល៖ <strong>${toKhmerDigits(getEffectiveExamDurationMinutes(exam))} នាទី</strong><br>
                             ពិន្ទុសរុប៖ <strong>${totalPossiblePoints} ពិន្ទុ (ស្មើនឹង ១០០%)</strong>
                         </div>
                     </div>
@@ -1907,23 +1973,26 @@
                 "Thanks for your letter, which took only ten days to arrive here. I really enjoyed 5.................. it. It was lovely to read all the news from Cambodia, 6.................. the bits about Dany's wedding in Samrong and your own plans to get married. I also received a letter from Kim Seng in which he 7.................. Dany's and your wedding. I'm sending a 8.................. to him with my letter to you. I hope you don't mind sending it on to him. In addition, could you please give a message to Pisey? I feel really 9.................., because I haven't been able to 10.................. her letter yet.";
         }
 
-        async function submitExam() {
-            stopTimer();
-            const result = await Swal.fire({
-                title: 'តើប្អូនពិតជាចង់បញ្ជូនចម្លើយមែនទេ?',
-                text: 'សូមពិនិត្យមើលចម្លើយទាំងអស់មុនពេលបញ្ជូនជាផ្លូវការ។',
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonColor: '#2563eb',
-                cancelButtonColor: '#94a3b8',
-                confirmButtonText: 'បញ្ជូន (Submit)',
-                cancelButtonText: 'ពិនិត្យឡើងវិញ (Review)'
-            });
+        async function submitExam(autoTimeout = false) {
+            clearInterval(timerInterval);
+            if (!autoTimeout) {
+                const result = await Swal.fire({
+                    title: 'តើប្អូនពិតជាចង់បញ្ជូនចម្លើយមែនទេ?',
+                    text: 'សូមពិនិត្យមើលចម្លើយទាំងអស់មុនពេលបញ្ជូនជាផ្លូវការ។',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#2563eb',
+                    cancelButtonColor: '#94a3b8',
+                    confirmButtonText: 'បញ្ជូន (Submit)',
+                    cancelButtonText: 'ពិនិត្យឡើងវិញ (Review)'
+                });
 
-            if (!result.isConfirmed) {
-                startTimer();
-                return;
+                if (!result.isConfirmed) {
+                    resumeTimer();
+                    return;
+                }
             }
+            stopTimer();
 
             const hasExamWritingFlag = !!(currentExam && ((currentExam.writingPrompt && currentExam.writingPrompt.trim().length > 0) || (currentExam.writingMaxPoints != null && currentExam.writingMaxPoints > 0)));
             const isKhmerMulti = currentExam && currentExam.subjectName === 'ភាសាខ្មែរ' && (

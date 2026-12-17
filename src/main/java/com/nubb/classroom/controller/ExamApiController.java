@@ -64,6 +64,18 @@ public class ExamApiController {
         return false;
     }
 
+    public static int resolveDefaultDurationMinutes(String subjectName) {
+        if ("ភាសាអង់គ្លេស".equals(subjectName)) {
+            return 60;
+        }
+        return 90;
+    }
+
+    public static Integer sanitizeDurationMinutes(Integer raw) {
+        if (raw == null || raw <= 0) return null;
+        return Math.max(5, Math.min(300, raw));
+    }
+
     @PostMapping("/save")
     public ResponseEntity<?> saveExam(@RequestBody ExamPayload payload) {
         Long accountId = (Long) session.getAttribute("ACCOUNT_ID");
@@ -122,6 +134,10 @@ public class ExamApiController {
         exam.setWritingPrompt(payload.getWritingPrompt());
         exam.setWritingMaxPoints(payload.getWritingMaxPoints());
         exam.setExamImagesJson(payload.getExamImagesJson());
+        Integer sanitizedDuration = sanitizeDurationMinutes(payload.getDurationMinutes());
+        if (sanitizedDuration != null) {
+            exam.setDurationMinutes(sanitizedDuration);
+        }
         if (payload.getOpenClasses() != null) {
             exam.setOpenClasses(payload.getOpenClasses());
         } else if (exam.getOpenClasses() == null) {
@@ -142,11 +158,15 @@ public class ExamApiController {
             }
         }
 
+        int effectiveDuration = exam.getDurationMinutes() != null
+                ? exam.getDurationMinutes()
+                : resolveDefaultDurationMinutes(exam.getSubjectName());
         return ResponseEntity.ok().body(Map.of(
                 "success", true,
                 "message", "វិញ្ញាសាត្រូវបានរក្សាទុកដោយជោគជ័យ!",
                 "examId", exam.getId(),
-                "className", exam.getClassName()
+                "className", exam.getClassName(),
+                "durationMinutes", effectiveDuration
         ));
     }
 
@@ -194,9 +214,44 @@ public class ExamApiController {
             map.put("subjectName", e.getSubjectName() != null ? e.getSubjectName() : "");
             map.put("openClasses", e.getOpenClasses() != null ? e.getOpenClasses() : "");
             map.put("questionCount", qCount);
+            map.put("durationMinutes", e.getDurationMinutes() != null
+                    ? e.getDurationMinutes()
+                    : resolveDefaultDurationMinutes(e.getSubjectName()));
+            map.put("isCustomDuration", e.getDurationMinutes() != null);
             result.add(map);
         }
         return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/update-duration")
+    public ResponseEntity<?> updateExamDuration(
+            @RequestParam Long examId,
+            @RequestParam Integer durationMinutes) {
+        Long accountId = (Long) session.getAttribute("ACCOUNT_ID");
+        if (accountId == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "សូមចូលប្រើប្រាស់ជាមុនសិន"));
+        }
+
+        Integer sanitized = sanitizeDurationMinutes(durationMinutes);
+        if (sanitized == null) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "សូមបញ្ចូលរយៈពេលប្រឡងត្រឹមត្រូវ (៥ ដល់ ៣០០ នាទី)"));
+        }
+
+        Optional<Exam> examOpt = examRepository.findByIdAndAccountId(examId, accountId);
+        if (examOpt.isEmpty()) {
+            return ResponseEntity.status(404).body(Map.of("success", false, "message", "រកមិនឃើញវិញ្ញាសា"));
+        }
+
+        Exam exam = examOpt.get();
+        exam.setDurationMinutes(sanitized);
+        examRepository.save(exam);
+
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "examId", exam.getId(),
+                "durationMinutes", sanitized,
+                "message", "បានកែប្រែរយៈពេលប្រឡងជា " + sanitized + " នាទីដោយជោគជ័យ!"
+        ));
     }
 
     @PostMapping("/toggle-class-access")
@@ -573,9 +628,12 @@ public class ExamApiController {
         private String writingPrompt;
         private Integer writingMaxPoints;
         private String examImagesJson;
+        private Integer durationMinutes;
 
         public String getExamImagesJson() { return examImagesJson; }
         public void setExamImagesJson(String examImagesJson) { this.examImagesJson = examImagesJson; }
+        public Integer getDurationMinutes() { return durationMinutes; }
+        public void setDurationMinutes(Integer durationMinutes) { this.durationMinutes = durationMinutes; }
 
         public String getSection4Title() { return section4Title; }
         public void setSection4Title(String section4Title) { this.section4Title = section4Title; }
