@@ -3792,10 +3792,13 @@ function renderHonorAndCert() {
                             </div>
                         </div>
 
-                        <div style="text-align:left;color:#000;margin-top:0;margin-bottom:0;line-height:1.68;padding-left:6px;">
-                            <div class="moul" style="font-size:13px;">${esc(ministry)}</div>
-                            <div class="moul" style="font-size:13px;">${esc(school)}</div>
-                            <div class="moul" style="font-size:13px;">ថ្នាក់ទី ${esc(HR.className)} &nbsp;•&nbsp; ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
+                        <div style="text-align:left;color:#000;margin-top:-36px;margin-bottom:0;line-height:1.68;padding-left:6px;">
+                            <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                                ${getMoeysLogoHtml(46)}
+                                <div class="moul" style="font-size:13px;">${esc(ministry)}</div>
+                                <div class="moul" style="font-size:13px;">${esc(school)}</div>
+                                <div class="moul" style="font-size:13px;">ថ្នាក់ទី ${esc(HR.className)} &nbsp;•&nbsp; ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
+                            </div>
                         </div>
 
                         <div style="text-align:center;margin:-6px 0 2px;">
@@ -3895,12 +3898,12 @@ function renderHonorAndCert() {
                                 </div>
                             </div>
 
-                            <!-- School Crest + Ministry (top) + School Name (below) -->
+                            <!-- School Crest + Ministry (top, larger) + School Name (below, smaller) -->
                             <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 6px;">
                                 <div style="flex-shrink:0;">${getMoeysLogoHtml(64)}</div>
                                 <div style="text-align:center;line-height:1.72;">
-                                    <div class="moul" style="font-size:15.5px;color:#1e3a8a;">${esc(ministry)}</div>
-                                    <div class="moul" style="font-size:17.5px;color:#1e3a8a;">${esc(school)}</div>
+                                    <div class="moul" style="font-size:17px;color:#1e3a8a;">${esc(ministry)}</div>
+                                    <div class="moul" style="font-size:14.5px;color:#1e3a8a;">${esc(school)}</div>
                                 </div>
                             </div>
 
@@ -3943,7 +3946,6 @@ function renderHonorAndCert() {
                                 <div class="moul" style="font-size:13.5px;color:#1e3a5f;">បានឃើញ និងឯកភាព</div>
                                 <div class="moul" style="font-size:13.5px;color:#1e3a5f;margin-top:2px;">នាយកសាលា</div>
                                 ${renderPrincipalStampAndSigHtml({ height: 58, stampSize: 108, sigHeight: 50, sigMaxW: 148, width: 230, stampLeft: 8, stampTop: -22, sigMarginLeft: 44 })}
-                                ${principalName ? `<div class="moul" style="font-size:14px;color:#b91c1c;margin-top:2px;">${esc(principalName)}</div>` : ''}
                             </div>
                             <div style="text-align:center;">
                                 <div style="font-weight:600;">${esc(lunarDate)}</div>
@@ -3990,10 +3992,13 @@ function renderHonorAndCert() {
                             </div>
                         </div>
 
-                        <div style="text-align:left;color:#000;margin-top:2px;margin-bottom:2px;line-height:1.72;padding-left:6px;font-family:'Battambang','Kantumruy Pro',sans-serif;font-weight:700;font-size:14.5px;">
-                            <div class="moul" style="font-size:13.5px;font-weight:400;">${esc(ministry)}</div>
-                            <div class="moul" style="font-size:13.5px;font-weight:400;">${esc(school)}</div>
-                            <div class="moul" style="font-size:13.5px;font-weight:400;">ថ្នាក់ទី ${esc(HR.className)} &nbsp;•&nbsp; ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
+                        <div style="text-align:left;color:#000;margin-top:-36px;margin-bottom:2px;line-height:1.72;padding-left:6px;font-family:'Battambang','Kantumruy Pro',sans-serif;font-weight:700;font-size:14.5px;">
+                            <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;">
+                                ${getMoeysLogoHtml(46)}
+                                <div class="moul" style="font-size:13.5px;font-weight:400;">${esc(ministry)}</div>
+                                <div class="moul" style="font-size:13.5px;font-weight:400;">${esc(school)}</div>
+                                <div class="moul" style="font-size:13.5px;font-weight:400;">ថ្នាក់ទី ${esc(HR.className)} &nbsp;•&nbsp; ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
+                            </div>
                         </div>
 
                         <div style="text-align:center;margin:-4px 0 2px;">
