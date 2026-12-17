@@ -283,6 +283,39 @@ class ExamDurationPersistenceTest {
                     .andExpect(content().string(containsString("https://youtu.be/fGAOML1CcxM")))
                     .andExpect(content().string(containsString("https://www.youtube.com/embed/fGAOML1CcxM")));
 
+            // Verify /classrooms renders Classrooms YouTube tutorial video guide button & embedded modal
+            mockMvc.perform(get("/classrooms")
+                            .sessionAttr("ACCOUNT_ID", teacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", teacher.getRole())
+                            .sessionAttr("ACCOUNT_NAME", teacher.getFullName())
+                            .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("btnClassroomsVideoGuide")))
+                    .andExpect(content().string(containsString("https://youtu.be/F8XjpgVxVQw")))
+                    .andExpect(content().string(containsString("https://www.youtube.com/embed/F8XjpgVxVQw")));
+
+            // Verify /students renders Students YouTube tutorial video guide button & embedded modal
+            mockMvc.perform(get("/students")
+                            .sessionAttr("ACCOUNT_ID", teacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", teacher.getRole())
+                            .sessionAttr("ACCOUNT_NAME", teacher.getFullName())
+                            .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("btnStudentsVideoGuide")))
+                    .andExpect(content().string(containsString("https://youtu.be/-5Vkejw4RuU")))
+                    .andExpect(content().string(containsString("https://www.youtube.com/embed/-5Vkejw4RuU")));
+
+            // Verify /attendance renders Attendance YouTube tutorial video guide button & embedded modal
+            mockMvc.perform(get("/attendance")
+                            .sessionAttr("ACCOUNT_ID", teacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", teacher.getRole())
+                            .sessionAttr("ACCOUNT_NAME", teacher.getFullName())
+                            .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("btnAttendanceVideoGuide")))
+                    .andExpect(content().string(containsString("https://youtu.be/mSO5VKm1RmI")))
+                    .andExpect(content().string(containsString("https://www.youtube.com/embed/mSO5VKm1RmI")));
+
             // 2. Save Grade 12 Social Science Essay-Only Khmer Exam (0 MCQ questions, 125 pts, 150 mins)
             String uniqueMonth = "__TEST_KH_SOCIAL_ESSAY_2027__";
             String uniqueClass = "12S_TEST_ESSAY";
