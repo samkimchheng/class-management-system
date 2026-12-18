@@ -316,6 +316,17 @@ class ExamDurationPersistenceTest {
                     .andExpect(content().string(containsString("https://youtu.be/mSO5VKm1RmI")))
                     .andExpect(content().string(containsString("https://www.youtube.com/embed/mSO5VKm1RmI")));
 
+            // Verify /wheel renders Spin Wheel YouTube tutorial video guide button & embedded modal
+            mockMvc.perform(get("/wheel")
+                            .sessionAttr("ACCOUNT_ID", teacher.getId())
+                            .sessionAttr("ACCOUNT_ROLE", teacher.getRole())
+                            .sessionAttr("ACCOUNT_NAME", teacher.getFullName())
+                            .sessionAttr("CURRENT_ACADEMIC_YEAR", "២០២៦-២០២៧"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("btnWheelVideoGuide")))
+                    .andExpect(content().string(containsString("https://youtu.be/1u7GitJrVO0")))
+                    .andExpect(content().string(containsString("https://www.youtube.com/embed/1u7GitJrVO0")));
+
             // Verify /homeroom includes the new no-absence ranking format options (with និទ្ទេស between ម.ភាគ and ចំ.ថ្នាក់)
             mockMvc.perform(get("/homeroom")
                             .sessionAttr("ACCOUNT_ID", teacher.getId())
