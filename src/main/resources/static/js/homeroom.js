@@ -3337,9 +3337,6 @@ function buildHonorKbachClassicSlot(item, rankNum) {
             <circle cx="98" cy="24" r="2.2" fill="#fef08a" stroke="#92400e" stroke-width="0.6"/>
             <circle cx="63" cy="54" r="2.2" fill="#fef08a" stroke="#92400e" stroke-width="0.6"/>
             <circle cx="97" cy="54" r="2.2" fill="#fef08a" stroke="#92400e" stroke-width="0.6"/>
-            <!-- Red-orange Khmer numeral inside medallion (authentic thick Moul) -->
-            <text x="80" y="48" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:26px;" fill="#ffffff" stroke="#ffffff" stroke-width="3.5">${khRank}</text>
-            <text x="80" y="48" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:26px;" fill="url(#${numGradId})">${khRank}</text>
             <!-- Small teal floral clasp joining medallion to kbach frame -->
             <path d="M72,66 Q80,60 88,66 Q80,71 72,66 Z" fill="#0e7490"/>
             <circle cx="80" cy="66" r="2" fill="#fde047"/>
@@ -3369,7 +3366,10 @@ function buildHonorKbachClassicSlot(item, rankNum) {
 
     return `
         <div class="honor-kbach-slot">
-            <div class="honor-kbach-crest">${crestSvg}</div>
+            <div class="honor-kbach-crest">
+                ${crestSvg}
+                <div class="honor-kbach-rank-num">${khRank}</div>
+            </div>
             <div class="honor-kbach-frame">
                 ${frameSvg}
                 <div class="honor-kbach-name">${esc(nameText)}</div>
@@ -3505,10 +3505,10 @@ function buildHonorKbachPhotoPillSlot(item, rankNum) {
             <path d="${chevronPath}" fill="url(#${gChev})" stroke="${st.stroke}" stroke-width="1.3" stroke-linejoin="round"/>
             <!-- Top glossy highlight sheen -->
             <rect x="8" y="4" width="258" height="10" rx="5" fill="rgba(255,255,255,0.34)"/>
-            <!-- Bold Moul Khmer rank number -->
-            <text x="${numX}" y="34" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:24px;" fill="${st.numStroke}" stroke="${st.numStroke}" stroke-width="3.5" stroke-linejoin="round">${khRank}</text>
-            <text x="${numX}" y="34" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:24px;" fill="${st.numFill}">${khRank}</text>
         </svg>`;
+
+    const rankTextShadow = `0 0 3px ${st.numStroke}, 1px 1px 0 ${st.numStroke}, -1px -1px 0 ${st.numStroke}, 1px -1px 0 ${st.numStroke}, -1px 1px 0 ${st.numStroke}`;
+    const rankPosStyle = isRight ? 'right:6px;' : 'left:6px;';
 
     return `
         <div class="honor-pill-slot">
@@ -3519,6 +3519,7 @@ function buildHonorKbachPhotoPillSlot(item, rankNum) {
             </div>
             <div class="honor-chevron-pill">
                 ${pillSvg}
+                <div class="honor-chevron-rank" style="${rankPosStyle}color:${st.numFill};text-shadow:${rankTextShadow};">${khRank}</div>
                 <div class="honor-chevron-name" style="${namePad}">${esc(nameText)}</div>
             </div>
         </div>`;
@@ -3660,6 +3661,184 @@ function printHonorTab() {
     window.print();
 }
 
+function renderHonorTitleCanvasDataUrl(variant) {
+    const text = 'តារាងកិត្តិយស';
+    const dpr = 3;
+    const cfgMap = {
+        rainbow_classic: { w: 620, h: 104, fontSize: 54, arch: 0, mode: 'rainbow' },
+        rainbow_pill:    { w: 600, h: 96,  fontSize: 52, arch: 0, mode: 'rainbow' },
+        royal_arch:      { w: 500, h: 84,  fontSize: 36, arch: 15, mode: 'crimson' }
+    };
+    const cfg = cfgMap[variant] || cfgMap.rainbow_classic;
+    const outW = Math.round(cfg.w * dpr);
+    const outH = Math.round(cfg.h * dpr);
+    const fsPx = Math.round(cfg.fontSize * dpr);
+    const fontSpec = `400 ${fsPx}px 'Moul', 'Khmer OS Muol Light', 'Kantumruy Pro', serif`;
+
+    const srcW = Math.max(outW + 400, 2200);
+    const srcH = Math.max(outH + 260, 520);
+    const src = document.createElement('canvas');
+    src.width = srcW;
+    src.height = srcH;
+    const sctx = src.getContext('2d');
+    if (!sctx) return '';
+
+    const baseX = Math.round(srcW / 2);
+    const baseY = Math.round(srcH * 0.62);
+    sctx.font = fontSpec;
+    sctx.textAlign = 'center';
+    sctx.textBaseline = 'alphabetic';
+
+    const scanBounds = (canvasEl) => {
+        try {
+            const cw = canvasEl.width, ch = canvasEl.height;
+            const data = canvasEl.getContext('2d').getImageData(0, 0, cw, ch).data;
+            let minX = cw, maxX = -1, minY = ch, maxY = -1;
+            for (let y = 0; y < ch; y += 2) {
+                const rowOff = y * cw * 4;
+                for (let x = 0; x < cw; x += 2) {
+                    if (data[rowOff + x * 4 + 3] > 12) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+            if (maxX < minX) return null;
+            return {
+                minX: Math.max(0, minX - 4),
+                maxX: Math.min(cw - 1, maxX + 4),
+                minY: Math.max(0, minY - 4),
+                maxY: Math.min(ch - 1, maxY + 4)
+            };
+        } catch (e) {
+            return null;
+        }
+    };
+
+    const probe = document.createElement('canvas');
+    probe.width = srcW;
+    probe.height = srcH;
+    const pctx = probe.getContext('2d');
+    pctx.font = fontSpec;
+    pctx.textAlign = 'center';
+    pctx.textBaseline = 'alphabetic';
+    pctx.fillStyle = '#000000';
+    pctx.fillText(text, baseX, baseY);
+
+    const glyphBox = scanBounds(probe);
+    const estHalfW = Math.round((sctx.measureText(text).width || fsPx * 8) / 2);
+    const gradL = glyphBox ? glyphBox.minX : (baseX - estHalfW);
+    const gradR = glyphBox ? glyphBox.maxX : (baseX + estHalfW);
+
+    if (cfg.mode === 'rainbow') {
+        sctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+        sctx.fillText(text, baseX + 3 * dpr, baseY + 3 * dpr);
+        sctx.lineWidth = 8 * dpr;
+        sctx.lineJoin = 'round';
+        sctx.miterLimit = 2;
+        sctx.strokeStyle = '#ffffff';
+        sctx.strokeText(text, baseX, baseY);
+        const grad = sctx.createLinearGradient(gradL, 0, gradR, 0);
+        grad.addColorStop(0.00, '#1e3a8a');
+        grad.addColorStop(0.18, '#6d28d9');
+        grad.addColorStop(0.36, '#dc2626');
+        grad.addColorStop(0.52, '#ea580c');
+        grad.addColorStop(0.70, '#dc2626');
+        grad.addColorStop(0.86, '#4338ca');
+        grad.addColorStop(1.00, '#1d4ed8');
+        sctx.fillStyle = grad;
+        sctx.fillText(text, baseX, baseY);
+    } else {
+        sctx.fillStyle = 'rgba(127, 29, 29, 0.22)';
+        sctx.fillText(text, baseX + 1.5 * dpr, baseY + 2.5 * dpr);
+        sctx.lineWidth = 1.6 * dpr;
+        sctx.lineJoin = 'round';
+        sctx.miterLimit = 2;
+        sctx.strokeStyle = '#991b1b';
+        sctx.strokeText(text, baseX, baseY);
+        sctx.fillStyle = '#dc2626';
+        sctx.fillText(text, baseX, baseY);
+    }
+
+    const styledBox = scanBounds(src) || glyphBox || {
+        minX: Math.max(0, baseX - estHalfW - 12 * dpr),
+        maxX: Math.min(srcW - 1, baseX + estHalfW + 12 * dpr),
+        minY: Math.max(0, baseY - Math.round(fsPx * 1.15)),
+        maxY: Math.min(srcH - 1, baseY + Math.round(fsPx * 0.45))
+    };
+
+    const inkW = styledBox.maxX - styledBox.minX + 1;
+    const inkH = styledBox.maxY - styledBox.minY + 1;
+
+    const out = document.createElement('canvas');
+    out.width = outW;
+    out.height = outH;
+    const octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = 'high';
+
+    const archPx = Math.round(cfg.arch * dpr);
+    const padX = Math.round(10 * dpr);
+    const padY = Math.round(4 * dpr);
+    const availW = outW - padX * 2;
+    const availH = outH - padY * 2 - archPx;
+    const fitScale = Math.min(1, availW / inkW, availH / inkH);
+    const destW = Math.round(inkW * fitScale);
+    const destH = Math.round(inkH * fitScale);
+    const startX = Math.round((outW - destW) / 2);
+
+    if (archPx <= 0) {
+        const startY = Math.round((outH - destH) / 2);
+        octx.drawImage(src, styledBox.minX, styledBox.minY, inkW, inkH, startX, startY, destW, destH);
+    } else {
+        const baseTop = Math.round((outH - (destH + archPx)) / 2);
+        const stripW = 2;
+        for (let dx = 0; dx < destW; dx += stripW) {
+            const segW = Math.min(stripW, destW - dx);
+            const u = ((dx + segW * 0.5) / Math.max(1, destW)) * 2 - 1;
+            const dy = archPx * (u * u);
+            const sx = styledBox.minX + (dx / destW) * inkW;
+            const sw = (segW / destW) * inkW;
+            octx.drawImage(src, sx, styledBox.minY, sw, inkH, startX + dx, baseTop + dy, segW, destH);
+        }
+    }
+    return out.toDataURL('image/png');
+}
+
+async function hydrateHonorTitleImages(root) {
+    const scope = root || document.getElementById('honorCertArea') || document;
+    const imgs = Array.from(scope.querySelectorAll('img.honor-title-canvas-img[data-title-variant]'));
+    if (imgs.length === 0) return;
+
+    const paintAll = () => {
+        imgs.forEach(img => {
+            const variant = img.getAttribute('data-title-variant');
+            const dataUrl = renderHonorTitleCanvasDataUrl(variant);
+            if (dataUrl) img.src = dataUrl;
+        });
+    };
+
+    paintAll();
+
+    try {
+        if (document.fonts) {
+            await Promise.all([
+                document.fonts.load("400 54px 'Moul'").catch(() => null),
+                document.fonts.load("400 36px 'Moul'").catch(() => null),
+                document.fonts.ready.catch(() => null)
+            ]);
+        }
+    } catch (e) {}
+
+    paintAll();
+
+    await Promise.all(imgs.map(img => (
+        typeof img.decode === 'function' ? img.decode().catch(() => null) : Promise.resolve()
+    )));
+}
+
 async function downloadHonorA4PortraitPdf() {
     const el = document.getElementById('honorA4Sheet') || document.querySelector('#honorCertArea .cert-frame');
     if (!el) return;
@@ -3698,24 +3877,31 @@ async function downloadHonorA4PortraitPdf() {
             const node = targets[i];
             const prevShadow = node.style.boxShadow;
             const prevBorder = node.style.border;
+            const parentScrollEl = node.parentElement;
+            const prevScrollLeft = parentScrollEl ? parentScrollEl.scrollLeft : 0;
+            if (parentScrollEl) parentScrollEl.scrollLeft = 0;
             node.style.boxShadow = 'none';
             if (node.classList.contains('honor-a4-sheet') && node.classList.contains('theme-white')) {
                 node.style.border = 'none';
             }
+            await hydrateHonorTitleImages(node);
             await ensurePdfImagesReady(node);
 
             const canvas = await html2canvas(node, {
-                scale: 2,
+                scale: 2.5,
                 useCORS: true,
                 backgroundColor: '#ffffff',
                 logging: false,
                 width: captureW,
                 windowWidth: captureW + 40,
+                scrollX: 0,
+                scrollY: 0,
                 ignoreElements: el => Boolean(el && el.classList && el.classList.contains('no-print'))
             });
 
             node.style.boxShadow = prevShadow;
             node.style.border = prevBorder;
+            if (parentScrollEl) parentScrollEl.scrollLeft = prevScrollLeft;
 
             const imgData = canvas.toDataURL('image/jpeg', 0.96);
             const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
@@ -3801,23 +3987,8 @@ function renderHonorAndCert() {
                             </div>
                         </div>
 
-                        <div style="text-align:center;margin:-6px 0 2px;">
-                            <svg width="580" height="88" viewBox="0 0 580 88" style="max-width:100%;height:auto;display:block;margin:0 auto;">
-                                <defs>
-                                    <linearGradient id="honorPillRainbowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                        <stop offset="0%" stop-color="#1e3a8a"/>
-                                        <stop offset="18%" stop-color="#6d28d9"/>
-                                        <stop offset="36%" stop-color="#dc2626"/>
-                                        <stop offset="52%" stop-color="#ea580c"/>
-                                        <stop offset="70%" stop-color="#dc2626"/>
-                                        <stop offset="86%" stop-color="#4338ca"/>
-                                        <stop offset="100%" stop-color="#1d4ed8"/>
-                                    </linearGradient>
-                                </defs>
-                                <text x="293" y="64" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:52px;" fill="rgba(15,23,42,0.22)">តារាងកិត្តិយស</text>
-                                <text x="290" y="61" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:52px;" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">តារាងកិត្តិយស</text>
-                                <text x="290" y="61" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:52px;" fill="url(#honorPillRainbowGrad)">តារាងកិត្តិយស</text>
-                            </svg>
+                        <div style="text-align:center;width:100%;margin:-6px 0 2px;">
+                            <img class="honor-title-canvas-img" data-title-variant="rainbow_pill" alt="តារាងកិត្តិយស" style="width:600px;max-width:100%;height:96px;display:inline-block;vertical-align:middle;object-fit:contain;">
                             <div class="moul" style="font-size:18.5px;color:#1e3a8a;margin-top:-6px;">${esc(periodTitle)}</div>
                         </div>
                     </div>
@@ -3854,6 +4025,7 @@ function renderHonorAndCert() {
                     </div>
                 </div>
             </div>`;
+        hydrateHonorTitleImages(area);
         return;
     }
 
@@ -3908,18 +4080,8 @@ function renderHonorAndCert() {
                             </div>
 
                             <!-- Arched Crimson Title + Class + Period/Year -->
-                            <div style="text-align:center;margin:0 0 2px;">
-                                <svg width="480" height="72" viewBox="0 0 480 72" style="max-width:100%;height:auto;display:block;margin:0 auto;">
-                                    <defs>
-                                        <path id="honorRoyalArcPath" d="M 30,64 Q 240,18 450,64" fill="none"/>
-                                    </defs>
-                                    <text class="moul" font-family="Moul" font-size="35" fill="rgba(127,29,29,0.22)">
-                                        <textPath href="#honorRoyalArcPath" font-family="Moul" startOffset="50%" text-anchor="middle" dy="2.5">តារាងកិត្តិយស</textPath>
-                                    </text>
-                                    <text class="moul" font-family="Moul" font-size="35" fill="#dc2626" stroke="#991b1b" stroke-width="0.9">
-                                        <textPath href="#honorRoyalArcPath" font-family="Moul" startOffset="50%" text-anchor="middle">តារាងកិត្តិយស</textPath>
-                                    </text>
-                                </svg>
+                            <div style="text-align:center;width:100%;margin:0 0 2px;">
+                                <img class="honor-title-canvas-img" data-title-variant="royal_arch" alt="តារាងកិត្តិយស" style="width:500px;max-width:100%;height:84px;display:inline-block;vertical-align:middle;object-fit:contain;">
                                 <div class="moul" style="font-size:18.5px;color:#1e3a8a;margin-top:-6px;">ថ្នាក់ទី ${esc(HR.className)}</div>
                                 <div class="moul" style="font-size:16.5px;color:#1e3a8a;margin-top:2px;">${esc(periodTitle)} ឆ្នាំសិក្សា ${esc(HR.academicYear)}</div>
                             </div>
@@ -3958,6 +4120,7 @@ function renderHonorAndCert() {
                     </div>
                 </div>
             </div>`;
+        hydrateHonorTitleImages(area);
         return;
     }
 
@@ -4001,24 +4164,9 @@ function renderHonorAndCert() {
                             </div>
                         </div>
 
-                        <div style="text-align:center;margin:-4px 0 2px;">
-                            <svg width="600" height="96" viewBox="0 0 600 96" style="max-width:100%;height:auto;display:block;margin:0 auto;">
-                                <defs>
-                                    <linearGradient id="honorRainbowTitleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                        <stop offset="0%" stop-color="#1e3a8a"/>
-                                        <stop offset="18%" stop-color="#6d28d9"/>
-                                        <stop offset="36%" stop-color="#dc2626"/>
-                                        <stop offset="52%" stop-color="#ea580c"/>
-                                        <stop offset="70%" stop-color="#dc2626"/>
-                                        <stop offset="86%" stop-color="#4338ca"/>
-                                        <stop offset="100%" stop-color="#1d4ed8"/>
-                                    </linearGradient>
-                                </defs>
-                                <text x="303" y="69" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:54px;" fill="rgba(15,23,42,0.22)">តារាងកិត្តិយស</text>
-                                <text x="300" y="66" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:54px;" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">តារាងកិត្តិយស</text>
-                                <text x="300" y="66" text-anchor="middle" class="moul" style="font-family:'Moul',serif;font-size:54px;" fill="url(#honorRainbowTitleGrad)">តារាងកិត្តិយស</text>
-                            </svg>
-                            <div class="moul" style="font-size:20px;color:#1e3a8a;margin-top:-4px;text-shadow:0 1px 0 #fff;">${esc(periodTitle)}</div>
+                        <div style="text-align:center;width:100%;margin:-4px 0 2px;">
+                            <img class="honor-title-canvas-img" data-title-variant="rainbow_classic" alt="តារាងកិត្តិយស" style="width:620px;max-width:100%;height:104px;display:inline-block;vertical-align:middle;object-fit:contain;">
+                            <div class="moul" style="font-size:20px;color:#1e3a8a;margin-top:-6px;text-shadow:0 1px 0 #fff;">${esc(periodTitle)}</div>
                         </div>
                     </div>
 
@@ -4052,6 +4200,7 @@ function renderHonorAndCert() {
                     </div>
                 </div>
             </div>`;
+        hydrateHonorTitleImages(area);
         return;
     }
 
