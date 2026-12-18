@@ -371,11 +371,46 @@ public class ExamApiController {
             targetClasses.addAll(assignedClasses);
         }
 
-        List<Student> students = studentRepository.findAll().stream()
+        List<Student> ownStudents = studentRepository.findAll().stream()
                 .filter(s -> Objects.equals(s.getAccountId(), accountId))
-                .filter(s -> targetClasses.stream().anyMatch(c -> c.equalsIgnoreCase(s.getClassName())))
+                .filter(s -> targetClasses.stream().anyMatch(c -> classMatches(c, s.getClassName())))
                 .sorted(Comparator.comparing(Student::getClassName).thenComparing(Student::getName))
                 .toList();
+
+        // Also index all scores saved under this teacher's account for this exam's month & subject
+        // so both class-format differences (e.g. "11F" vs "១១ F") and same-school cross-account submissions appear seamlessly!
+        List<Score> examScoresForAccount = scoreRepository.findByAccountId(accountId).stream()
+                .filter(sc -> sc != null
+                        && StudentPortalApiController.monthMatches(sc.getMonth(), exam.getMonth())
+                        && StudentPortalApiController.subjectMatches(sc.getSubjectName(), exam.getSubjectName()))
+                .toList();
+
+        Map<Long, Score> scoreByStudentId = new LinkedHashMap<>();
+        for (Score sc : examScoresForAccount) {
+            if (sc.getStudentId() != null) {
+                scoreByStudentId.putIfAbsent(sc.getStudentId(), sc);
+            }
+        }
+
+        List<Student> students = new ArrayList<>(ownStudents);
+        Set<Long> includedStudentIds = new HashSet<>();
+        for (Student s : ownStudents) {
+            if (s.getId() != null) includedStudentIds.add(s.getId());
+        }
+        for (Score sc : examScoresForAccount) {
+            if (sc.getStudentId() == null || includedStudentIds.contains(sc.getStudentId())) continue;
+            Optional<Student> extStuOpt = studentRepository.findById(sc.getStudentId());
+            if (extStuOpt.isPresent()) {
+                Student extStu = extStuOpt.get();
+                boolean clsOk = targetClasses.stream().anyMatch(c -> classMatches(c, extStu.getClassName()) || classMatches(c, sc.getClassName()));
+                if (clsOk) {
+                    students.add(extStu);
+                    includedStudentIds.add(extStu.getId());
+                }
+            }
+        }
+        students.sort(Comparator.comparing((Student s) -> s.getClassName() != null ? s.getClassName() : "")
+                .thenComparing(s -> s.getName() != null ? s.getName() : ""));
 
         LocalDate today = LocalDate.now();
         List<Map<String, Object>> result = new ArrayList<>();
@@ -386,6 +421,9 @@ public class ExamApiController {
 
             Optional<Score> scoreOpt = scoreRepository.findByStudentIdAndMonthAndClassNameAndSubjectNameAndAccountId(
                     s.getId(), exam.getMonth(), s.getClassName(), exam.getSubjectName(), accountId);
+            if (scoreOpt.isEmpty() && scoreByStudentId.containsKey(s.getId())) {
+                scoreOpt = Optional.of(scoreByStudentId.get(s.getId()));
+            }
 
             Map<String, Object> item = new HashMap<>();
             item.put("studentId", s.getId());

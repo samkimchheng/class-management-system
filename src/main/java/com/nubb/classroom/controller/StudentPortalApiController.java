@@ -27,6 +27,8 @@ public class StudentPortalApiController {
     @Autowired
     private StudentRepository studentRepository;
     @Autowired
+    private AccountRepository accountRepository;
+    @Autowired
     private LeaveRequestRepository leaveRequestRepository;
     @Autowired
     private AttendanceRepository attendanceRepository;
@@ -51,8 +53,7 @@ public class StudentPortalApiController {
         }
 
         List<String> monthsList = new ArrayList<>(com.nubb.classroom.WebController.getMonthsForAcademicYear(academicYear));
-        List<Score> allStudentScores = scoreRepository.findByStudentIdAndAcademicYear(student.getId(), academicYear);
-        if (allStudentScores == null) allStudentScores = new ArrayList<>();
+        List<Score> allStudentScores = collectAllScoresForStudent(student, academicYear, studentRepository, accountRepository, scoreRepository);
 
         for (Score sc : allStudentScores) {
             if (sc.getMonth() != null && !sc.getMonth().trim().isEmpty() && !monthsList.contains(sc.getMonth().trim())) {
@@ -81,8 +82,9 @@ public class StudentPortalApiController {
 
         for (Score s : currentMonthScores) {
             String subj = (s.getSubjectName() != null) ? s.getSubjectName().trim() : "មុខវិជ្ជា";
+            Long scoreAccId = s.getAccountId() != null ? s.getAccountId() : student.getAccountId();
             double maxTotal = (webController != null)
-                    ? webController.resolveMaxTotalForSubject(student.getClassName(), subj, student.getAccountId(), academicYear)
+                    ? webController.resolveMaxTotalForSubject(student.getClassName(), subj, scoreAccId, academicYear)
                     : 100.0;
             double rawTotal = s.getTotal();
             double cappedTotal = (maxTotal > 0) ? Math.min(rawTotal, maxTotal) : rawTotal;
@@ -145,22 +147,325 @@ public class StudentPortalApiController {
         return ResponseEntity.ok(resp);
     }
 
+    // ==================== MULTI-TEACHER STUDENT EXAM RESOLUTION ====================
+
+    public static class StudentExamContext {
+        public final Student primaryStudent;
+        public final Map<Long, Student> matchedStudentByAccount;
+        public final Set<Long> visibleAccountIds;
+
+        public StudentExamContext(Student primaryStudent, Map<Long, Student> matchedStudentByAccount, Set<Long> visibleAccountIds) {
+            this.primaryStudent = primaryStudent;
+            this.matchedStudentByAccount = matchedStudentByAccount;
+            this.visibleAccountIds = visibleAccountIds;
+        }
+
+        public Student resolveStudentForAccount(Long accountId) {
+            if (accountId != null && matchedStudentByAccount.containsKey(accountId)) {
+                return matchedStudentByAccount.get(accountId);
+            }
+            return primaryStudent;
+        }
+
+        public boolean isExamVisibleToStudent(Exam exam) {
+            if (exam == null || exam.getAccountId() == null) return false;
+            if (!visibleAccountIds.contains(exam.getAccountId())) return false;
+            Student matchedStu = matchedStudentByAccount.get(exam.getAccountId());
+            if (matchedStu != null && ExamApiController.classMatches(exam.getClassName(), matchedStu.getClassName())) {
+                return true;
+            }
+            return primaryStudent != null && ExamApiController.classMatches(exam.getClassName(), primaryStudent.getClassName());
+        }
+
+        public boolean isExamOpenForStudent(Exam exam) {
+            if (exam == null) return false;
+            Student matchedStu = matchedStudentByAccount.get(exam.getAccountId());
+            if (matchedStu != null && exam.isOpenForClass(matchedStu.getClassName())) {
+                return true;
+            }
+            return primaryStudent != null && exam.isOpenForClass(primaryStudent.getClassName());
+        }
+    }
+
+    public static String normalizeKhmerDigits(String s) {
+        if (s == null) return "";
+        return s.replace('០', '0').replace('១', '1').replace('២', '2').replace('៣', '3').replace('៤', '4')
+                .replace('៥', '5').replace('៦', '6').replace('៧', '7').replace('៨', '8').replace('៩', '9');
+    }
+
+    public static String normalizeCompactText(String s) {
+        if (s == null) return "";
+        return normalizeKhmerDigits(s)
+                .replaceAll("[\\u200B-\\u200D\\uFEFF\\u00A0\\s]+", "")
+                .trim()
+                .toLowerCase();
+    }
+
+    public static String normalizeSchoolKey(String school) {
+        String norm = normalizeCompactText(school).replaceAll("[\\-_.,/()]+", "");
+        if (norm.isEmpty() || norm.equals("សាលារៀន") || norm.equals("វិទ្យាល័យអនុវិទ្យាល័យ") || norm.equals("វិទ្យាល័យ")) {
+            return "";
+        }
+        return norm;
+    }
+
+    public static boolean areAccountsSchoolCompatible(Account a, Account b) {
+        if (a == null || b == null) return true;
+        String sa = normalizeSchoolKey(a.getSchoolName());
+        String sb = normalizeSchoolKey(b.getSchoolName());
+        if (!sa.isEmpty() && !sb.isEmpty()) {
+            return sa.equals(sb);
+        }
+        return true;
+    }
+
+    public static boolean isDemoAccount(Account acc) {
+        return acc != null && acc.getUsername() != null && "demo".equalsIgnoreCase(acc.getUsername().trim());
+    }
+
+    public static boolean monthMatches(String examMonth, String requestedMonth) {
+        if (examMonth == null || requestedMonth == null) return false;
+        if (examMonth.trim().equals(requestedMonth.trim())) return true;
+        return normalizeCompactText(examMonth).equals(normalizeCompactText(requestedMonth));
+    }
+
+    public static boolean subjectMatches(String examSubject, String requestedSubject) {
+        if (examSubject == null || requestedSubject == null) return false;
+        if (examSubject.trim().equals(requestedSubject.trim())) return true;
+        return normalizeCompactText(examSubject).equals(normalizeCompactText(requestedSubject));
+    }
+
+    public static boolean studentCodesMatch(String codeA, String codeB) {
+        if (codeA == null || codeB == null) return false;
+        String normA = com.nubb.classroom.WebController.normalizeStudentCode(codeA);
+        String normB = com.nubb.classroom.WebController.normalizeStudentCode(codeB);
+        if (normA.isEmpty() || normB.isEmpty()) return false;
+        if (normA.equalsIgnoreCase(normB)) return true;
+        String stripA = normA.replace("-", "").replace("_", "");
+        String stripB = normB.replace("-", "").replace("_", "");
+        if (stripA.equalsIgnoreCase(stripB)) return true;
+        java.util.regex.Pattern p = java.util.regex.Pattern.compile("^([0-9]{1,2}[A-Z]+)[-_]?([0-9]+)$");
+        java.util.regex.Matcher mA = p.matcher(normA);
+        java.util.regex.Matcher mB = p.matcher(normB);
+        if (mA.matches() && mB.matches()) {
+            try {
+                return mA.group(1).equalsIgnoreCase(mB.group(1))
+                        && Integer.parseInt(mA.group(2)) == Integer.parseInt(mB.group(2));
+            } catch (Exception ignored) {}
+        }
+        return false;
+    }
+
+    public static StudentExamContext resolveStudentExamContext(
+            Student primaryStudent,
+            StudentRepository studentRepo,
+            AccountRepository accountRepo) {
+        Map<Long, Student> matchedByAcc = new LinkedHashMap<>();
+        Set<Long> visibleAccIds = new LinkedHashSet<>();
+        if (primaryStudent == null) {
+            return new StudentExamContext(null, matchedByAcc, visibleAccIds);
+        }
+
+        Long primaryAccId = primaryStudent.getAccountId();
+        if (primaryAccId != null) {
+            matchedByAcc.put(primaryAccId, primaryStudent);
+            visibleAccIds.add(primaryAccId);
+        }
+
+        Map<Long, Account> accountById = new HashMap<>();
+        if (accountRepo != null) {
+            for (Account acc : accountRepo.findAll()) {
+                if (acc != null && acc.getId() != null) {
+                    accountById.put(acc.getId(), acc);
+                }
+            }
+        }
+
+        Account primaryAcc = primaryAccId != null ? accountById.get(primaryAccId) : null;
+        boolean primaryIsDemo = isDemoAccount(primaryAcc);
+        String primaryNameKey = normalizeCompactText(primaryStudent.getName());
+        String primaryYear = primaryStudent.getAcademicYear() != null ? primaryStudent.getAcademicYear().trim() : "";
+
+        // Layer 1: Match the SAME student across all school-compatible teacher accounts (by studentCode or name + class)
+        if (studentRepo != null) {
+            Map<Long, List<Student>> candidatesByAcc = new LinkedHashMap<>();
+            for (Student other : studentRepo.findAll()) {
+                if (other == null || other.getId() == null || other.getAccountId() == null) continue;
+                if (Objects.equals(other.getAccountId(), primaryAccId)) continue;
+
+                Account otherAcc = accountById.get(other.getAccountId());
+                if (otherAcc != null && Boolean.FALSE.equals(otherAcc.getActive())) continue;
+                if (!primaryIsDemo && isDemoAccount(otherAcc)) continue;
+                if (!areAccountsSchoolCompatible(primaryAcc, otherAcc)) continue;
+
+                boolean classOk = ExamApiController.classMatches(other.getClassName(), primaryStudent.getClassName());
+                boolean nameOk = !primaryNameKey.isEmpty() && primaryNameKey.equals(normalizeCompactText(other.getName()));
+                boolean codeOk = studentCodesMatch(primaryStudent.getStudentCode(), other.getStudentCode());
+
+                if ((codeOk && (nameOk || classOk)) || (nameOk && classOk)) {
+                    candidatesByAcc.computeIfAbsent(other.getAccountId(), k -> new ArrayList<>()).add(other);
+                }
+            }
+
+            Comparator<Student> bestStuCmp = Comparator
+                    .comparing((Student s) -> !primaryYear.isEmpty() && primaryYear.equals(s.getAcademicYear() != null ? s.getAcademicYear().trim() : "") ? 1 : 0)
+                    .thenComparing((Student s) -> s.isStudying() ? 1 : 0)
+                    .thenComparing((Student s) -> studentCodesMatch(primaryStudent.getStudentCode(), s.getStudentCode()) ? 1 : 0)
+                    .thenComparing(Student::getId, Comparator.nullsFirst(Comparator.naturalOrder()));
+
+            for (Map.Entry<Long, List<Student>> entry : candidatesByAcc.entrySet()) {
+                entry.getValue().stream().max(bestStuCmp).ifPresent(best -> {
+                    matchedByAcc.put(entry.getKey(), best);
+                    visibleAccIds.add(entry.getKey());
+                });
+            }
+        }
+
+        // Layer 2: Include active same-school teachers (same normalized schoolName, OR same principal+province when schoolName is blank)
+        if (primaryAcc != null) {
+            String primarySchool = normalizeSchoolKey(primaryAcc.getSchoolName());
+            String primaryPrincipal = normalizeCompactText(primaryAcc.getPrincipalName());
+            String primaryProvince = normalizeCompactText(primaryAcc.getProvince());
+
+            for (Account acc : accountById.values()) {
+                if (acc == null || acc.getId() == null || visibleAccIds.contains(acc.getId())) continue;
+                if (Boolean.FALSE.equals(acc.getActive())) continue;
+                if (!primaryIsDemo && isDemoAccount(acc)) continue;
+                if (!areAccountsSchoolCompatible(primaryAcc, acc)) continue;
+
+                String accSchool = normalizeSchoolKey(acc.getSchoolName());
+                boolean sameSchool = !primarySchool.isEmpty() && primarySchool.equals(accSchool);
+                if (!sameSchool && (primarySchool.isEmpty() || accSchool.isEmpty())) {
+                    String accPrincipal = normalizeCompactText(acc.getPrincipalName());
+                    String accProvince = normalizeCompactText(acc.getProvince());
+                    boolean principalOk = !primaryPrincipal.isEmpty() && primaryPrincipal.equals(accPrincipal);
+                    boolean provinceOk = primaryProvince.isEmpty() || accProvince.isEmpty() || primaryProvince.equals(accProvince);
+                    sameSchool = principalOk && provinceOk;
+                }
+                if (sameSchool) {
+                    visibleAccIds.add(acc.getId());
+                }
+            }
+        }
+
+        return new StudentExamContext(primaryStudent, matchedByAcc, visibleAccIds);
+    }
+
+    public static List<Score> collectAllScoresForStudent(
+            Student primaryStudent,
+            String academicYear,
+            StudentRepository studentRepo,
+            AccountRepository accountRepo,
+            ScoreRepository scoreRepo) {
+        if (primaryStudent == null || primaryStudent.getId() == null || scoreRepo == null) {
+            return new ArrayList<>();
+        }
+        StudentExamContext ctx = resolveStudentExamContext(primaryStudent, studentRepo, accountRepo);
+        Set<Long> studentIds = new LinkedHashSet<>();
+        studentIds.add(primaryStudent.getId());
+        for (Student s : ctx.matchedStudentByAccount.values()) {
+            if (s != null && s.getId() != null) {
+                studentIds.add(s.getId());
+            }
+        }
+
+        Map<String, Score> dedupByMonthSubject = new LinkedHashMap<>();
+        for (Long sid : studentIds) {
+            List<Score> rows = scoreRepo.findByStudentIdAndAcademicYear(sid, academicYear);
+            if (rows == null) continue;
+            for (Score sc : rows) {
+                if (sc == null) continue;
+                String mKey = normalizeCompactText(sc.getMonth());
+                String sKey = normalizeCompactText(sc.getSubjectName());
+                String key = mKey + "::" + sKey;
+                Score existing = dedupByMonthSubject.get(key);
+                if (existing == null || (sc.getTotal() > existing.getTotal())
+                        || (Boolean.TRUE.equals(sc.getExamSubmitted()) && !Boolean.TRUE.equals(existing.getExamSubmitted()))) {
+                    dedupByMonthSubject.put(key, sc);
+                }
+            }
+        }
+        return new ArrayList<>(dedupByMonthSubject.values());
+    }
+
+    private Optional<Exam> resolveExamForStudent(StudentExamContext ctx, String month, String subjectName) {
+        if (ctx == null || ctx.primaryStudent == null || month == null || subjectName == null) {
+            return Optional.empty();
+        }
+        Long primaryAccId = ctx.primaryStudent.getAccountId();
+        Comparator<Exam> examPriority = Comparator
+                .comparing((Exam e) -> ctx.isExamOpenForStudent(e) ? 1 : 0)
+                .thenComparing((Exam e) -> ctx.matchedStudentByAccount.containsKey(e.getAccountId()) ? 1 : 0)
+                .thenComparing((Exam e) -> Objects.equals(primaryAccId, e.getAccountId()) ? 1 : 0)
+                .thenComparing(Exam::getId, Comparator.nullsFirst(Comparator.naturalOrder()));
+
+        return examRepository.findAll().stream()
+                .filter(e -> monthMatches(e.getMonth(), month) && subjectMatches(e.getSubjectName(), subjectName))
+                .filter(ctx::isExamVisibleToStudent)
+                .max(examPriority);
+    }
+
+    private boolean isStudentAbsentTodayAcrossAccounts(StudentExamContext ctx, LocalDate today) {
+        Set<Long> checkedIds = new HashSet<>();
+        if (ctx.primaryStudent != null && ctx.primaryStudent.getId() != null) {
+            checkedIds.add(ctx.primaryStudent.getId());
+        }
+        for (Student s : ctx.matchedStudentByAccount.values()) {
+            if (s != null && s.getId() != null) checkedIds.add(s.getId());
+        }
+        for (Long sid : checkedIds) {
+            boolean absent = attendanceRepository.findByStudentId(sid).stream()
+                    .anyMatch(a -> today.equals(a.getDate()) && !a.isPresent());
+            if (absent) return true;
+        }
+        return false;
+    }
+
+    private Optional<Score> findExistingExamScore(Student targetStudent, Student primaryStudent, String month, String subjectName, Long targetAccId) {
+        Optional<Score> direct = scoreRepository.findByStudentIdAndMonthAndClassNameAndSubjectNameAndAccountId(
+                targetStudent.getId(), month, targetStudent.getClassName(), subjectName, targetAccId);
+        if (direct.isPresent()) return direct;
+
+        // Fallback when className or month formatting differs slightly across teachers
+        List<Score> byAcc = scoreRepository.findByAccountId(targetAccId);
+        if (byAcc != null) {
+            for (Score sc : byAcc) {
+                if (sc == null) continue;
+                boolean sameStu = Objects.equals(sc.getStudentId(), targetStudent.getId())
+                        || (primaryStudent != null && Objects.equals(sc.getStudentId(), primaryStudent.getId()));
+                if (sameStu && monthMatches(sc.getMonth(), month) && subjectMatches(sc.getSubjectName(), subjectName)) {
+                    return Optional.of(sc);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
     @GetMapping("/subjects")
     public ResponseEntity<?> getSubjects(@RequestParam String month, HttpSession session) {
         Student student = (Student) session.getAttribute("loggedInStudent");
         if (student == null) return ResponseEntity.status(401).build();
+        if (student.getId() != null && student.getId() > 0) {
+            student = studentRepository.findById(student.getId()).orElse(student);
+            session.setAttribute("loggedInStudent", student);
+        }
 
-        Long stuAccId = student.getAccountId();
-        if (stuAccId == null) return ResponseEntity.ok(Collections.emptyList());
+        StudentExamContext ctx = resolveStudentExamContext(student, studentRepository, accountRepository);
+        if (ctx.visibleAccountIds.isEmpty()) return ResponseEntity.ok(Collections.emptyList());
 
         List<Exam> exams = examRepository.findAll().stream()
-                .filter(e -> month != null && month.equals(e.getMonth()))
-                .filter(e -> Objects.equals(stuAccId, e.getAccountId()))
-                .filter(e -> ExamApiController.classMatches(e.getClassName(), student.getClassName()))
+                .filter(e -> monthMatches(e.getMonth(), month))
+                .filter(ctx::isExamVisibleToStudent)
+                .sorted(Comparator
+                        .comparing((Exam e) -> ctx.isExamOpenForStudent(e) ? 0 : 1)
+                        .thenComparing(e -> e.getSubjectName() != null ? e.getSubjectName().trim() : ""))
                 .toList();
 
         List<String> subjects = exams.stream()
                 .map(Exam::getSubjectName)
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
                 .distinct()
                 .toList();
         return ResponseEntity.ok(subjects);
@@ -170,15 +475,17 @@ public class StudentPortalApiController {
     public ResponseEntity<?> getExam(@RequestParam String month, @RequestParam String subjectName, HttpSession session) {
         Student student = (Student) session.getAttribute("loggedInStudent");
         if (student == null) return ResponseEntity.status(401).build();
+        if (student.getId() != null && student.getId() > 0) {
+            student = studentRepository.findById(student.getId()).orElse(student);
+            session.setAttribute("loggedInStudent", student);
+        }
 
-        Long stuAccId = student.getAccountId();
-        if (stuAccId == null) return ResponseEntity.notFound().build();
+        StudentExamContext ctx = resolveStudentExamContext(student, studentRepository, accountRepository);
+        if (ctx.visibleAccountIds.isEmpty()) return ResponseEntity.notFound().build();
 
-        // Rule 1: Check if student is absent today
+        // Rule 1: Check if student is absent today (across homeroom / subject teacher accounts)
         LocalDate today = LocalDate.now();
-        boolean isAbsentToday = attendanceRepository.findByStudentId(student.getId()).stream()
-                .anyMatch(a -> today.equals(a.getDate()) && !a.isPresent());
-        if (isAbsentToday) {
+        if (isStudentAbsentTodayAcrossAccounts(ctx, today)) {
             return ResponseEntity.status(403).body(Map.of(
                     "blocked", true,
                     "reason", "ABSENT",
@@ -186,13 +493,8 @@ public class StudentPortalApiController {
             ));
         }
 
-        // Rule 2: Find exam for this month, subject, and student's class
-        Optional<Exam> examOpt = examRepository.findAll().stream()
-                .filter(e -> month != null && month.equals(e.getMonth()) && subjectName != null && subjectName.equals(e.getSubjectName()))
-                .filter(e -> Objects.equals(stuAccId, e.getAccountId()))
-                .filter(e -> ExamApiController.classMatches(e.getClassName(), student.getClassName()))
-                .sorted(Comparator.comparing(Exam::getId).reversed())
-                .findFirst();
+        // Rule 2: Find exam for this month, subject, and student's class across all the student's teachers
+        Optional<Exam> examOpt = resolveExamForStudent(ctx, month, subjectName);
 
         if (examOpt.isEmpty()) {
             return ResponseEntity.status(404).body(Map.of(
@@ -203,8 +505,8 @@ public class StudentPortalApiController {
         }
         Exam exam = examOpt.get();
 
-        // Rule 2: Check if teacher has opened exam hours for this class
-        if (!exam.isOpenForClass(student.getClassName())) {
+        // Rule 2b: Check if teacher has opened exam hours for this class
+        if (!ctx.isExamOpenForStudent(exam)) {
             return ResponseEntity.status(403).body(Map.of(
                     "blocked", true,
                     "reason", "CLASS_CLOSED",
@@ -212,9 +514,11 @@ public class StudentPortalApiController {
             ));
         }
 
-        // Rule 3: Check if already submitted and retake not allowed
-        Optional<Score> existingOpt = scoreRepository.findByStudentIdAndMonthAndClassNameAndSubjectNameAndAccountId(
-                student.getId(), month, student.getClassName(), subjectName, stuAccId);
+        // Rule 3: Check if already submitted and retake not allowed (checked under the exam owner teacher's account)
+        Long examOwnerAccId = exam.getAccountId() != null ? exam.getAccountId() : student.getAccountId();
+        Student targetStudent = ctx.resolveStudentForAccount(examOwnerAccId);
+        String effectiveMonth = exam.getMonth() != null ? exam.getMonth() : month;
+        Optional<Score> existingOpt = findExistingExamScore(targetStudent, student, effectiveMonth, exam.getSubjectName(), examOwnerAccId);
         if (existingOpt.isPresent()) {
             Score sc = existingOpt.get();
             boolean submitted = Boolean.TRUE.equals(sc.getExamSubmitted()) || (sc.getMonthlyScore() > 0 && !Boolean.TRUE.equals(sc.getRetakeAllowed()));
@@ -239,14 +543,16 @@ public class StudentPortalApiController {
     public ResponseEntity<?> submitExam(@RequestBody SubmitPayload payload, HttpSession session) {
         Student student = (Student) session.getAttribute("loggedInStudent");
         if (student == null) return ResponseEntity.status(401).build();
+        if (student.getId() != null && student.getId() > 0) {
+            student = studentRepository.findById(student.getId()).orElse(student);
+            session.setAttribute("loggedInStudent", student);
+        }
 
-        Long stuAccId = student.getAccountId();
+        StudentExamContext ctx = resolveStudentExamContext(student, studentRepository, accountRepository);
 
         // Rule 1: Verify not absent today
         LocalDate today = LocalDate.now();
-        boolean isAbsentToday = attendanceRepository.findByStudentId(student.getId()).stream()
-                .anyMatch(a -> today.equals(a.getDate()) && !a.isPresent());
-        if (isAbsentToday) {
+        if (isStudentAbsentTodayAcrossAccounts(ctx, today)) {
             return ResponseEntity.status(403).body(Map.of(
                     "success", false,
                     "blocked", true,
@@ -255,15 +561,10 @@ public class StudentPortalApiController {
             ));
         }
 
-        // Rule 2: Verify exam class access is currently open
-        Optional<Exam> examOpt = examRepository.findAll().stream()
-                .filter(e -> payload.getMonth() != null && payload.getMonth().equals(e.getMonth()) && payload.getSubjectName() != null && payload.getSubjectName().equals(e.getSubjectName()))
-                .filter(e -> Objects.equals(stuAccId, e.getAccountId()))
-                .filter(e -> ExamApiController.classMatches(e.getClassName(), student.getClassName()))
-                .sorted(Comparator.comparing(Exam::getId).reversed())
-                .findFirst();
+        // Rule 2: Resolve exam across all the student's teachers & verify class access is currently open
+        Optional<Exam> examOpt = resolveExamForStudent(ctx, payload.getMonth(), payload.getSubjectName());
 
-        if (examOpt.isPresent() && !examOpt.get().isOpenForClass(student.getClassName())) {
+        if (examOpt.isPresent() && !ctx.isExamOpenForStudent(examOpt.get())) {
             return ResponseEntity.status(403).body(Map.of(
                     "success", false,
                     "blocked", true,
@@ -272,9 +573,21 @@ public class StudentPortalApiController {
             ));
         }
 
+        // Resolve the subject teacher's accountId and corresponding Student record so the teacher immediately sees the submission & score!
+        Exam matchedExam = examOpt.orElse(null);
+        Long targetAccId = (matchedExam != null && matchedExam.getAccountId() != null)
+                ? matchedExam.getAccountId()
+                : student.getAccountId();
+        Student targetStudent = ctx.resolveStudentForAccount(targetAccId);
+        String effectiveMonth = (matchedExam != null && matchedExam.getMonth() != null && !matchedExam.getMonth().trim().isEmpty())
+                ? matchedExam.getMonth()
+                : payload.getMonth();
+        String effectiveSubject = (matchedExam != null && matchedExam.getSubjectName() != null && !matchedExam.getSubjectName().trim().isEmpty())
+                ? matchedExam.getSubjectName()
+                : payload.getSubjectName();
+
         // Rule 3: Verify not already submitted without retake permission
-        Optional<Score> existingOpt = scoreRepository.findByStudentIdAndMonthAndClassNameAndSubjectNameAndAccountId(
-                student.getId(), payload.getMonth(), student.getClassName(), payload.getSubjectName(), stuAccId);
+        Optional<Score> existingOpt = findExistingExamScore(targetStudent, student, effectiveMonth, effectiveSubject, targetAccId);
         if (existingOpt.isPresent()) {
             Score sc = existingOpt.get();
             boolean submitted = Boolean.TRUE.equals(sc.getExamSubmitted()) || (sc.getMonthlyScore() > 0 && !Boolean.TRUE.equals(sc.getRetakeAllowed()));
@@ -289,12 +602,14 @@ public class StudentPortalApiController {
         }
 
         Score score = existingOpt.orElse(new Score());
-        score.setStudentId(student.getId());
-        score.setMonth(payload.getMonth());
-        score.setClassName(student.getClassName());
-        score.setSubjectName(payload.getSubjectName());
-        score.setAccountId(stuAccId);
-        if (student.getAcademicYear() != null && !student.getAcademicYear().trim().isEmpty()) {
+        score.setStudentId(targetStudent.getId());
+        score.setMonth(effectiveMonth);
+        score.setClassName(targetStudent.getClassName());
+        score.setSubjectName(effectiveSubject);
+        score.setAccountId(targetAccId);
+        if (targetStudent.getAcademicYear() != null && !targetStudent.getAcademicYear().trim().isEmpty()) {
+            score.setAcademicYear(targetStudent.getAcademicYear().trim());
+        } else if (student.getAcademicYear() != null && !student.getAcademicYear().trim().isEmpty()) {
             score.setAcademicYear(student.getAcademicYear().trim());
         }
 
@@ -312,7 +627,6 @@ public class StudentPortalApiController {
         Map<String, Object> responseMap = new LinkedHashMap<>();
         responseMap.put("success", true);
 
-        Exam matchedExam = examOpt.orElse(null);
         boolean examHasWriting = matchedExam != null
                 && ((matchedExam.getWritingMaxPoints() != null && matchedExam.getWritingMaxPoints() > 0)
                 || (matchedExam.getWritingPrompt() != null && !matchedExam.getWritingPrompt().trim().isEmpty()));

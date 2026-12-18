@@ -149,6 +149,7 @@ public class LessonController {
     public static String normalizeClass(String cls) {
         if (cls == null) return "";
         return cls.trim()
+                .replaceAll("[\\u200B-\\u200D\\uFEFF\\u00A0]", "")
                 .replace("០", "0")
                 .replace("១", "1")
                 .replace("២", "2")
@@ -161,7 +162,7 @@ public class LessonController {
                 .replace("៩", "9")
                 .replace("ថ្នាក់ទី", "")
                 .replace("ថ្នាក់", "")
-                .replace(" ", "")
+                .replaceAll("[\\s\\-_\\.]+", "")
                 .toUpperCase();
     }
 

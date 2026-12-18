@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
@@ -481,6 +482,301 @@ class ExamDurationPersistenceTest {
         }
 
         // 6. Strict 100% Zero Data Loss check on all existing records
+        assertEquals(accountsBefore, accountRepository.count(), "Accounts count must be 100% unchanged");
+        assertEquals(examsBefore, examRepository.count(), "Existing exams count must be 100% unchanged");
+        assertEquals(questionsBefore, questionRepository.count(), "Existing questions count must be 100% unchanged");
+        assertEquals(studentsBefore, studentRepository.count(), "Existing students count must be 100% unchanged");
+        assertEquals(scoresBefore, scoreRepository.count(), "Existing scores count must be 100% unchanged");
+    }
+
+    @Test
+    void multiTeacherSubjectExamsVisibleAndSubmittableByStudentAcrossAccounts() throws Exception {
+        long accountsBefore = accountRepository.count();
+        long examsBefore = examRepository.count();
+        long questionsBefore = questionRepository.count();
+        long studentsBefore = studentRepository.count();
+        long scoresBefore = scoreRepository.count();
+
+        Long accEnglishId = null;
+        Long accKhmerId = null;
+        Long accPhysicsId = null;
+        Long accOtherSchoolId = null;
+        Long stuEnglishId = null;
+        Long stuKhmerId = null;
+        Long examKhmerId = null;
+        Long examPhysicsId = null;
+        Long examOtherSchoolId = null;
+        String testMonth = "__TEST_MULTI_TEACHER_DEC_2026__";
+
+        try {
+            // Teacher A (English): owns the student's primary login record
+            Account accEng = new Account("__test_eng_mt__", "p1", "TEACHER", "គ្រូអង់គ្លេស តេស្ត");
+            accEng.setSchoolName("វិទ្យាល័យ ហ៊ុន សែន ១០មករា បឹងកន្ទួត");
+            accEng.setProvince("ខេត្តពោធិ៍សាត់");
+            accEng.setPrincipalName("លី ប៊ុនថេង");
+            accEng = accountRepository.save(accEng);
+            accEnglishId = accEng.getId();
+
+            // Teacher B (Khmer): DIFFERENT account, blank schoolName, has same student with slightly different class/code format
+            Account accKh = new Account("__test_kh_mt__", "p2", "TEACHER", "គ្រូភាសាខ្មែរ តេស្ត");
+            accKh.setSchoolName("");
+            accKh.setProvince("ខេត្តពោធិ៍សាត់");
+            accKh.setPrincipalName("លី ប៊ុនថេង");
+            accKh = accountRepository.save(accKh);
+            accKhmerId = accKh.getId();
+
+            // Teacher C (Physics): DIFFERENT account, same school (without spaces), has NOT imported this student row yet
+            Account accPhy = new Account("__test_phy_mt__", "p3", "TEACHER", "គ្រូរូបវិទ្យា តេស្ត");
+            accPhy.setSchoolName("វិទ្យាល័យហ៊ុនសែន១០មករាបឹងកន្ទួត");
+            accPhy.setProvince("ខេត្តពោធិ៍សាត់");
+            accPhy.setPrincipalName("លី ប៊ុនថេង");
+            accPhy = accountRepository.save(accPhy);
+            accPhysicsId = accPhy.getId();
+
+            // Teacher D (Chemistry): DIFFERENT SCHOOL -> MUST stay strictly isolated!
+            Account accOther = new Account("__test_other_school_mt__", "p4", "TEACHER", "គ្រូសាលាផ្សេង តេស្ត");
+            accOther.setSchoolName("វិទ្យាល័យ បាត់ដំបង សាកល្បង");
+            accOther.setProvince("ខេត្តបាត់ដំបង");
+            accOther.setPrincipalName("នាយកសាលាផ្សេង");
+            accOther = accountRepository.save(accOther);
+            accOtherSchoolId = accOther.getId();
+
+            // Student primary login row under Teacher A (English)
+            Student stuEng = new Student("សិស្ស ពហុមុខវិជ្ជា", "ស្រី", "១១ F", "__MT_11F_01__");
+            stuEng.setAccountId(accEnglishId);
+            stuEng.setAcademicYear("២០២៦-២០២៧");
+            stuEng.setStatus("កំពុងសិក្សា");
+            stuEng = studentRepository.save(stuEng);
+            stuEnglishId = stuEng.getId();
+
+            // Same student imported by Teacher B (Khmer) with different code & hyphenated class format ("11-F") & no space in name
+            Student stuKh = new Student("សិស្សពហុមុខវិជ្ជា", "ស្រី", "11-F", "__KH_CODE_99__");
+            stuKh.setAccountId(accKhmerId);
+            stuKh.setAcademicYear("២០២៦-២០២៧");
+            stuKh.setStatus("កំពុងសិក្សា");
+            stuKh = studentRepository.save(stuKh);
+            stuKhmerId = stuKh.getId();
+
+            // Teacher B saves & opens a Khmer Essay-Only Science Track exam (75 pts / 90 min) for "11-F"
+            String khPayload = """
+                    {
+                      "month": "__TEST_MULTI_TEACHER_DEC_2026__",
+                      "classes": ["11-F"],
+                      "subjectName": "ភាសាខ្មែរ",
+                      "durationMinutes": 90,
+                      "readingPassage": "",
+                      "section1MaxPoints": 0,
+                      "section2MaxPoints": 0,
+                      "section3MaxPoints": 0,
+                      "section4Title": "ប្រធានតែងសេចក្តី (ប្រភេទពន្យល់)៖",
+                      "section4Instruction": "ចូរពន្យល់៖",
+                      "writingPrompt": "ប្រធាន៖ វិទ្យាសាស្ត្រ និងសីលធម៌។ ចូរពន្យល់។",
+                      "writingMaxPoints": 75,
+                      "questions": []
+                    }
+                    """;
+            MvcResult khSave = mockMvc.perform(post("/api/exams/save")
+                            .sessionAttr("ACCOUNT_ID", accKhmerId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .characterEncoding(StandardCharsets.UTF_8)
+                            .content(khPayload))
+                    .andExpect(status().isOk())
+                    .andReturn();
+            examKhmerId = objectMapper.readTree(khSave.getResponse().getContentAsString(StandardCharsets.UTF_8))
+                    .get("examId").asLong();
+            mockMvc.perform(post("/api/exams/toggle-class-access")
+                            .param("examId", String.valueOf(examKhmerId))
+                            .param("className", "11-F")
+                            .param("open", "true")
+                            .sessionAttr("ACCOUNT_ID", accKhmerId))
+                    .andExpect(status().isOk());
+
+            // Teacher C (Physics, same school, no student row imported) saves & opens a Physics exam for "11F"
+            String phyPayload = """
+                    {
+                      "month": "__TEST_MULTI_TEACHER_DEC_2026__",
+                      "classes": ["11F"],
+                      "subjectName": "រូបវិទ្យា",
+                      "durationMinutes": 90,
+                      "section1MaxPoints": 50,
+                      "questions": [
+                        {
+                          "skillType": "phys_mechanics",
+                          "questionText": "1. F = ?",
+                          "optionA": "m*a",
+                          "optionB": "m/a",
+                          "optionC": "m+a",
+                          "optionD": "a/m",
+                          "correctOption": "A"
+                        }
+                      ]
+                    }
+                    """;
+            MvcResult phySave = mockMvc.perform(post("/api/exams/save")
+                            .sessionAttr("ACCOUNT_ID", accPhysicsId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .characterEncoding(StandardCharsets.UTF_8)
+                            .content(phyPayload))
+                    .andExpect(status().isOk())
+                    .andReturn();
+            examPhysicsId = objectMapper.readTree(phySave.getResponse().getContentAsString(StandardCharsets.UTF_8))
+                    .get("examId").asLong();
+            mockMvc.perform(post("/api/exams/toggle-class-access")
+                            .param("examId", String.valueOf(examPhysicsId))
+                            .param("className", "11F")
+                            .param("open", "true")
+                            .sessionAttr("ACCOUNT_ID", accPhysicsId))
+                    .andExpect(status().isOk());
+
+            // Teacher D (Different school) saves & opens a Chemistry exam for "11F" -> MUST NOT be visible!
+            String chemPayload = """
+                    {
+                      "month": "__TEST_MULTI_TEACHER_DEC_2026__",
+                      "classes": ["11F"],
+                      "subjectName": "គីមីវិទ្យា",
+                      "durationMinutes": 90,
+                      "section1MaxPoints": 50,
+                      "questions": [
+                        {
+                          "skillType": "general",
+                          "questionText": "1. H2O = ?",
+                          "optionA": "Water",
+                          "optionB": "Salt",
+                          "optionC": "Acid",
+                          "optionD": "Gas",
+                          "correctOption": "A"
+                        }
+                      ]
+                    }
+                    """;
+            MvcResult chemSave = mockMvc.perform(post("/api/exams/save")
+                            .sessionAttr("ACCOUNT_ID", accOtherSchoolId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .characterEncoding(StandardCharsets.UTF_8)
+                            .content(chemPayload))
+                    .andExpect(status().isOk())
+                    .andReturn();
+            examOtherSchoolId = objectMapper.readTree(chemSave.getResponse().getContentAsString(StandardCharsets.UTF_8))
+                    .get("examId").asLong();
+            mockMvc.perform(post("/api/exams/toggle-class-access")
+                            .param("examId", String.valueOf(examOtherSchoolId))
+                            .param("className", "11F")
+                            .param("open", "true")
+                            .sessionAttr("ACCOUNT_ID", accOtherSchoolId))
+                    .andExpect(status().isOk());
+
+            // 1. Student logged in via English teacher's Student record queries /api/student-portal/subjects
+            MvcResult subjRes = mockMvc.perform(get("/api/student-portal/subjects")
+                            .param("month", testMonth)
+                            .sessionAttr("loggedInStudent", stuEng))
+                    .andExpect(status().isOk())
+                    .andReturn();
+            String subjJson = subjRes.getResponse().getContentAsString(StandardCharsets.UTF_8);
+            assertTrue(subjJson.contains("ភាសាខ្មែរ"), "Must include Khmer exam from Teacher B, got: " + subjJson);
+            assertTrue(subjJson.contains("រូបវិទ្យា"), "Must include Physics exam from same-school Teacher C, got: " + subjJson);
+            assertFalse(subjJson.contains("គីមីវិទ្យា"), "Must NOT leak Chemistry exam from different school Teacher D, got: " + subjJson);
+
+            // 2. Student loads & submits Teacher B's Khmer exam -> saved under Teacher B's accountId & Student ID
+            mockMvc.perform(get("/api/student-portal/exam")
+                            .param("month", testMonth)
+                            .param("subjectName", "ភាសាខ្មែរ")
+                            .sessionAttr("loggedInStudent", stuEng))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.exam.id").value(examKhmerId))
+                    .andExpect(jsonPath("$.exam.writingMaxPoints").value(75));
+
+            String khSubmit = """
+                    {
+                      "month": "__TEST_MULTI_TEACHER_DEC_2026__",
+                      "subjectName": "ភាសាខ្មែរ",
+                      "totalScore": 0,
+                      "objectivePoints": 0,
+                      "maxPossiblePoints": 75,
+                      "writingMaxPoints": 75,
+                      "studentWriting": "សេចក្តីផ្តើម វិទ្យាសាស្ត្រ និងសីលធម៌មានសារៈសំខាន់ណាស់ក្នុងសង្គមជាតិ។ តួសេចក្តី បច្ចេកវិទ្យាជួយអភិវឌ្ឍប្រទេស រីឯសីលធម៌ជួយថែរក្សាសន្តិភាព។ សេចក្តីបញ្ចប់ យុវជនត្រូវមានទាំងចំណេះដឹង និងគុណធម៌។"
+                    }
+                    """;
+            mockMvc.perform(post("/api/student-portal/submit")
+                            .sessionAttr("loggedInStudent", stuEng)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .characterEncoding(StandardCharsets.UTF_8)
+                            .content(khSubmit))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            // Teacher B sees the submission immediately on /api/exams/submissions!
+            mockMvc.perform(get("/api/exams/submissions")
+                            .param("examId", String.valueOf(examKhmerId))
+                            .sessionAttr("ACCOUNT_ID", accKhmerId))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.students.length()").value(1))
+                    .andExpect(jsonPath("$.students[0].studentId").value(stuKhmerId))
+                    .andExpect(jsonPath("$.students[0].submitted").value(true));
+
+            // 3. Student loads & submits Teacher C's Physics exam -> Teacher C also sees submission immediately!
+            mockMvc.perform(get("/api/student-portal/exam")
+                            .param("month", testMonth)
+                            .param("subjectName", "រូបវិទ្យា")
+                            .sessionAttr("loggedInStudent", stuEng))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.exam.id").value(examPhysicsId));
+
+            String phySubmit = """
+                    {
+                      "month": "__TEST_MULTI_TEACHER_DEC_2026__",
+                      "subjectName": "រូបវិទ្យា",
+                      "totalScore": 50,
+                      "objectivePoints": 50,
+                      "maxPossiblePoints": 50
+                    }
+                    """;
+            mockMvc.perform(post("/api/student-portal/submit")
+                            .sessionAttr("loggedInStudent", stuEng)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .characterEncoding(StandardCharsets.UTF_8)
+                            .content(phySubmit))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            mockMvc.perform(get("/api/exams/submissions")
+                            .param("examId", String.valueOf(examPhysicsId))
+                            .sessionAttr("ACCOUNT_ID", accPhysicsId))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.students.length()").value(1))
+                    .andExpect(jsonPath("$.students[0].submitted").value(true))
+                    .andExpect(jsonPath("$.students[0].monthlyScore").value(50.0));
+
+            // 4. Student views /api/student-portal/scores -> sees BOTH Khmer & Physics scores together!
+            MvcResult scoresRes = mockMvc.perform(get("/api/student-portal/scores")
+                            .param("month", testMonth)
+                            .sessionAttr("loggedInStudent", stuEng))
+                    .andExpect(status().isOk())
+                    .andReturn();
+            String scoresJson = scoresRes.getResponse().getContentAsString(StandardCharsets.UTF_8);
+            assertTrue(scoresJson.contains("ភាសាខ្មែរ"), "Student scores should include Khmer from Teacher B");
+            assertTrue(scoresJson.contains("រូបវិទ្យា"), "Student scores should include Physics from Teacher C");
+        } finally {
+            for (Long accId : Arrays.asList(accEnglishId, accKhmerId, accPhysicsId, accOtherSchoolId)) {
+                if (accId != null) {
+                    scoreRepository.deleteAll(scoreRepository.findByAccountId(accId));
+                }
+            }
+            for (Long exId : Arrays.asList(examKhmerId, examPhysicsId, examOtherSchoolId)) {
+                if (exId != null) {
+                    questionRepository.deleteAll(questionRepository.findAll().stream()
+                            .filter(q -> exId.equals(q.getExamId())).toList());
+                    examRepository.deleteById(exId);
+                }
+            }
+            for (Long sId : Arrays.asList(stuEnglishId, stuKhmerId)) {
+                if (sId != null) studentRepository.deleteById(sId);
+            }
+            for (Long accId : Arrays.asList(accEnglishId, accKhmerId, accPhysicsId, accOtherSchoolId)) {
+                if (accId != null) accountRepository.deleteById(accId);
+            }
+        }
+
+        // Strict 100% Zero Data Loss check on all existing records
         assertEquals(accountsBefore, accountRepository.count(), "Accounts count must be 100% unchanged");
         assertEquals(examsBefore, examRepository.count(), "Existing exams count must be 100% unchanged");
         assertEquals(questionsBefore, questionRepository.count(), "Existing questions count must be 100% unchanged");

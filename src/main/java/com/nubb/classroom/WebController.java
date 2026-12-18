@@ -3581,8 +3581,8 @@ return "scores";
         }
 
         List<String> monthsList = new ArrayList<>(getMonthsForAcademicYear(academicYear));
-        List<com.nubb.classroom.model.Score> allStudentScores = scoreRepository.findByStudentIdAndAcademicYear(student.getId(), academicYear);
-        if (allStudentScores == null) allStudentScores = new ArrayList<>();
+        List<com.nubb.classroom.model.Score> allStudentScores = com.nubb.classroom.controller.StudentPortalApiController
+                .collectAllScoresForStudent(student, academicYear, studentRepository, accountRepository, scoreRepository);
 
         for (com.nubb.classroom.model.Score sc : allStudentScores) {
             if (sc.getMonth() != null && !sc.getMonth().trim().isEmpty() && !monthsList.contains(sc.getMonth().trim())) {
@@ -3611,7 +3611,8 @@ return "scores";
 
         for (com.nubb.classroom.model.Score s : currentMonthScores) {
             String subj = (s.getSubjectName() != null) ? s.getSubjectName().trim() : "មុខវិជ្ជា";
-            double maxTotal = resolveMaxTotalForSubject(student.getClassName(), subj, student.getAccountId(), academicYear);
+            Long scoreAccId = s.getAccountId() != null ? s.getAccountId() : student.getAccountId();
+            double maxTotal = resolveMaxTotalForSubject(student.getClassName(), subj, scoreAccId, academicYear);
             double rawTotal = s.getTotal();
             double cappedTotal = (maxTotal > 0) ? Math.min(rawTotal, maxTotal) : rawTotal;
             if (cappedTotal < 0) cappedTotal = 0.0;
