@@ -256,7 +256,7 @@ class ExamDurationPersistenceTest {
         Long tempStudentId = null;
 
         try {
-            // 1. Verify /exams renders Grade 11-12 Social Science Essay-Only mode switcher & MoEYS presets
+            // 1. Verify /exams renders Grade 11-12 Science & Social Essay-Only mode switcher & MoEYS presets
             mockMvc.perform(get("/exams")
                             .sessionAttr("ACCOUNT_ID", teacher.getId())
                             .sessionAttr("ACCOUNT_ROLE", teacher.getRole())
@@ -266,7 +266,11 @@ class ExamDurationPersistenceTest {
                     .andExpect(content().string(containsString("btnExamVideoGuide")))
                     .andExpect(content().string(containsString("https://youtu.be/X72GBFZ8GcA")))
                     .andExpect(content().string(containsString("https://www.youtube.com/embed/X72GBFZ8GcA")))
+                    .andExpect(content().string(containsString("btnKhModeEssayScience")))
                     .andExpect(content().string(containsString("btnKhModeEssayOnly")))
+                    .andExpect(content().string(containsString("g11_science_explain")))
+                    .andExpect(content().string(containsString("g12_science_discuss")))
+                    .andExpect(content().string(containsString("g12_science_compare")))
                     .andExpect(content().string(containsString("g11_social_explain")))
                     .andExpect(content().string(containsString("g12_social_discuss")))
                     .andExpect(content().string(containsString("g12_social_compare")))

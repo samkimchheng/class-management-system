@@ -644,19 +644,22 @@
                 </div>
             </div>
 
-            <!-- Khmer Standard Container (MoEYS Standard: 4-Section OR Grade 11-12 Social Science Essay-Only) -->
+            <!-- Khmer Standard Container (MoEYS Standard: 4-Section OR Grade 11-12 Science & Social Essay-Only) -->
             <div id="section-khmer-container" style="display: none;">
-                <!-- Khmer Format Mode Switcher (4-Section vs Grade 11-12 Social Science Essay-Only) -->
+                <!-- Khmer Format Mode Switcher (4-Section vs Grade 11-12 Science / Social Essay-Only) -->
                 <div style="background: #ffffff; border: 1.5px solid #fde68a; border-left: 5px solid #d97706; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 2px 5px rgba(217,119,6,0.08);">
                     <div>
                         <div style="font-weight: 800; color: #78350f; font-size: 0.96rem;">🇰🇭 ទម្រង់វិញ្ញាសាភាសាខ្មែរ (ស្តង់ដាក្រសួងអប់រំ MoEYS)</div>
-                        <div style="font-size: 0.82rem; color: #64748b; margin-top: 2px;">ជ្រើសរើសទម្រង់ ៤ ផ្នែក ឬ <strong>តែងសេចក្តីសុទ្ធសម្រាប់ថ្នាក់ទី ១១ និង ១២ សង្គម</strong> (១២៥ ពិន្ទុ / ១៥០ នាទី)</div>
+                        <div style="font-size: 0.82rem; color: #64748b; margin-top: 2px;">ជ្រើសរើសទម្រង់ ៤ ផ្នែក ឬ <strong>តែងសេចក្តីសុទ្ធសម្រាប់ថ្នាក់ទី ១១-១២ វិទ្យាសាស្ត្រ (៧៥ ពិន្ទុ / ៩០ នាទី) និងសង្គម (១២៥ ពិន្ទុ / ១៥០ នាទី)</strong></div>
                     </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <button type="button" id="btnKhModeFull" class="kh-mode-btn" onclick="setKhmerExamMode('full', true)" style="padding: 8px 14px; border-radius: 8px; border: 1.5px solid #d97706; background: #fffbeb; color: #92400e; font-family: inherit; font-weight: 700; font-size: 0.86rem; cursor: pointer;">
-                            📘 ទម្រង់ ៤ ផ្នែក (ថ្នាក់ទី ៧-១០ / វិទ្យាសាស្ត្រ)
+                            📘 ទម្រង់ ៤ ផ្នែក (ថ្នាក់ទី ៧-១០ / ទូទៅ)
                         </button>
-                        <button type="button" id="btnKhModeEssayOnly" class="kh-mode-btn" onclick="setKhmerExamMode('essay_only', true)" style="padding: 8px 14px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155; font-family: inherit; font-weight: 700; font-size: 0.86rem; cursor: pointer;">
+                        <button type="button" id="btnKhModeEssayScience" class="kh-mode-btn" onclick="setKhmerExamMode('essay_only', true, 'science')" style="padding: 8px 14px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155; font-family: inherit; font-weight: 700; font-size: 0.86rem; cursor: pointer;">
+                            🔬 តែងសេចក្តីសុទ្ធ (ថ្នាក់ទី ១១-១២ វិទ្យាសាស្ត្រ • ៧៥ ពិន្ទុ)
+                        </button>
+                        <button type="button" id="btnKhModeEssayOnly" class="kh-mode-btn" onclick="setKhmerExamMode('essay_only', true, 'social')" style="padding: 8px 14px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155; font-family: inherit; font-weight: 700; font-size: 0.86rem; cursor: pointer;">
                             🏛️ តែងសេចក្តីសុទ្ធ (ថ្នាក់ទី ១១-១២ សង្គម • ១២៥ ពិន្ទុ)
                         </button>
                     </div>
@@ -775,13 +778,13 @@
 
                     <div id="khSocialEssayToolbar" style="display: none; background: linear-gradient(135deg, #fffbeb, #fff1f2); border: 1.5px solid #fda4af; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
-                            <span style="font-weight: 800; color: #9f1239; font-size: 0.92rem;">🏛️ កំណត់រហ័សស្តង់ដា MoEYS (ថ្នាក់ទី ១១-១២ សង្គម — តែងសេចក្តីសុទ្ធ)</span>
+                            <span id="khEssayToolbarTitle" style="font-weight: 800; color: #9f1239; font-size: 0.92rem;">🏛️ កំណត់រហ័សស្តង់ដា MoEYS (ថ្នាក់ទី ១១-១២ វិទ្យាសាស្ត្រ &amp; សង្គម — តែងសេចក្តីសុទ្ធ)</span>
                             <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
                                 <span style="font-size: 0.8rem; font-weight: 700; color: #475569;">ពិន្ទុពេញ៖</span>
                                 <button type="button" class="kh-essay-quick-btn" onclick="setKhEssayPointsPreset(50)" style="padding: 4px 10px; border-radius: 999px; border: 1px solid #fda4af; background: #fff; color: #9f1239; font-family: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer;">50</button>
-                                <button type="button" class="kh-essay-quick-btn" onclick="setKhEssayPointsPreset(75)" style="padding: 4px 10px; border-radius: 999px; border: 1px solid #fda4af; background: #fff; color: #9f1239; font-family: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer;">75</button>
+                                <button type="button" class="kh-essay-quick-btn" onclick="setKhEssayPointsPreset(75, 'science')" style="padding: 4px 10px; border-radius: 999px; border: 1.5px solid #0d9488; background: #ccfbf1; color: #0f766e; font-family: inherit; font-weight: 800; font-size: 0.8rem; cursor: pointer;">75 (វិទ្យាសាស្ត្រ)</button>
                                 <button type="button" class="kh-essay-quick-btn" onclick="setKhEssayPointsPreset(100)" style="padding: 4px 10px; border-radius: 999px; border: 1px solid #fda4af; background: #fff; color: #9f1239; font-family: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer;">100</button>
-                                <button type="button" class="kh-essay-quick-btn" onclick="setKhEssayPointsPreset(125)" style="padding: 4px 10px; border-radius: 999px; border: 1.5px solid #e11d48; background: #ffe4e6; color: #9f1239; font-family: inherit; font-weight: 800; font-size: 0.8rem; cursor: pointer;">125 (សង្គម)</button>
+                                <button type="button" class="kh-essay-quick-btn" onclick="setKhEssayPointsPreset(125, 'social')" style="padding: 4px 10px; border-radius: 999px; border: 1.5px solid #e11d48; background: #ffe4e6; color: #9f1239; font-family: inherit; font-weight: 800; font-size: 0.8rem; cursor: pointer;">125 (សង្គម)</button>
                             </div>
                         </div>
                         <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
@@ -2116,42 +2119,65 @@
         // ============================================================
         // KHMER STANDARD EXAM HELPERS, PRESETS & PRINT
         // ============================================================
-        let khExamMode = 'full'; // 'full' (4 sections) or 'essay_only' (Grade 11-12 Social Science MoEYS standard)
+        let khExamMode = 'full'; // 'full' (4 sections) or 'essay_only' (Grade 11-12 Science & Social MoEYS standard)
+        let khEssayTrack = 'social'; // 'science' (75 pts / 90 min) or 'social' (125 pts / 150 min)
 
-        function setKhmerExamMode(mode, applyDefaults = false) {
+        function setKhmerExamMode(mode, applyDefaults = false, track = null) {
             khExamMode = (mode === 'essay_only') ? 'essay_only' : 'full';
             const isEssayOnly = (khExamMode === 'essay_only');
+            if (isEssayOnly && (track === 'science' || track === 'social')) {
+                khEssayTrack = track;
+            }
+            const isScienceTrack = isEssayOnly && (khEssayTrack === 'science');
+            const isSocialTrack = isEssayOnly && !isScienceTrack;
             const objWrap = document.getElementById('khObjectiveSectionsWrap');
             if (objWrap) objWrap.style.display = isEssayOnly ? 'none' : 'block';
 
             const btnFull = document.getElementById('btnKhModeFull');
+            const btnEssaySci = document.getElementById('btnKhModeEssayScience');
             const btnEssay = document.getElementById('btnKhModeEssayOnly');
             if (btnFull) {
                 btnFull.style.borderColor = isEssayOnly ? '#cbd5e1' : '#d97706';
                 btnFull.style.background = isEssayOnly ? '#f8fafc' : '#fffbeb';
                 btnFull.style.color = isEssayOnly ? '#334155' : '#92400e';
             }
+            if (btnEssaySci) {
+                btnEssaySci.style.borderColor = isScienceTrack ? '#0d9488' : '#cbd5e1';
+                btnEssaySci.style.background = isScienceTrack ? 'linear-gradient(135deg, #0f766e, #0284c7)' : '#f8fafc';
+                btnEssaySci.style.color = isScienceTrack ? '#ffffff' : '#334155';
+            }
             if (btnEssay) {
-                btnEssay.style.borderColor = isEssayOnly ? '#e11d48' : '#cbd5e1';
-                btnEssay.style.background = isEssayOnly ? 'linear-gradient(135deg, #be123c, #e11d48)' : '#f8fafc';
-                btnEssay.style.color = isEssayOnly ? '#ffffff' : '#334155';
+                btnEssay.style.borderColor = isSocialTrack ? '#e11d48' : '#cbd5e1';
+                btnEssay.style.background = isSocialTrack ? 'linear-gradient(135deg, #be123c, #e11d48)' : '#f8fafc';
+                btnEssay.style.color = isSocialTrack ? '#ffffff' : '#334155';
             }
 
             const toolbar = document.getElementById('khSocialEssayToolbar');
             if (toolbar) toolbar.style.display = isEssayOnly ? 'block' : 'none';
+            const toolbarTitle = document.getElementById('khEssayToolbarTitle');
+            if (toolbarTitle) {
+                toolbarTitle.textContent = isScienceTrack
+                    ? '🔬 កំណត់រហ័សស្តង់ដា MoEYS (ថ្នាក់ទី ១១-១២ វិទ្យាសាស្ត្រ — តែងសេចក្តីសុទ្ធ ៧៥ ពិន្ទុ)'
+                    : '🏛️ កំណត់រហ័សស្តង់ដា MoEYS (ថ្នាក់ទី ១១-១២ សង្គម — តែងសេចក្តីសុទ្ធ ១២៥ ពិន្ទុ)';
+                toolbarTitle.style.color = isScienceTrack ? '#0f766e' : '#9f1239';
+            }
 
             const heading = document.getElementById('khWritingSectionHeading');
             if (heading) {
-                heading.textContent = isEssayOnly
-                    ? '🏛️ វិញ្ញាសាតែងសេចក្តីសុទ្ធ (ថ្នាក់ទី ១១-១២ សង្គម • ស្តង់ដាក្រសួងអប់រំ)'
-                    : 'ផ្នែក IV៖ សំណេរ និងតែងសេចក្តី (សំណួរសរសេរ)';
+                heading.textContent = isScienceTrack
+                    ? '🔬 វិញ្ញាសាតែងសេចក្តីសុទ្ធ (ថ្នាក់ទី ១១-១២ វិទ្យាសាស្ត្រ • ស្តង់ដាក្រសួងអប់រំ ៧៥ ពិន្ទុ)'
+                    : (isEssayOnly
+                        ? '🏛️ វិញ្ញាសាតែងសេចក្តីសុទ្ធ (ថ្នាក់ទី ១១-១២ សង្គម • ស្តង់ដាក្រសួងអប់រំ ១២៥ ពិន្ទុ)'
+                        : 'ផ្នែក IV៖ សំណេរ និងតែងសេចក្តី (សំណួរសរសេរ)');
             }
 
             const bannerTitle = document.getElementById('khBannerTitleText');
             if (bannerTitle) {
-                bannerTitle.textContent = isEssayOnly
-                    ? '🏛️ វិញ្ញាសាអក្សរសាស្ត្រខ្មែរ — តែងសេចក្តីសុទ្ធ (ថ្នាក់ទី ១១-១២ សង្គម):'
-                    : '🏛️ គម្រូវិញ្ញាសាស្តង់ដាភាសាខ្មែរ (ពិន្ទុសរុប):';
+                bannerTitle.textContent = isScienceTrack
+                    ? '🔬 វិញ្ញាសាអក្សរសាស្ត្រខ្មែរ — តែងសេចក្តីសុទ្ធ (ថ្នាក់ទី ១១-១២ វិទ្យាសាស្ត្រ):'
+                    : (isEssayOnly
+                        ? '🏛️ វិញ្ញាសាអក្សរសាស្ត្រខ្មែរ — តែងសេចក្តីសុទ្ធ (ថ្នាក់ទី ១១-១២ សង្គម):'
+                        : '🏛️ គម្រូវិញ្ញាសាស្តង់ដាភាសាខ្មែរ (ពិន្ទុសរុប):');
             }
 
             const wCheck = document.getElementById('khWritingEnabled');
@@ -2161,8 +2187,15 @@
                 if (wContent) wContent.style.display = 'block';
                 if (applyDefaults) {
                     const maxInp = document.getElementById('khWritingMaxPoints');
-                    if (maxInp && (parseFloat(maxInp.value) || 0) <= 40) {
-                        maxInp.value = '125';
+                    const curPts = parseFloat((maxInp || {}).value) || 0;
+                    if (isScienceTrack) {
+                        if (maxInp && (curPts <= 40 || curPts === 125)) {
+                            maxInp.value = '75';
+                        }
+                    } else {
+                        if (maxInp && (curPts <= 40 || curPts === 75)) {
+                            maxInp.value = '125';
+                        }
                     }
                     const tInp = document.getElementById('khSec4Title');
                     if (tInp && (!tInp.value.trim() || tInp.value.trim().startsWith('IV.'))) {
@@ -2173,7 +2206,7 @@
                         iInp.value = 'ចូរតែងសេចក្តីឱ្យបានក្បោះក្បាយតាមក្បួនខ្នាតអក្សរសាស្ត្រខ្មែរ (សេចក្តីផ្តើម តួសេចក្តី និងសេចក្តីបញ្ចប់) ដោយលើកអំណះអំណាងពីអក្សរសិល្ប៍ ប្រវត្តិសាស្ត្រ និងសង្គមជាក់ស្តែងមកបញ្ជាក់៖';
                     }
                     if (!hasManualDurationEdit) {
-                        setExamDurationMinutes(150, false);
+                        setExamDurationMinutes(isScienceTrack ? 90 : 150, false);
                     }
                 }
             } else if (applyDefaults) {
@@ -2185,7 +2218,8 @@
                 if (s3 && (parseFloat(s3.value) || 0) <= 0) s3.value = '15';
                 if (typeof initKhmerContainers === 'function') initKhmerContainers();
                 const maxInp = document.getElementById('khWritingMaxPoints');
-                if (maxInp && (parseFloat(maxInp.value) || 0) === 125) {
+                const curPts = parseFloat((maxInp || {}).value) || 0;
+                if (maxInp && (curPts === 125 || curPts === 75)) {
                     maxInp.value = '25';
                 }
                 const tInp = document.getElementById('khSec4Title');
@@ -2200,10 +2234,17 @@
             updateKhSummaryBadges();
         }
 
-        function setKhEssayPointsPreset(pts) {
+        function setKhEssayPointsPreset(pts, track = null) {
             const maxInp = document.getElementById('khWritingMaxPoints');
             if (maxInp) maxInp.value = String(pts);
-            updateKhSummaryBadges();
+            if (track === 'science' || track === 'social') {
+                setKhmerExamMode('essay_only', false, track);
+                if (!hasManualDurationEdit) {
+                    setExamDurationMinutes(track === 'science' ? 90 : 150, false);
+                }
+            } else {
+                updateKhSummaryBadges();
+            }
         }
 
         function applyKhEssayTypeInstruction(type) {
@@ -2313,25 +2354,42 @@
                 title: '📥 ជ្រើសរើសគម្រូវិញ្ញាសាភាសាខ្មែរស្តង់ដា (MoEYS)',
                 html: `<div style="text-align: left; font-size: 0.94rem; line-height: 1.55;">
                     <p style="margin-top: 0; color: #475569;">សូមជ្រើសរើសកម្រិតថ្នាក់ និងប្រភេទវិញ្ញាសាស្តង់ដាក្រសួងអប់រំ (លោកគ្រូ-អ្នកគ្រូអាចកែប្រែប្រធាន ពិន្ទុ និងម៉ោងតាមក្រោយបាន)៖</p>
-                    <div style="display: flex; flex-direction: column; gap: 9px; max-height: 62vh; overflow-y: auto; padding-right: 4px;">
+                    <div style="display: flex; flex-direction: column; gap: 9px; max-height: 64vh; overflow-y: auto; padding-right: 4px;">
+                        <div style="font-weight: 800; font-size: 0.85rem; color: #0f766e; background: #f0fdfa; border-left: 4px solid #0d9488; padding: 5px 10px; border-radius: 6px;">🔬 ថ្នាក់ទី ១១ និង ១២ វិទ្យាសាស្ត្រ — តែងសេចក្តីសុទ្ធ (៧៥ ពិន្ទុ • ៩០ នាទី)</div>
+                        <button type="button" onclick="Swal.close(); applyKhmerStandardSample('g11_science_explain');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 2px solid #0d9488; background: #f0fdfa; color: #134e4a; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">🔬 គំរូទី ១៖ ថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ — តែងសេចក្តីសុទ្ធ (ប្រធានពន្យល់ • ៧៥ ពិន្ទុ)</div>
+                            <div style="font-size: 0.84rem; color: #475569;">ស្តង់ដាក្រសួងអប់រំ ថ្នាក់វិទ្យាសាស្ត្រ • តែងសេចក្តីសុទ្ធ ៧៥ ពិន្ទុ • រយៈពេល ៩០ នាទី (វិទ្យាសាស្ត្រ បច្ចេកវិទ្យា និងសីលធម៌)</div>
+                        </button>
+                        <button type="button" onclick="Swal.close(); applyKhmerStandardSample('g12_science_discuss');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 2px solid #0284c7; background: #f0f9ff; color: #0c4a6e; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">🎓 គំរូទី ២៖ ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (បាក់ឌុប MoEYS) — តែងសេចក្តីសុទ្ធ (ប្រធានពិភាក្សា • ៧៥ ពិន្ទុ)</div>
+                            <div style="font-size: 0.84rem; color: #475569;">ស្តង់ដាប្រឡងសញ្ញាបត្រមធ្យមសិក្សាទុតិយភូមិ (ថ្នាក់វិទ្យាសាស្ត្រ) • ៧៥ ពិន្ទុ • រយៈពេល ៩០ នាទី (ចំណេះដឹងវិទ្យាសាស្ត្រ និងគុណធម៌)</div>
+                        </button>
+                        <button type="button" onclick="Swal.close(); applyKhmerStandardSample('g12_science_compare');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 2px solid #0891b2; background: #ecfeff; color: #164e63; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">⚖️ គំរូទី ៣៖ ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (បាក់ឌុប MoEYS) — តែងសេចក្តីសុទ្ធ (ប្រធានប្រៀបធៀប • ៧៥ ពិន្ទុ)</div>
+                            <div style="font-size: 0.84rem; color: #475569;">ស្តង់ដាបាក់ឌុប ថ្នាក់វិទ្យាសាស្ត្រ • ៧៥ ពិន្ទុ • រយៈពេល ៩០ នាទី (ប្រៀបធៀបតួអង្គ «ចៅចិត្រ» និង «ប៊ុនធឿន»)</div>
+                        </button>
+
+                        <div style="font-weight: 800; font-size: 0.85rem; color: #9f1239; background: #fff1f2; border-left: 4px solid #e11d48; padding: 5px 10px; border-radius: 6px; margin-top: 4px;">🏛️ ថ្នាក់ទី ១១ និង ១២ សង្គម — តែងសេចក្តីសុទ្ធ (១២៥ ពិន្ទុ • ១២០-១៥០ នាទី)</div>
                         <button type="button" onclick="Swal.close(); applyKhmerStandardSample('g11_social_explain');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 2px solid #e11d48; background: #fff1f2; color: #881337; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 800; font-size: 0.98rem;">🏛️ គំរូទី ១៖ ថ្នាក់ទី ១១ សង្គម — តែងសេចក្តីសុទ្ធ (ប្រធានពន្យល់ • ១២៥ ពិន្ទុ)</div>
+                            <div style="font-weight: 800; font-size: 0.97rem;">🏛️ គំរូទី ៤៖ ថ្នាក់ទី ១១ សង្គម — តែងសេចក្តីសុទ្ធ (ប្រធានពន្យល់ • ១២៥ ពិន្ទុ)</div>
                             <div style="font-size: 0.84rem; color: #475569;">ស្តង់ដាក្រសួងអប់រំ ថ្នាក់សង្គម • តែងសេចក្តីសុទ្ធ ១២៥ ពិន្ទុ • រយៈពេល ១២០ នាទី (អក្សរសិល្ប៍ជាកញ្ចក់ឆ្លុះតថភាពសង្គម)</div>
                         </button>
                         <button type="button" onclick="Swal.close(); applyKhmerStandardSample('g12_social_discuss');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 2px solid #b45309; background: #fffbeb; color: #78350f; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 800; font-size: 0.98rem;">🎓 គំរូទី ២៖ ថ្នាក់ទី ១២ សង្គម (បាក់ឌុប MoEYS) — តែងសេចក្តីសុទ្ធ (ប្រធានពិភាក្សា • ១២៥ ពិន្ទុ)</div>
+                            <div style="font-weight: 800; font-size: 0.97rem;">🎓 គំរូទី ៥៖ ថ្នាក់ទី ១២ សង្គម (បាក់ឌុប MoEYS) — តែងសេចក្តីសុទ្ធ (ប្រធានពិភាក្សា • ១២៥ ពិន្ទុ)</div>
                             <div style="font-size: 0.84rem; color: #475569;">ស្តង់ដាប្រឡងសញ្ញាបត្រមធ្យមសិក្សាទុតិយភូមិ (ថ្នាក់សង្គម) • ១២៥ ពិន្ទុ • រយៈពេល ១៥០ នាទី (សន្តិភាព ការអប់រំ និងសេដ្ឋកិច្ច)</div>
                         </button>
                         <button type="button" onclick="Swal.close(); applyKhmerStandardSample('g12_social_compare');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 2px solid #7c3aed; background: #f5f3ff; color: #4c1d95; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 800; font-size: 0.98rem;">⚖️ គំរូទី ៣៖ ថ្នាក់ទី ១២ សង្គម (បាក់ឌុប MoEYS) — តែងសេចក្តីសុទ្ធ (ប្រធានប្រៀបធៀប • ១២៥ ពិន្ទុ)</div>
+                            <div style="font-weight: 800; font-size: 0.97rem;">⚖️ គំរូទី ៦៖ ថ្នាក់ទី ១២ សង្គម (បាក់ឌុប MoEYS) — តែងសេចក្តីសុទ្ធ (ប្រធានប្រៀបធៀប • ១២៥ ពិន្ទុ)</div>
                             <div style="font-size: 0.84rem; color: #475569;">ស្តង់ដាបាក់ឌុប ថ្នាក់សង្គម • ១២៥ ពិន្ទុ • រយៈពេល ១៥០ នាទី (ប្រៀបធៀបតួអង្គ «នាងឃុននារី» និង «នាងវិធាវី»)</div>
                         </button>
+
+                        <div style="font-weight: 800; font-size: 0.85rem; color: #1e3a8a; background: #eff6ff; border-left: 4px solid #2563eb; padding: 5px 10px; border-radius: 6px; margin-top: 4px;">📘 ទម្រង់ ៤ ផ្នែក (អំណាន + វេយ្យាករណ៍ + អក្សរសិល្ប៍ + តែងសេចក្តី)</div>
                         <button type="button" onclick="Swal.close(); applyKhmerStandardSample('lower');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #2563eb; background: #eff6ff; color: #1e3a8a; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 0.96rem;">📘 គំរូទី ៤៖ អនុវិទ្យាល័យ (ថ្នាក់ទី ៧-៩ — ទម្រង់ ៤ ផ្នែក • ៧០ ពិន្ទុ)</div>
+                            <div style="font-weight: 700; font-size: 0.95rem;">📘 គំរូទី ៧៖ អនុវិទ្យាល័យ (ថ្នាក់ទី ៧-៩ — ទម្រង់ ៤ ផ្នែក • ៧០ ពិន្ទុ)</div>
                             <div style="font-size: 0.84rem; color: #334155;">ពិន្ទុសរុប ៧០ ពិន្ទុ (អំណាន ១៥ + វេយ្យាករណ៍ ១៥ + អក្សរសិល្ប៍ ១៥ + តែងសេចក្តី ២៥)</div>
                         </button>
                         <button type="button" onclick="Swal.close(); applyKhmerStandardSample('upper');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 0.96rem;">📗 គំរូទី ៥៖ វិទ្យាល័យ វិទ្យាសាស្ត្រ/ទូទៅ (ថ្នាក់ទី ១០-១២ — ទម្រង់ ៤ ផ្នែក • ១០០ ពិន្ទុ)</div>
+                            <div style="font-weight: 700; font-size: 0.95rem;">📗 គំរូទី ៨៖ វិទ្យាល័យ ថ្នាក់ទី ១០ / ទូទៅ (ទម្រង់ ៤ ផ្នែក • ១០០ ពិន្ទុ)</div>
                             <div style="font-size: 0.84rem; color: #334155;">ពិន្ទុសរុប ១០០ ពិន្ទុ (អំណាន ២០ + វេយ្យាករណ៍ ២០ + អក្សរសិល្ប៍ ២០ + តែងសេចក្តីពិភាក្សា ៤០)</div>
                         </button>
                     </div>
@@ -2339,7 +2397,7 @@
                 showConfirmButton: false,
                 showCancelButton: true,
                 cancelButtonText: 'បោះបង់',
-                width: '650px'
+                width: '680px'
             });
         }
 
@@ -2351,9 +2409,37 @@
                 toggleAllExamClasses(true);
             }
 
-            // MoEYS Official Grade 11 & 12 Social Science Essay-Only Presets (តែងសេចក្តីសុទ្ធ — ១២៥ ពិន្ទុ)
-            const socialPresets = {
+            // MoEYS Official Grade 11 & 12 Science (75 pts / 90 min) & Social (125 pts / 120-150 min) Essay-Only Presets
+            const essayOnlyPresets = {
+                g11_science_explain: {
+                    track: 'science',
+                    title: 'ប្រធានតែងសេចក្តី (ប្រភេទពន្យល់)៖',
+                    instruction: 'ចូរពន្យល់ទស្សនៈខាងក្រោមឱ្យបានក្បោះក្បាយតាមក្បួនខ្នាតតែងសេចក្តី (សេចក្តីផ្តើម តួសេចក្តី និងសេចក្តីបញ្ចប់) ដោយលើកអំណះអំណាងពីអក្សរសិល្ប៍ខ្មែរ និងតថភាពសង្គមជាក់ស្តែងមកបញ្ជាក់៖',
+                    prompt: 'ប្រធាន៖ មានទស្សនៈមួយពោលថា៖ «វិទ្យាសាស្ត្រ និងបច្ចេកវិទ្យា គឺជាយាននាំសង្គមជាតិឆ្ពោះទៅរកភាពរីកចម្រើន ប៉ុន្តែត្រូវដើរទន្ទឹមនឹងសីលធម៌ និងគុណធម៌»។\nចូរពន្យល់ទស្សនៈខាងលើ ដោយលើកយកឧទាហរណ៍ពីអក្សរសិល្ប៍ខ្មែរ (ដូចជារឿងកុលាបប៉ៃលិន រឿងផ្កាស្រពោន ឬរឿងទុំទាវ) និងតថភាពសង្គមជាក់ស្តែងមកបកស្រាយបញ្ជាក់ឱ្យបានក្បោះក្បាយ។',
+                    maxPoints: 75,
+                    duration: 90,
+                    toastTitle: 'បានផ្ទុកគំរូ ថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (តែងសេចក្តីសុទ្ធ — ៧៥ ពិន្ទុ / ៩០ នាទី)!'
+                },
+                g12_science_discuss: {
+                    track: 'science',
+                    title: 'ប្រធានតែងសេចក្តី (ប្រភេទពិភាក្សា)៖',
+                    instruction: 'ចូរពិភាក្សាទស្សនៈខាងក្រោមតាមក្បួនខ្នាតតែងសេចក្តីពិភាក្សាស្តង់ដាក្រសួងអប់រំ (សេចក្តីផ្តើម មតិស្រប មតិផ្ទុយ មតិសំយោគ និងសេចក្តីបញ្ចប់) ដោយលើកអំណះអំណាងពីអក្សរសិល្ប៍ ប្រវត្តិសាស្ត្រ និងសង្គមបច្ចុប្បន្នមកបញ្ជាក់៖',
+                    prompt: 'ប្រធាន៖ មានមតិមួយលើកឡើងថា៖ «ចំណេះដឹងវិទ្យាសាស្ត្រ និងបច្ចេកវិទ្យាទំនើប គឺជាកត្តាតែមួយគត់ដែលនាំឱ្យយុវជនទទួលបានជោគជ័យក្នុងជីវិត» ប៉ុន្តែមតិខ្លះទៀតយល់ថា៖ «គុណធម៌ វិន័យ និងស្មារតីស្នេហាវប្បធម៌ជាតិ ក៏ជាគ្រឹះដ៏សំខាន់មិនអាចខ្វះបានដែរ»។\nចូរពិភាក្សាទស្សនៈទាំងពីរខាងលើ ដោយលើកអំណះអំណាងពីអក្សរសិល្ប៍ ប្រវត្តិសាស្ត្រ និងសង្គមជាក់ស្តែងមកបញ្ជាក់ឱ្យបានក្បោះក្បាយ។',
+                    maxPoints: 75,
+                    duration: 90,
+                    toastTitle: 'បានផ្ទុកគំរូ ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ បាក់ឌុប (ប្រធានពិភាក្សា — ៧៥ ពិន្ទុ / ៩០ នាទី)!'
+                },
+                g12_science_compare: {
+                    track: 'science',
+                    title: 'ប្រធានតែងសេចក្តី (ប្រភេទប្រៀបធៀប)៖',
+                    instruction: 'ចូរប្រៀបធៀបតួអង្គទាំងពីរតាមក្បួនខ្នាតតែងសេចក្តីប្រៀបធៀបស្តង់ដាក្រសួងអប់រំ (សេចក្តីផ្តើម លក្ខណៈដូចគ្នា លក្ខណៈខុសគ្នា សំយោគ និងសេចក្តីបញ្ចប់) ដោយលើកសក្ខីកម្មពីអត្ថបទរឿងមកបញ្ជាក់៖',
+                    prompt: 'ប្រធាន៖ ចូរប្រៀបធៀបតួអង្គ «ចៅចិត្រ» ក្នុងរឿងកុលាបប៉ៃលិន និងតួអង្គ «ប៊ុនធឿន» ក្នុងរឿងផ្កាស្រពោន ដើម្បីបង្ហាញពីលក្ខណៈដូចគ្នា និងលក្ខណៈខុសគ្នានៃការតស៊ូ ឆន្ទៈ និងតម្លៃអប់រំចំពោះយុវជនខ្មែរ។',
+                    maxPoints: 75,
+                    duration: 90,
+                    toastTitle: 'បានផ្ទុកគំរូ ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ បាក់ឌុប (ប្រធានប្រៀបធៀប — ៧៥ ពិន្ទុ / ៩០ នាទី)!'
+                },
                 g11_social_explain: {
+                    track: 'social',
                     title: 'ប្រធានតែងសេចក្តី (ប្រភេទពន្យល់)៖',
                     instruction: 'ចូរពន្យល់ទស្សនៈខាងក្រោមឱ្យបានក្បោះក្បាយតាមក្បួនខ្នាតតែងសេចក្តី (សេចក្តីផ្តើម តួសេចក្តី និងសេចក្តីបញ្ចប់) ដោយលើកអំណះអំណាងពីស្នាដៃអក្សរសិល្ប៍ខ្មែរដែលប្អូនបានសិក្សាមកបញ្ជាក់៖',
                     prompt: 'ប្រធាន៖ មានទស្សនៈមួយលើកឡើងថា៖ «អក្សរសិល្ប៍គឺជាកញ្ចក់ឆ្លុះបញ្ចាំងពីតថភាពសង្គម»។\nចូរពន្យល់ទស្សនៈខាងលើ ដោយលើកយកឧទាហរណ៍ពីស្នាដៃអក្សរសិល្ប៍ខ្មែរ (ដូចជារឿងទុំទាវ រឿងផ្កាស្រពោន រឿងកុលាបប៉ៃលិន ឬរឿងភូមិតិរច្ឆាន) មកបកស្រាយបញ្ជាក់ឱ្យបានក្បោះក្បាយ។',
@@ -2362,6 +2448,7 @@
                     toastTitle: 'បានផ្ទុកគំរូ ថ្នាក់ទី ១១ សង្គម (តែងសេចក្តីសុទ្ធ — ១២៥ ពិន្ទុ)!'
                 },
                 g12_social_discuss: {
+                    track: 'social',
                     title: 'ប្រធានតែងសេចក្តី (ប្រភេទពិភាក្សា)៖',
                     instruction: 'ចូរពិភាក្សាទស្សនៈខាងក្រោមតាមក្បួនខ្នាតតែងសេចក្តីពិភាក្សាស្តង់ដាក្រសួងអប់រំ (សេចក្តីផ្តើម មតិស្រប មតិផ្ទុយ មតិសំយោគ និងសេចក្តីបញ្ចប់) ដោយលើកអំណះអំណាងពីអក្សរសិល្ប៍ ប្រវត្តិសាស្ត្រ និងតថភាពសង្គមជាក់ស្តែងមកបញ្ជាក់៖',
                     prompt: 'ប្រធាន៖ មានទស្សនៈមួយពោលថា៖ «សន្តិភាព និងការអប់រំ គឺជាគ្រឹះដ៏រឹងមាំសម្រាប់កសាងវឌ្ឍនភាពសង្គមជាតិ» ប៉ុន្តែមតិខ្លះទៀតយល់ថា៖ «សេដ្ឋកិច្ច និងធនធានធម្មជាតិ ទើបជាកត្តាកំណត់ការអភិវឌ្ឍប្រទេសជាតិ»។\nចូរពិភាក្សាទស្សនៈទាំងពីរខាងលើ ដោយលើកអំណះអំណាងពីអក្សរសិល្ប៍ ប្រវត្តិសាស្ត្រ និងសង្គមជាក់ស្តែងមកបញ្ជាក់ឱ្យបានក្បោះក្បាយ។',
@@ -2370,6 +2457,7 @@
                     toastTitle: 'បានផ្ទុកគំរូ ថ្នាក់ទី ១២ សង្គម បាក់ឌុប (ប្រធានពិភាក្សា — ១២៥ ពិន្ទុ / ១៥០ នាទី)!'
                 },
                 g12_social_compare: {
+                    track: 'social',
                     title: 'ប្រធានតែងសេចក្តី (ប្រភេទប្រៀបធៀប)៖',
                     instruction: 'ចូរប្រៀបធៀបតួអង្គទាំងពីរតាមក្បួនខ្នាតតែងសេចក្តីប្រៀបធៀបស្តង់ដាក្រសួងអប់រំ (សេចក្តីផ្តើម លក្ខណៈដូចគ្នា លក្ខណៈខុសគ្នា សំយោគ និងសេចក្តីបញ្ចប់) ដោយលើកសក្ខីកម្មពីអត្ថបទរឿងមកបញ្ជាក់៖',
                     prompt: 'ប្រធាន៖ ចូរប្រៀបធៀបលក្ខណៈសម្បត្តិ ឆន្ទៈ និងតម្លៃអប់រំរបស់តួអង្គ «នាងឃុននារី» ក្នុងរឿងកុលាបប៉ៃលិន និងតួអង្គ «នាងវិធាវី» ក្នុងរឿងផ្កាស្រពោន ដើម្បីបង្ហាញពីភាពដូចគ្នា និងភាពខុសគ្នានៃតួនាទីស្ត្រីខ្មែរក្នុងអក្សរសិល្ប៍សម័យទំនើប។',
@@ -2379,8 +2467,8 @@
                 }
             };
 
-            if (socialPresets[level]) {
-                const sp = socialPresets[level];
+            if (essayOnlyPresets[level]) {
+                const sp = essayOnlyPresets[level];
                 document.getElementById('khReadingPassage').value = '';
                 document.getElementById('khReadingContainer').innerHTML = '';
                 document.getElementById('khGrammarContainer').innerHTML = '';
@@ -2396,7 +2484,7 @@
                 document.getElementById('khWritingPrompt').value = sp.prompt;
                 document.getElementById('khWritingMaxPoints').value = sp.maxPoints;
 
-                setKhmerExamMode('essay_only', false);
+                setKhmerExamMode('essay_only', false, sp.track);
                 setExamDurationMinutes(sp.duration, true);
                 enableEditMode();
                 document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
@@ -2565,7 +2653,9 @@
             } else if (!isEssayOnlyExam) {
                 for (let i = 1; i <= 5; i++) addKhLiteratureQuestion();
             }
-            setKhmerExamMode(isEssayOnlyExam ? 'essay_only' : 'full', false);
+            const clsStr = String(exam.className || '');
+            const detectedTrack = (Number(exam.writingMaxPoints) === 75 || (clsStr.includes('វិទ្យាសាស្ត្រ') && !clsStr.includes('សង្គម'))) ? 'science' : 'social';
+            setKhmerExamMode(isEssayOnlyExam ? 'essay_only' : 'full', false, isEssayOnlyExam ? detectedTrack : null);
         }
 
         function collectSectionQuestions(containerId, skillType) {
@@ -2696,13 +2786,15 @@
                 const essayTitle = document.getElementById('khSec4Title').value || 'ប្រធានតែងសេចក្តី៖';
                 const essayInst = document.getElementById('khSec4Instruction').value || '';
                 const essayPrompt = document.getElementById('khWritingPrompt').value || '';
+                const isSciencePrint = (khEssayTrack === 'science') || (Number(totalPts) === 75 && !String(classes).includes('សង្គម'));
+                const trackPrintLabel = isSciencePrint ? 'ថ្នាក់វិទ្យាសាស្ត្រ' : 'ថ្នាក់សង្គម';
                 container.innerHTML =
                     '<div class="kh-print-header">' +
                         '<div>' +
                             '<img src="' + (window.MOEYS_LOGO_URL || '/images/moeys-logo.png?v=20261209') + '" alt="ឡូហ្គូក្រសួងអប់រំ" class="moeys-emblem-img" width="33" height="44" decoding="sync" loading="eager" style="height:44px;width:33px;min-width:33px;flex-shrink:0;display:block;margin:0 0 2px 46px;object-fit:contain;">' +
                             '<div style="font-weight:bold;">ក្រសួងអប់រំ យុវជន និងកីឡា</div>' +
                             '<div style="font-weight:bold;">' + escapeHtml(meta.schoolName || 'សាលារៀន') + '</div>' +
-                            '<div>វិញ្ញាសា៖ <b>អក្សរសាស្ត្រខ្មែរ (ថ្នាក់សង្គម)</b> | ថ្នាក់៖ <b>' + escapeHtml(classes) + '</b></div>' +
+                            '<div>វិញ្ញាសា៖ <b>អក្សរសាស្ត្រខ្មែរ (' + trackPrintLabel + ')</b> | ថ្នាក់៖ <b>' + escapeHtml(classes) + '</b></div>' +
                             '<div>សម័យប្រឡង៖ <b>' + escapeHtml(month) + '</b> (' + escapeHtml(meta.academicYear || '២០២៦-២០២៧') + ')</div>' +
                         '</div>' +
                         '<div style="text-align:center;">' +
@@ -6175,7 +6267,7 @@
                     Swal.fire({
                         icon: 'warning',
                         title: 'សូមបញ្ចូលប្រធានបទតែងសេចក្តី!',
-                        text: 'សម្រាប់វិញ្ញាសាភាសាខ្មែរតែងសេចក្តីសុទ្ធ (ថ្នាក់ទី ១១-១២ សង្គម) សូមបញ្ចូលប្រធានបទតែងសេចក្តី ឬចុច «📥 ផ្ទុកគំរូវិញ្ញាសាភាសាខ្មែរស្តង់ដា»។',
+                        text: 'សម្រាប់វិញ្ញាសាភាសាខ្មែរតែងសេចក្តីសុទ្ធ (ថ្នាក់ទី ១១-១២ វិទ្យាសាស្ត្រ / សង្គម) សូមបញ្ចូលប្រធានបទតែងសេចក្តី ឬចុច «📥 ផ្ទុកគំរូវិញ្ញាសាភាសាខ្មែរស្តង់ដា»។',
                         confirmButtonText: 'យល់ព្រម',
                         confirmButtonColor: '#4361ee'
                     });
@@ -6212,7 +6304,7 @@
                     section4Title: writingEnabled ? (document.getElementById('khSec4Title').value || (effectiveEssayOnly ? 'ប្រធានតែងសេចក្តី៖' : 'IV. សំណេរ / តែងសេចក្តី៖')) : null,
                     section4Instruction: writingEnabled ? document.getElementById('khSec4Instruction').value : null,
                     writingPrompt: writingEnabled ? document.getElementById('khWritingPrompt').value : null,
-                    writingMaxPoints: writingEnabled ? (parseInt(document.getElementById('khWritingMaxPoints').value) || (effectiveEssayOnly ? 125 : 25)) : null,
+                    writingMaxPoints: writingEnabled ? (parseInt(document.getElementById('khWritingMaxPoints').value) || (effectiveEssayOnly ? (khEssayTrack === 'science' ? 75 : 125) : 25)) : null,
                     questions: questions
                 };
 
