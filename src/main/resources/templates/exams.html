@@ -2950,23 +2950,44 @@
         function loadMathSampleChooser() {
             Swal.fire({
                 title: '📥 ជ្រើសរើសគម្រូវិញ្ញាសាគណិតវិទ្យាស្តង់ដា (MoEYS)',
-                html: `<div style="text-align: left; font-size: 0.95rem; line-height: 1.6;">
-                    <p style="margin-top: 0; color: #475569;">សូមជ្រើសរើសកម្រិតថ្នាក់សម្រាប់គម្រូវិញ្ញាសាគណិតវិទ្យា (លោកគ្រូ-អ្នកគ្រូអាចកែសម្រួលលំហាត់ និងរូបមន្តតាមក្រោយបាន)៖</p>
-                    <div style="display: flex; flex-direction: column; gap: 10px;">
-                        <button type="button" onclick="Swal.close(); applyMathStandardSample('lower');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #2563eb; background: #eff6ff; color: #1e3a8a; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 1rem;">📘 គំរូទី ១៖ អនុវិទ្យាល័យ (ថ្នាក់ទី ៧-៩ — ឧ. ថ្នាក់ទី ៨)</div>
-                            <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុសរុប ៧០ ពិន្ទុ (ពីជគណិត ១៥ + ធរណីមាត្រ ១៥ + ស្ថិតិ ១៥ + ចំណោទដោះស្រាយ ២៥)</div>
+                html: `<div style="text-align: left; font-size: 0.94rem; line-height: 1.55;">
+                    <p style="margin-top: 0; color: #475569;">សូមជ្រើសរើសកម្រិតថ្នាក់ និងផ្នែកសិក្សាស្តង់ដាក្រសួងអប់រំ (អាចកែសម្រួលលំហាត់ ពិន្ទុ និងម៉ោងតាមក្រោយបាន)៖</p>
+                    <div style="display: flex; flex-direction: column; gap: 9px; max-height: 64vh; overflow-y: auto; padding-right: 4px;">
+                        <div style="font-weight: 800; font-size: 0.85rem; color: #0f766e; background: #f0fdfa; border-left: 4px solid #0d9488; padding: 5px 10px; border-radius: 6px;">🔬 ថ្នាក់ទី ១១ និង ១២ វិទ្យាសាស្ត្រ (ស្តង់ដា MoEYS • ១២៥ ពិន្ទុ / ១៥០ នាទី)</div>
+                        <button type="button" onclick="Swal.close(); applyMathStandardSample('g11_science');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 2px solid #0d9488; background: #f0fdfa; color: #134e4a; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">🔬 គំរូទី ១៖ ថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ — ១២៥ ពិន្ទុ / ១៥០ នាទី</div>
+                            <div style="font-size: 0.84rem; color: #475569;">ម៉ាទ្រីស-ត្រីកោណមាត្រ ២៥ + វ៉ិចទ័រក្នុងលំហ ២៥ + លីមីត-ដេរីវេ-អិចស្ប៉ូ ២៥ + សិក្សាអនុគមន៍-លំហាត់ដោះស្រាយ ៥០</div>
                         </button>
-                        <button type="button" onclick="Swal.close(); applyMathStandardSample('upper');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 1rem;">📗 គំរូទី ២៖ វិទ្យាល័យ (ថ្នាក់ទី ១០-១២)</div>
-                            <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុសរុប ១០០ ពិន្ទុ (ពីជគណិត/លីមីត ២០ + ធរណីមាត្រ/វ៉ិចទ័រ ២០ + ដេរីវេ/ប្រូបាប ២០ + សិក្សាអនុគមន៍ ៤០)</div>
+                        <button type="button" onclick="Swal.close(); applyMathStandardSample('g12_science');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 2px solid #0284c7; background: #f0f9ff; color: #0c4a6e; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">🎓 គំរូទី ២៖ ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (បាក់ឌុប MoEYS) — ១២៥ ពិន្ទុ / ១៥០ នាទី</div>
+                            <div style="font-size: 0.84rem; color: #475569;">កុំផ្លិច-សមីការឌីផេរ៉ង់ស្យែល ២៥ + កោនិក-ប្លង់ក្នុងលំហ ២៥ + អាំងតេក្រាល-ប្រូបាប ២៥ + សិក្សាអនុគមន៍ ln/eˣ ៥០</div>
+                        </button>
+
+                        <div style="font-weight: 800; font-size: 0.85rem; color: #9f1239; background: #fff1f2; border-left: 4px solid #e11d48; padding: 5px 10px; border-radius: 6px; margin-top: 4px;">🏛️ ថ្នាក់ទី ១១ និង ១២ សង្គម (ស្តង់ដា MoEYS • ៧៥ ពិន្ទុ / ៩០ នាទី)</div>
+                        <button type="button" onclick="Swal.close(); applyMathStandardSample('g11_social');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 2px solid #e11d48; background: #fff1f2; color: #881337; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">🏛️ គំរូទី ៣៖ ថ្នាក់ទី ១១ សង្គម — ៧៥ ពិន្ទុ / ៩០ នាទី</div>
+                            <div style="font-size: 0.84rem; color: #475569;">ស្វ៊ីតនព្វន្ត-ធរណីមាត្រ ១៥ + ធរណីមាត្រប្លង់ ១៥ + លីមីត-ដេរីវេ-ស្ថិតិ ១៥ + លំហាត់ដោះស្រាយ ៣០</div>
+                        </button>
+                        <button type="button" onclick="Swal.close(); applyMathStandardSample('g12_social');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 2px solid #b45309; background: #fffbeb; color: #78350f; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">🎓 គំរូទី ៤៖ ថ្នាក់ទី ១២ សង្គម (បាក់ឌុប MoEYS) — ៧៥ ពិន្ទុ / ៩០ នាទី</div>
+                            <div style="font-size: 0.84rem; color: #475569;">លីមីត-ដេរីវេ ១៥ + ប៉ារ៉ាបូល-បន្ទាត់ប៉ះ ១៥ + ព្រីមីទីវ-ប្រូបាប៊ីលីតេ ១៥ + សិក្សាអនុគមន៍សង្គម ៣០</div>
+                        </button>
+
+                        <div style="font-weight: 800; font-size: 0.85rem; color: #1e3a8a; background: #eff6ff; border-left: 4px solid #2563eb; padding: 5px 10px; border-radius: 6px; margin-top: 4px;">📘 កម្រិតថ្នាក់ផ្សេងទៀត</div>
+                        <button type="button" onclick="Swal.close(); applyMathStandardSample('lower');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #2563eb; background: #eff6ff; color: #1e3a8a; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.95rem;">📘 គំរូទី ៥៖ អនុវិទ្យាល័យ (ថ្នាក់ទី ៧-៩ — ៧០ ពិន្ទុ / ៦០ នាទី)</div>
+                            <div style="font-size: 0.84rem; color: #334155;">ពិន្ទុសរុប ៧០ ពិន្ទុ (ពីជគណិត ១៥ + ធរណីមាត្រ ១៥ + ស្ថិតិ ១៥ + ចំណោទដោះស្រាយ ២៥)</div>
+                        </button>
+                        <button type="button" onclick="Swal.close(); applyMathStandardSample('upper');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.95rem;">📗 គំរូទី ៦៖ វិទ្យាល័យ ថ្នាក់ទី ១០ / ទូទៅ — ១០០ ពិន្ទុ / ៩០ នាទី</div>
+                            <div style="font-size: 0.84rem; color: #334155;">ពិន្ទុសរុប ១០០ ពិន្ទុ (ពីជគណិត/លីមីត ២០ + ធរណីមាត្រ/វ៉ិចទ័រ ២០ + ដេរីវេ/ប្រូបាប ២០ + សិក្សាអនុគមន៍ ៤០)</div>
                         </button>
                     </div>
                 </div>`,
                 showConfirmButton: false,
                 showCancelButton: true,
                 cancelButtonText: 'បោះបង់',
-                width: '580px'
+                width: '680px'
             });
         }
 
@@ -2978,13 +2999,128 @@
                 toggleAllExamClasses(true);
             }
 
-            const isUpper = (level === 'upper');
-            const p1 = isUpper ? 20 : 15;
-            const p2 = isUpper ? 20 : 15;
-            const p3 = isUpper ? 20 : 15;
-            const p4 = isUpper ? 40 : 25;
+            const mathTrackPresets = {
+                g11_science: {
+                    pts: [25, 25, 25, 50], duration: 150,
+                    sec3Title: 'III. លីមីត ដេរីវេ និងអនុគមន៍អិចស្ប៉ូណង់ស្យែល-លោការីត៖',
+                    toastTitle: 'បានផ្ទុកគំរូ គណិតវិទ្យា ថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (១២៥ ពិន្ទុ / ១៥០ នាទី)!',
+                    formulas: "រូបមន្តថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (MoEYS)៖\n• ម៉ាទ្រីស 2×2៖ det(A) = ad - bc  |  cos²x + sin²x = 1  |  sin(2x) = 2sinx·cosx\n• ដេរីវេ៖ (u·v)' = u'v + uv'  |  (u/v)' = (u'v - uv')/v²  |  (eᵘ)' = u'eᵘ  |  (ln u)' = u'/u\n• វ៉ិចទ័រក្នុងលំហ៖ u·v = x₁x₂ + y₁y₂ + z₁z₂  |  ‖u‖ = √(x² + y² + z²)",
+                    writingPrompt: "១. (២០ ពិន្ទុ) ដោះស្រាយលំហាត់ខាងក្រោម៖\n   ក) គណនាដេទែមីណង់ និងម៉ាទ្រីសច្រាស A⁻¹ នៃម៉ាទ្រីស 2×2 A = (3, 2 ; 1, 2) ។\n   ខ) ដោះស្រាយសមីការអិចស្ប៉ូណង់ស្យែល e²ˣ - 5eˣ + 6 = 0 ។\n\n២. (៣០ ពិន្ទុ) គេឱ្យអនុគមន៍ f(x) = (x² - 3x + 3)/(x - 1) មានក្រាប (C)៖\n   ក) កំណត់ដែនកំណត់ រកលីមីតត្រង់ចុងដែន និងសមីការអាស៊ីមតូតឈរ-ទ្រេត។\n   ខ) គណនា f'(x) សង់តារាងអថេរភាព និងរកបរមាធៀបរបស់ f ។\n   គ) សរសេរសមីការបន្ទាត់ប៉ះនឹង (C) ត្រង់ចំណុចមានអាប់ស៊ីស x₀ = 2 ។",
+                    aQs: [
+                        { questionText: "១. ដេទែមីណង់នៃម៉ាទ្រីស 2×2 A = (4, 3 ; 2, 5) មានតម្លៃស្មើប៉ុន្មាន?", optionA: "14", optionB: "20", optionC: "26", optionD: "11", correctOption: "A" },
+                        { questionText: "២. តម្លៃនៃ sin(π/3)·cos(π/6) + cos(π/3)·sin(π/6) ស្មើប៉ុន្មាន?", optionA: "0", optionB: "1/2", optionC: "√3/2", optionD: "1", correctOption: "D" },
+                        { questionText: "៣. ដោះស្រាយសមីការលោការីត log₃(2x - 1) = 2 ៖", optionA: "x = 3", optionB: "x = 4", optionC: "x = 5", optionD: "x = 6", correctOption: "C" },
+                        { questionText: "៤. ស្វ៊ីតធរណីមាត្រមាន u₁ = 2 និងផលធៀបរួម q = 3 ។ តើ u₄ ស្មើប៉ុន្មាន?", optionA: "18", optionB: "24", optionC: "54", optionD: "162", correctOption: "C" },
+                        { questionText: "៥. ដោះស្រាយសមីការ 2^(x+1) = 16 ៖", optionA: "x = 2", optionB: "x = 3", optionC: "x = 4", optionD: "x = 5", correctOption: "B" }
+                    ],
+                    gQs: [
+                        { questionText: "១. ក្នុងលំហ Oxyz គេឱ្យ A(1, 2, 3) និង B(3, 6, 5) ។ កូអរដោនេចំណុចកណ្តាល M នៃ AB គឺ៖", optionA: "(2, 4, 4)", optionB: "(4, 8, 8)", optionC: "(1, 2, 1)", optionD: "(2, 3, 4)", correctOption: "A" },
+                        { questionText: "២. ផលគុណស្កាលែនៃ u(2, -3, 1) និង v(4, 2, 2) ស្មើប៉ុន្មាន?", optionA: "0", optionB: "4", optionC: "12", optionD: "-4", correctOption: "B" },
+                        { questionText: "៣. វ៉ិចទ័រ u(1, k, 2) កែងនឹង v(2, -1, 3) លុះត្រាតែ k ស្មើប៉ុន្មាន?", optionA: "k = 4", optionB: "k = 8", optionC: "k = -8", optionD: "k = 2", correctOption: "B" },
+                        { questionText: "៤. ប្រវែងវ៉ិចទ័រ w(3, -4, 12) ស្មើប៉ុន្មាន?", optionA: "11", optionB: "13", optionC: "15", optionD: "19", correctOption: "B" },
+                        { questionText: "៥. ក្នុងត្រីកោណ ABC មាន a = 4, b = 5, C = 60° ។ តាមទ្រឹស្តីបទកូស៊ីនុស c² ស្មើ៖", optionA: "21", optionB: "41", optionC: "61", optionD: "9", correctOption: "A" }
+                    ],
+                    pQs: [
+                        { questionText: "១. លីមីត lim(x→0) sin(5x)/x មានតម្លៃស្មើប៉ុន្មាន?", optionA: "0", optionB: "1", optionC: "5", optionD: "1/5", correctOption: "C" },
+                        { questionText: "២. ដេរីវេនៃអនុគមន៍ f(x) = x·eˣ គឺ៖", optionA: "eˣ", optionB: "(x + 1)eˣ", optionC: "x·eˣ", optionD: "2eˣ", correctOption: "B" },
+                        { questionText: "៣. ដេរីវេនៃអនុគមន៍ g(x) = ln(3x + 1) គឺ៖", optionA: "1/(3x + 1)", optionB: "3/(3x + 1)", optionC: "3·ln(3x + 1)", optionD: "1/3x", correctOption: "B" },
+                        { questionText: "៤. មេគុណប្រាប់ទិសបន្ទាត់ប៉ះក្រាប y = x³ - 2x ត្រង់ x = 2 ស្មើប៉ុន្មាន?", optionA: "4", optionB: "8", optionC: "10", optionD: "12", correctOption: "C" },
+                        { questionText: "៥. លីមីត lim(x→+∞) (3x² - 2x + 1)/(x² + 5) ស្មើប៉ុន្មាន?", optionA: "0", optionB: "1", optionC: "3", optionD: "+∞", correctOption: "C" }
+                    ]
+                },
+                g12_science: {
+                    pts: [25, 25, 25, 50], duration: 150,
+                    sec3Title: 'III. អាំងតេក្រាល ប្រូបាប៊ីលីតេ និងលីមីត (បាក់ឌុប វិទ្យាសាស្ត្រ)៖',
+                    toastTitle: 'បានផ្ទុកគំរូ គណិតវិទ្យា ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ បាក់ឌុប (១២៥ ពិន្ទុ / ១៥០ នាទី)!',
+                    formulas: "រូបមន្តបាក់ឌុប ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (MoEYS)៖\n• កុំផ្លិច៖ z = r(cosθ + i·sinθ), zⁿ = rⁿ(cos nθ + i·sin nθ)  |  សមីការឌីផេរ៉ង់ស្យែល y'' + ay' + by = 0\n• អាំងតេក្រាលដោយផ្នែក៖ ∫ u dv = uv - ∫ v du  |  ប្លង់ (P): ax + by + cz + d = 0\n• អេលីប៖ x²/a² + y²/b² = 1 (c² = a² - b²)  |  ប្រូបាប៖ C(n, k) = n! / (k!(n-k)!)",
+                    writingPrompt: "១. (២០ ពិន្ទុ) ដោះស្រាយលំហាត់បាក់ឌុបខាងក្រោម៖\n   ក) ដោះស្រាយក្នុងសំណុំកុំផ្លិច ℂ នូវសមីការ z² - 4z + 8 = 0 រួចសរសេរឫសជាទម្រង់ត្រីកោណមាត្រ។\n   ខ) ដោះស្រាយសមីការឌីផេរ៉ង់ស្យែល y'' - 3y' + 2y = 0 ដោយដឹងថា y(0) = 2 និង y'(0) = 3 ។\n\n២. (៣០ ពិន្ទុ) គេឱ្យអនុគមន៍ f(x) = x - 1 + (ln x)/x កំណត់លើ ]0, +∞[ មានក្រាប (C)៖\n   ក) គណនាលីមីតត្រង់ 0⁺ និង +∞ រួចបញ្ជាក់សមីការអាស៊ីមតូតឈរ និងអាស៊ីមតូតទ្រេត (d): y = x - 1 ។\n   ខ) គណនា f'(x) សិក្សាអថេរភាព និងគណនាផ្ទៃក្រឡាខណ្ឌដោយ (C), អាស៊ីមតូត (d), x = 1 និង x = e ។",
+                    aQs: [
+                        { questionText: "១. ម៉ូឌុល និងអាគុយម៉ង់នៃចំនួនកុំផ្លិច z = 1 + i√3 គឺ៖", optionA: "|z| = 2, arg(z) = π/3", optionB: "|z| = 2, arg(z) = π/6", optionC: "|z| = 4, arg(z) = π/3", optionD: "|z| = √2, arg(z) = π/4", correctOption: "A" },
+                        { questionText: "២. ចម្លើយទូទៅនៃសមីការឌីផេរ៉ង់ស្យែល y' - 3y = 0 គឺ៖", optionA: "y = Ce⁻³ˣ", optionB: "y = Ce³ˣ", optionC: "y = 3x + C", optionD: "y = C·ln(3x)", correctOption: "B" },
+                        { questionText: "៣. គណនាផលចែកចំនួនកុំផ្លិច (2 + 2i)/(1 - i) ៖", optionA: "2i", optionB: "-2i", optionC: "2", optionD: "1 + i", correctOption: "A" },
+                        { questionText: "៤. សមីការសម្គាល់ r² - 5r + 6 = 0 នៃ y'' - 5y' + 6y = 0 ឱ្យចម្លើយទូទៅ៖", optionA: "y = Ae²ˣ + Be³ˣ", optionB: "y = Ae⁻²ˣ + Be⁻³ˣ", optionC: "y = (Ax + B)e²ˣ", optionD: "y = A cos2x + B sin3x", correctOption: "A" },
+                        { questionText: "៥. តម្លៃនៃ i²⁰²⁶ ស្មើប៉ុន្មាន?", optionA: "1", optionB: "-1", optionC: "i", optionD: "-i", correctOption: "B" }
+                    ],
+                    gQs: [
+                        { questionText: "១. អេលីប x²/25 + y²/9 = 1 មានកំណុំ F₁, F₂ ត្រង់ចំណុចណា?", optionA: "(±4, 0)", optionB: "(±5, 0)", optionC: "(0, ±4)", optionD: "(±3, 0)", correctOption: "A" },
+                        { questionText: "២. ចម្ងាយពីចំណុច M(1, 2, 2) ទៅប្លង់ (P): 2x - y + 2z + 5 = 0 ស្មើប៉ុន្មាន?", optionA: "1", optionB: "2", optionC: "3", optionD: "9", correctOption: "C" },
+                        { questionText: "៣. ផលគុណវ៉ិចទ័រ (Cross Product) u(1, 0, 0) × v(0, 1, 0) ស្មើ៖", optionA: "(0, 0, 1)", optionB: "(0, 0, -1)", optionC: "(1, 1, 0)", optionD: "(0, 0, 0)", correctOption: "A" },
+                        { questionText: "៤. ប៉ារ៉ាបូល y² = 12x មានកំណុំ F និងបន្ទាត់ប្រាប់ទិស (D) គឺ៖", optionA: "F(3, 0), x = -3", optionB: "F(6, 0), x = -6", optionC: "F(0, 3), y = -3", optionD: "F(12, 0), x = -12", correctOption: "A" },
+                        { questionText: "៥. ស៊្វែរ (x - 2)² + (y + 1)² + (z - 3)² = 25 មានផ្ចិត I និងកាំ R គឺ៖", optionA: "I(2, -1, 3), R = 5", optionB: "I(-2, 1, -3), R = 5", optionC: "I(2, -1, 3), R = 25", optionD: "I(2, 1, 3), R = 5", correctOption: "A" }
+                    ],
+                    pQs: [
+                        { questionText: "១. គណនាអាំងតេក្រាលកំណត់ ∫₁ᵉ (1/x) dx ៖", optionA: "0", optionB: "1", optionC: "e", optionD: "e - 1", correctOption: "B" },
+                        { questionText: "២. គណនា ∫₀¹ e²ˣ dx ៖", optionA: "e² - 1", optionB: "(e² - 1)/2", optionC: "2(e² - 1)", optionD: "e²/2", correctOption: "B" },
+                        { questionText: "៣. ថង់មួយមានបាល់ស 4 និងបាល់ក្រហម 6 ។ ចាប់យក 2 ដំណាលគ្នា។ ប្រូបាបបានបាល់ក្រហមទាំង 2 គឺ៖", optionA: "1/3", optionB: "2/5", optionC: "6/10", optionD: "1/5", correctOption: "A" },
+                        { questionText: "៤. លីមីត lim(x→+∞) (ln x)/x មានតម្លៃស្មើប៉ុន្មាន?", optionA: "0", optionB: "1", optionC: "e", optionD: "+∞", correctOption: "A" },
+                        { questionText: "៥. ព្រីមីទីវ F(x) នៃ f(x) = cos(2x) ដែល F(0) = 0 គឺ៖", optionA: "½sin(2x)", optionB: "-½sin(2x)", optionC: "2sin(2x)", optionD: "sin(2x)", correctOption: "A" }
+                    ]
+                },
+                g11_social: {
+                    pts: [15, 15, 15, 30], duration: 90,
+                    sec3Title: 'III. លីមីត ដេរីវេ និងស្ថិតិ (ថ្នាក់សង្គម)៖',
+                    toastTitle: 'បានផ្ទុកគំរូ គណិតវិទ្យា ថ្នាក់ទី ១១ សង្គម (៧៥ ពិន្ទុ / ៩០ នាទី)!',
+                    formulas: "រូបមន្តថ្នាក់ទី ១១ សង្គម (MoEYS)៖\n• ស្វ៊ីតនព្វន្ត៖ uₙ = u₁ + (n - 1)d  |  Sₙ = n(u₁ + uₙ)/2\n• ស្វ៊ីតធរណីមាត្រ៖ uₙ = u₁·qⁿ⁻¹  |  ដេរីវេ៖ (xⁿ)' = n·xⁿ⁻¹\n• សមីការបន្ទាត់ប៉ះ៖ y = f'(x₀)(x - x₀) + f(x₀)",
+                    writingPrompt: "១. (១២ ពិន្ទុ) គេឱ្យស្វ៊ីតនព្វន្ត (uₙ) មាន u₁ = 5 និងផលសងរួម d = 3 ៖\n   ក) សរសេរតួទូទៅ uₙ ជាអនុគមន៍នៃ n និងគណនា u₁₀ ។\n   ខ) គណនាផលបូក ១០ តួដំបូង S₁₀ = u₁ + u₂ + ... + u₁₀ ។\n\n២. (១៨ ពិន្ទុ) គេឱ្យអនុគមន៍ f(x) = x² - 4x + 3 ៖\n   ក) គណនាដេរីវេ f'(x) និងរកចំណុចអប្បបរមារបស់ក្រាប (P) ។\n   ខ) សរសេរសមីការបន្ទាត់ប៉ះនឹងក្រាប (P) ត្រង់ចំណុចមានអាប់ស៊ីស x₀ = 3 ។",
+                    aQs: [
+                        { questionText: "១. ស្វ៊ីតនព្វន្តមាន u₁ = 4, d = 5 ។ តើតួទី ៦ (u₆) ស្មើប៉ុន្មាន?", optionA: "24", optionB: "29", optionC: "30", optionD: "34", correctOption: "B" },
+                        { questionText: "២. ដោះស្រាយសមីការដឺក្រេទី២ x² - 7x + 12 = 0 ៖", optionA: "x = 2, x = 6", optionB: "x = 3, x = 4", optionC: "x = -3, x = -4", optionD: "x = 1, x = 12", correctOption: "B" },
+                        { questionText: "៣. ផលបូក 1 + 2 + 3 + ... + 10 ស្មើប៉ុន្មាន?", optionA: "45", optionB: "50", optionC: "55", optionD: "60", correctOption: "C" },
+                        { questionText: "៤. ស្វ៊ីតធរណីមាត្រមាន u₁ = 3, q = 2 ។ តើ u₄ ស្មើប៉ុន្មាន?", optionA: "12", optionB: "18", optionC: "24", optionD: "48", correctOption: "C" },
+                        { questionText: "៥. គណនា log₁₀(1000) មានតម្លៃស្មើប៉ុន្មាន?", optionA: "2", optionB: "3", optionC: "10", optionD: "100", correctOption: "B" }
+                    ],
+                    gQs: [
+                        { questionText: "១. ចម្ងាយរវាងចំណុច A(0, 1) និង B(3, 5) ក្នុងប្លង់ស្មើប៉ុន្មាន?", optionA: "4", optionB: "5", optionC: "6", optionD: "7", correctOption: "B" },
+                        { questionText: "២. កូអរដោនេចំណុចកណ្តាលនៃអង្កត់ AB ដែល A(2, 4) និង B(6, 8) គឺ៖", optionA: "(4, 6)", optionB: "(3, 5)", optionC: "(8, 12)", optionD: "(4, 4)", correctOption: "A" },
+                        { questionText: "៣. បន្ទាត់ y = 2x + 5 មានមេគុណប្រាប់ទិសស្មើប៉ុន្មាន?", optionA: "2", optionB: "5", optionC: "-2", optionD: "2/5", correctOption: "A" },
+                        { questionText: "៤. រង្វង់ x² + y² = 25 មានកាំ R ស្មើប៉ុន្មាន?", optionA: "5", optionB: "10", optionC: "12.5", optionD: "25", correctOption: "A" },
+                        { questionText: "៥. តម្លៃ cos(60°) ស្មើប៉ុន្មាន?", optionA: "0", optionB: "1/2", optionC: "√2/2", optionD: "√3/2", correctOption: "B" }
+                    ],
+                    pQs: [
+                        { questionText: "១. គណនាលីមីត lim(x→3) (2x + 1) ៖", optionA: "5", optionB: "6", optionC: "7", optionD: "8", correctOption: "C" },
+                        { questionText: "២. ដេរីវេនៃអនុគមន៍ f(x) = 3x² + 4x - 2 គឺ៖", optionA: "6x + 4", optionB: "3x + 4", optionC: "6x - 2", optionD: "6x² + 4", correctOption: "A" },
+                        { questionText: "៣. មធ្យមភាគនៃពិន្ទុសិស្ស 5 នាក់៖ 12, 14, 16, 18, 20 គឺ៖", optionA: "14", optionB: "15", optionC: "16", optionD: "17", correctOption: "C" },
+                        { questionText: "៤. មេដ្យាន (តម្លៃកណ្តាល) នៃទិន្នន័យ 5, 8, 11, 15, 22 គឺ៖", optionA: "8", optionB: "11", optionC: "12.2", optionD: "15", correctOption: "B" },
+                        { questionText: "៥. បោះកាក់សម ១ ដង ប្រូបាប៊ីលីតេចេញមុខ «ក្បាល» ស្មើប៉ុន្មាន?", optionA: "0", optionB: "1/4", optionC: "1/2", optionD: "1", correctOption: "C" }
+                    ]
+                },
+                g12_social: {
+                    pts: [15, 15, 15, 30], duration: 90,
+                    sec3Title: 'III. ព្រីមីទីវ អាំងតេក្រាលងាយ និងប្រូបាប៊ីលីតេ (បាក់ឌុប សង្គម)៖',
+                    toastTitle: 'បានផ្ទុកគំរូ គណិតវិទ្យា ថ្នាក់ទី ១២ សង្គម បាក់ឌុប (៧៥ ពិន្ទុ / ៩០ នាទី)!',
+                    formulas: "រូបមន្តបាក់ឌុប ថ្នាក់ទី ១២ សង្គម (MoEYS)៖\n• ដេរីវេ៖ (xⁿ)' = n·xⁿ⁻¹  |  (u/v)' = (u'v - uv')/v²  |  (ax + b)' = a\n• អាំងតេក្រាល៖ ∫ₐᵇ f(x)dx = F(b) - F(a)  |  ប្រូបាប៖ P(A) = n(A)/n(Ω)\n• ប៉ារ៉ាបូល៖ y = ax² + bx + c មានកំពូល S(-b/2a, f(-b/2a))",
+                    writingPrompt: "១. (១០ ពិន្ទុ) ប្រអប់មួយមានប៊ិចខៀវ 5 និងប៊ិចក្រហម 3 ។ ចាប់យកប៊ិច 1 ដោយចៃដន្យ។ គណនាប្រូបាប៊ីលីតេបានប៊ិចខៀវ និងប្រូបាប៊ីលីតេបានប៊ិចក្រហម។\n\n២. (២០ ពិន្ទុ) គេឱ្យអនុគមន៍ f(x) = x³ - 3x + 2 មានក្រាប (C)៖\n   ក) គណនាលីមីតត្រង់ -∞ និង +∞ ។\n   ខ) គណនា f'(x) រកឫស និងសង់តារាងអថេរភាពរបស់ f ។\n   គ) កំណត់អតិបរមា អប្បបរមាធៀប និងសរសេរសមីការបន្ទាត់ប៉ះនឹង (C) ត្រង់ x₀ = 0 ។",
+                    aQs: [
+                        { questionText: "១. គណនាលីមីត lim(x→2) (x² - 4)/(x - 2) ៖", optionA: "0", optionB: "2", optionC: "4", optionD: "∞", correctOption: "C" },
+                        { questionText: "២. ដេរីវេនៃអនុគមន៍ f(x) = x³ - 6x² + 9x - 1 គឺ៖", optionA: "3x² - 12x + 9", optionB: "3x² - 6x + 9", optionC: "x² - 12x + 9", optionD: "3x² + 12x - 9", correctOption: "A" },
+                        { questionText: "៣. លីមីត lim(x→+∞) (6x + 5)/(2x - 1) ស្មើប៉ុន្មាន?", optionA: "1", optionB: "2", optionC: "3", optionD: "5", correctOption: "C" },
+                        { questionText: "៤. អាស៊ីមតូតឈរនៃក្រាប y = (2x + 1)/(x - 3) គឺបន្ទាត់ណា?", optionA: "x = 2", optionB: "x = 3", optionC: "y = 2", optionD: "y = 3", correctOption: "B" },
+                        { questionText: "៥. អាស៊ីមតូតដេកនៃក្រាប y = (4x - 1)/(x + 2) គឺបន្ទាត់ណា?", optionA: "x = -2", optionB: "y = 4", optionC: "y = -1/2", optionD: "y = 2", correctOption: "B" }
+                    ],
+                    gQs: [
+                        { questionText: "១. កំពូលនៃប៉ារ៉ាបូល y = x² - 6x + 5 គឺចំណុចណា?", optionA: "(3, -4)", optionB: "(-3, 4)", optionC: "(6, 5)", optionD: "(3, 4)", correctOption: "A" },
+                        { questionText: "២. បន្ទាត់ប៉ះនឹងក្រាប y = x² + 1 ត្រង់ x₀ = 2 មានមេគុណប្រាប់ទិសស្មើ៖", optionA: "2", optionB: "4", optionC: "5", optionD: "1", correctOption: "B" },
+                        { questionText: "៣. អនុគមន៍ f(x) = x² មានក្រាបកើនលើចន្លោះណា?", optionA: "(-∞, 0)", optionB: "(0, +∞)", optionC: "(-∞, +∞)", optionD: "(-1, 1)", correctOption: "B" },
+                        { questionText: "៤. ចំណុចប្រសព្វនៃក្រាប y = x³ - 3x + 2 ជាមួយអ័ក្សអរដោនេ (Oy) គឺ៖", optionA: "(0, 2)", optionB: "(2, 0)", optionC: "(0, -3)", optionD: "(1, 0)", correctOption: "A" },
+                        { questionText: "៥. ប៉ារ៉ាបូល y = -2x² + 4x + 1 បើកមាត់ទៅទិសណា?", optionA: "ឡើងលើ", optionB: "ចុះក្រោម", optionC: "ទៅស្តាំ", optionD: "ទៅឆ្វេង", correctOption: "B" }
+                    ],
+                    pQs: [
+                        { questionText: "១. ព្រីមីទីវទូទៅនៃ f(x) = 3x² + 2x គឺ៖", optionA: "x³ + x² + C", optionB: "6x + 2 + C", optionC: "x³ + 2x² + C", optionD: "3x³ + x² + C", correctOption: "A" },
+                        { questionText: "២. គណនាអាំងតេក្រាល ∫₀² 3x² dx ៖", optionA: "4", optionB: "6", optionC: "8", optionD: "12", correctOption: "C" },
+                        { questionText: "៣. គណនា ∫₁³ 2 dx ៖", optionA: "2", optionB: "4", optionC: "6", optionD: "8", correctOption: "B" },
+                        { questionText: "៤. ថ្នាក់មួយមានសិស្សប្រុស 18 នាក់ និងស្រី 22 នាក់។ រើស ១ នាក់ដោយចៃដន្យ ប្រូបាបបានសិស្សស្រីគឺ៖", optionA: "18/40", optionB: "22/40 (11/20)", optionC: "18/22", optionD: "1/2", correctOption: "B" },
+                        { questionText: "៥. បោះគ្រាប់ឡុកឡាក់ ១ គ្រាប់ ប្រូបាប៊ីលីតេចេញលេខធំជាង 4 គឺ៖", optionA: "1/6", optionB: "1/3", optionC: "1/2", optionD: "2/3", correctOption: "B" }
+                    ]
+                }
+            };
 
-            const sample = isUpper ? {
+            const isTrackPreset = !!mathTrackPresets[level];
+            const isUpper = (level === 'upper');
+            const preset = mathTrackPresets[level];
+            const [p1, p2, p3, p4] = isTrackPreset ? preset.pts : (isUpper ? [20, 20, 20, 40] : [15, 15, 15, 25]);
+            const presetDuration = isTrackPreset ? preset.duration : (isUpper ? 90 : 60);
+
+            const sample = isTrackPreset ? preset : (isUpper ? {
                 formulas: "រូបមន្តជំនួយសំខាន់ៗ៖\n• (ln x)' = 1/x  |  (eˣ)' = eˣ  |  ∫ xⁿ dx = xⁿ⁺¹/(n+1) + C\n• កុំផ្លិច៖ z = a + bi, |z| = √(a² + b²), i² = -1\n• ប្លង់ក្នុងលំហ៖ ចម្ងាយ d(M, (P)) = |ax₀ + by₀ + cz₀ + d| / √(a² + b² + c²)",
                 writingPrompt: "១. (១៥ ពិន្ទុ) គណនាលីមីត និងអាំងតេក្រាលខាងក្រោម៖\n   ក) lim(x→2) (x² - 4)/(x - 2)\n   ខ) ∫₀¹ (3x² + 2x + 1) dx\n\n២. (២៥ ពិន្ទុ) គេឱ្យអនុគមន៍ f(x) = x³ - 3x² + 2 មានក្រាប (C)៖\n   ក) រកដេរីវេទី១ f'(x) និងសិក្សាសញ្ញារបស់ f'(x)។\n   ខ) កំណត់អតិបរមា និងអប្បបរមាធៀបរបស់ f។\n   គ) សរសេរសមីការបន្ទាត់ប៉ះនឹង (C) ត្រង់ x₀ = 1។",
                 aQs: [
@@ -3032,7 +3168,7 @@
                     { questionText: "៤. អនុគមន៍លីនេអ៊ែរ f(x) = 3x - 2 ។ តើ f(4) មានតម្លៃស្មើប៉ុន្មាន?", optionA: "10", optionB: "12", optionC: "14", optionD: "5", correctOption: "A" },
                     { questionText: "៥. ទំនិញមួយតម្លៃ 50,000 រៀល ត្រូវបានបញ្ចុះតម្លៃ 20%។ តើត្រូវបង់ប្រាក់ប៉ុន្មាន?", optionA: "10,000 រៀល", optionB: "30,000 រៀល", optionC: "40,000 រៀល", optionD: "45,000 រៀល", correctOption: "C" }
                 ]
-            };
+            });
 
             document.getElementById('mathFormulaNote').value = sample.formulas;
             document.getElementById('mathSec1Title').value = 'I. ពីជគណិត និងការគណនា៖';
@@ -3043,7 +3179,7 @@
             document.getElementById('mathSec2Instruction').value = 'ចូរដោះស្រាយ រួចជ្រើសរើសចម្លើយ A, B, C ឬ D ដែលត្រឹមត្រូវបំផុត៖ (' + p2 + ' ពិន្ទុ)';
             document.getElementById('mathSec2MaxPoints').value = p2;
 
-            document.getElementById('mathSec3Title').value = isUpper ? 'III. អនុគមន៍ លីមីត និងប្រូបាប៊ីលីតេ៖' : 'III. សមាមាត្រ ស្ថិតិ និងប្រូបាប៊ីលីតេ៖';
+            document.getElementById('mathSec3Title').value = isTrackPreset ? preset.sec3Title : (isUpper ? 'III. អនុគមន៍ លីមីត និងប្រូបាប៊ីលីតេ៖' : 'III. សមាមាត្រ ស្ថិតិ និងប្រូបាប៊ីលីតេ៖');
             document.getElementById('mathSec3Instruction').value = 'ចូរជ្រើសរើសចម្លើយ A, B, C ឬ D ដែលត្រឹមត្រូវបំផុត៖ (' + p3 + ' ពិន្ទុ)';
             document.getElementById('mathSec3MaxPoints').value = p3;
 
@@ -3062,14 +3198,15 @@
             sample.pQs.forEach(q => addMathAppliedQuestion(q));
 
             updateMathSummaryBadges();
+            setExamDurationMinutes(presetDuration, true);
             enableEditMode();
             document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
 
             Swal.fire({
                 icon: 'success',
-                title: isUpper ? 'បានផ្ទុកគំរូវិញ្ញាសាគណិតវិទ្យា (ថ្នាក់ទី ១០-១២)!' : 'បានផ្ទុកគំរូវិញ្ញាសាគណិតវិទ្យា (ថ្នាក់ទី ៧-៩)!',
-                text: 'លោកគ្រូ-អ្នកគ្រូអាចកែសម្រួលលំហាត់ ឬចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីប្រើប្រាស់ភ្លាមៗ។',
-                timer: 2400,
+                title: isTrackPreset ? preset.toastTitle : (isUpper ? 'បានផ្ទុកគំរូវិញ្ញាសាគណិតវិទ្យា (ថ្នាក់ទី ១០ / ទូទៅ)!' : 'បានផ្ទុកគំរូវិញ្ញាសាគណិតវិទ្យា (ថ្នាក់ទី ៧-៩)!'),
+                text: 'លោកគ្រូ-អ្នកគ្រូអាចកែសម្រួលលំហាត់ ពិន្ទុ ម៉ោងប្រឡង ឬចុច «💾 រក្សាទុកវិញ្ញាសា» ដើម្បីប្រើប្រាស់ភ្លាមៗ។',
+                timer: 2500,
                 showConfirmButton: false
             });
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3321,23 +3458,44 @@
         function loadPhysicsSampleChooser() {
             Swal.fire({
                 title: '📥 ជ្រើសរើសគម្រូវិញ្ញាសារូបវិទ្យាស្តង់ដា (MoEYS)',
-                html: `<div style="text-align: left; font-size: 0.95rem; line-height: 1.6;">
-                    <p style="margin-top: 0; color: #475569;">សូមជ្រើសរើសកម្រិតថ្នាក់សម្រាប់គម្រូវិញ្ញាសារូបវិទ្យា (លោកគ្រូ-អ្នកគ្រូអាច Upload រូបភាព និងកែសម្រួលលំហាត់តាមក្រោយបាន)៖</p>
-                    <div style="display: flex; flex-direction: column; gap: 10px;">
-                        <button type="button" onclick="Swal.close(); applyPhysicsStandardSample('lower');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #0e7490; background: #ecfeff; color: #164e63; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 1rem;">📘 គំរូទី ១៖ អនុវិទ្យាល័យ (ថ្នាក់ទី ៧-៩)</div>
-                            <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុសរុប ៧០ ពិន្ទុ (មេកានិច ១៥ + ទែម៉ូ/អុបទិក ១៥ + អគ្គិសនី ១៥ + ដោះស្រាយលម្អិត ២៥)</div>
+                html: `<div style="text-align: left; font-size: 0.94rem; line-height: 1.55;">
+                    <p style="margin-top: 0; color: #475569;">សូមជ្រើសរើសកម្រិតថ្នាក់ និងផ្នែកសិក្សាស្តង់ដាក្រសួងអប់រំ (អាច Upload រូបភាព កែលំហាត់ ពិន្ទុ និងម៉ោងតាមក្រោយបាន)៖</p>
+                    <div style="display: flex; flex-direction: column; gap: 9px; max-height: 64vh; overflow-y: auto; padding-right: 4px;">
+                        <div style="font-weight: 800; font-size: 0.85rem; color: #0f766e; background: #f0fdfa; border-left: 4px solid #0d9488; padding: 5px 10px; border-radius: 6px;">🔬 ថ្នាក់ទី ១១ និង ១២ វិទ្យាសាស្ត្រ (ស្តង់ដា MoEYS • ៧៥ ពិន្ទុ / ៩០ នាទី)</div>
+                        <button type="button" onclick="Swal.close(); applyPhysicsStandardSample('g11_science');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 2px solid #0d9488; background: #f0fdfa; color: #134e4a; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">🔬 គំរូទី ១៖ ថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ — ៧៥ ពិន្ទុ / ៩០ នាទី</div>
+                            <div style="font-size: 0.84rem; color: #475569;">មេកានិច-ច្បាប់ញូតុន ១៥ + កម្តៅ-អុបទិកធរណីមាត្រ ១៥ + អេឡិចត្រូស្តាទិច-ចរន្តជាប់ ១៥ + ដោះស្រាយលម្អិត ៣០</div>
                         </button>
-                        <button type="button" onclick="Swal.close(); applyPhysicsStandardSample('upper');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 1rem;">📗 គំរូទី ២៖ វិទ្យាល័យ / បាក់ឌុប (ថ្នាក់ទី ១០-១២)</div>
-                            <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុសរុប ១០០ ពិន្ទុ (មេកានិច ២០ + ទែម៉ូឌីណាមិក ២០ + អេឡិចត្រូម៉ាញេទិក ២០ + ដោះស្រាយលម្អិត ៤០)</div>
+                        <button type="button" onclick="Swal.close(); applyPhysicsStandardSample('g12_science');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 2px solid #0284c7; background: #f0f9ff; color: #0c4a6e; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">🎓 គំរូទី ២៖ ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (បាក់ឌុប MoEYS) — ៧៥ ពិន្ទុ / ៩០ នាទី</div>
+                            <div style="font-size: 0.84rem; color: #475569;">ទែម៉ូឌីណាមិក ១៥ + រលក-ជ្រៀតជ្រែក ១៥ + សៀគ្វី RLC-ត្រង់ស្វូម៉ាទ័រ ១៥ + លំហាត់បាក់ឌុប ៣០</div>
+                        </button>
+
+                        <div style="font-weight: 800; font-size: 0.85rem; color: #9f1239; background: #fff1f2; border-left: 4px solid #e11d48; padding: 5px 10px; border-radius: 6px; margin-top: 4px;">🏛️ ថ្នាក់ទី ១១ និង ១២ សង្គម (ស្តង់ដា MoEYS • ៥០ ពិន្ទុ / ៦០ នាទី)</div>
+                        <button type="button" onclick="Swal.close(); applyPhysicsStandardSample('g11_social');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 2px solid #e11d48; background: #fff1f2; color: #881337; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">🏛️ គំរូទី ៣៖ ថ្នាក់ទី ១១ សង្គម — ៥០ ពិន្ទុ / ៦០ នាទី</div>
+                            <div style="font-size: 0.84rem; color: #475569;">មេកានិចមូលដ្ឋាន ១០ + កម្តៅ-ពន្លឺ ១០ + អគ្គិសនីប្រចាំថ្ងៃ ១០ + លំហាត់អនុវត្ត ២០</div>
+                        </button>
+                        <button type="button" onclick="Swal.close(); applyPhysicsStandardSample('g12_social');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 2px solid #b45309; background: #fffbeb; color: #78350f; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">🎓 គំរូទី ៤៖ ថ្នាក់ទី ១២ សង្គម — ៥០ ពិន្ទុ / ៦០ នាទី</div>
+                            <div style="font-size: 0.84rem; color: #475569;">រលកសំឡេង-ពន្លឺ ១០ + ថាមពលកកើតឡើងវិញ ១០ + សុវត្ថិភាពអគ្គិសនី ១០ + លំហាត់អនុវត្ត ២០</div>
+                        </button>
+
+                        <div style="font-weight: 800; font-size: 0.85rem; color: #164e63; background: #ecfeff; border-left: 4px solid #0e7490; padding: 5px 10px; border-radius: 6px; margin-top: 4px;">📘 កម្រិតថ្នាក់ផ្សេងទៀត</div>
+                        <button type="button" onclick="Swal.close(); applyPhysicsStandardSample('lower');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #0e7490; background: #ecfeff; color: #164e63; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.95rem;">📘 គំរូទី ៥៖ អនុវិទ្យាល័យ (ថ្នាក់ទី ៧-៩ — ៧០ ពិន្ទុ / ៦០ នាទី)</div>
+                            <div style="font-size: 0.84rem; color: #334155;">ពិន្ទុសរុប ៧០ ពិន្ទុ (មេកានិច ១៥ + ទែម៉ូ/អុបទិក ១៥ + អគ្គិសនី ១៥ + ដោះស្រាយលម្អិត ២៥)</div>
+                        </button>
+                        <button type="button" onclick="Swal.close(); applyPhysicsStandardSample('upper');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.95rem;">📗 គំរូទី ៦៖ វិទ្យាល័យ ថ្នាក់ទី ១០ / ទូទៅ — ១០០ ពិន្ទុ / ៩០ នាទី</div>
+                            <div style="font-size: 0.84rem; color: #334155;">ពិន្ទុសរុប ១០០ ពិន្ទុ (មេកានិច ២០ + ទែម៉ូឌីណាមិក ២០ + អេឡិចត្រូម៉ាញេទិក ២០ + ដោះស្រាយលម្អិត ៤០)</div>
                         </button>
                     </div>
                 </div>`,
                 showConfirmButton: false,
                 showCancelButton: true,
                 cancelButtonText: 'បោះបង់',
-                width: '580px'
+                width: '680px'
             });
         }
 
@@ -3349,13 +3507,124 @@
                 toggleAllExamClasses(true);
             }
 
-            const isUpper = (level === 'upper');
-            const p1 = isUpper ? 20 : 15;
-            const p2 = isUpper ? 20 : 15;
-            const p3 = isUpper ? 20 : 15;
-            const p4 = isUpper ? 40 : 25;
+            const physicsTrackPresets = {
+                g11_science: {
+                    pts: [15, 15, 15, 30], duration: 90,
+                    toastTitle: 'បានផ្ទុកគំរូ រូបវិទ្យា ថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (៧៥ ពិន្ទុ / ៩០ នាទី)!',
+                    formulas: "រូបមន្តថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (MoEYS)៖\n• មេកានិច៖ v = v₀ + at  |  x = v₀t + ½at²  |  ∑F = ma  |  W = F·d·cosθ\n• អុបទិក៖ 1/f = 1/d + 1/d'  |  n₁·sin(i) = n₂·sin(r)\n• អេឡិចត្រូស្តាទិច-ចរន្ត៖ F = k|q₁q₂|/r² (k = 9×10⁹)  |  U = E - rI  |  P = UI",
+                    writingPrompt: "១. (១៥ ពិន្ទុ) អង្គធាតុម៉ាស់ m = 4 kg រអិលលើប្លង់ដេកក្រោមអំពើកម្លាំងទាញ F = 20 N និងកម្លាំងកកិត f = 4 N ។\n   ក) គណនាសំទុះ a នៃអង្គធាតុ។\n   ខ) គណនាល្បឿន និងចម្ងាយចរក្រោយរយៈពេល 5 s (ចេញពីភាពនៅស្ងៀម)។\n\n២. (១៥ ពិន្ទុ) ជនិតាអគ្គិសនីមួយមានកម្លាំងអគ្គិសនីចលករ E = 12 V និងរេស៊ីស្តង់ក្នុង r = 1 Ω ភ្ជាប់នឹងរេស៊ីស្តង់ក្រៅ R = 5 Ω ។\n   ក) គណនាអាំងតង់ស៊ីតេចរន្ត I ក្នុងសៀគ្វី និងតង់ស្យុង U ត្រង់គោលជនិតា។\n   ខ) គណនាអានុភាពប្រើប្រាស់លើ R និងទិន្នផល η នៃជនិតា។",
+                    mQs: [
+                        { questionText: "១. អង្គធាតុមួយផ្លាស់ទីស្ទុះស្មើពីភាពនៅស្ងៀមដោយសំទុះ a = 2 m/s² ។ ក្រោយ 4 s ល្បឿន v ស្មើ៖", optionA: "4 m/s", optionB: "6 m/s", optionC: "8 m/s", optionD: "16 m/s", correctOption: "C" },
+                        { questionText: "២. តាមច្បាប់ទី២ ញូតុន កម្លាំងផ្គួប 30 N អំពើលើម៉ាស់ 5 kg បង្កើតសំទុះស្មើ៖", optionA: "4 m/s²", optionB: "6 m/s²", optionC: "25 m/s²", optionD: "150 m/s²", correctOption: "B" },
+                        { questionText: "៣. ថាមពលប៉ូតង់ស្យែលទំនាញនៃម៉ាស់ 3 kg នៅកម្ពស់ 10 m (g = 10 m/s²) គឺ៖", optionA: "30 J", optionB: "150 J", optionC: "300 J", optionD: "600 J", correctOption: "C" },
+                        { questionText: "៤. ម៉ូម៉ង់កម្លាំង F = 20 N ដែលមានដៃឃ្នាស់ d = 0.5 m ស្មើប៉ុន្មាន?", optionA: "10 N·m", optionB: "20 N·m", optionC: "40 N·m", optionD: "4 N·m", correctOption: "A" },
+                        { questionText: "៥. កម្លាំងអាកស៊ីម៉ែត F_A អំពើលើអង្គធាតុលិចក្នុងអង្គធាតុរាវកំណត់ដោយ៖", optionA: "F_A = ρ·V·g", optionB: "F_A = m·v", optionC: "F_A = P/S", optionD: "F_A = ½mv²", correctOption: "A" }
+                    ],
+                    oQs: [
+                        { questionText: "១. កម្តៅជាក់លាក់របស់ទឹកគឺ c = 4200 J/(kg·°C) ។ ដើម្បីកម្តៅទឹក 1 kg ឡើង 10°C ត្រូវការកម្តៅ Q៖", optionA: "420 J", optionB: "4,200 J", optionC: "42,000 J", optionD: "420,000 J", correctOption: "C" },
+                        { questionText: "២. វត្ថុមួយដាក់ចម្ងាយ d = 30 cm ពីឡង់ទីបង្រួមមានកំណុំ f = 15 cm ។ រូបភាពកើតនៅចម្ងាយ d' ស្មើ៖", optionA: "15 cm", optionB: "30 cm", optionC: "45 cm", optionD: "60 cm", correctOption: "B" },
+                        { questionText: "៣. ល្បឿនពន្លឺក្នុងកញ្ចក់មានសន្ទស្សន៍ចំណាំងបែរ n = 1.5 គឺ៖ (c = 3×10⁸ m/s)", optionA: "1.5×10⁸ m/s", optionB: "2×10⁸ m/s", optionC: "3×10⁸ m/s", optionD: "4.5×10⁸ m/s", correctOption: "B" },
+                        { questionText: "៤. ភ្នែកមីញ៉ូប (មើលឆ្ងាយមិនច្បាស់) ត្រូវពាក់វ៉ែនតាឡង់ទីប្រភេទណា?", optionA: "ឡង់ទីបង្រួម", optionB: "ឡង់ទីពង្រីក (បំបែក)", optionC: "កញ្ចក់រាប", optionD: "ព្រីស", correctOption: "B" },
+                        { questionText: "៥. ការផ្ទេរកម្តៅក្នុងអង្គធាតុរឹង (លោហៈ) ភាគច្រើនកើតឡើងតាមរបៀបណា?", optionA: "ចម្លងកម្តៅ", optionB: "ចរន្តវិលវល់", optionC: "រស្មីកម្តៅ", optionD: "រំហួត", correctOption: "A" }
+                    ],
+                    eQs: [
+                        { questionText: "១. បន្ទុកអគ្គិសនីពីរមានសញ្ញាដូចគ្នា (+ និង +) មានអំពើលើគ្នាដូចម្តេច?", optionA: "ទាញគ្នា", optionB: "ច្រានគ្នា", optionC: "គ្មានអំពើ", optionD: "រលាយចូលគ្នា", correctOption: "B" },
+                        { questionText: "២. កុងដង់សាទ័រកាប៉ាស៊ីតេ C = 10 μF ផ្ទុកក្រោមតង់ស្យុង U = 20 V ។ បន្ទុក Q = CU ស្មើ៖", optionA: "2 μC", optionB: "200 μC", optionC: "0.5 μC", optionD: "2000 μC", correctOption: "B" },
+                        { questionText: "៣. រេស៊ីស្តង់ R₁ = 6 Ω និង R₂ = 3 Ω តជាខ្នែង មានរេស៊ីស្តង់សមមូល Req ស្មើ៖", optionA: "2 Ω", optionB: "4.5 Ω", optionC: "9 Ω", optionD: "18 Ω", correctOption: "A" },
+                        { questionText: "៤. ដែនម៉ាញេទិចក្នុងសូលេណូអ៊ីតកើនឡើង នៅពេលណា?", optionA: "បន្ថយចរន្ត I", optionB: "បង្កើនចរន្ត I និងចំនួនស្ពៀ N", optionC: "កាត់ផ្តាច់ចរន្ត", optionD: "ពង្រីកប្រវែងតែម្យ៉ាង", correctOption: "B" },
+                        { questionText: "៥. ច្បាប់ហ្ស៊ូល (កម្តៅភាយលើរេស៊ីស្តង់) សរសេរជា៖", optionA: "Q = R·I²·t", optionB: "Q = R·I·t", optionC: "Q = U/R", optionD: "Q = I/t", correctOption: "A" }
+                    ]
+                },
+                g12_science: {
+                    pts: [15, 15, 15, 30], duration: 90,
+                    toastTitle: 'បានផ្ទុកគំរូ រូបវិទ្យា ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ បាក់ឌុប (៧៥ ពិន្ទុ / ៩០ នាទី)!',
+                    formulas: "រូបមន្តបាក់ឌុប ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (MoEYS)៖\n• ទែម៉ូឌីណាមិក៖ PV = nRT  |  ΔU = Q - W  |  η = 1 - T₂/T₁\n• រលក-ជ្រៀតជ្រែក៖ v = λf  |  i = λD/a  |  លំយោល T = 2π√(m/k)\n• អគ្គិសនីឆ្លាស់៖ Z = √(R² + (Z_L - Z_C)²)  |  U = Z·I  |  P = U·I·cosφ  |  E = hf",
+                    writingPrompt: "១. (១៥ ពិន្ទុ) ម៉ាស៊ីនកាណូមួយដំណើរការរវាងធុងក្តៅ T₁ = 600 K និងធុងត្រជាក់ T₂ = 300 K ។\n   ក) គណនាទិន្នផលអតិបរមា η របស់ម៉ាស៊ីន។\n   ខ) បើម៉ាស៊ីនស្រូបកម្តៅ Q₁ = 2400 J តើវាបំពេញកម្មន្ត W ប៉ុន្មាន និងបញ្ចេញកម្តៅ Q₂ ប៉ុន្មាន?\n\n២. (១៥ ពិន្ទុ) សៀគ្វី RLC ស៊េរីមាន R = 30 Ω, Z_L = 80 Ω, Z_C = 40 Ω ភ្ជាប់ប្រភពឆ្លាស់ U = 100 V (f = 50 Hz) ។\n   ក) គណនាអាំងប៉េដង់ Z និងអាំងតង់ស៊ីតេប្រសិទ្ធ I ។\n   ខ) គណនាកត្តាអានុភាព cosφ និងអានុភាពមធ្យម P នៃសៀគ្វី។",
+                    mQs: [
+                        { questionText: "១. តាមច្បាប់ទី១ ទែម៉ូឌីណាមិក ក្នុងលំនាំអ៊ីសូទែម (T = ថេរ) នៃឧស្ម័នបរិសុទ្ធ ΔU ស្មើ៖", optionA: "0 (ដូច្នេះ Q = W)", optionB: "Q + W", optionC: "nRT", optionD: "PV", correctOption: "A" },
+                        { questionText: "២. សម្ពាធឧស្ម័នបរិសុទ្ធថេរ 2×10⁵ Pa មាឌកើនពី 0.01 m³ ទៅ 0.03 m³ ។ កម្មន្ត W = P·ΔV ស្មើ៖", optionA: "2,000 J", optionB: "4,000 J", optionC: "6,000 J", optionD: "8,000 J", correctOption: "B" },
+                        { questionText: "៣. លំយោលរ៉ឺស័រមាន m = 0.4 kg និង k = 40 N/m ។ ពុលសាស្យុង ω = √(k/m) ស្មើ៖", optionA: "5 rad/s", optionB: "10 rad/s", optionC: "16 rad/s", optionD: "100 rad/s", correctOption: "B" },
+                        { questionText: "៤. លំយោលយោលសាមញ្ញប្រវែង l = 1 m (g = π² ≈ 9.86 m/s²) មានខួប T = 2π√(l/g) ស្មើ៖", optionA: "1 s", optionB: "2 s", optionC: "4 s", optionD: "0.5 s", correctOption: "B" },
+                        { questionText: "៥. ទិន្នផលម៉ាស៊ីនកាណូរវាង T₁ = 500 K និង T₂ = 300 K ស្មើប៉ុន្មាន?", optionA: "20%", optionB: "40%", optionC: "60%", optionD: "80%", correctOption: "B" }
+                    ],
+                    oQs: [
+                        { questionText: "១. រលកសំឡេងល្បឿន 340 m/s និងប្រេកង់ 170 Hz មានប្រវែងរលក λ ស្មើ៖", optionA: "0.5 m", optionB: "2 m", optionC: "170 m", optionD: "510 m", correctOption: "B" },
+                        { questionText: "២. ក្នុងពិសោធន៍ជ្រៀតជ្រែកយ៉ាំង ចន្លោះប្រឡោះភ្លឺ i = λD/a ។ បើបង្កើន D ២ ដង តើ i ប្រែប្រួលដូចម្តេច?", optionA: "កើន ២ ដង", optionB: "ថយ ២ ដង", optionC: "មិនប្រែប្រួល", optionD: "កើន ៤ ដង", correctOption: "A" },
+                        { questionText: "៣. បាតុភូតឌីប្រាក់ស្យុង និងជ្រៀតជ្រែកបង្ហាញថាពន្លឺមានធម្មជាតិជា៖", optionA: "រលក", optionB: "ភាគល្អិតម្យ៉ាង", optionC: "ដែនទំនាញ", optionD: "អគ្គិសនីស្តាទិច", correctOption: "A" },
+                        { questionText: "៤. លើខ្សែរលកជាប់ប្រវែង L ចម្ងាយរវាងថ្នាំងពីរជាប់គ្នាស្មើប៉ុន្មាន?", optionA: "λ/4", optionB: "λ/2", optionC: "λ", optionD: "2λ", correctOption: "B" },
+                        { questionText: "៥. ថាមពលហ្វូតុង E = h·f ពន្យល់បាតុភូតអ្វី?", optionA: "ផលអគ្គិសនីពន្លឺ (Photoelectric Effect)", optionB: "ចំណាំងផ្លាត", optionC: "ចរន្តវិលវល់", optionD: "ទំនាញសកល", correctOption: "A" }
+                    ],
+                    eQs: [
+                        { questionText: "១. សៀគ្វី RLC ស៊េរីកើតរេសូណង់អគ្គិសនីនៅពេលណា?", optionA: "Z_L = Z_C (ω²LC = 1)", optionB: "Z_L > Z_C", optionC: "Z_L < Z_C", optionD: "R = 0", correctOption: "A" },
+                        { questionText: "២. ត្រង់ស្វូម៉ាទ័រឧត្តមមាន N₁ = 200 ស្ពៀ, N₂ = 600 ស្ពៀ, U₁ = 110 V ។ រក U₂ ៖", optionA: "36.7 V", optionB: "220 V", optionC: "330 V", optionD: "660 V", correctOption: "C" },
+                        { questionText: "៣. ប្រសិនបើ Uₘ = 220√2 V តើតង់ស្យុងប្រសិទ្ធ U ស្មើប៉ុន្មាន?", optionA: "110 V", optionB: "220 V", optionC: "311 V", optionD: "440 V", correctOption: "B" },
+                        { questionText: "៤. ខ្នាតរបស់ «អាំងឌុចតង់ L» នៃបូប៊ីនគឺ៖", optionA: "អូម (Ω)", optionB: "ហ្វារ៉ាត់ (F)", optionC: "អង់រី (H)", optionD: "តេស្លា (T)", correctOption: "C" },
+                        { questionText: "៥. កម្លាំងម៉ាញេទិចឡាប្លាសលើខ្សែចម្លងប្រវែង l មានចរន្ត I កែងនឹង B គឺ៖", optionA: "F = B·I·l", optionB: "F = B·I/l", optionC: "F = I·l/B", optionD: "F = B + I + l", correctOption: "A" }
+                    ]
+                },
+                g11_social: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    toastTitle: 'បានផ្ទុកគំរូ រូបវិទ្យា ថ្នាក់ទី ១១ សង្គម (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: "រូបមន្តថ្នាក់ទី ១១ សង្គម (MoEYS)៖\n• v = d/t  |  P = m·g (g = 10 m/s²)  |  Ec = ½mv²  |  Ep = mgh\n• ច្បាប់អូម៖ U = R·I  |  អានុភាព៖ P = U·I  |  ថាមពល៖ E = P·t",
+                    writingPrompt: "១. (១០ ពិន្ទុ) រថយន្តមួយបើកបរដោយល្បឿនថេរ 54 km/h ក្នុងរយៈពេល 20 នាទី។ គណនាល្បឿនជា m/s និងចម្ងាយចរសរុបជា km ។\n២. (១០ ពិន្ទុ) កង្ហារអគ្គិសនីមួយមានអានុភាព P = 60 W ប្រើតង់ស្យុង 220 V បើកប្រើ 5 ម៉ោងក្នុង ១ ថ្ងៃ។ គណនាថាមពលប្រើប្រាស់ក្នុង ៣០ ថ្ងៃគិតជា kWh ។",
+                    mQs: [
+                        { questionText: "១. ខ្នាតអន្តរជាតិ (SI) នៃថាមពល និងកម្មន្តគឺ៖", optionA: "ញូតុន (N)", optionB: "ស៊ូល (J)", optionC: "វ៉ាត់ (W)", optionD: "វ៉ុល (V)", correctOption: "B" },
+                        { questionText: "២. ទម្ងន់របស់អង្គធាតុម៉ាស់ 8 kg ត្រង់ g = 10 N/kg ស្មើប៉ុន្មាន?", optionA: "8 N", optionB: "18 N", optionC: "80 N", optionD: "0.8 N", correctOption: "C" },
+                        { questionText: "៣. ល្បឿន 36 km/h ស្មើនឹងប៉ុន្មាន m/s?", optionA: "5 m/s", optionB: "10 m/s", optionC: "20 m/s", optionD: "36 m/s", correctOption: "B" },
+                        { questionText: "៤. ថាមពលស៊ីនេទិចនៃវត្ថុម៉ាស់ 2 kg ល្បឿន 5 m/s ស្មើប៉ុន្មាន?", optionA: "10 J", optionB: "25 J", optionC: "50 J", optionD: "5 J", correctOption: "B" },
+                        { questionText: "៥. កម្លាំងកកិតមានទិសដៅដូចម្តេចធៀបនឹងទិសដៅចលនា?", optionA: "ដូចទិសចលនា", optionB: "ផ្ទុយនឹងទិសចលនា", optionC: "កែងនឹងផ្ទៃ", optionD: "ឡើងលើជានិច្ច", correctOption: "B" }
+                    ],
+                    oQs: [
+                        { questionText: "១. សីតុណ្ហភាព 37°C ត្រូវនឹងប៉ុន្មានកែលវិន (K)?", optionA: "236 K", optionB: "300 K", optionC: "310 K", optionD: "337 K", correctOption: "C" },
+                        { questionText: "២. ឧបករណ៍សម្រាប់វាស់សីតុណ្ហភាពគឺ៖", optionA: "អំពែម៉ែត្រ", optionB: "ទែម៉ូម៉ែត្រ", optionC: "បារ៉ូម៉ែត្រ", optionD: "ឌីណាម៉ូម៉ែត្រ", correctOption: "B" },
+                        { questionText: "៣. ពន្លឺព្រះអាទិត្យដាលមកដល់ផែនដីតាមរបៀបផ្ទេរកម្តៅអ្វី?", optionA: "រស្មីកម្តៅ", optionB: "ចម្លងកម្តៅ", optionC: "ចរន្តវិលវល់", optionD: "កកិត", correctOption: "A" },
+                        { questionText: "៤. រូបភាពកើតតាមកញ្ចក់រាបមានលក្ខណៈដូចម្តេច?", optionA: "រូបភាពពិត បញ្ច្រាស", optionB: "រូបភាពនិម្មិត ត្រង់ ទំហំស្មើវត្ថុ", optionC: "តូចជាងវត្ថុ", optionD: "ធំជាងវត្ថុ", correctOption: "B" },
+                        { questionText: "៥. ឥន្ទធនូកើតឡើងដោយសារបាតុភូតអ្វីនៃពន្លឺ?", optionA: "ការបំបែកពណ៌ពន្លឺតាមដំណក់ទឹកភ្លៀង", optionB: "ចរន្តអគ្គិសនី", optionC: "សំឡេង", optionD: "ម៉ាញេទិច", correctOption: "A" }
+                    ],
+                    eQs: [
+                        { questionText: "១. តាមច្បាប់អូម បើ U = 24 V និង R = 8 Ω តើ I ស្មើប៉ុន្មាន?", optionA: "3 A", optionB: "16 A", optionC: "32 A", optionD: "192 A", correctOption: "A" },
+                        { questionText: "២. គ្រឿងអគ្គិសនីក្នុងផ្ទះជាទូទៅត្រូវតភ្ជាប់តាមរបៀបណា?", optionA: "តជាស៊េរី", optionB: "តជាខ្នែង", optionC: "តលាយ", optionD: "មិនតភ្ជាប់", correctOption: "B" },
+                        { questionText: "៣. ឧបករណ៍ការពារសៀគ្វីផ្ទះពេលមានចរន្តលើស ឬឆ្លងភ្លើងគឺ៖", optionA: "ឌីសង់ទ័រ ឬហ្វុយស៊ីប", optionB: "អំពូល", optionC: "ថ្មពិល", optionD: "កុងតាក់", correctOption: "A" },
+                        { questionText: "៤. អំពូល LED 10 W ប្រើអស់ 10 ម៉ោង ស៊ីភ្លើងប៉ុន្មាន Wh?", optionA: "10 Wh", optionB: "100 Wh (0.1 kWh)", optionC: "1000 Wh", optionD: "1 Wh", correctOption: "B" },
+                        { questionText: "៥. លោហៈណាជាអង្គធាតុចម្លងអគ្គិសនីល្អនិយមប្រើធ្វើខ្សែភ្លើង?", optionA: "ប្លាស្ទិក", optionB: "ទង់ដែង (Cu)", optionC: "កញ្ចក់", optionD: "កៅស៊ូ", correctOption: "B" }
+                    ]
+                },
+                g12_social: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    toastTitle: 'បានផ្ទុកគំរូ រូបវិទ្យា ថ្នាក់ទី ១២ សង្គម (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: "រូបមន្តថ្នាក់ទី ១២ សង្គម (MoEYS)៖\n• រលក៖ v = λ·f  |  T = 1/f  |  អគ្គិសនី៖ P = U·I  |  E = P·t  |  1 kWh = 3.6×10⁶ J",
+                    writingPrompt: "១. (១០ ពិន្ទុ) ពន្យល់ពីអត្ថប្រយោជន៍ ៣ យ៉ាងនៃការប្រើប្រាស់ថាមពលកកើតឡើងវិញ (ពន្លឺព្រះអាទិត្យ វារីអគ្គិសនី ខ្យល់) ធៀបនឹងថាមពលហ្វូស៊ីល។\n២. (១០ ពិន្ទុ) រលកសំឡេងមួយដាលក្នុងខ្យល់ដោយល្បឿន 340 m/s និងមានប្រេកង់ f = 680 Hz ។ គណនាខួប T និងប្រវែងរលក λ ។",
+                    mQs: [
+                        { questionText: "១. ប្រេកង់សំឡេងដែលត្រចៀកមនុស្សអាចស្តាប់ឮស្ថិតក្នុងចន្លោះណា?", optionA: "1 Hz - 10 Hz", optionB: "20 Hz - 20,000 Hz", optionC: "50,000 Hz ឡើងទៅ", optionD: "ក្រោម 15 Hz", correctOption: "B" },
+                        { questionText: "២. ខ្នាតវាស់កម្រិតសំឡេង (សំឡេងរំខាន) គឺ៖", optionA: "ហឺត (Hz)", optionB: "ដេស៊ីបែល (dB)", optionC: "វ៉ាត់ (W)", optionD: "ម៉ែត្រ (m)", correctOption: "B" },
+                        { questionText: "៣. រលកវិទ្យុ និងពន្លឺព្រះអាទិត្យជារលកប្រភេទណា?", optionA: "រលកមេកានិច", optionB: "រលកអេឡិចត្រូម៉ាញេទិច", optionC: "រលកទឹក", optionD: "រលកសំឡេង", correctOption: "B" },
+                        { questionText: "៤. ល្បឿនពន្លឺក្នុងសុញ្ញាកាសប្រហែលស្មើប៉ុន្មាន?", optionA: "340 m/s", optionB: "3×10⁵ km/s (3×10⁸ m/s)", optionC: "1,000 m/s", optionD: "100 km/h", correctOption: "B" },
+                        { questionText: "៥. អេកូ (សំឡេងខ្ទរ) កើតឡើងដោយសារបាតុភូតអ្វី?", optionA: "ចំណាំងផ្លាតនៃរលកសំឡេង", optionB: "អគ្គិសនី", optionC: "ម៉ាញេទិច", optionD: "កម្តៅ", correctOption: "A" }
+                    ],
+                    oQs: [
+                        { questionText: "១. ប្រភពថាមពលណាមួយជា «ថាមពលកកើតឡើងវិញ»?", optionA: "ធ្យូងថ្ម", optionB: "ប្រេងកាត", optionC: "ពន្លឺព្រះអាទិត្យ និងខ្យល់", optionD: "ឧស្ម័នធម្មជាតិ", correctOption: "C" },
+                        { questionText: "២. បន្ទះសូឡា (Solar Panel) បំប្លែងថាមពលពន្លឺព្រះអាទិត្យទៅជាថាមពលអ្វី?", optionA: "ថាមពលអគ្គិសនី", optionB: "ថាមពលសំឡេង", optionC: "ថាមពលនុយក្លេអ៊ែរ", optionD: "ថាមពលមេកានិច", correctOption: "A" },
+                        { questionText: "៣. ប្រសិទ្ធភាពសន្សំសំចៃអគ្គិសនីក្នុងផ្ទះគួរប្រើអំពូលប្រភេទណា?", optionA: "អំពូលសរសៃឆ្មារ", optionB: "អំពូល LED", optionC: "អំពូលហាឡូសែន", optionD: "ចង្កៀងប្រេង", correctOption: "B" },
+                        { questionText: "៤. កាំរស្មីអ៊ុលត្រាវីយូឡេ (UV) ពីព្រះអាទិត្យត្រូវបានការពារដោយស្រទាប់អ្វី?", optionA: "ស្រទាប់អូហ្សូន (O₃)", optionB: "ពពក", optionC: "សមុទ្រ", optionD: "ថ្ម", correctOption: "A" },
+                        { questionText: "៥. ម៉ាស៊ីនវារីអគ្គិសនីប្រើថាមពលអ្វីដើម្បីបង្វិលទួរប៊ីន?", optionA: "ទឹកធ្លាក់ពីទំនប់", optionB: "ធ្យូងថ្ម", optionC: "ប្រេងសាំង", optionD: "ខ្យល់", correctOption: "A" }
+                    ],
+                    eQs: [
+                        { questionText: "១. តង់ស្យុងបណ្តាញអគ្គិសនីប្រើប្រាស់ក្នុងផ្ទះនៅកម្ពុជាគឺ៖", optionA: "12 V", optionB: "110 V", optionC: "220 V / 50 Hz", optionD: "1000 V", correctOption: "C" },
+                        { questionText: "២. ហេតុអ្វីមិនត្រូវប៉ះកុងតាក់ភ្លើងពេលដៃសើម?", optionA: "ទឹកមានអំបិលចម្លងចរន្តអគ្គិសនីអាចបង្កគ្រោះថ្នាក់ឆក់", optionB: "កុងតាក់ខូចពណ៌", optionC: "ភ្លើងរលត់", optionD: "ស៊ីភ្លើងតិច", correctOption: "A" },
+                        { questionText: "៣. ត្រង់ស្វូម៉ាទ័រមានតួនាទីធ្វើអ្វីក្នុងបណ្តាញបញ្ជូនអគ្គិសនី?", optionA: "ដំឡើង ឬទម្លាក់តង់ស្យុងចរន្តឆ្លាស់", optionB: "ស្តុកទឹក", optionC: "បង្កើតសំឡេង", optionD: "វាស់កម្ពស់", correctOption: "A" },
+                        { questionText: "៤. ឆ្នាំងអ៊ុតអគ្គិសនីបំប្លែងថាមពលអគ្គិសនីទៅជាថាមពលអ្វី?", optionA: "ថាមពលកម្តៅ", optionB: "ថាមពលសំឡេង", optionC: "ថាមពលគីមី", optionD: "ថាមពលពន្លឺ", correctOption: "A" },
+                        { questionText: "៥. គ្រឿងអគ្គិសនី 1000 W ប្រើអស់ 1 ម៉ោង ស្មើនឹងប៉ុន្មានគីឡូវ៉ាត់ម៉ោង?", optionA: "0.1 kWh", optionB: "1 kWh", optionC: "10 kWh", optionD: "100 kWh", correctOption: "B" }
+                    ]
+                }
+            };
 
-            const sample = isUpper ? {
+            const isTrackPreset = !!physicsTrackPresets[level];
+            const isUpper = (level === 'upper');
+            const preset = physicsTrackPresets[level];
+            const [p1, p2, p3, p4] = isTrackPreset ? preset.pts : (isUpper ? [20, 20, 20, 40] : [15, 15, 15, 25]);
+            const presetDuration = isTrackPreset ? preset.duration : (isUpper ? 90 : 60);
+
+            const sample = isTrackPreset ? preset : (isUpper ? {
                 formulas: "រូបមន្ត និងតម្លៃថេររូបវិទ្យាជំនួយ៖\n• g = 9.8 m/s², c = 3 × 10⁸ m/s, R = 8.314 J/(mol·K), k = 1.38 × 10⁻²³ J/K\n• ទែម៉ូឌីណាមិក៖ PV = nRT  |  ΔU = Q - W  |  η = 1 - T₂/T₁\n• អគ្គិសនីឆ្លាស់៖ Z = √(R² + (X_L - X_C)²)  |  U = Z·I  |  P = U·I·cosφ",
                 writingPrompt: "១. (២០ ពិន្ទុ) ម៉ាស៊ីនកាណូមួយដំណើរការរវាងធុងក្តៅដែលមានសីតុណ្ហភាព T₁ = 600 K និងធុងត្រជាក់ T₂ = 300 K ។\n   ក) គណនាទិន្នផលអតិបរមា η របស់ម៉ាស៊ីន។\n   ខ) ប្រសិនបើវាស្រូបកម្តៅ Q₁ = 2400 J តើវាបំពេញកម្មន្តបានប៉ុន្មានស៊ូល (J)?\n\n២. (២០ ពិន្ទុ) សៀគ្វី RLC តជាស៊េរីមាន R = 30 Ω, X_L = 80 Ω និង X_C = 40 Ω ភ្ជាប់នឹងប្រភពចរន្តឆ្លាស់ U = 100 V ។\n   ក) គណនាអាំងប៉េដង់ Z នៃសៀគ្វី។\n   ខ) គណនាអាំងតង់ស៊ីតេប្រសិទ្ធ I និងអានុភាពមធ្យម P នៃសៀគ្វី។",
                 mQs: [
@@ -3403,7 +3672,7 @@
                     { questionText: "៤. មេដែកមួយមានប៉ូលប៉ុន្មាន?", optionA: "១ ប៉ូល", optionB: "២ ប៉ូល (ជើង និងត្បូង)", optionC: "៣ ប៉ូល", optionD: "៤ ប៉ូល", correctOption: "B" },
                     { questionText: "៥. បង្គុំរេស៊ីស្តង់ R₁ = 6 Ω និង R₂ = 4 Ω តជាស៊េរី មានរេស៊ីស្តង់សមមូល Req ស្មើប៉ុន្មាន?", optionA: "2.4 Ω", optionB: "10 Ω", optionC: "24 Ω", optionD: "1.5 Ω", correctOption: "B" }
                 ]
-            };
+            });
 
             document.getElementById('physicsFormulaNote').value = sample.formulas;
             document.getElementById('physicsSec1Title').value = 'I. មេកានិច និងថាមពល៖';
@@ -3433,14 +3702,15 @@
             sample.eQs.forEach(q => addPhysicsElectricityQuestion(q));
 
             updatePhysicsSummaryBadges();
+            setExamDurationMinutes(presetDuration, true);
             enableEditMode();
             document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
 
             Swal.fire({
                 icon: 'success',
-                title: isUpper ? 'បានផ្ទុកគំរូវិញ្ញាសារូបវិទ្យា (ថ្នាក់ទី ១០-១២)!' : 'បានផ្ទុកគំរូវិញ្ញាសារូបវិទ្យា (ថ្នាក់ទី ៧-៩)!',
-                text: 'លោកគ្រូ-អ្នកគ្រូអាច Upload រូបភាពដ្យាក្រាម កែសម្រួលលំហាត់ ឬចុច «💾 រក្សាទុកវិញ្ញាសា» បានភ្លាមៗ។',
-                timer: 2400,
+                title: isTrackPreset ? preset.toastTitle : (isUpper ? 'បានផ្ទុកគំរូវិញ្ញាសារូបវិទ្យា (ថ្នាក់ទី ១០ / ទូទៅ)!' : 'បានផ្ទុកគំរូវិញ្ញាសារូបវិទ្យា (ថ្នាក់ទី ៧-៩)!'),
+                text: 'លោកគ្រូ-អ្នកគ្រូអាច Upload រូបភាពដ្យាក្រាម កែសម្រួលលំហាត់ ពិន្ទុ ម៉ោងប្រឡង ឬចុច «💾 រក្សាទុកវិញ្ញាសា» បានភ្លាមៗ។',
+                timer: 2500,
                 showConfirmButton: false
             });
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4161,28 +4431,754 @@
             if (p4El && cfg) p4El.textContent = isWOpen ? (cfg.s4.pill + '៖ ' + p4 + ' ពិន្ទុ') : (cfg.s4.pill + '៖ បិទ (0)');
         }
 
+        const STANDARD_SUBJECT_TRACK_PRESETS = {
+            'គីមីវិទ្យា': {
+                sciLabel: '៧៥ ពិន្ទុ / ៩០ នាទី',
+                socLabel: '៥០ ពិន្ទុ / ៦០ នាទី',
+                g11_science: {
+                    pts: [15, 15, 15, 30], duration: 90,
+                    desc: 'អេឡិចត្រូលីត-ទែម៉ូគីមី ១៥ + ម៉ូលារីតេ-លំនឹង ១៥ + អ៊ីដ្រូកាបួ-បង់សែន ១៥ + លំហាត់គណនា ៣០',
+                    toastTitle: 'បានផ្ទុកគំរូ គីមីវិទ្យា ថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (៧៥ ពិន្ទុ / ៩០ នាទី)!',
+                    formulas: 'ទិន្នន័យថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (MoEYS)៖\n• M: H=1, C=12, N=14, O=16, Na=23, Mg=24, Al=27, S=32, Cl=35.5, Ca=40, Fe=56\n• C_M = n/V  |  Vm = 22.4 L/mol (STP)  |  ΔH < 0 (បញ្ចេញកម្តៅ), ΔH > 0 (ស្រូបកម្តៅ)',
+                    writingPrompt: '១. (១៥ ពិន្ទុ) ចំហេះសព្វអាល់កានមួយចំនួន 0.2 mol ផ្តល់ CO₂ ចំនួន 0.8 mol និងទឹក។\n   ក) សរសេរសមីការចំហេះសព្វទូទៅនៃអាល់កាន និងកំណត់រូបមន្តម៉ូលេគុលអាល់កាននេះ។\n   ខ) គណនាមាឌ O₂ ប្រើប្រាស់នៅលក្ខខណ្ឌធម្មតា (Vm = 22.4 L/mol)។\n\n២. (១៥ ពិន្ទុ) គេរំលាយ NaOH 4 g ក្នុងទឹកសុទ្ធបានសូលុយស្យុង 500 mL ។\n   ក) គណនាកំហាប់ជាម៉ូល (C_M) នៃសូលុយស្យុង NaOH ។\n   ខ) គណនាមាឌសូលុយស្យុង HCl 0.5 M ត្រូវការដើម្បីបន្សាបសូលុយស្យុង NaOH នេះទាំងស្រុង។',
+                    q1: [
+                        { questionText: '១. សារធាតុណាជាអេឡិចត្រូលីតខ្លាំងបំបែកជាអ៊ីយ៉ុងទាំងស្រុងក្នុងទឹក?', optionA: 'ស្ករ (C₁₂H₂₂O₁₁)', optionB: 'NaCl និង HCl', optionC: 'អេតាណុល (C₂H₅OH)', optionD: 'ទឹកសុទ្ធ', correctOption: 'B' },
+                        { questionText: '២. តាមទ្រឹស្តី Brønsted-Lowry តើ «អាស៊ីត» ជាសារធាតុអ្វី?', optionA: 'បោះបង់ប្រូតុង (H⁺)', optionB: 'ចាប់យកប្រូតុង (H⁺)', optionC: 'បោះបង់អេឡិចត្រុង', optionD: 'គ្មានបន្ទុក', correctOption: 'A' },
+                        { questionText: '៣. ប្រតិកម្មគីមីដែលមាន ΔH < 0 ជាប្រតិកម្មប្រភេទណា?', optionA: 'ប្រតិកម្មស្រូបកម្តៅ', optionB: 'ប្រតិកម្មណឺត', optionC: 'ប្រតិកម្មបញ្ចេញកម្តៅ', optionD: 'មិនកើតឡើង', correctOption: 'C' },
+                        { questionText: '៤. សមាសធាតុអ៊ីយ៉ុង Na₂SO₄ បំបែកក្នុងទឹកឱ្យអ៊ីយ៉ុងអ្វីខ្លះ?', optionA: 'Na⁺ + SO₄⁻', optionB: '2Na²⁺ + S²⁻', optionC: 'Na²⁺ + SO₄²⁻', optionD: '2Na⁺ + SO₄²⁻', correctOption: 'D' },
+                        { questionText: '៥. សម្ព័ន្ធគីមីក្នុងម៉ូលេគុល Cl₂ ជាសម្ព័ន្ធប្រភេទណា?', optionA: 'សម្ព័ន្ធអ៊ីយ៉ុង', optionB: 'សម្ព័ន្ធកូវ៉ាឡង់មិនប៉ូលែ', optionC: 'សម្ព័ន្ធលោហៈ', optionD: 'សម្ព័ន្ធអ៊ីដ្រូសែន', correctOption: 'B' }
+                    ],
+                    q2: [
+                        { questionText: '១. រំលាយ H₂SO₄ 0.25 mol ក្នុងទឹកបានមាឌ 500 mL ។ កំហាប់ C_M ស្មើប៉ុន្មាន?', optionA: '0.25 M', optionB: '1.0 M', optionC: '0.5 M', optionD: '2.0 M', correctOption: 'C' },
+                        { questionText: '២. ពង្រាវសូលុយស្យុង 2 M មាឌ 100 mL ឱ្យបានមាឌ 400 mL ។ កំហាប់ថ្មីស្មើ៖', optionA: '0.5 M', optionB: '0.25 M', optionC: '1.0 M', optionD: '8.0 M', correctOption: 'A' },
+                        { questionText: '៣. ក្នុងសមីការ Mg + 2HCl → MgCl₂ + H₂↑ ដាក់ Mg 0.1 mol ។ រកមាឌ H₂ នៅ STP៖', optionA: '1.12 L', optionB: '22.4 L', optionC: '4.48 L', optionD: '2.24 L', correctOption: 'D' },
+                        { questionText: '៤. ចំនួនអុកស៊ីតកម្មនៃ S ក្នុង H₂SO₄ ស្មើប៉ុន្មាន?', optionA: '+2', optionB: '+6', optionC: '+4', optionD: '-2', correctOption: 'B' },
+                        { questionText: '៥. ម៉ាសម៉ូលនៃ Na₂CO₃ ស្មើប៉ុន្មាន? (Na=23, C=12, O=16)', optionA: '83 g/mol', optionB: '100 g/mol', optionC: '106 g/mol', optionD: '120 g/mol', correctOption: 'C' }
+                    ],
+                    q3: [
+                        { questionText: '១. រូបមន្តទូទៅរបស់អាល់កែន (Alkene) មានសម្ព័ន្ធពីរជាន់មួយគឺ៖', optionA: 'CₙH₂ₙ (n ≥ 2)', optionB: 'CₙH₂ₙ₊₂', optionC: 'CₙH₂ₙ₋₂', optionD: 'CₙHₙ', correctOption: 'A' },
+                        { questionText: '២. សមាសធាតុអេទីន (អាសេទីឡែន) មានរូបមន្តម៉ូលេគុលអ្វី?', optionA: 'C₂H₆', optionB: 'C₂H₄', optionC: 'C₆H₆', optionD: 'C₂H₂', correctOption: 'D' },
+                        { questionText: '៣. ឧស្ម័នអេទីឡែន (C₂H₄) ធ្វើឱ្យទឹកប្រូម (Br₂) ប្រែពណ៌ដូចម្តេច?', optionA: 'មិនប្រែពណ៌', optionB: 'ប្រែជាខ្មៅ', optionC: 'ហើរពណ៌ (ប្រតិកម្មបូក)', optionD: 'កកជាដុំ', correctOption: 'C' },
+                        { questionText: '៤. បង់សែន (Benzene) មានរូបមន្តម៉ូលេគុលអ្វី?', optionA: 'C₆H₁₂', optionB: 'C₆H₆', optionC: 'C₆H₁₄', optionD: 'C₅H₁₀', correctOption: 'B' },
+                        { questionText: '៥. តើប្រូប៉ាន (C₃H₈) មានអ៊ីសូមែខ្សែកាបូនប៉ុន្មាន?', optionA: '៤', optionB: '២', optionC: '៣', optionD: '១', correctOption: 'D' }
+                    ]
+                },
+                g12_science: {
+                    pts: [15, 15, 15, 30], duration: 90,
+                    desc: 'ស៊ីនេទិចគីមី ១៥ + លំនឹង-pH-អត្រាកម្ម ១៥ + អេស្ទែ-អាមីន-ប៉ូលីមែរ ១៥ + លំហាត់បាក់ឌុប ៣០',
+                    toastTitle: 'បានផ្ទុកគំរូ គីមីវិទ្យា ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ បាក់ឌុប (៧៥ ពិន្ទុ / ៩០ នាទី)!',
+                    formulas: 'ទិន្នន័យបាក់ឌុប ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (MoEYS)៖\n• pH = -log[H₃O⁺]  |  [H₃O⁺][OH⁻] = 10⁻¹⁴ (25°C)  |  pH = pKa + log([A⁻]/[HA])\n• M: H=1, C=12, N=14, O=16, Na=23, K=39, Ag=108  |  Vm = 22.4 L/mol',
+                    writingPrompt: '១. (១៥ ពិន្ទុ) គេធ្វើអត្រាកម្មសូលុយស្យុងអាស៊ីតខ្លាំង HCl មាឌ 20 mL ដោយសូលុយស្យុង NaOH កំហាប់ 0.1 M ។ នៅចំណុចសមមូលគេប្រើអស់ NaOH 25 mL ។\n   ក) សរសេរសមីការអ៊ីយ៉ុងសម្រួលនៃប្រតិកម្មបន្សាប។\n   ខ) គណនាកំហាប់ C_A នៃ HCl និង pH នៃសូលុយស្យុង HCl ដើម (log 1.25 ≈ 0.1)។\n\n២. (១៥ ពិន្ទុ) ធ្វើអេស្ទែកម្មអាស៊ីតអាសេទិច (CH₃COOH) 12 g ជាមួយអេតាណុល (C₂H₅OH) លើស ដោយទិន្នផលប្រតិកម្ម 70% ។\n   ក) សរសេរសមីការ និងហៅឈ្មោះអេស្ទែដែលកកើត។\n   ខ) គណនាម៉ាសអេស្ទែដែលទទួលបានជាក់ស្តែង។',
+                    q1: [
+                        { questionText: '១. កត្តាណាខ្លះជួយបង្កើនល្បឿនប្រតិកម្មគីមី?', optionA: 'បង្កើនកំហាប់ សីតុណ្ហភាព ផ្ទៃប៉ះ និងប្រើកាតាលីករ', optionB: 'បញ្ចុះសីតុណ្ហភាព', optionC: 'បន្ថយកំហាប់', optionD: 'ដកកាតាលីករចេញ', correctOption: 'A' },
+                        { questionText: '២. រយៈពេលពាក់កណ្តាលប្រតិកម្ម (t₁/₂) គឺជារយៈពេលដែលកំហាប់អង្គធាតុប្រតិករ៖', optionA: 'កើនឡើង ២ ដង', optionB: 'ស្មើសូន្យ', optionC: 'ថយចុះនៅសល់ពាក់កណ្តាលនៃតម្លៃដើម', optionD: 'មិនប្រែប្រួល', correctOption: 'C' },
+                        { questionText: '៣. ក្នុងប្រតិកម្ម N₂(g) + 3H₂(g) ⇌ 2NH₃(g) (ΔH < 0) ការបង្កើនសម្ពាធធ្វើឱ្យលំនឹងរំកិលទៅ៖', optionA: 'ឈប់ប្រតិកម្ម', optionB: 'ខាងឆ្វេង', optionC: 'មិនរំកិល', optionD: 'ខាងស្តាំ (បង្កើត NH₃ ច្រើន)', correctOption: 'D' },
+                        { questionText: '៤. ប្រតិកម្មអុកស៊ីដូរេដុកម្ម៖ Zn + Cu²⁺ → Zn²⁺ + Cu តើអង្គធាតុណាជា «អុកស៊ីតករ»?', optionA: 'Zn', optionB: 'Cu²⁺ (ចាប់យក e⁻)', optionC: 'Zn²⁺', optionD: 'Cu', correctOption: 'B' },
+                        { questionText: '៥. កម្លាំងអគ្គិសនីចលករស្តង់ដា E° នៃថ្មពិលគីមីគណនាដោយ៖', optionA: 'E° = E°(អាណូត) - E°(កាតូត)', optionB: 'E° = E°(កាតូត) + E°(អាណូត)', optionC: 'E° = E°(កាតូត) - E°(អាណូត)', optionD: 'E° = 0', correctOption: 'C' }
+                    ],
+                    q2: [
+                        { questionText: '១. សូលុយស្យុង HNO₃ កំហាប់ 0.001 M មានតម្លៃ pH ស្មើប៉ុន្មាន?', optionA: '3', optionB: '2', optionC: '1', optionD: '11', correctOption: 'A' },
+                        { questionText: '២. សូលុយស្យុង KOH កំហាប់ 10⁻² M នៅ 25°C មានតម្លៃ pH ស្មើប៉ុន្មាន?', optionA: '2', optionB: '7', optionC: '14', optionD: '12', correctOption: 'D' },
+                        { questionText: '៣. នៅចំណុចសមមូលនៃការធ្វើអត្រាកម្មអាស៊ីតខ្លាំងដោយបាសខ្លាំង តើ pH ស្មើប៉ុន្មាន?', optionA: 'pH < 7', optionB: 'pH = 7', optionC: 'pH > 7', optionD: 'pH = 1', correctOption: 'B' },
+                        { questionText: '៤. សូលុយស្យុងតំប៉ុង (Buffer) ផ្សំឡើងពីល្បាយអ្វី?', optionA: 'អាស៊ីតខ្លាំង ២', optionB: 'ទឹកសុទ្ធ និងអំបិល NaCl', optionC: 'អាស៊ីតខ្សោយ និងបាសឆ្លាស់របស់វា', optionD: 'បាសខ្លាំង ២', correctOption: 'C' },
+                        { questionText: '៥. ថេរអាស៊ីត Ka កាន់តែធំ (pKa កាន់តែតូច) បង្ហាញថាអាស៊ីតនោះ៖', optionA: 'កាន់តែខ្លាំង', optionB: 'កាន់តែខ្សោយ', optionC: 'ជាបាស', optionD: 'ណឺត', correctOption: 'A' }
+                    ],
+                    q3: [
+                        { questionText: '១. ប្រតិកម្មអេស្ទែកម្មរវាងអាស៊ីតកាបុកស៊ីលិច និងអាល់កុលមានលក្ខណៈដូចម្តេច?', optionA: 'លឿន និងសព្វ', optionB: 'មិនត្រូវការកាតាលីករ', optionC: 'ផ្ទុះ', optionD: 'យឺត មានកំណត់ និងទៅវិញទៅមក', correctOption: 'D' },
+                        { questionText: '២. អេស្ទែ CH₃-COO-C₂H₅ មានឈ្មោះតាម IUPAC ថាអ្វី?', optionA: 'មេទីលអេតាណូអាត', optionB: 'អេទីលមេតាណូអាត', optionC: 'អេទីលអេតាណូអាត', optionD: 'ប្រូពីលអេតាណូអាត', correctOption: 'C' },
+                        { questionText: '៣. ប្រតិកម្មសាប៊ូកម្មគឺជាអ៊ីដ្រូលីសអេស្ទែ (ខ្លាញ់/ប្រេង) ក្នុងមជ្ឈដ្ឋានអ្វី?', optionA: 'អាស៊ីតខ្សោយ', optionB: 'បាសខ្លាំង (NaOH ឬ KOH) ដោយដុតកម្តៅ', optionC: 'ទឹកត្រជាក់', optionD: 'អាល់កុលសុទ្ធ', correctOption: 'B' },
+                        { questionText: '៤. សមាសធាតុ CH₃-NH₂ (មេទីលអាមីន) មានលក្ខណៈគីមីជាអ្វីក្នុងទឹក?', optionA: 'អាស៊ីតខ្លាំង', optionB: 'អាល់កាន', optionC: 'អំបិលណឺត', optionD: 'បាសខ្សោយ', correctOption: 'D' },
+                        { questionText: '៥. ប្រូតេអ៊ីនជាប៉ូលីមែរធម្មជាតិកើតពីការភ្ជាប់គ្នានៃម៉ូណូមែរអ្វី?', optionA: 'គ្លុយកូស', optionB: 'អាស៊ីតអាមីណេ (តាមសម្ព័ន្ធប៉ិបទីត)', optionC: 'អេទីឡែន', optionD: 'កៅស៊ូ', correctOption: 'B' }
+                    ]
+                },
+                g11_social: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    desc: 'អាតូម-សម្ព័ន្ធ ១០ + ម៉ូល-សូលុយស្យុង ១០ + អាស៊ីត-បាសប្រចាំថ្ងៃ ១០ + លំហាត់មូលដ្ឋាន ២០',
+                    toastTitle: 'បានផ្ទុកគំរូ គីមីវិទ្យា ថ្នាក់ទី ១១ សង្គម (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: 'ទិន្នន័យថ្នាក់ទី ១១ សង្គម (MoEYS)៖\n• M: H=1, C=12, O=16, Na=23, Cl=35.5, Ca=40  |  n = m/M  |  C% = (m_សារធាតុរលាយ / m_សូលុយស្យុង) × 100%',
+                    writingPrompt: '១. (១០ ពិន្ទុ) គណនាម៉ាសម៉ូលេគុលនៃ NaCl និង H₂O ។ ប្រសិនបើគេរំលាយអំបិល NaCl ចំនួន 20 g ក្នុងទឹក 180 g ចូរគណនាកំហាប់ភាគរយ (C%) នៃសូលុយស្យុងទឹកអំបិល។\n២. (១០ ពិន្ទុ) ចូរប្រៀបធៀបលក្ខណៈខុសគ្នារវាង «អាស៊ីត» និង «បាស» ក្នុងជីវភាពប្រចាំថ្ងៃ រួចលើកឧទាហរណ៍ ២ ក្នុងមួយប្រភេទ។',
+                    q1: [
+                        { questionText: '១. ធាតុគីមីក្នុងតារាងខួបត្រូវបានរៀបតាមលំដាប់កើននៃអ្វី?', optionA: 'ទម្ងន់អង្គធាតុ', optionB: 'ពណ៌', optionC: 'លេខអាតូម (ចំនួនប្រូតុង Z)', optionD: 'ក្លិន', correctOption: 'C' },
+                        { questionText: '២. អំបិលសម្លដែលប្រើប្រាស់ប្រចាំថ្ងៃមានរូបមន្តគីមីអ្វី?', optionA: 'NaOH', optionB: 'CaCO₃', optionC: 'HCl', optionD: 'NaCl', correctOption: 'D' },
+                        { questionText: '៣. ធាតុណាជាលោហៈដែលមានភាពរាវនៅសីតុណ្ហភាពបន្ទប់?', optionA: 'ដែក (Fe)', optionB: 'បារត (Hg)', optionC: 'មាស (Au)', optionD: 'អាលុយមីញ៉ូម (Al)', correctOption: 'B' },
+                        { questionText: '៤. ឧស្ម័នអ្វីចាំបាច់សម្រាប់ដង្ហើមភាវៈរស់ និងចំហេះ?', optionA: 'CO₂', optionB: 'N₂', optionC: 'O₂ (អុកស៊ីសែន)', optionD: 'He', correctOption: 'C' },
+                        { questionText: '៥. ដំណើរការបំបែកអំបិលចេញពីទឹកសមុទ្រធ្វើឡើងតាមវិធីណា?', optionA: 'ការហាលឱ្យទឹកហួត (រំហួត)', optionB: 'ការបង្កក', optionC: 'ការដុតភ្លើង', optionD: 'ការច្រោះដោយកន្ត្រង', correctOption: 'A' }
+                    ],
+                    q2: [
+                        { questionText: '១. ចំនួនម៉ូលនៃទឹក (M = 18 g/mol) ចំនួន 36 g ស្មើប៉ុន្មាន?', optionA: '1 mol', optionB: '4 mol', optionC: '3 mol', optionD: '2 mol', correctOption: 'D' },
+                        { questionText: '២. ក្នុងសូលុយស្យុងទឹកស្ករ តើសារធាតុណាជា «អង្គធាតុរំលាយ»?', optionA: 'ស្ករ', optionB: 'ទឹក', optionC: 'អំបិល', optionD: 'ពែង', correctOption: 'B' },
+                        { questionText: '៣. រំលាយស្ករ 10 g ក្នុងទឹក 90 g ។ កំហាប់ភាគរយ C% នៃសូលុយស្យុងស្មើ៖', optionA: '9%', optionB: '11%', optionC: '10%', optionD: '90%', correctOption: 'C' },
+                        { questionText: '៤. ម៉ាសម៉ូលនៃឧស្ម័នអុកស៊ីសែន O₂ (O=16) ស្មើប៉ុន្មាន?', optionA: '32 g/mol', optionB: '16 g/mol', optionC: '48 g/mol', optionD: '64 g/mol', correctOption: 'A' },
+                        { questionText: '៥. សមីការណាថ្លឹងត្រឹមត្រូវតាមច្បាប់រក្សាម៉ាស?', optionA: 'H₂ + O₂ → H₂O', optionB: '2H₂ + 2O₂ → H₂O', optionC: 'H₂ + 2O₂ → 2H₂O', optionD: '2H₂ + O₂ → 2H₂O', correctOption: 'D' }
+                    ],
+                    q3: [
+                        { questionText: '១. ទឹកក្រូចឆ្មារ និងទឹកខ្មេះមានរសជាតិជូរ ព្រោះវាមានលក្ខណៈជាអ្វី?', optionA: 'អំបិល', optionB: 'បាស', optionC: 'អាស៊ីត', optionD: 'លោហៈ', correctOption: 'C' },
+                        { questionText: '២. ទឹកសុទ្ធមានតម្លៃ pH ស្មើប៉ុន្មាន (មជ្ឈដ្ឋានណឺត)?', optionA: '1', optionB: '7', optionC: '5', optionD: '14', correctOption: 'B' },
+                        { questionText: '៣. សាប៊ូ និងម្សៅសាប៊ូបោកខោអាវភាគច្រើនមានលក្ខណៈជាអ្វី?', optionA: 'អាស៊ីតខ្លាំង', optionB: 'អុកស៊ីតអាស៊ីត', optionC: 'អាស៊ីតខ្សោយ', optionD: 'បាស (pH > 7)', correctOption: 'D' },
+                        { questionText: '៤. ប្រតិកម្មបន្សាបរវាងអាស៊ីតក្រពះ និងថ្នាំបន្សាបអាស៊ីតប្រើសារធាតុប្រភេទណា?', optionA: 'អាស៊ីតខ្លាំង', optionB: 'បាសខ្សោយ', optionC: 'ប្រេង', optionD: 'អាល់កុល', correctOption: 'B' },
+                        { questionText: '៥. កំបោរស (CaO / Ca(OH)₂) ប្រើក្នុងកសិកម្មដើម្បីធ្វើអ្វី?', optionA: 'បន្សាបដីជូរ (កាត់បន្ថយជាតិអាស៊ីតក្នុងដី)', optionB: 'បង្កើនជាតិអាស៊ីត', optionC: 'សម្លាប់ត្រី', optionD: 'ធ្វើឱ្យដីរឹង', correctOption: 'A' }
+                    ]
+                },
+                g12_social: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    desc: 'ប្រតិកម្ម-ការពារច្រេះ ១០ + ជីគីមី-ទឹកស្អាត ១០ + គីមីសរីរាង្គ-បរិស្ថាន ១០ + វិភាគអនុវត្ត ២០',
+                    toastTitle: 'បានផ្ទុកគំរូ គីមីវិទ្យា ថ្នាក់ទី ១២ សង្គម (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: 'ទិន្នន័យថ្នាក់ទី ១២ សង្គម (MoEYS)៖\n• pH ទឹកបរិភោគស្តង់ដា៖ 6.5 - 8.5  |  ធាតុចម្បងជី NPK៖ អាសូត (N), ផូស្វ័រ (P), ប៉ូតាស្យូម (K)',
+                    writingPrompt: '១. (១០ ពិន្ទុ) តើអ្វីបង្កឱ្យដែកឡើងច្រេះ? ចូររៀបរាប់វិធី ៣ យ៉ាងដើម្បីការពារសម្ភារៈដែកកុំឱ្យឡើងច្រេះ។\n២. (១០ ពិន្ទុ) ពន្យល់ពីផលប៉ះពាល់នៃកាកសំណល់ប្លាស្ទិកលើបរិស្ថាន និងលើកវិធានការ 3R (Reduce, Reuse, Recycle) ដើម្បីដោះស្រាយ។',
+                    q1: [
+                        { questionText: '១. ដើម្បីរក្សាអាហារឱ្យបានយូរមិនងាយផ្អូម គេដាក់ក្នុងទូទឹកកក ព្រោះសីតុណ្ហភាពទាបធ្វើឱ្យ៖', optionA: 'ប្រតិកម្មគីមីកើតលឿន', optionB: 'បង្កើនជាតិអំបិល', optionC: 'បង្កើនអុកស៊ីសែន', optionD: 'បន្ថយល្បឿនប្រតិកម្មបំបែក និងការលូតលាស់បាក់តេរី', correctOption: 'D' },
+                        { questionText: '២. ការច្រេះដែកកើតឡើងដោយសារដែកប៉ះជាមួយអ្វី?', optionA: 'ប្រេងម៉ាស៊ីន', optionB: 'អុកស៊ីសែន (O₂) និងសំណើមទឹក', optionC: 'អាសូតសុទ្ធ', optionD: 'កញ្ចក់', correctOption: 'B' },
+                        { questionText: '៣. វិធីណាជួយការពារទ្វារដែកមិនឱ្យឡើងច្រេះ?', optionA: 'ស្រោចទឹកអំបិល', optionB: 'ទុកហាលភ្លៀង', optionC: 'លាបថ្នាំពណ៌ ឬលាបខ្លាញ់គោ', optionD: 'ត្រាំទឹកខ្មេះ', correctOption: 'C' },
+                        { questionText: '៤. ថ្មពិលអស់ភ្លើងមិនគួរបោះចោលតាមដី ឬទឹកឡើយ ព្រោះវាផ្ទុកអ្វី?', optionA: 'លោហៈធ្ងន់ពុល (សំណ បារត កាត់មីញ៉ូម)', optionB: 'ជីធម្មជាតិ', optionC: 'វីតាមីន', optionD: 'ជាតិស្ករ', correctOption: 'A' },
+                        { questionText: '៥. ឧស្ម័នអ្វីមានគ្រោះថ្នាក់ពុលខ្លាំងកើតពីចំហេះមិនសព្វនៃធ្យូង ឬផ្សែងរថយន្ត?', optionA: 'O₂', optionB: 'ចំហាយទឹក', optionC: 'N₂', optionD: 'កាបូនម៉ូណូអុកស៊ីត (CO)', correctOption: 'D' }
+                    ],
+                    q2: [
+                        { questionText: '១. ក្នុងជីគីមី «NPK» តើអក្សរ N, P, K តំណាងឱ្យធាតុអ្វីខ្លះ?', optionA: 'សូដ្យូម ដែក មាស', optionB: 'អាសូត ផូស្វ័រ ប៉ូតាស្យូម', optionC: 'កាបូន អ៊ីដ្រូសែន', optionD: 'ក្លរ ប្រាក់ ទង់ដែង', correctOption: 'B' },
+                        { questionText: '២. ក្នុងដំណើរការផលិតទឹកស្អាត សារធាតុណាប្រើសម្លាប់មេរោគ?', optionA: 'ទឹកអំបិល', optionB: 'ប្រេងសាំង', optionC: 'ក្លរ (Cl₂) ក្នុងកម្រិតសុវត្ថិភាព', optionD: 'ស្ករស', correctOption: 'C' },
+                        { questionText: '៣. ការប្រើប្រាស់ជីគីមី និងថ្នាំកសិកម្មហួសកម្រិតបង្កផលប៉ះពាល់អ្វី?', optionA: 'ខូចគុណភាពដី បំពុលប្រភពទឹក និងប៉ះពាល់សុខភាព', optionB: 'ធ្វើឱ្យទឹកកាន់តែស្អាត', optionC: 'បង្កើនត្រីធម្មជាតិ', optionD: 'គ្មានផលប៉ះពាល់', correctOption: 'A' },
+                        { questionText: '៤. ទឹកដែលមានសុវត្ថិភាពសម្រាប់បរិភោគគួរមានតម្លៃ pH នៅចន្លោះណា?', optionA: '1 - 3', optionB: '0 - 2', optionC: '11 - 14', optionD: '6.5 - 8.5', correctOption: 'D' },
+                        { questionText: '៥. សារធាតុគីមីហាមឃាត់មិនឱ្យលាយក្នុងម្ហូបអាហារ (បង្កជំងឺមហារីក) គឺ៖', optionA: 'អំបិលអ៊ីយ៉ូដ', optionB: 'ទឹកត្រីធម្មជាតិ', optionC: 'បូរ៉ាក់ (Borax) និងហ្វ័រម៉ុល (Formalin)', optionD: 'ស្ករត្នោត', correctOption: 'C' }
+                    ],
+                    q3: [
+                        { questionText: '១. ប្រេងសាំង ម៉ាស៊ូត និងឧស្ម័នហ្គាស ជាឥន្ធនៈប្រភេទណា?', optionA: 'លោហៈ', optionB: 'ឥន្ធនៈហ្វូស៊ីល (អ៊ីដ្រូកាបួ)', optionC: 'អំបិលខនិជ', optionD: 'ថាមពលខ្យល់', correctOption: 'B' },
+                        { questionText: '២. អេតាណុល (អាល់កុល 70%) ប្រើក្នុងវិស័យសុខាភិបាលដើម្បីអ្វី?', optionA: 'បន្ថែមក្នុងទឹកដោះគោ', optionB: 'ផឹកជំនួសទឹក', optionC: 'ដាំបាយ', optionD: 'សម្លាប់មេរោគលាងដៃ និងឧបករណ៍ពេទ្យ', correctOption: 'D' },
+                        { questionText: '៣. សាប៊ូអាចលាងសម្អាតខ្លាញ់បានដោយសារម៉ូលេគុលសាប៊ូមាន៖', optionA: 'ជាតិដែក', optionB: 'ក្បាលចូលចិត្តទឹក និងកន្ទុយចូលចិត្តខ្លាញ់', optionC: 'ជាតិអាស៊ីតខ្លាំង', optionD: 'ថ្មកំបោរ', correctOption: 'B' },
+                        { questionText: '៤. ប្លាស្ទិក (ថង់ប្លាស្ទិក, ដប PET) មានបញ្ហាធំចំពោះបរិស្ថានដោយសារ៖', optionA: 'ត្រូវការពេលរាប់រយឆ្នាំដើម្បីរលួយ និងបំពុលទឹក-ដី', optionB: 'រលាយឆាប់ពេក', optionC: 'ធ្វើឱ្យដីមានជីជាតិ', optionD: 'ជាចំណីត្រី', correctOption: 'A' },
+                        { questionText: '៥. ជីវឧស្ម័ន (Biogas) ផលិតពីលាមកសត្វមានសមាសធាតុចម្បងជាឧស្ម័នអ្វី?', optionA: 'ក្លរ (Cl₂)', optionB: 'អុកស៊ីសែន (O₂)', optionC: 'មេតាន (CH₄)', optionD: 'ហេល្យូម', correctOption: 'C' }
+                    ]
+                }
+            },
+            'ជីវវិទ្យា': {
+                sciLabel: '៧៥ ពិន្ទុ / ៩០ នាទី',
+                socLabel: '៥០ ពិន្ទុ / ៦០ នាទី',
+                g11_science: {
+                    pts: [15, 15, 15, 30], duration: 90,
+                    desc: 'ជីវម៉ូលេគុល-ដង្ហើមកោសិកា ១៥ + សរីរវិទ្យាសត្វ-រុក្ខជាតិ ១៥ + មីតូស-មេយ៉ូស ១៥ + វិភាគលម្អិត ៣០',
+                    toastTitle: 'បានផ្ទុកគំរូ ជីវវិទ្យា ថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (៧៥ ពិន្ទុ / ៩០ នាទី)!',
+                    formulas: 'ទិន្នន័យថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (MoEYS)៖\n• ដង្ហើមកោសិកា៖ C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP (~36-38 ATP)\n• ចំណែកមីតូស៖ 2ⁿ កោសិកាកូន (2n)  |  ចំណែកមេយ៉ូស៖ ៤ កោសិកាកាម៉ែត (n)',
+                    writingPrompt: '១. (១៥ ពិន្ទុ) ចូរប្រៀបធៀបលំនាំ «រស្មីសំយោគ» និង «ដង្ហើមកោសិកា» តាមតារាង ៤ ចំណុច (ទីតាំងកើតឡើង អង្គធាតុចូល ផលិតផល និងតួនាទីថាមពល)។\n២. (១៥ ពិន្ទុ) កោសិកាដើមមួយមាន 2n = 46 ក្រូម៉ូសូម ធ្វើចំណែកមីតូសជាប់គ្នា ៤ ដង។\n   ក) គណនាចំនួនកោសិកាកូនដែលទទួលបានសរុប។\n   ខ) គណនាចំនួនក្រូម៉ូសូមសរុបក្នុងកោសិកាកូនទាំងអស់ និងពន្យល់ពីសារៈសំខាន់នៃមីតូស។',
+                    q1: [
+                        { questionText: '១. ម៉ូណូមែរនៃកាបូអ៊ីដ្រាត (អាមីដុង និងគ្លីកូសែន) គឺជាអ្វី?', optionA: 'អាស៊ីតអាមីណេ', optionB: 'គ្លុយកូស (ម៉ូណូសាការីត)', optionC: 'អាស៊ីតខ្លាញ់', optionD: 'នុយក្លេអូទីត', correctOption: 'B' },
+                        { questionText: '២. ដំណាក់កាល «គ្លីកូលីស» (Glycolysis) នៃដង្ហើមកោសិកាកើតឡើងនៅទីណា?', optionA: 'ក្លរ៉ូប្លាស', optionB: 'ណ្វៃយ៉ូ', optionC: 'ស៊ីតូប្លាស', optionD: 'ភ្នាសគ្រោង', correctOption: 'C' },
+                        { questionText: '៣. អង់ស៊ីមមានធម្មជាតិគីមីជាជីវម៉ូលេគុលប្រភេទណា?', optionA: 'ប្រូតេអ៊ីន (កាតាលីករជីវសាស្ត្រ)', optionB: 'លីពីត', optionC: 'អំបិលខនិជ', optionD: 'ទឹក', correctOption: 'A' },
+                        { questionText: '៤. ប្រតិកម្មត្រូវការពន្លឺនៃរស្មីសំយោគកើតឡើងលើរចនាសម្ព័ន្ធណានៃក្លរ៉ូប្លាស?', optionA: 'ស្ត្រូម៉ា', optionB: 'រីបូសូម', optionC: 'មីតូកុងឌ្រី', optionD: 'ទីឡាកូអ៊ីត (Thylakoid)', correctOption: 'D' },
+                        { questionText: '៥. ដំណើរទឹកឆ្លងកាត់ភ្នាសពាក់កណ្តាលជ្រាបពីកំហាប់ទាបទៅខ្ពស់ហៅថា៖', optionA: 'បញ្ចូនសកម្ម', optionB: 'អូស្មូស (Osmosis)', optionC: 'មីតូស', optionD: 'បញ្ចេញចោល', correctOption: 'B' }
+                    ],
+                    q2: [
+                        { questionText: '១. ជាលិកាណាដឹកនាំអាហារសរីរាង្គ (ស្ករ) ពីស្លឹកទៅគ្រប់ផ្នែកនៃរុក្ខជាតិ?', optionA: 'ស៊ីឡែម', optionB: 'ស្តូម៉ាត', optionC: 'ផ្លូអែម (Phloem)', optionD: 'ឫសកែវ', correctOption: 'C' },
+                        { questionText: '២. ក្នុងប្រព័ន្ធរបត់ឈាមមនុស្ស សរសៃឈាមណានាំឈាមចេញពីបេះដូងទៅចិញ្ចឹមរាងកាយ?', optionA: 'អាក់ទែ (Artery)', optionB: 'វ៉ែន', optionC: 'បំពង់ទឹករងៃ', optionD: 'សរសៃប្រសាទ', correctOption: 'A' },
+                        { questionText: '៣. ការរំលាយប្រូតេអ៊ីនចាប់ផ្តើមដំបូងនៅក្នុងសរីរាង្គណាដោយអង់ស៊ីមប៉ិបស៊ីន?', optionA: 'មាត់', optionB: 'សួត', optionC: 'ពោះវៀនធំ', optionD: 'ក្រពះ', correctOption: 'D' },
+                        { questionText: '៤. រន្ធតូចៗលើស្លឹករុក្ខជាតិសម្រាប់ដោះដូរឧស្ម័ន CO₂/O₂ និងរំភាយចំហាយទឹកគឺ៖', optionA: 'ក្លរ៉ូភីល', optionB: 'ស៊ីឡែម', optionC: 'ស្តូម៉ាត (Stomata)', optionD: 'កោសិកាឫស', correctOption: 'C' },
+                        { questionText: '៥. ទឹកប្រមាត់ផលិតដោយថ្លើមជួយក្នុងការរំលាយសារធាតុអ្វី?', optionA: 'រំលាយសែលុយឡូស', optionB: 'បំបែកខ្លាញ់ជាដំណក់តូចៗ (Emulsification)', optionC: 'សំយោគអាមីដុង', optionD: 'ដឹកនាំអុកស៊ីសែន', correctOption: 'B' }
+                    ],
+                    q3: [
+                        { questionText: '១. ក្នុងចំណែកមីតូស ក្រូម៉ូសូមតម្រៀបជាជួរត្រង់ប្លង់អេក្វាទ័រនៅវគ្គណា?', optionA: 'ប្រូផាស', optionB: 'តេឡូផាស', optionC: 'អាណាផាស', optionD: 'មេតាផាស (Metaphase)', correctOption: 'D' },
+                        { questionText: '២. ការស្វ័យតម្លើងទ្វេនៃ ADN កើតឡើងនៅវគ្គណានៃវដ្តកោសិកា?', optionA: 'អាណាផាស', optionB: 'វគ្គ S នៃអាំងទែផាស', optionC: 'តេឡូផាស', optionD: 'ស៊ីតូគីណេស', correctOption: 'B' },
+                        { questionText: '៣. ការផ្លាស់ប្តូរអង្កត់ក្រូម៉ាទីត (Crossing-over) បង្កើតភាពផ្សេងៗគ្នាកើតឡើងនៅ៖', optionA: 'ប្រូផាស I នៃមេយ៉ូស', optionB: 'មីតូស', optionC: 'តេឡូផាស II', optionD: 'អាំងទែផាស', correctOption: 'A' },
+                        { questionText: '៤. ការបង្កកំណើតទ្វេ (Double Fertilization) ជាលក្ខណៈពិសេសនៃរុក្ខជាតិណា?', optionA: 'ផ្សិត', optionB: 'បាក់តេរី', optionC: 'រុក្ខជាតិមានផ្កា (អង់ស្យូស្ពែម)', optionD: 'ស្លែ', correctOption: 'C' },
+                        { questionText: '៥. បើកោសិកាសារពាង្គកាយមាន 2n = 24 តើកោសិកាកាម៉ែតមានក្រូម៉ូសូមប៉ុន្មាន?', optionA: '6', optionB: '48', optionC: '24', optionD: '12 (n)', correctOption: 'D' }
+                    ]
+                },
+                g12_science: {
+                    pts: [15, 15, 15, 30], duration: 90,
+                    desc: 'ប្រព័ន្ធប្រសាទ-អង់ដូគ្រីន ១៥ + ប្រូតេអ៊ីន-អង់ស៊ីម-រុក្ខជាតិ ១៥ + ADN/ARN-ម៉ង់ដែល ១៥ + លំហាត់បាក់ឌុប ៣០',
+                    toastTitle: 'បានផ្ទុកគំរូ ជីវវិទ្យា ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ បាក់ឌុប (៧៥ ពិន្ទុ / ៩០ នាទី)!',
+                    formulas: 'រូបមន្តបាក់ឌុប ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (MoEYS)៖\n• L = (N/2)×3.4 Å  |  M = N×300  |  H = 2A + 3G  |  ចំនួនកូដុង mRNA = N/6  |  អាស៊ីតអាមីណេប្រូតេអ៊ីនពេញលេញ = (N/6) - 2',
+                    writingPrompt: '១. (១៥ ពិន្ទុ) សែនមួយមានប្រវែង 5100 Å និងមាននុយក្លេអូទីតប្រភេទ A ស្មើ 20% នៃនុយក្លេអូទីតសរុប។\n   ក) គណនាចំនួននុយក្លេអូទីតសរុប N និងចំនួននុយក្លេអូទីតប្រភេទ A, T, G, C ។\n   ខ) គណនាចំនួនសម្ព័ន្ធអ៊ីដ្រូសែន H និងចំនួនអាស៊ីតអាមីណេក្នុងច្រវាក់ប៉ូលីប៉ិបទីតដែលសំយោគពីសែននេះ។\n\n២. (១៥ ពិន្ទុ) ពន្យល់ពីយន្តការបញ្ជូនអាំងភ្លុចប្រសាទឆ្លងកាត់ «ស៊ីណាប់គីមី» និងប្រៀបធៀបអំពើនៃអ័រម៉ូន «អាំងស៊ុយលីន» និង «គ្លុយកាហ្គុង» ក្នុងការរក្សាលំនឹងជាតិស្ករក្នុងឈាម។',
+                    q1: [
+                        { questionText: '១. ណឺរ៉ូនបញ្ជូនអាំងភ្លុចប្រសាទចេញពីតួកោសិកាទៅកាន់ណឺរ៉ូនផ្សេងតាមផ្នែកណា?', optionA: 'ដង់ឌ្រីត', optionB: 'ណ្វៃយ៉ូ', optionC: 'អាក់សូន (Axon)', optionD: 'រីបូសូម', correctOption: 'C' },
+                        { questionText: '២. ផ្នែកណានៃខួរក្បាលគ្រប់គ្រងលំនឹងរាងកាយ និងការសម្របសម្រួលចលនាសាច់ដុំ?', optionA: 'ខួរតូច (Cerebellum)', optionB: 'ខួរកញ្ចឹងក', optionC: 'ខួរឆ្អឹងខ្នង', optionD: 'ក្រពេញទីរ៉ូអ៊ីត', correctOption: 'A' },
+                        { questionText: '៣. ក្រពេញអង់ដូគ្រីនណាផលិតអ័រម៉ូន «ទីរ៉ុកស៊ីន» គ្រប់គ្រងមេតាបូលីសរាងកាយ?', optionA: 'ក្រពេញទឹកមាត់', optionB: 'លំពែង', optionC: 'ក្រពេញញើស', optionD: 'ក្រពេញទីរ៉ូអ៊ីត', correctOption: 'D' },
+                        { questionText: '៤. អ័រម៉ូនណាបញ្ចេញពីក្រពេញលើតំរងនោមពេលភ័យខ្លាច ឬមានគ្រោះថ្នាក់ (បង្កើនចង្វាក់បេះដូង)?', optionA: 'អាំងស៊ុយលីន', optionB: 'អាដ្រេណាលីន (Adrenaline)', optionC: 'អឺស្ត្រូសែន', optionD: 'មេឡាតូនីន', correctOption: 'B' },
+                        { questionText: '៥. រេផ្លិចអណ្តូងឆ្អឹងខ្នង (Spinal Reflex) មានមជ្ឈមណ្ឌលបញ្ជានៅទីណា?', optionA: 'ខួរធំ', optionB: 'សាច់ដុំ', optionC: 'ខួរឆ្អឹងខ្នង', optionD: 'សួត', correctOption: 'C' }
+                    ],
+                    q2: [
+                        { questionText: '១. សម្ព័ន្ធគីមីដែលភ្ជាប់អាស៊ីតអាមីណេពីរចូលគ្នាបង្កើតជាប្រូតេអ៊ីនគឺ៖', optionA: 'សម្ព័ន្ធប៉ិបទីត (Peptide bond)', optionB: 'សម្ព័ន្ធអ៊ីយ៉ុង', optionC: 'សម្ព័ន្ធអេស្ទែ', optionD: 'សម្ព័ន្ធលោហៈ', correctOption: 'A' },
+                        { questionText: '២. រុក្ខជាតិគ្រាប់អាក្រាត (Gymnosperm) ដូចជាដើមស្រល់មានលក្ខណៈអ្វី?', optionA: 'បន្តពូជដោយស្ប៉តែម្យ៉ាង', optionB: 'មានផ្កាធំៗ', optionC: 'គ្មានសរសៃនាំ', optionD: 'គ្រាប់ពូជគ្មានផ្លែហ៊ុមព័ទ្ធ (ស្ថិតលើកោណ)', correctOption: 'D' },
+                        { questionText: '៣. ក្នុងជីវបច្ចេកវិទ្យា អង់ស៊ីមណាប្រើសម្រាប់ «កាត់» អង្កត់ ADN ត្រង់ទីតាំងជាក់លាក់?', optionA: 'លីប៉ាស', optionB: 'អាមីឡាស', optionC: 'អង់ស៊ីមកាត់តម្រឹម (Restriction Enzyme)', optionD: 'ប៉ិបស៊ីន', correctOption: 'C' },
+                        { questionText: '៤. អង់ស៊ីមអាចបំបែកស៊ុបស្ត្រាតជាក់លាក់តែមួយប្រភេទដោយសារលក្ខណៈអ្វី?', optionA: 'ម៉ាសធ្ងន់', optionB: 'ទីតាំងសកម្មមានរូបរាងស៊ីគ្នា (គំរូកូនសោ និងមេសោ)', optionC: 'ពណ៌', optionD: 'សីតុណ្ហភាព 100°C', correctOption: 'B' },
+                        { questionText: '៥. កត្តាអ្វីធ្វើឱ្យប្រូតេអ៊ីន/អង់ស៊ីមខូចទ្រង់ទ្រាយ (Denaturation)?', optionA: 'ពន្លឺតិច', optionB: 'ទឹកសុទ្ធ 25°C', optionC: 'អុកស៊ីសែន', optionD: 'សីតុណ្ហភាពខ្ពស់ពេក ឬ pH មិនសមស្រប', correctOption: 'D' }
+                    ],
+                    q3: [
+                        { questionText: '១. អង្កត់ ADN ដើម 3\'-TAC GGA CTT-5\' ចម្លងក្រមបាន mRNA 5\'→3\' ដូចម្តេច?', optionA: '5\'-ATG CCT GAA-3\'', optionB: '5\'-AUG CCU GAA-3\'', optionC: '5\'-UAC GGA CUU-3\'', optionD: '5\'-GUA UUC AGG-3\'', correctOption: 'B' },
+                        { questionText: '២. កូដុងបញ្ចប់ (Stop Codons) ទាំង ៣ លើ mRNA គឺ៖', optionA: 'UAA, UAG, UGA', optionB: 'AUG, UGG, AAA', optionC: 'CCC, GGG, UUU', optionD: 'GCA, UAC, CUG', correctOption: 'A' },
+                        { questionText: '៣. ARN ដឹកនាំ (tRNA) មានតួនាទីអ្វីក្នុងដំណើរការបកប្រែក្រម?', optionA: 'បំផ្លាញណ្វៃយ៉ូ', optionB: 'ស្វ័យតម្លើងទ្វេ ADN', optionC: 'ដឹកនាំអាស៊ីតអាមីណេមកកាន់រីបូសូមតាមអង់ទីកូដុង', optionD: 'ផលិត ATP', correctOption: 'C' },
+                        { questionText: '៤. ការបង្កាត់ម៉ូណូអ៊ីប្រ៊ីត (Aa × Aa) របស់ម៉ង់ដែលផ្តល់សមាមាត្រផេណូទីបជំនាន់ F₂ ស្មើ៖', optionA: '1 : 1', optionB: '2 : 1', optionC: '9 : 3 : 3 : 1', optionD: '3 : 1 (លុប ៣ : អន់ ១)', correctOption: 'D' },
+                        { questionText: '៥. ជំងឺតំណពូជឈាមមិនកក (Hemophilia) បញ្ជូនតាមសែនអន់លើក្រូម៉ូសូមភេទណា?', optionA: 'ក្រូម៉ូសូម Y', optionB: 'ក្រូម៉ូសូម X', optionC: 'គូទី ២១', optionD: 'មីតូកុងឌ្រី', correctOption: 'B' }
+                    ]
+                },
+                g11_social: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    desc: 'កោសិកា-អាហារូបត្ថម្ភ ១០ + សុខភាពប្រព័ន្ធសរីរាង្គ ១០ + បរិស្ថាន-ជីវៈចម្រុះ ១០ + វិភាគអនុវត្ត ២០',
+                    toastTitle: 'បានផ្ទុកគំរូ ជីវវិទ្យា ថ្នាក់ទី ១១ សង្គម (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: 'ចំណេះដឹងថ្នាក់ទី ១១ សង្គម (MoEYS)៖\n• ក្រុមអាហារទាំង ៣៖ អាហារថាមពល (កាបូអ៊ីដ្រាត-ខ្លាញ់), អាហារសាងសង់ (ប្រូតេអ៊ីន), អាហារការពារ (វីតាមីន-ខនិជ)',
+                    writingPrompt: '១. (១០ ពិន្ទុ) ពន្យល់ពីសារៈសំខាន់នៃរបបអាហារមានតុល្យភាព (អាហារទាំង ៣ ក្រុម) និងផលវិបាកនៃការបរិភោគអាហារមិនមានអនាម័យ។\n២. (១០ ពិន្ទុ) តើព្រៃឈើ និងបឹងទន្លេសាបមានតួនាទីសំខាន់ដូចម្តេចចំពោះប្រព័ន្ធអេកូឡូស៊ី និងជីវភាពប្រជាជនកម្ពុជា? ចូរលើកវិធានការអភិរក្ស ៣ ចំណុច។',
+                    q1: [
+                        { questionText: '១. សារធាតុអាហារក្រុមណាជួយសាងសង់ និងជួសជុលកោសិកា-សាច់ដុំ?', optionA: 'ប្រូតេអ៊ីន (សាច់ ត្រី ស៊ុត សណ្តែក)', optionB: 'ស្ករស', optionC: 'ទឹក', optionD: 'អំបិល', correctOption: 'A' },
+                        { questionText: '២. កង្វះវីតាមីន C ធ្វើឱ្យកើតបញ្ហាសុខភាពអ្វី?', optionA: 'ងងឹតភ្នែកពេលយប់', optionB: 'ទឹកនោមផ្អែម', optionC: 'ពកក', optionD: 'ឈាមអញ្ចាញធ្មេញ និងប្រព័ន្ធភាពស៊ាំចុះខ្សោយ', correctOption: 'D' },
+                        { questionText: '៣. ការប្រើប្រាស់អំបិលអ៊ីយ៉ូដជួយការពារជំងឺអ្វី?', optionA: 'ជំងឺគ្រុនចាញ់', optionB: 'ជំងឺពកក និងបញ្ញាខ្សោយ', optionC: 'ជំងឺផ្តាសាយ', optionD: 'ជំងឺរាគ', correctOption: 'B' },
+                        { questionText: '៤. កោសិការុក្ខជាតិផលិតអុកស៊ីសែន (O₂) តាមរយៈដំណើរការអ្វី?', optionA: 'ចំណែកកោសិកា', optionB: 'ការរំលាយអាហារ', optionC: 'រស្មីសំយោគ', optionD: 'ការកន្ត្រាក់', correctOption: 'C' },
+                        { questionText: '៥. សារធាតុដែក (Fe) ចាំបាច់សម្រាប់ផលិតអ្វីក្នុងកោសិកាឈាមក្រហម?', optionA: 'អេម៉ូក្លូប៊ីន (ការពារភាពស្លេកស្លាំង)', optionB: 'ឆ្អឹង', optionC: 'ក្រចក', optionD: 'ទឹកមាត់', correctOption: 'A' }
+                    ],
+                    q2: [
+                        { questionText: '១. ការជក់បារីបង្កគ្រោះថ្នាក់ធ្ងន់ធ្ងរបំផុតដល់សរីរាង្គណា?', optionA: 'ត្រចៀក', optionB: 'សក់', optionC: 'ក្រចកដៃ', optionD: 'សួត និងប្រព័ន្ធបេះដូង-សរសៃឈាម', correctOption: 'D' },
+                        { questionText: '២. សរីរាង្គណាមានមុខងារបូមឈាមទៅចិញ្ចឹមគ្រប់ផ្នែកនៃរាងកាយ?', optionA: 'សួត', optionB: 'ក្រពះ', optionC: 'បេះដូង', optionD: 'តំរងនោម', correctOption: 'C' },
+                        { questionText: '៣. ការហាត់ប្រាណទៀងទាត់ ៣០ នាទីក្នុងមួយថ្ងៃផ្តល់ផលប្រយោជន៍អ្វី?', optionA: 'ធ្វើឱ្យស្លេកស្លាំង', optionB: 'ពង្រឹងបេះដូង សាច់ដុំ និងកាត់បន្ថយភាពតានតឹង', optionC: 'បង្កើនជំងឺធាត់', optionD: 'បង្អាក់ការលូតលាស់', correctOption: 'B' },
+                        { questionText: '៤. តំរងនោមមានតួនាទីសំខាន់ធ្វើអ្វី?', optionA: 'ផលិតកោសិកាប្រសាទ', optionB: 'ដកដង្ហើម', optionC: 'ទំពារអាហារ', optionD: 'ច្រោះកាកសំណល់ចេញពីឈាមបង្កើតទឹកនោម', correctOption: 'D' },
+                        { questionText: '៥. ជំងឺគ្រុនឈាមចម្លងពីមនុស្សម្នាក់ទៅម្នាក់ទៀតតាមភ្នាក់ងារណា?', optionA: 'រុយ', optionB: 'មូសខ្លាញី (Aedes)', optionC: 'ខ្យល់', optionD: 'ទឹកភ្លៀង', correctOption: 'B' }
+                    ],
+                    q3: [
+                        { questionText: '១. ក្នុងប្រព័ន្ធអេកូឡូស៊ី បាក់តេរី និងផ្សិតមានតួនាទីជាអ្វី?', optionA: 'អ្នកបំបែកសារធាតុសរីរាង្គ (Decomposers)', optionB: 'អ្នកផលិត', optionC: 'អ្នកប្រើប្រាស់ទី១', optionD: 'សត្វស៊ីសាច់', correctOption: 'A' },
+                        { questionText: '២. ព្រៃលិចទឹកជុំវិញបឹងទន្លេសាបមានសារៈសំខាន់បំផុតសម្រាប់អ្វី?', optionA: 'ជីករ៉ែមាស', optionB: 'ធ្វើផ្លូវដែក', optionC: 'ជាជម្រកពងកូន និងលូតលាស់របស់មច្ឆជាតិ', optionD: 'កាប់ធ្វើធ្យូង', correctOption: 'C' },
+                        { questionText: '៣. សត្វកម្រជិតផុតពូជជានិមិត្តរូបជីវៈចម្រុះកម្ពុជាគឺ៖', optionA: 'ឆ្កែផ្ទះ', optionB: 'មាន់ស្រុក', optionC: 'គោស្រុក', optionD: 'គោព្រៃ និងផ្សោតទឹកសាបអ៊ីរ៉ាវ៉ាឌី', correctOption: 'D' },
+                        { questionText: '៤. ការកាប់បំផ្លាញព្រៃឈើបង្កផលវិបាកអ្វីខ្លះ?', optionA: 'បង្កើនទឹកភ្លៀងស្មើគ្នា', optionB: 'បាត់បង់ជីវៈចម្រុះ សំណឹកដី និងការឡើងកម្តៅផែនដី', optionC: 'បន្ថយឧស្ម័ន CO₂', optionD: 'គ្មានផលវិបាក', correctOption: 'B' },
+                        { questionText: '៥. ខ្សែសង្វាក់អាហារត្រឹមត្រូវគឺមួយណា?', optionA: 'កណ្តូប → ស្មៅ → ពស់', optionB: 'ពស់ → កង្កែប → ស្មៅ', optionC: 'ស្មៅ → កណ្តូប → កង្កែប → ពស់', optionD: 'ខ្លា → ស្មៅ → ក្តាន់', correctOption: 'C' }
+                    ]
+                },
+                g12_social: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    desc: 'ប្រព័ន្ធប្រសាទ-សុខភាព ១០ + ភាពស៊ាំ-បង្ការជំងឺ ១០ + តំណពូជ-វិវត្តន៍ ១០ + វិភាគអនុវត្ត ២០',
+                    toastTitle: 'បានផ្ទុកគំរូ ជីវវិទ្យា ថ្នាក់ទី ១២ សង្គម (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: 'ចំណេះដឹងថ្នាក់ទី ១២ សង្គម (MoEYS)៖\n• ក្រូម៉ូសូមមនុស្ស 46 (23 គូ៖ ស្ត្រី XX, បុរស XY)  |  បំពេញបាស ADN: A-T, G-C',
+                    writingPrompt: '១. (១០ ពិន្ទុ) ពន្យល់ពីផលប៉ះពាល់នៃការប្រើប្រាស់គ្រឿងញៀន និងគ្រឿងស្រវឹងទៅលើប្រព័ន្ធប្រសាទ ខួរក្បាល និងអនាគតយុវជន។\n២. (១០ ពិន្ទុ) តើការចាក់វ៉ាក់សាំងជួយការពារសហគមន៍ពីជំងឺឆ្លងដូចម្តេច? ចូររៀបរាប់វិធានការអនាម័យ ៤ ចំណុចដើម្បីបង្ការជំងឺឆ្លង។',
+                    q1: [
+                        { questionText: '១. សរីរាង្គណាជាមជ្ឈមណ្ឌលបញ្ជាការគិត ការចងចាំ និងអារម្មណ៍របស់មនុស្ស?', optionA: 'ក្រពះ', optionB: 'បេះដូង', optionC: 'ថ្លើម', optionD: 'ខួរក្បាល', correctOption: 'D' },
+                        { questionText: '២. ការគេងមិនគ្រប់គ្រាន់រយៈពេលយូរប៉ះពាល់អ្វីខ្លះដល់សិស្ស?', optionA: 'ធ្វើឱ្យរៀនឆាប់ចាំ', optionB: 'ចុះខ្សោយការចងចាំ ការផ្ចង់អារម្មណ៍ និងភាពស៊ាំ', optionC: 'បង្កើនកម្ពស់', optionD: 'គ្មានផលប៉ះពាល់', correctOption: 'B' },
+                        { questionText: '៣. គ្រឿងញៀនបង្កគ្រោះថ្នាក់ធ្ងន់ធ្ងរដល់ប្រព័ន្ធណាជាចម្បង?', optionA: 'ធ្មេញតែម្យ៉ាង', optionB: 'ឆ្អឹងជើងតែម្យ៉ាង', optionC: 'ប្រព័ន្ធប្រសាទកណ្តាល (ខួរក្បាល) និងសុខភាពផ្លូវចិត្ត', optionD: 'ក្រចក', correctOption: 'C' },
+                        { questionText: '៤. អ័រម៉ូនអាំងស៊ុយលីនខ្វះខាតបង្កឱ្យកើតជំងឺរ៉ាំរ៉ៃអ្វី?', optionA: 'ជំងឺទឹកនោមផ្អែម', optionB: 'ជំងឺគ្រុនផ្តាសាយ', optionC: 'ជំងឺភ្នែកក្រហម', optionD: 'ជំងឺស្បែក', correctOption: 'A' },
+                        { questionText: '៥. ការឆ្លើយតបភ្លាមៗដោយមិនបាច់គិតពេលដៃប៉ះវត្ថុក្តៅហៅថា៖', optionA: 'ដង្ហើម', optionB: 'ការគេង', optionC: 'ការរំលាយអាហារ', optionD: 'រេផ្លិច (Reflex)', correctOption: 'D' }
+                    ],
+                    q2: [
+                        { questionText: '១. កោសិកាឈាមណាមានតួនាទីសំខាន់ការពាររាងកាយប្រឆាំងមេរោគ?', optionA: 'កោសិកាឈាមក្រហម', optionB: 'ប្លាស្មា', optionC: 'កោសិកាឈាមស (ឡាំផូស៊ីត)', optionD: 'ប្លាកែត', correctOption: 'C' },
+                        { questionText: '២. វ៉ាក់សាំងជួយការពារជំងឺដោយភ្ញោចរាងកាយឱ្យបង្កើតអ្វី?', optionA: 'ជាតិស្ករ', optionB: 'អង់ទីករ និងកោសិកាចងចាំភាពស៊ាំ', optionC: 'ខ្លាញ់', optionD: 'មេរោគថ្មី', correctOption: 'B' },
+                        { questionText: '៣. មេរោគអេដស៍ (HIV) វាយប្រហារ និងបំផ្លាញប្រព័ន្ធណានៃរាងកាយ?', optionA: 'សាច់ដុំដៃ', optionB: 'ប្រព័ន្ធឆ្អឹង', optionC: 'ប្រព័ន្ធរំលាយអាហារ', optionD: 'ប្រព័ន្ធភាពស៊ាំ (កោសិកា T-helper)', correctOption: 'D' },
+                        { questionText: '៤. មេរោគ HIV មិនអាចឆ្លងតាមរបៀបណាខាងក្រោម?', optionA: 'ការប្រើម្ជុលចាក់រួមគ្នា', optionB: 'ការចាប់ដៃ ហូបបាយរួមគ្នា ឬរៀនក្នុងថ្នាក់ជាមួយគ្នា', optionC: 'ការបញ្ចូលឈាមមានផ្ទុកមេរោគ', optionD: 'ការរួមភេទមិនមានការការពារ', correctOption: 'B' },
+                        { questionText: '៥. ថ្នាំអង់ទីប៊ីយ៉ូទិក (Antibiotics) ប្រើសម្រាប់ព្យាបាលជំងឺបង្កដោយអ្វី?', optionA: 'បាក់តេរី (មិនមែនវីរុសទេ)', optionB: 'វីរុសផ្តាសាយធម្មតា', optionC: 'ការបាក់ឆ្អឹង', optionD: 'ភាពអស់កម្លាំង', correctOption: 'A' }
+                    ],
+                    q3: [
+                        { questionText: '១. ម៉ូលេគុលផ្ទុកព័ត៌មានតំណពូជពីឪពុកម្តាយទៅកូនគឺ៖', optionA: 'ទឹក', optionB: 'គ្លុយកូស', optionC: 'ADN (DNA)', optionD: 'អំបិល', correctOption: 'C' },
+                        { questionText: '២. គូក្រូម៉ូសូមភេទរបស់មនុស្សប្រុស និងមនុស្សស្រីរៀងគ្នាគឺ៖', optionA: 'XO និង YO', optionB: 'XX (ប្រុស) និង XY (ស្រី)', optionC: 'YY និង XX', optionD: 'XY (ប្រុស) និង XX (ស្រី)', correctOption: 'D' },
+                        { questionText: '៣. ការបង្កាត់ពូជស្រូវក្រអូបផ្តល់ទិន្នផលខ្ពស់ជាកម្មវិធីនៃវិទ្យាសាស្ត្រណា?', optionA: 'តារាសាស្ត្រ', optionB: 'ពន្ធុវិទ្យា និងជម្រើសពូជកសិកម្ម', optionC: 'ភូគព្ភវិទ្យា', optionD: 'រូបវិទ្យា', correctOption: 'B' },
+                        { questionText: '៤. ផូស៊ីលសត្វ និងរុក្ខជាតិបុរាណជាភស្តុតាងសំខាន់បញ្ជាក់ពីអ្វី?', optionA: 'តម្លៃទីផ្សារ', optionB: 'អាកាសធាតុថ្ងៃស្អែក', optionC: 'ការវិវត្តន៍នៃភាវៈរស់លើផែនដី', optionD: 'ប្រព័ន្ធចរាចរណ៍', correctOption: 'C' },
+                        { questionText: '៥. ការប្រែប្រួលលំដាប់បាស ADN ដោយចៃដន្យហៅថាអ្វី?', optionA: 'មុយតាស្យុង (Mutation)', optionB: 'រស្មីសំយោគ', optionC: 'ដង្ហើម', optionD: 'អូស្មូស', correctOption: 'A' }
+                    ]
+                }
+            },
+            'ប្រវត្តិវិទ្យា': {
+                sciLabel: '៥០ ពិន្ទុ / ៦០ នាទី',
+                socLabel: '៧៥ ពិន្ទុ / ៩០ នាទី',
+                g11_science: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    desc: 'អាណាព្យាបាលបារាំង-ឯករាជ្យ ១០ + សង្គ្រាមលោក ១-២ ១០ + កាលបរិច្ឆេទសំខាន់ ១០ + វិភាគសង្ខេប ២០',
+                    toastTitle: 'បានផ្ទុកគំរូ ប្រវត្តិវិទ្យា ថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: 'កាលបរិច្ឆេទថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (MoEYS)៖\n• ១១ សីហា ១៨៦៣ (អាណាព្យាបាលបារាំង) | ១៩១៤-១៩១៨ (WWI) | ១៩៣៩-១៩៤៥ (WWII) | ៩ វិច្ឆិកា ១៩៥៣ (ឯករាជ្យជាតិ)',
+                    writingPrompt: '១. (១០ ពិន្ទុ) ហេតុអ្វីបានជាព្រះបាទនរោត្តមសម្រេចចុះសន្ធិសញ្ញាអាណាព្យាបាលជាមួយបារាំងនៅថ្ងៃទី ១១ សីហា ១៨៦៣?\n២. (១០ ពិន្ទុ) ចូររៀបរាប់ពីមូលហេតុសំខាន់ ២ និងផលវិបាក ២ នៃសង្គ្រាមលោកលើកទី២ (១៩៣៩-១៩៤៥)។',
+                    q1: [
+                        { questionText: '១. សន្ធិសញ្ញាអាណាព្យាបាលបារាំង-ខ្មែរ ចុះហត្ថលេខានៅថ្ងៃទី ១១ សីហា ១៨៦៣ ក្នុងរជ្ជកាលព្រះមហាក្សត្រណា?', optionA: 'ព្រះបាទអង្គឌួង', optionB: 'ព្រះបាទនរោត្តម', optionC: 'ព្រះបាទស៊ីសុវត្ថិ', optionD: 'ព្រះបាទសុរាម្រិត', correctOption: 'B' },
+                        { questionText: '២. អនុសញ្ញាថ្ងៃទី ១៧ មិថុនា ១៨៨៤ ធ្វើឱ្យបារាំងក្តោបក្តាប់អំណាចអ្វីខ្លះនៅកម្ពុជា?', optionA: 'ផ្តល់ឯករាជ្យឱ្យកម្ពុជា', optionB: 'តែពាណិជ្ជកម្មសមុទ្រ', optionC: 'រដ្ឋបាល ពន្ធដារ និងគ្រប់គ្រងផ្ទៃក្នុងស្ទើរទាំងស្រុង', optionD: 'តែវិស័យកីឡា', correctOption: 'C' },
+                        { questionText: '៣. វីរបុរសខ្មែរដឹកនាំចលនាតស៊ូប្រឆាំងបារាំងនៅសតវត្សទី១៩ រួមមាន៖', optionA: 'អាចារ្យស្វា ពោធិ៍កំបោរ និងព្រះអង្គម្ចាស់ស៊ីវត្ថា', optionB: 'ស្តេចកន', optionC: 'ឧកញ៉ាឃ្លាំងមឿង', optionD: 'ព្រះបាទជ័យវរ្ម័នទី២', correctOption: 'A' },
+                        { questionText: '៤. សន្ធិសញ្ញាបារាំង-សៀម ឆ្នាំ១៩០៧ បានប្រគល់ខេត្តណាមកឱ្យកម្ពុជាវិញ?', optionA: 'ក្រចេះ និងស្ទឹងត្រែង', optionB: 'ព្រៃវែង និងស្វាយរៀង', optionC: 'កំពត និងកែប', optionD: 'បាត់ដំបង សៀមរាប និងសិរីសោភ័ណ', correctOption: 'D' },
+                        { questionText: '៥. កម្ពុជាទទួលបានឯករាជ្យពេញលេញពីបារាំងនៅថ្ងៃណា?', optionA: '២១ កក្កដា ១៩៥៤', optionB: '១១ សីហា ១៨៦៣', optionC: '៩ វិច្ឆិកា ១៩៥៣', optionD: '១៤ ធ្នូ ១៩៥៥', correctOption: 'C' }
+                    ],
+                    q2: [
+                        { questionText: '១. សង្គ្រាមលោកលើកទី១ ផ្ទុះឡើងនៅឆ្នាំណា?', optionA: '១៩១៨', optionB: '១៩១៤', optionC: '១៩៣៩', optionD: '១៩៤៥', correctOption: 'B' },
+                        { questionText: '២. ក្រោយសង្គ្រាមលោកលើកទី១ សន្ធិសញ្ញាសន្តិភាពធំបំផុតជាមួយអាល្លឺម៉ង់គឺ៖', optionA: 'សន្ធិសញ្ញាបាងកក', optionB: 'សន្ធិសញ្ញាប៉ារីស ១៩៩១', optionC: 'សន្ធិសញ្ញាហ្សឺណែវ ១៩៥៤', optionD: 'សន្ធិសញ្ញាវែសៃ (Versailles ១៩១៩)', correctOption: 'D' },
+                        { questionText: '៣. សង្គ្រាមលោកលើកទី២ ចាប់ផ្តើមនៅថ្ងៃទី ១ កញ្ញា ១៩៣៩ ដោយអាល្លឺម៉ង់ឈ្លានពានប្រទេសណា?', optionA: 'ជប៉ុន', optionB: 'ប៉ូឡូញ', optionC: 'អាមេរិក', optionD: 'ចិន', correctOption: 'B' },
+                        { questionText: '៤. ប្រទេសណាខ្លះស្ថិតក្នុងបក្សសម្ព័ន្ធអ័ក្ស (Axis Powers) ក្នុងសង្គ្រាមលោកលើកទី២?', optionA: 'អាល្លឺម៉ង់ អ៊ីតាលី និងជប៉ុន', optionB: 'អាមេរិក អង់គ្លេស បារាំង', optionC: 'សូវៀត និងចិន', optionD: 'ឥណ្ឌា និងអូស្ត្រាលី', correctOption: 'A' },
+                        { questionText: '៥. ព្រឹត្តិការណ៍ណាបញ្ចប់សង្គ្រាមលោកលើកទី២ នៅអាស៊ីប៉ាស៊ីហ្វិកក្នុងខែសីហា ១៩៤៥?', optionA: 'ការបង្កើតអាស៊ាន', optionB: 'ជញ្ជាំងប៊ែរឡាំងដួលរលំ', optionC: 'ការទម្លាក់គ្រាប់បែកបរមាណូលើហ៊ីរ៉ូស៊ីម៉ា-ណាហ្គាសាគី និងការចុះចាញ់របស់ជប៉ុន', optionD: 'បដិវត្តន៍ឧស្សាហកម្ម', correctOption: 'C' }
+                    ],
+                    q3: [
+                        { questionText: '១. អង្គការសហប្រជាជាតិ (UN) បង្កើតឡើងក្រោយសង្គ្រាមលោកលើកទី២ នៅថ្ងៃណា?', optionA: '១០ ធ្នូ ១៩៤៨', optionB: '៩ វិច្ឆិកា ១៩៥៣', optionC: '៨ សីហា ១៩៦៧', optionD: '២៤ តុលា ១៩៤៥', correctOption: 'D' },
+                        { questionText: '២. «បាតុកម្មឆត្រ» ទាមទារឱ្យបារាំងដោះលែងអាចារ្យ ហែម ចៀវ កើតនៅថ្ងៃណា?', optionA: '១១ សីហា ១៨៦៣', optionB: '២០ កក្កដា ១៩៤២', optionC: '៩ មីនា ១៩៤៥', optionD: '៩ វិច្ឆិកា ១៩៥៣', correctOption: 'B' },
+                        { questionText: '៣. ជប៉ុនធ្វើរដ្ឋប្រហារទម្លាក់បារាំងនៅឥណ្ឌូចិននៅថ្ងៃណា?', optionA: '១៧ មេសា ១៩៧៥', optionB: '១៨ មីនា ១៩៧០', optionC: '៩ មីនា ១៩៤៥', optionD: '៧ មករា ១៩៧៩', correctOption: 'C' },
+                        { questionText: '៤. វិបត្តិសេដ្ឋកិច្ចពិភពលោកដ៏ធ្ងន់ធ្ងរ (Great Depression) ចាប់ផ្តើមពីអាមេរិកនៅឆ្នាំណា?', optionA: '១៩២៩', optionB: '១៩៤៥', optionC: '១៩៩១', optionD: '១៨៦៣', correctOption: 'A' },
+                        { questionText: '៥. សេចក្តីប្រកាសជាសកលស្តីពីសិទ្ធិមនុស្សរបស់ UN អនុម័តនៅថ្ងៃណា?', optionA: '១ មិថុនា ១៩៥០', optionB: '២៤ តុលា ១៩៤៥', optionC: '៨ មីនា ១៩១០', optionD: '១០ ធ្នូ ១៩៤៨', correctOption: 'D' }
+                    ]
+                },
+                g12_science: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    desc: 'កម្ពុជាសម័យទំនើប ១០ + សង្គ្រាមត្រជាក់-អាស៊ាន ១០ + សន្តិភាព-បេតិកភណ្ឌ ១០ + វិភាគសង្ខេប ២០',
+                    toastTitle: 'បានផ្ទុកគំរូ ប្រវត្តិវិទ្យា ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: 'កាលបរិច្ឆេទថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (MoEYS)៖\n• ១៩៥៥-១៩៧០ (សង្គមរាស្ត្រនិយម) | ៧ មករា ១៩៧៩ | ២៣ តុលា ១៩៩១ (ប៉ារីស) | ២៩ ធ្នូ ១៩៩៨ (ឈ្នះ-ឈ្នះ)',
+                    writingPrompt: '១. (១០ ពិន្ទុ) ចូររៀបរាប់សមិទ្ធផលសំខាន់ៗ ៣ ចំណុចក្នុងសម័យសង្គមរាស្ត្រនិយម (១៩៥៥-១៩៧០)។\n២. (១០ ពិន្ទុ) ពន្យល់ពីអត្ថន័យនៃកិច្ចព្រមព្រៀងសន្តិភាពទីក្រុងប៉ារីស ២៣ តុលា ១៩៩១ និងនយោបាយឈ្នះ-ឈ្នះ ឆ្នាំ១៩៩៨ សម្រាប់សន្តិភាពកម្ពុជា។',
+                    q1: [
+                        { questionText: '១. សម័យសង្គមរាស្ត្រនិយមដឹកនាំដោយសម្តេចព្រះ នរោត្តម សីហនុ ស្ថិតក្នុងចន្លោះឆ្នាំណា?', optionA: '១៩៧៥ - ១៩៧៩', optionB: '១៩៧០ - ១៩៧៥', optionC: '១៩៥៥ - ១៩៧០', optionD: '១៩៧៩ - ១៩៩៣', correctOption: 'C' },
+                        { questionText: '២. កម្ពុជាចូលជាសមាជិកអង្គការសហប្រជាជាតិ (UN) នៅថ្ងៃណា?', optionA: '១៤ ធ្នូ ១៩៥៥', optionB: '៩ វិច្ឆិកា ១៩៥៣', optionC: '៣០ មេសា ១៩៩៩', optionD: '២៣ តុលា ១៩៩១', correctOption: 'A' },
+                        { questionText: '៣. របបប្រល័យពូជសាសន៍កម្ពុជាប្រជាធិបតេយ្យត្រូវបានផ្តួលរំលំនៅថ្ងៃណា?', optionA: '២៤ កញ្ញា ១៩៩៣', optionB: '១៧ មេសា ១៩៧៥', optionC: '១៨ មីនា ១៩៧០', optionD: '៧ មករា ១៩៧៩', correctOption: 'D' },
+                        { questionText: '៤. ការបោះឆ្នោតសកលរៀបចំដោយអ៊ុនតាក់ (UNTAC) នៅកម្ពុជាប្រព្រឹត្តទៅនៅឆ្នាំណា?', optionA: '១៩៩១', optionB: '១៩៩៨', optionC: '១៩៩៣ (ឧសភា)', optionD: '១៩៩៩', correctOption: 'C' },
+                        { questionText: '៥. នយោបាយឈ្នះ-ឈ្នះ បានបញ្ចប់សង្គ្រាមស៊ីវិលទាំងស្រុងនៅកម្ពុជានៅថ្ងៃណា?', optionA: '២៣ តុលា ១៩៩១', optionB: '២៩ ធ្នូ ១៩៩៨', optionC: '៣០ មេសា ១៩៩៩', optionD: '៧ មករា ១៩៧៩', correctOption: 'B' }
+                    ],
+                    q2: [
+                        { questionText: '១. សង្គ្រាមត្រជាក់ (១៩៤៧-១៩៩១) ជាការប្រឈមមុខរវាងមហាអំណាចណាខ្លះ?', optionA: 'អេស្ប៉ាញ និងអ៊ីតាលី', optionB: 'បារាំង និងអង់គ្លេស', optionC: 'ជប៉ុន និងកូរ៉េ', optionD: 'សហរដ្ឋអាមេរិក និងសហភាពសូវៀត', correctOption: 'D' },
+                        { questionText: '២. សហភាពសូវៀតដួលរលំជាផ្លូវការនៅឆ្នាំណា?', optionA: '១៩៨៩', optionB: '១៩៩១', optionC: '១៩៩៥', optionD: '២០០០', correctOption: 'B' },
+                        { questionText: '៣. អាស៊ាន (ASEAN) បង្កើតដំបូងនៅថ្ងៃទី ៨ សីហា ១៩៦៧ ដោយប្រទេសស្ថាបនិកប៉ុន្មាន?', optionA: '៥ ប្រទេស (ថៃ ឥណ្ឌូនេស៊ី ម៉ាឡេស៊ី សិង្ហបុរី ហ្វីលីពីន)', optionB: '៣ ប្រទេស', optionC: '១០ ប្រទេស', optionD: '១២ ប្រទេស', correctOption: 'A' },
+                        { questionText: '៤. កម្ពុជាចូលជាសមាជិកទី ១០ នៃអាស៊ាននៅថ្ងៃណា?', optionA: '១៤ ធ្នូ ១៩៥៥', optionB: '២៣ តុលា ១៩៩១', optionC: '៣០ មេសា ១៩៩៩', optionD: '១៣ តុលា ២០០៤', correctOption: 'C' },
+                        { questionText: '៥. សហភាពអឺរ៉ុប (EU) បង្កើតឡើងតាមសន្ធិសញ្ញាម៉ាស្ទ្រីស (Maastricht) នៅឆ្នាំណា?', optionA: '២០១០', optionB: '១៩៤៥', optionC: '១៩៦៧', optionD: '១៩៩៣ (ចូលជាធរមាន)', correctOption: 'D' }
+                    ],
+                    q3: [
+                        { questionText: '១. រមណីយដ្ឋានអង្គរត្រូវបានចុះបញ្ជីបេតិកភណ្ឌពិភពលោក UNESCO នៅថ្ងៃណា?', optionA: '៧ កក្កដា ២០០៨', optionB: '១៤ ធ្នូ ១៩៩២', optionC: '៨ កក្កដា ២០១៧', optionD: '១៧ កញ្ញា ២០២៣', correctOption: 'B' },
+                        { questionText: '២. តំបន់ប្រាសាទសំបូរព្រៃគុកចុះបញ្ជីបេតិកភណ្ឌពិភពលោក UNESCO នៅថ្ងៃណា?', optionA: '១៤ ធ្នូ ១៩៩២', optionB: '៧ កក្កដា ២០០៨', optionC: '៨ កក្កដា ២០១៧', optionD: '១៧ កញ្ញា ២០២៣', correctOption: 'C' },
+                        { questionText: '៣. ប្រាសាទកោះកេរត្រូវបានចុះបញ្ជីបេតិកភណ្ឌពិភពលោក UNESCO នៅថ្ងៃណា?', optionA: '១៧ កញ្ញា ២០២៣', optionB: '៨ កក្កដា ២០១៧', optionC: '៧ កក្កដា ២០០៨', optionD: '១៤ ធ្នូ ១៩៩២', correctOption: 'A' },
+                        { questionText: '៤. អង្គការពាណិជ្ជកម្មពិភពលោក (WTO) កម្ពុជាចូលជាសមាជិកពេញសិទ្ធិនៅឆ្នាំណា?', optionA: '១៩៥៥', optionB: '១៩៩៩', optionC: '១៩៩៣', optionD: '២០០៤ (១៣ តុលា)', correctOption: 'D' },
+                        { questionText: '៥. សាលាក្តីខ្មែរក្រហម (ECCC) បង្កើតឡើងដើម្បីគោលបំណងអ្វី?', optionA: 'ដោះស្រាយព្រំដែន', optionB: 'ជំនុំជម្រះមេដឹកនាំជាន់ខ្ពស់ខ្មែរក្រហម និងស្វែងរកយុត្តិធម៌ជូនជនរងគ្រោះ', optionC: 'គ្រប់គ្រងពន្ធដារ', optionD: 'រៀបចំបោះឆ្នោត', correctOption: 'B' }
+                    ]
+                },
+                g11_social: {
+                    pts: [15, 15, 15, 30], duration: 90,
+                    desc: 'អាណាព្យាបាលបារាំង (១៨៦៣-១៩៥៣) ១៥ + ពិភពលោកសតវត្សទី១៩-២០ ១៥ + ជាតិនិយមអាស៊ី ១៥ + វិភាគស៊ីជម្រៅ ៣០',
+                    toastTitle: 'បានផ្ទុកគំរូ ប្រវត្តិវិទ្យា ថ្នាក់ទី ១១ សង្គម (៧៥ ពិន្ទុ / ៩០ នាទី)!',
+                    formulas: 'ឯកសារប្រវត្តិសាស្ត្រថ្នាក់ទី ១១ សង្គម (MoEYS)៖\n• ១៨៦៣ (សន្ធិសញ្ញាអាណាព្យាបាល) | ១៨៨៤ (អនុសញ្ញាថមសុន) | ១៩០៧ (ទាមទារបាត់ដំបង-សៀមរាប) | ១៩៤២ (បាតុកម្មឆត្រ) | ១៩៥៣ (ឯករាជ្យ)',
+                    writingPrompt: '១. (១៥ ពិន្ទុ) វិភាគពីគោលនយោបាយគ្រប់គ្រង និងការកេងប្រវ័ញ្ចសេដ្ឋកិច្ចរបស់អាណាព្យាបាលបារាំងនៅកម្ពុជា (១៨៦៣-១៩៥៣) ព្រមទាំងផលវិជ្ជមាន និងអវិជ្ជមានចំពោះសង្គមខ្មែរ។\n២. (១៥ ពិន្ទុ) ពន្យល់ពីព្រះរាជបូជនីយកិច្ចទាមទារឯករាជ្យជាតិរបស់សម្តេចព្រះ នរោត្តម សីហនុ រហូតទទួលបានជោគជ័យថ្ងៃទី ៩ វិច្ឆិកា ១៩៥៣ ។',
+                    q1: [
+                        { questionText: '១. តើប្រទេសជិតខាងពីរណាដែលគំរាមកំហែងទឹកដីកម្ពុជាមុនបារាំងចូលមកឆ្នាំ ១៨៦៣?', optionA: 'សៀម និងអណ្ណាម (យួន)', optionB: 'ចិន និងជប៉ុន', optionC: 'អង់គ្លេស និងអេស្ប៉ាញ', optionD: 'ឡាវ និងភូមា', correctOption: 'A' },
+                        { questionText: '២. អភិបាលបារាំងណាបង្ខំព្រះបាទនរោត្តមឡាយព្រះហស្តលេខាលើអនុសញ្ញា ១៧ មិថុនា ១៨៨៤?', optionA: 'ប៉ូល ឌូមែរ', optionB: 'ឌូដា ដឺឡាក្រេ', optionC: 'អង់រី មូហូ', optionD: 'ហ្សាល ថមសុន (Charles Thomson)', correctOption: 'D' },
+                        { questionText: '៣. ព្រឹត្តិការណ៍ «ភូមិគ្រាំងលាវ» ឆ្នាំ ១៩២៥ ពាក់ព័ន្ធនឹងការសម្លាប់រ៉េស៊ីដង់បារាំងណាដោយសារពន្ធធ្ងន់ធ្ងរ?', optionA: 'ហ្វ្រង់ស៊ីស ហ្កានីញ៉េ', optionB: 'ថមសុន', optionC: 'ហ្វេលិច ល្វី បាដេស (Félix Bardez)', optionD: 'មូហូ', correctOption: 'C' },
+                        { questionText: '៤. កាសែតខ្មែរដំបូងគេបង្អស់ដែលលើកកម្ពស់ស្មារតីជាតិនិយមនៅឆ្នាំ ១៩៣៦ មានឈ្មោះអ្វី?', optionA: 'កម្ពុជសុរិយា', optionB: 'នគរវត្ត', optionC: 'រាជកិច្ច', optionD: 'អ្នកជាតិនិយម', correctOption: 'B' },
+                        { questionText: '៥. រដ្ឋធម្មនុញ្ញដំបូងបង្អស់របស់កម្ពុជាត្រូវបានប្រកាសឱ្យប្រើនៅថ្ងៃណា?', optionA: '១១ សីហា ១៨៦៣', optionB: '៩ វិច្ឆិកា ១៩៥៣', optionC: '២៤ កញ្ញា ១៩៩៣', optionD: '៦ ឧសភា ១៩៤៧', correctOption: 'D' }
+                    ],
+                    q2: [
+                        { questionText: '១. ហេតុផលចម្បងនៃការពង្រីកអាណានិគមរបស់អឺរ៉ុបនៅសតវត្សទី១៩ គឺ៖', optionA: 'ទេសចរណ៍', optionB: 'ស្វែងរកវត្ថុធាតុដើម ទីផ្សារ និងពង្រីកឥទ្ធិពលនយោបាយ', optionC: 'ផ្សព្វផ្សាយកីឡា', optionD: 'រត់គេចពីភ្នំភ្លើង', correctOption: 'B' },
+                        { questionText: '២. ព្រឹត្តិការណ៍ភ្លាមៗបង្កឱ្យផ្ទុះសង្គ្រាមលោកលើកទី១ នៅថ្ងៃ ២៨ មិថុនា ១៩១៤ គឺ៖', optionA: 'ការធ្វើឃាតរាជទាយាទអូទ្រីស ហ្វ្រង់ស័រ ហ្វែឌីណង់ នៅសារ៉ាយ៉េវ៉ូ', optionB: 'ការវាយប្រហារផែលហាបឺ', optionC: 'ការដួលរលំជញ្ជាំងប៊ែរឡាំង', optionD: 'វិបត្តិគុយបា', correctOption: 'A' },
+                        { questionText: '៣. បដិវត្តន៍ខែតុលា ឆ្នាំ ១៩១៧ នៅរុស្ស៊ីដឹកនាំដោយអ្នកណា?', optionA: 'ណាប៉ូឡេអុង', optionB: 'ស្តាលីន', optionC: 'វ្ល៉ាឌីមៀ លេនីន (Lenin)', optionD: 'ហ៊ីត្លែរ', correctOption: 'C' },
+                        { questionText: '៤. ប្រទេសណាមួយនៅអាស៊ីធ្វើកំណែទម្រង់ «ម៉េជី» (Meiji ១៨៦៨) ក្លាយជាមហាអំណាចឧស្សាហកម្ម?', optionA: 'សៀម', optionB: 'ចិន', optionC: 'ឥណ្ឌា', optionD: 'ជប៉ុន', correctOption: 'D' },
+                        { questionText: '៥. សម្ព័ន្ធប្រជាជាតិ (League of Nations) ត្រូវបានបង្កើតឡើងនៅឆ្នាំ ១៩២០ ក្រោយសង្គ្រាមណា?', optionA: 'សង្គ្រាមលោកលើកទី២', optionB: 'សង្គ្រាមលោកលើកទី១', optionC: 'សង្គ្រាមត្រជាក់', optionD: 'សង្គ្រាមកូរ៉េ', correctOption: 'B' }
+                    ],
+                    q3: [
+                        { questionText: '១. ប្រទេសតែមួយគត់នៅអាស៊ីអាគ្នេយ៍ដែលមិនធ្លាក់ក្រោមអាណានិគមអឺរ៉ុបគឺ៖', optionA: 'មីយ៉ាន់ម៉ា', optionB: 'វៀតណាម', optionC: 'ថៃ (សៀម)', optionD: 'ឥណ្ឌូនេស៊ី', correctOption: 'C' },
+                        { questionText: '២. មេដឹកនាំទាមទារឯករាជ្យឥណ្ឌាតាមគោលការណ៍ «អហិង្សា» គឺ៖', optionA: 'មហាត្មៈ គន្ធី (Mahatma Gandhi)', optionB: 'ម៉ៅ សេទុង', optionC: 'ហូ ជីមិញ', optionD: 'ស៊ូកាណូ', correctOption: 'A' },
+                        { questionText: '៣. សមរភូមិ «ឌៀនបៀនភូ» ឆ្នាំ ១៩៥៤ បង្ខំឱ្យបារាំងចរចាបញ្ចប់សង្គ្រាមឥណ្ឌូចិនតាមកិច្ចព្រមព្រៀងណា?', optionA: 'សន្ធិសញ្ញាបាងកក', optionB: 'សន្ធិសញ្ញាវែសៃ', optionC: 'កិច្ចព្រមព្រៀងប៉ារីស ១៩៩១', optionD: 'កិច្ចព្រមព្រៀងហ្សឺណែវ (២១ កក្កដា ១៩៥៤)', correctOption: 'D' },
+                        { questionText: '៤. សន្និសីទ «បានឌុង» ឆ្នាំ ១៩៥៥ នៅឥណ្ឌូនេស៊ីជាមូលដ្ឋានបង្កើតចលនាអ្វី?', optionA: 'អង្គការណាតូ (NATO)', optionB: 'ចលនាមិនចូលបក្សសម្ព័ន្ធ (NAM)', optionC: 'កតិកាសញ្ញាវ៉ាសូវី', optionD: 'សហភាពអឺរ៉ុប', correctOption: 'B' },
+                        { questionText: '៥. ថ្ងៃ ២០ កក្កដា ១៩៤២ «បាតុកម្មឆត្រ» បង្ហាញពីការចូលរួមរបស់នរណាក្នុងចលនាជាតិនិយមខ្មែរ?', optionA: 'ឈ្មួញអឺរ៉ុប', optionB: 'កងទ័ពបារាំង', optionC: 'ព្រះសង្ឃ និងប្រជាពលរដ្ឋជាង ១ ពាន់អង្គ/នាក់', optionD: 'ទាហានអង់គ្លេស', correctOption: 'C' }
+                    ]
+                },
+                g12_social: {
+                    pts: [15, 15, 15, 30], duration: 90,
+                    desc: 'កម្ពុជា ១៩៤៥-បច្ចុប្បន្ន ១៥ + ពិភពលោកក្រោយ ១៩៤៥ ១៥ + ព្រឹត្តិការណ៍-សន្ធិសញ្ញា ១៥ + វិភាគបាក់ឌុប ៣០',
+                    toastTitle: 'បានផ្ទុកគំរូ ប្រវត្តិវិទ្យា ថ្នាក់ទី ១២ សង្គម បាក់ឌុប (៧៥ ពិន្ទុ / ៩០ នាទី)!',
+                    formulas: 'កាលបរិច្ឆេទបាក់ឌុប ថ្នាក់ទី ១២ សង្គម (MoEYS)៖\n• ១៩៥៥-១៩៧០ (សង្គមរាស្ត្រនិយម) | ១៨ មីនា ១៩៧០ | ១៧ មេសា ១៩៧៥ | ៧ មករា ១៩៧៩ | ២៣ តុលា ១៩៩១ | ២៤ កញ្ញា ១៩៩៣ | ២៩ ធ្នូ ១៩៩៨',
+                    writingPrompt: '១. (១៥ ពិន្ទុ) វិភាគពីមូលហេតុដែលនាំឱ្យកម្ពុជាធ្លាក់ចូលក្នុងភ្លើងសង្គ្រាមស៊ីវិល និងរបបប្រល័យពូជសាសន៍កម្ពុជាប្រជាធិបតេយ្យ (១៩៧៥-១៩៧៩) រួមទាំងមេរៀនប្រវត្តិសាស្ត្រសម្រាប់យុវជនជំនាន់ក្រោយ។\n២. (១៥ ពិន្ទុ) ពន្យល់ពីដំណើរការស្វែងរកសន្តិភាព ការបង្រួបបង្រួមជាតិ ចាប់ពីជំនួប សីហនុ-ហ៊ុន សែន (១៩៨៧) កិច្ចព្រមព្រៀងសន្តិភាពប៉ារីស (២៣ តុលា ១៩៩១) រហូតដល់នយោបាយឈ្នះ-ឈ្នះ (២៩ ធ្នូ ១៩៩៨)។',
+                    q1: [
+                        { questionText: '១. នយោបាយការបរទេសសំខាន់ក្នុងសម័យសង្គមរាស្ត្រនិយម (១៩៥៥-១៩៧០) គឺ៖', optionA: 'បិទទ្វារប្រទេស', optionB: 'ចូលរួមសង្គ្រាមវៀតណាម', optionC: 'ចូលអង្គការណាតូ', optionD: 'អព្យាក្រឹតភាព និងសហវិជ្ជមានដោយសន្តិវិធី', correctOption: 'D' },
+                        { questionText: '២. រដ្ឋប្រហារទម្លាក់សម្តេចព្រះ នរោត្តម សីហនុ បង្កើតសាធារណរដ្ឋខ្មែរកើតនៅថ្ងៃណា?', optionA: '៩ វិច្ឆិកា ១៩៥៣', optionB: '១៧ មេសា ១៩៧៥', optionC: '១៨ មីនា ១៩៧០', optionD: '៧ មករា ១៩៧៩', correctOption: 'C' },
+                        { questionText: '៣. របបកម្ពុជាប្រជាធិបតេយ្យ (ខ្មែរក្រហម) គ្រប់គ្រងកម្ពុជាអស់រយៈពេលប៉ុន្មាន?', optionA: '៥ ឆ្នាំ', optionB: '៣ ឆ្នាំ ៨ ខែ ២០ ថ្ងៃ (១៧ មេសា ១៩៧៥ - ៧ មករា ១៩៧៩)', optionC: '១០ ឆ្នាំ', optionD: '២ ឆ្នាំ', correctOption: 'B' },
+                        { questionText: '៤. រណសិរ្សសាមគ្គីសង្គ្រោះជាតិកម្ពុជា (រ.ស.ស.ជ.ក.) បង្កើតឡើងនៅថ្ងៃណា?', optionA: '២៩ ធ្នូ ១៩៩៨', optionB: '៧ មករា ១៩៧៩', optionC: '២៣ តុលា ១៩៩១', optionD: '២ ធ្នូ ១៩៧៨ (ស្រុកស្នួល ខេត្តក្រចេះ)', correctOption: 'D' },
+                        { questionText: '៥. តុលាការយុត្តិធម៌អន្តរជាតិ (ICJ) សម្រេចឱ្យកម្ពុជាឈ្នះក្តីប្រាសាទព្រះវិហារនៅថ្ងៃណា?', optionA: '៧ កក្កដា ២០០៨', optionB: '១៥ មិថុនា ១៩៦២', optionC: '២៣ តុលា ១៩៩១', optionD: '៩ វិច្ឆិកា ១៩៥៣', correctOption: 'B' }
+                    ],
+                    q2: [
+                        { questionText: '១. ផែនការជំនួយសេដ្ឋកិច្ចអាមេរិកដើម្បីស្តារអឺរ៉ុបខាងលិចក្រោយ WWII ឆ្នាំ ១៩៤៧ ហៅថា៖', optionA: 'ផែនការម៉ាស្ហាល់ (Marshall Plan)', optionB: 'ផែនការណាតូ', optionC: 'សន្ធិសញ្ញាវ៉ាសូវី', optionD: 'ច្បាប់សិទ្ធិមនុស្ស', correctOption: 'A' },
+                        { questionText: '២. អង្គការយោធា NATO (១៩៤៩) និងកតិកាសញ្ញាវ៉ាសូវី (១៩៥៥) តំណាងឱ្យប្លុកណាខ្លះ?', optionA: 'ចិន និងឥណ្ឌា', optionB: 'អាស៊ាន និងអឺរ៉ុប', optionC: 'ប្លុកសេរី (អាមេរិក) និងប្លុកកុម្មុយនីស្ត (សូវៀត)', optionD: 'អាហ្វ្រិក និងអាមេរិកឡាទីន', correctOption: 'C' },
+                        { questionText: '៣. នយោបាយកំណែទម្រង់ «ប៉េរ៉េស្ត្រយកា» និង «ក្លាស្នូស» នៅសូវៀតផ្តួចផ្តើមដោយអ្នកណា?', optionA: 'ប៉ូទីន', optionB: 'លេនីន', optionC: 'ស្តាលីន', optionD: 'មីខាអ៊ីល ហ្គ័របាឆូវ (Mikhail Gorbachev)', correctOption: 'D' },
+                        { questionText: '៤. ការបង្រួបបង្រួមអាល្លឺម៉ង់ខាងកើត និងខាងលិចកើតឡើងនៅឆ្នាំណា (ក្រោយជញ្ជាំងប៊ែរឡាំងរលំ ១៩៨៩)?', optionA: '១៩៤៥', optionB: '៣ តុលា ១៩៩០', optionC: '១៩៧៥', optionD: '១៩៩៩', correctOption: 'B' },
+                        { questionText: '៥. សាធារណរដ្ឋប្រជាមានិតចិនត្រូវបានប្រកាសបង្កើតនៅថ្ងៃទី ១ តុលា ១៩៤៩ ដោយអ្នកណា?', optionA: 'តេង សៀវភីង', optionB: 'ស៊ុន យ៉ាត់សេន', optionC: 'ម៉ៅ សេទុង', optionD: 'ជៀង កៃជៀក', correctOption: 'C' }
+                    ],
+                    q3: [
+                        { questionText: '១. ជំនួបដំបូងរវាងសម្តេចព្រះ នរោត្តម សីហនុ និងសម្តេច ហ៊ុន សែន នៅ Fère-en-Tardenois (បារាំង) ធ្វើឡើងនៅឆ្នាំណា?', optionA: '២ ធ្នូ ១៩៨៧', optionB: '២៣ តុលា ១៩៩១', optionC: '២៤ កញ្ញា ១៩៩៣', optionD: '២៩ ធ្នូ ១៩៩៨', correctOption: 'A' },
+                        { questionText: '២. កិច្ចព្រមព្រៀងសន្តិភាពទីក្រុងប៉ារីស ២៣ តុលា ១៩៩១ មានប្រទេសហត្ថលេខីប៉ុន្មាន?', optionA: '៥០ ប្រទេស', optionB: '៥ ប្រទេស', optionC: '១០ ប្រទេស', optionD: '១៨ ប្រទេស (រួមទាំងកម្ពុជា និង ៥ មហាអំណាច UN)', correctOption: 'D' },
+                        { questionText: '៣. ធាតុផ្សំស្នូលទាំង ៣ នៃនយោបាយឈ្នះ-ឈ្នះ (១៩៩៨) ធានាដល់អតីតកម្លាំងខ្មែរក្រហមគឺ៖', optionA: 'ដកហូតដីធ្លី', optionB: 'ធានាអាយុជីវិត-រូបកាយ, ធានាអាជីព-មុខរបរ និងធានាកម្មសិទ្ធិទ្រព្យសម្បត្តិ', optionC: 'និរទេសចេញក្រៅប្រទេស', optionD: 'បង្កើតរដ្ឋថ្មី', correctOption: 'B' },
+                        { questionText: '៤. រដ្ឋធម្មនុញ្ញបច្ចុប្បន្ននៃព្រះរាជាណាចក្រកម្ពុជាប្រកាសឱ្យប្រើនៅថ្ងៃណា?', optionA: '២៣ តុលា ១៩៩១', optionB: '៦ ឧសភា ១៩៤៧', optionC: '២៤ កញ្ញា ១៩៩៣', optionD: '៣០ មេសា ១៩៩៩', correctOption: 'C' },
+                        { questionText: '៥. សហគមន៍អាស៊ាន (ASEAN Community ២០១៥) មានសសរស្តម្ភសំខាន់ប៉ុន្មាន?', optionA: '៣ (នយោបាយ-សន្តិសុខ, សេដ្ឋកិច្ច, សង្គម-វប្បធម៌)', optionB: '២', optionC: '៥', optionD: '៧', correctOption: 'A' }
+                    ]
+                }
+            },
+            'ភូមិវិទ្យា': {
+                sciLabel: '៥០ ពិន្ទុ / ៦០ នាទី',
+                socLabel: '៧៥ ពិន្ទុ / ៩០ នាទី',
+                g11_science: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    desc: 'ធម្មជាតិកម្ពុជា ១០ + អាស៊ីអាគ្នេយ៍-បរិស្ថាន ១០ + ប្រជាសាស្ត្រ-ផែនទី ១០ + វិភាគសង្ខេប ២០',
+                    toastTitle: 'បានផ្ទុកគំរូ ភូមិវិទ្យា ថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: 'រូបមន្តថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (MoEYS)៖\n• ដង់ស៊ីតេ = ប្រជាជន / ផ្ទៃដី (នាក់/km²)  |  កំណើនធម្មជាតិ = កំណើត - មរណៈ  |  ផ្ទៃដីកម្ពុជា = 181,035 km²',
+                    writingPrompt: '១. (១០ ពិន្ទុ) ពន្យល់ពីទំនាក់ទំនងជលសាស្ត្ររវាង «ទន្លេមេគង្គ» និង «បឹងទន្លេសាប» នៅរដូវវស្សា និងរដូវប្រាំង។\n២. (១០ ពិន្ទុ) តំបន់មួយមានផ្ទៃដី 5,000 km² និងប្រជាជន 450,000 នាក់។ គណនាដង់ស៊ីតេប្រជាជន និងលើកមូលហេតុ ២ ដែលធ្វើឱ្យវាលទំនាបកណ្តាលកម្ពុជាមានប្រជាជនរស់នៅកុះករ។',
+                    q1: [
+                        { questionText: '១. ប្រទេសកម្ពុជាស្ថិតនៅតំបន់ណានៃទ្វីបអាស៊ី?', optionA: 'អាស៊ីខាងលិច', optionB: 'អាស៊ីកណ្តាល', optionC: 'អាស៊ីអាគ្នេយ៍ (ឧបទ្វីបឥណ្ឌូចិន)', optionD: 'អាស៊ីខាងជើង', correctOption: 'C' },
+                        { questionText: '២. ជួរភ្នំណាស្ថិតនៅភាគនិរតីនៃប្រទេសកម្ពុជា?', optionA: 'ជួរភ្នំដងរែក', optionB: 'ជួរភ្នំក្រវាញ និងដំរី', optionC: 'ជួរភ្នំហិមាល័យ', optionD: 'ជួរភ្នំអាល់', correctOption: 'B' },
+                        { questionText: '៣. ទន្លេមេគង្គមានប្រភពដើមចេញពីតំបន់ណា?', optionA: 'ភ្នំឱរ៉ាល់', optionB: 'បឹងទន្លេសាប', optionC: 'សមុទ្រចិនខាងត្បូង', optionD: 'ខ្ពង់រាបទីបេ (ប្រទេសចិន)', correctOption: 'D' },
+                        { questionText: '៤. ខ្យល់មូសុងរដូវវស្សានៅកម្ពុជាបក់មកពីទិសណា?', optionA: 'ទិសឦសាន', optionB: 'ទិសនិរតី (នាំសំណើម និងភ្លៀង)', optionC: 'ទិសខាងជើង', optionD: 'ទិសខាងកើត', correctOption: 'B' },
+                        { questionText: '៥. ដីក្រហមបាសាល់ដែលមានជីជាតិល្អសម្រាប់ដំណាំកៅស៊ូមានច្រើននៅខេត្តណា?', optionA: 'កំពង់ចាម ត្បូងឃ្មុំ រតនគិរី មណ្ឌលគិរី', optionB: 'កែប', optionC: 'ព្រះសីហនុ', optionD: 'កោះកុង', correctOption: 'A' }
+                    ],
+                    q2: [
+                        { questionText: '១. តំបន់ឆ្នេរសមុទ្រកម្ពុជាគ្របដណ្តប់លើខេត្តចំនួនប៉ុន្មាន?', optionA: '៦ ខេត្ត', optionB: '២ ខេត្ត', optionC: '៤ ខេត្ត (កំពត កែប ព្រះសីហនុ កោះកុង)', optionD: '៨ ខេត្ត', correctOption: 'C' },
+                        { questionText: '២. ប្រទេសណាក្នុងអាស៊ានដែលគ្មានព្រំដែនជាប់សមុទ្រ (Landlocked)?', optionA: 'ថៃ', optionB: 'កម្ពុជា', optionC: 'វៀតណាម', optionD: 'ឡាវ', correctOption: 'D' },
+                        { questionText: '៣. ប្រទេសណាក្នុងអាស៊ានជាប្រជុំកោះធំជាងគេបំផុត?', optionA: 'សិង្ហបុរី', optionB: 'ឥណ្ឌូនេស៊ី', optionC: 'ប្រ៊ុយណេ', optionD: 'មីយ៉ាន់ម៉ា', correctOption: 'B' },
+                        { questionText: '៤. ព្រៃកោងកាងតាមឆ្នេរសមុទ្រមានតួនាទីសំខាន់អ្វី?', optionA: 'បង្កើនការហូរច្រោះ', optionB: 'ដាំស្រូវ', optionC: 'ទប់រលកសមុទ្រ ស្រូបកាបូន និងជាជម្រកជីវៈចម្រុះសមុទ្រ', optionD: 'គ្មានប្រយោជន៍', correctOption: 'C' },
+                        { questionText: '៥. ទន្លេណាជាសរសៃឈាមកសិកម្មសំខាន់នៃប្រទេសថៃ?', optionA: 'ទន្លេចៅប្រាយ៉ា', optionB: 'ទន្លេអ៊ីរ៉ាវ៉ាឌី', optionC: 'ទន្លេក្រហម', optionD: 'ទន្លេនីល', correctOption: 'A' }
+                    ],
+                    q3: [
+                        { questionText: '១. មាត្រដ្ឋានផែនទី 1 : 50,000 មានន័យថា 2 cm លើផែនទីស្មើចម្ងាយពិតប៉ុន្មាន?', optionA: '50 km', optionB: '5 km', optionC: '10 km', optionD: '1 km', correctOption: 'D' },
+                        { questionText: '២. តំបន់អាស៊ីអាគ្នេយ៍មានប្រទេសសមាជិកអាស៊ានសរុបប៉ុន្មាន?', optionA: '៥ ប្រទេស', optionB: '១០ ប្រទេស', optionC: '៨ ប្រទេស', optionD: '១៥ ប្រទេស', correctOption: 'B' },
+                        { questionText: '៣. ប្រទេសណាមានប្រជាជនច្រើនជាងគេនៅអាស៊ីអាគ្នេយ៍?', optionA: 'វៀតណាម', optionB: 'ថៃ', optionC: 'ឥណ្ឌូនេស៊ី', optionD: 'កម្ពុជា', correctOption: 'C' },
+                        { questionText: '៤. ខ្សែបណ្តោយ 0° (មេរីឌៀនដើម) ឆ្លងកាត់ទីក្រុងណា?', optionA: 'ហ្គ្រីនវិច (ទីក្រុងឡុងដ៍ អង់គ្លេស)', optionB: 'ប៉ារីស', optionC: 'តូក្យូ', optionD: 'ភ្នំពេញ', correctOption: 'A' },
+                        { questionText: '៥. កម្ពុជាស្ថិតក្នុងល្វែងម៉ោងអន្តរជាតិ (Time Zone) ណា?', optionA: 'UTC - 5', optionB: 'UTC + 9', optionC: 'UTC + 0', optionD: 'UTC + 7', correctOption: 'D' }
+                    ]
+                },
+                g12_science: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    desc: 'សេដ្ឋកិច្ចកម្ពុជា ១០ + តំបន់-សកល ១០ + នគរូបនីយកម្ម-អាកាសធាតុ ១០ + វិភាគសង្ខេប ២០',
+                    toastTitle: 'បានផ្ទុកគំរូ ភូមិវិទ្យា ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: 'ទិន្នន័យថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (MoEYS)៖\n• សសរស្តម្ភសេដ្ឋកិច្ចកម្ពុជា ៤៖ កសិកម្ម, ឧស្សាហកម្ម-កាត់ដេរ, ទេសចរណ៍, សំណង់-អចលនទ្រព្យ',
+                    writingPrompt: '១. (១០ ពិន្ទុ) ពន្យល់ពីតួនាទីនៃវិស័យទេសចរណ៍វប្បធម៌ និងអេកូទេសចរណ៍ក្នុងការអភិវឌ្ឍសេដ្ឋកិច្ចកម្ពុជា។\n២. (១០ ពិន្ទុ) តើនគរូបនីយកម្មឆាប់រហ័សនៅរាជធានីភ្នំពេញបង្កឱ្យមានបញ្ហាប្រឈមអ្វីខ្លះ? ចូរស្នើដំណោះស្រាយ ៣ ចំណុច។',
+                    q1: [
+                        { questionText: '១. ដំណាំស្បៀងចម្បងលេខ ១ របស់ប្រជាជនកម្ពុជាគឺ៖', optionA: 'ស្រូវសាលី', optionB: 'ស្រូវ', optionC: 'ប៉ោម', optionD: 'អូលីវ', correctOption: 'B' },
+                        { questionText: '២. ខេត្តណាត្រូវបានចាត់ទុកជា «ជង្រុកស្រូវ» សំខាន់បំផុតមួយនៅកម្ពុជា?', optionA: 'កោះកុង', optionB: 'កែប', optionC: 'មណ្ឌលគិរី', optionD: 'បាត់ដំបង និងព្រៃវែង', correctOption: 'D' },
+                        { questionText: '៣. កំពង់ផែស្វយ័តទឹកជ្រៅសមុទ្រសំខាន់បំផុតសម្រាប់ពាណិជ្ជកម្មអន្តរជាតិកម្ពុជាស្ថិតនៅ៖', optionA: 'សៀមរាប', optionB: 'ខេត្តព្រះសីហនុ', optionC: 'ស្ទឹងត្រែង', optionD: 'រតនគិរី', correctOption: 'B' },
+                        { questionText: '៤. ផលិតផលកសិកម្មនាំចេញសំខាន់ៗរបស់កម្ពុជារួមមាន៖', optionA: 'អង្ករ កៅស៊ូ ស្វាយចន្ទី ដំឡូងមី ចេក និងម្រេចកំពត', optionB: 'ស្រូវសាលី និងប៉ោម', optionC: 'រោមចៀម', optionD: 'ប្រេងអូលីវ', correctOption: 'A' },
+                        { questionText: '៥. ផ្លូវល្បឿនលឿនដំបូងគេនៅកម្ពុជាតភ្ជាប់រវាងទីក្រុងណា និងខេត្តណា?', optionA: 'សៀមរាប - រតនគិរី', optionB: 'ភ្នំពេញ - ស្ទឹងត្រែង', optionC: 'ភ្នំពេញ - ព្រះសីហនុ', optionD: 'កំពត - ប៉ៃលិន', correctOption: 'C' }
+                    ],
+                    q2: [
+                        { questionText: '១. កិច្ចព្រមព្រៀងពាណិជ្ជកម្មសេរីធំជាងគេក្នុងតំបន់អាស៊ី-ប៉ាស៊ីហ្វិកដែលកម្ពុជាចូលរួមគឺ៖', optionA: 'OPEC', optionB: 'NAFTA', optionC: 'MERCOSUR', optionD: 'RCEP (១៥ ប្រទេស)', correctOption: 'D' },
+                        { questionText: '២. ប្រទេសណានៅអាស៊ីបូព៌ាល្បីល្បាញផ្នែកឧស្សាហកម្មបច្ចេកវិទ្យាខ្ពស់ រថយន្ត និងមនុស្សយន្ត?', optionA: 'ម៉ុងហ្គោលី', optionB: 'ជប៉ុន និងកូរ៉េខាងត្បូង', optionC: 'នេប៉ាល់', optionD: 'ប៊ូតង់', correctOption: 'B' },
+                        { questionText: '៣. ប្រទេសណានៅអាស៊ានជាមជ្ឈមណ្ឌលហិរញ្ញវត្ថុ និងកំពង់ផែដឹកជញ្ជូនឈានមុខគេ?', optionA: 'មីយ៉ាន់ម៉ា', optionB: 'ឡាវ', optionC: 'សិង្ហបុរី', optionD: 'ទីម័រខាងកើត', correctOption: 'C' },
+                        { questionText: '៤. ប្រទេសណាជាដៃគូពាណិជ្ជកម្ម និងទីផ្សារនាំចេញសម្លៀកបំពាក់ធំរបស់កម្ពុជា?', optionA: 'សហរដ្ឋអាមេរិក និងសហភាពអឺរ៉ុប', optionB: 'អង់តាក់ទិក', optionC: 'ហ្គ្រីនឡែន', optionD: 'អ៊ីស្លង់', correctOption: 'A' },
+                        { questionText: '៥. អង្គការប្រទេសនាំចេញប្រេងកាតហៅកាត់ថាអ្វី?', optionA: 'FAO', optionB: 'UNESCO', optionC: 'WHO', optionD: 'OPEC', correctOption: 'D' }
+                    ],
+                    q3: [
+                        { questionText: '១. ការធ្វើចំណាកស្រុកពីជនបទមកទីក្រុងភាគច្រើនបណ្តាលមកពីកត្តាអ្វី?', optionA: 'ស្វែងរកដីស្រែ', optionB: 'ស្វែងរកការងារ ប្រាក់ចំណូល និងការសិក្សាខ្ពស់', optionC: 'រត់គេចពីសាលារៀន', optionD: 'ចង់ដាំព្រៃ', correctOption: 'B' },
+                        { questionText: '២. ផលវិបាកនៃការប្រែប្រួលអាកាសធាតុលើវិស័យកសិកម្មកម្ពុជាគឺ៖', optionA: 'ភ្នំភ្លើងផ្ទុះ', optionB: 'ធ្លាក់ព្រិលខ្លាំង', optionC: 'ទឹកជំនន់ និងគ្រោះរាំងស្ងួតខុសរដូវកាល', optionD: 'ទឹកកកកក', correctOption: 'C' },
+                        { questionText: '៣. ថាមពលបៃតងដែលកម្ពុជាកំពុងជំរុញអភិវឌ្ឍគឺ៖', optionA: 'ពន្លឺព្រះអាទិត្យ (Solar) និងវារីអគ្គិសនី', optionB: 'ការកាប់ព្រៃដុតធ្យូង', optionC: 'ប្រេងកាត', optionD: 'នុយក្លេអ៊ែរ', correctOption: 'A' },
+                        { questionText: '៤. ការអភិវឌ្ឍប្រកបដោយចីរភាពត្រូវមានតុល្យភាពលើសសរស្តម្ភ ៣ អ្វីខ្លះ?', optionA: 'តែការនាំចូល', optionB: 'តែលុយ', optionC: 'តែឧស្សាហកម្ម', optionD: 'សេដ្ឋកិច្ច សង្គម និងបរិស្ថាន', correctOption: 'D' },
+                        { questionText: '៥. សន្ទស្សន៍ HDI ខ្ពស់បង្ហាញពីអ្វី?', optionA: 'គ្មានសាលារៀន', optionB: 'ប្រទេសក្រីក្រ', optionC: 'ប្រជាជនមានសុខភាពល្អ ការអប់រំខ្ពស់ និងជីវភាពធូរធារ', optionD: 'អត្រាមរណៈខ្ពស់', correctOption: 'C' }
+                    ]
+                },
+                g11_social: {
+                    pts: [15, 15, 15, 30], duration: 90,
+                    desc: 'ប្រជាសាស្ត្រពិភពលោក ១៥ + ភូមិសាស្ត្រអាស៊ាន-មេគង្គ ១៥ + ធនធាន-សេដ្ឋកិច្ចតំបន់ ១៥ + គណនា-វិភាគ ៣០',
+                    toastTitle: 'បានផ្ទុកគំរូ ភូមិវិទ្យា ថ្នាក់ទី ១១ សង្គម (៧៥ ពិន្ទុ / ៩០ នាទី)!',
+                    formulas: 'រូបមន្តថ្នាក់ទី ១១ សង្គម (MoEYS)៖\n• អត្រាកំណើនធម្មជាតិ (%) = (អត្រាកំណើត ‰ - អត្រាមរណៈ ‰) / 10\n• ដង់ស៊ីតេ = ប្រជាជនសរុប / ផ្ទៃដី (នាក់/km²)  |  សមាមាត្រភេទ = (ប្រុស/ស្រី)×100',
+                    writingPrompt: '១. (១៥ ពិន្ទុ) ប្រទេសមួយមានផ្ទៃដី 181,035 km² ប្រជាជនសរុប 17,000,000 នាក់ អត្រាកំណើត 20‰ និងអត្រាមរណៈ 6‰ ។\n   ក) គណនាដង់ស៊ីតេប្រជាជន (នាក់/km²) និងអត្រាកំណើនធម្មជាតិ (%)។\n   ខ) ពន្យល់ពីអត្ថប្រយោជន៍ និងបញ្ហាប្រឈមនៃរចនាសម្ព័ន្ធប្រជាជនវ័យក្មេង (ភាគលាភប្រជាសាស្ត្រ)។\n\n២. (១៥ ពិន្ទុ) វិភាគពីសក្តានុពលធម្មជាតិ និងសេដ្ឋកិច្ចនៃអាងទន្លេមេគង្គចំពោះប្រទេសទាំង ៤ នៅមេគង្គក្រោម (កម្ពុជា ឡាវ ថៃ វៀតណាម)។',
+                    q1: [
+                        { questionText: '១. ប្រទេសណាពីរដែលមានប្រជាជនច្រើនជាងគេបំផុតលើពិភពលោក (លើស ១.៤ ពាន់លាននាក់)?', optionA: 'បារាំង និងអាល្លឺម៉ង់', optionB: 'អាមេរិក និងរុស្ស៊ី', optionC: 'ជប៉ុន និងកូរ៉េ', optionD: 'ឥណ្ឌា និងចិន', correctOption: 'D' },
+                        { questionText: '២. អត្រាកំណើត 25‰ និងអត្រាមរណៈ 5‰ ។ អត្រាកំណើនធម្មជាតិស្មើប៉ុន្មានភាគរយ?', optionA: '20%', optionB: '2.0%', optionC: '3.0%', optionD: '0.2%', correctOption: 'B' },
+                        { questionText: '៣. ពីរ៉ាមីតអាយុដែលមាន «បាតតូច និងកំពូលធំ» ជាលក្ខណៈនៃប្រទេសណា?', optionA: 'ប្រទេសអភិវឌ្ឍន៍មានមនុស្សចាស់ច្រើន (ដូចជប៉ុន អាល្លឺម៉ង់)', optionB: 'ប្រទេសមានកំណើតខ្ពស់ខ្លាំង', optionC: 'ប្រទេសកំពុងអភិវឌ្ឍន៍នៅអាហ្វ្រិក', optionD: 'គ្មានប្រជាជន', correctOption: 'A' },
+                        { questionText: '៤. ទ្វីបណាមានអត្រាកំណើនប្រជាជនលឿនជាងគេនាពេលបច្ចុប្បន្ន?', optionA: 'អង់តាក់ទិក', optionB: 'អឺរ៉ុប', optionC: 'អាហ្វ្រិក', optionD: 'អូសេអានី', correctOption: 'C' },
+                        { questionText: '៥. «ភាគលាភប្រជាសាស្ត្រ» (Demographic Dividend) កើតឡើងនៅពេលណា?', optionA: 'ប្រជាជនធ្លាក់ចុះសូន្យ', optionB: 'មនុស្សចាស់លើស ៨០%', optionC: 'គ្មានការងារធ្វើ', optionD: 'សមាមាត្រប្រជាជនវ័យធ្វើការ (១៥-៦៤ ឆ្នាំ) ច្រើនជាងវ័យពឹងពាក់', correctOption: 'D' }
+                    ],
+                    q2: [
+                        { questionText: '១. គណៈកម្មការទន្លេមេគង្គ (MRC) មានសមាជិក ៤ ប្រទេសគឺ៖', optionA: 'ចិន មីយ៉ាន់ម៉ា ឥណ្ឌា', optionB: 'កម្ពុជា ឡាវ ថៃ និងវៀតណាម', optionC: 'ម៉ាឡេស៊ី សិង្ហបុរី', optionD: 'ជប៉ុន កូរ៉េ', correctOption: 'B' },
+                        { questionText: '២. តំបន់អាស៊ីអាគ្នេយ៍ចែកចេញជាភូមិភាគធំៗ ២ គឺ៖', optionA: 'អឺរ៉ុប និងអាមេរិក', optionB: 'តំបន់ប៉ូល និងវាលខ្សាច់', optionC: 'អាស៊ីអាគ្នេយ៍ដីគោក និងអាស៊ីអាគ្នេយ៍ប្រជុំកោះ', optionD: 'ទ្វីបអាហ្វ្រិក', correctOption: 'C' },
+                        { questionText: '៣. តំបន់ប្រជុំកោះអាស៊ីអាគ្នេយ៍ (ឥណ្ឌូនេស៊ី ហ្វីលីពីន) ឧស្សាហ៍កើតភ្នំភ្លើង និងរញ្ជួយដីដោយសារ៖', optionA: 'ស្ថិតលើខ្សែក្រវាត់ភ្លើងប៉ាស៊ីហ្វិក (Ring of Fire)', optionB: 'ខ្យល់មូសុង', optionC: 'ទឹកជំនន់ទន្លេ', optionD: 'រដូវរងា', correctOption: 'A' },
+                        { questionText: '៤. ច្រកសមុទ្រយុទ្ធសាស្ត្រពាណិជ្ជកម្មដ៏សំខាន់តភ្ជាប់មហាសមុទ្រឥណ្ឌា និងប៉ាស៊ីហ្វិកគឺ៖', optionA: 'ទន្លេបាសាក់', optionB: 'ព្រែកជីកប៉ាណាម៉ា', optionC: 'ច្រកសមុទ្រហ្ស៊ីប្រាល់តា', optionD: 'ច្រកសមុទ្រម៉ាឡាកា (Strait of Malacca)', correctOption: 'D' },
+                        { questionText: '៥. បឹងទឹកសាបធំជាងគេនៅអាស៊ីអាគ្នេយ៍ និងជាបេះដូងមច្ឆជាតិកម្ពុជាគឺ៖', optionA: 'បឹងតូបា', optionB: 'បឹងទន្លេសាប', optionC: 'បឹងបៃកាល់', optionD: 'បឹងវិចតូរីយ៉ា', correctOption: 'B' }
+                    ],
+                    q3: [
+                        { questionText: '១. តំបន់អាស៊ីអាគ្នេយ៍ជាតំបន់ផលិត និងនាំចេញផលិតផលកសិកម្មណាឈានមុខគេលើពិភពលោក?', optionA: 'សាច់គោអឺរ៉ុប', optionB: 'ស្រូវសាលី និងផ្លែប៉ោម', optionC: 'អង្ករ កៅស៊ូធម្មជាតិ ប្រេងដូង និងកាហ្វេ', optionD: 'ទឹកកក', correctOption: 'C' },
+                        { questionText: '២. ប្រទេសណាក្នុងអាស៊ានមានប្រាក់ចំណូលសំខាន់ពីប្រេងកាត និងឧស្ម័នធម្មជាតិ?', optionA: 'ប្រ៊ុយណេ និងម៉ាឡេស៊ី', optionB: 'ឡាវ', optionC: 'សិង្ហបុរី', optionD: 'កម្ពុជា', correctOption: 'A' },
+                        { questionText: '៣. ទីផ្សារតែមួយ និងមូលដ្ឋានផលិតកម្មតែមួយនៃអាស៊ានហៅថា៖', optionA: 'G20', optionB: 'អង្គការ UN', optionC: 'អង្គការ WHO', optionD: 'សហគមន៍សេដ្ឋកិច្ចអាស៊ាន (AEC)', correctOption: 'D' },
+                        { questionText: '៤. ប្រព័ន្ធដាំដុះដោយប្រើគ្រឿងយន្ត បច្ចេកវិទ្យាទំនើប និងប្រព័ន្ធធារាសាស្ត្រហៅថា៖', optionA: 'ការបរបាញ់', optionB: 'កសិកម្មចល័ត', optionC: 'ប្រពលវប្បកម្ម (Intensive Farming)', optionD: 'ការរើសអនុផលព្រៃ', correctOption: 'C' },
+                        { questionText: '៥. ផលិតផលក្នុងស្រុកសរុប (GDP) វាស់ស្ទង់អ្វី?', optionA: 'ផ្ទៃដីកសិកម្ម', optionB: 'តម្លៃទំនិញ និងសេវាសរុបដែលផលិតក្នុងប្រទេសក្នុងរយៈពេល ១ ឆ្នាំ', optionC: 'ចំនួនខេត្ត', optionD: 'កម្ពស់ភ្នំ', correctOption: 'B' }
+                    ]
+                },
+                g12_social: {
+                    pts: [15, 15, 15, 30], duration: 90,
+                    desc: 'សេដ្ឋកិច្ចកម្ពុជាបាក់ឌុប ១៥ + មហាអំណាចសេដ្ឋកិច្ច ១៥ + ពាណិជ្ជកម្ម-HDI-GDP ១៥ + វិភាគបាក់ឌុប ៣០',
+                    toastTitle: 'បានផ្ទុកគំរូ ភូមិវិទ្យា ថ្នាក់ទី ១២ សង្គម បាក់ឌុប (៧៥ ពិន្ទុ / ៩០ នាទី)!',
+                    formulas: 'រូបមន្តបាក់ឌុប ថ្នាក់ទី ១២ សង្គម (MoEYS)៖\n• តុល្យភាពពាណិជ្ជកម្ម = នាំចេញ - នាំចូល  |  GDP ក្នុងម្នាក់ = GDP សរុប / ប្រជាជន\n• សមាមាត្រវិស័យ (%) = (តម្លៃវិស័យ / GDP សរុប) × 100%',
+                    writingPrompt: '១. (១៥ ពិន្ទុ) វិភាគពីសក្តានុពល បញ្ហាប្រឈម និងទិសដៅទំនើបកម្មនៃវិស័យកសិកម្ម និងឧស្សាហកម្មកែច្នៃនៅកម្ពុជា ដើម្បីឈានទៅសម្រេចចក្ខុវិស័យកម្ពុជាឆ្នាំ ២០៣០ និង ២០៥០ ។\n២. (១៥ ពិន្ទុ) ប្រទេសមួយនាំចេញទំនិញតម្លៃ 24,000 លានដុល្លារ និងនាំចូល 26,000 លានដុល្លារ (ប្រជាជន 16 លាននាក់, GDP = 32,000 លានដុល្លារ)។\n   ក) គណនាតុល្យភាពពាណិជ្ជកម្ម និង GDP សម្រាប់មនុស្សម្នាក់។\n   ខ) ពន្យល់ពីកត្តាដែលធ្វើឱ្យប្រទេសជប៉ុនក្លាយជាមហាអំណាចសេដ្ឋកិច្ច បើទោះបីខ្វះធនធានរ៉ែធម្មជាតិ។',
+                    q1: [
+                        { questionText: '១. វិស័យណាដែលស្រូបយកកម្លាំងពលកម្មច្រើនជាងគេនៅជនបទកម្ពុជា?', optionA: 'វិស័យអវកាស', optionB: 'វិស័យកសិកម្ម', optionC: 'វិស័យនាវាចរណ៍', optionD: 'រ៉ែប្រេងកាត', correctOption: 'B' },
+                        { questionText: '២. ឧស្សាហកម្មនាំចេញសំខាន់បំផុតរបស់កម្ពុជាដែលផ្តល់ការងារដល់កម្មកររាប់សែននាក់គឺ៖', optionA: 'វាយនភណ្ឌ កាត់ដេរសម្លៀកបំពាក់ ស្បែកជើង និងផលិតផលធ្វើដំណើរ', optionB: 'ផលិតយន្តហោះ', optionC: 'ផលិតនាវាមុជទឹក', optionD: 'ធ្យូងថ្ម', correctOption: 'A' },
+                        { questionText: '៣. តំបន់សេដ្ឋកិច្ចពិសេស (SEZ) នៅភ្នំពេញ បាវិត ប៉ោយប៉ែត និងព្រះសីហនុមានគោលដៅអ្វី?', optionA: 'បិទរោងចក្រ', optionB: 'កាត់បន្ថយពាណិជ្ជកម្ម', optionC: 'ទាក់ទាញវិនិយោគបរទេស ធ្វើពិពិធកម្មឧស្សាហកម្ម និងបង្កើតការងារ', optionD: 'ដំឡើងពន្ធខ្ពស់', correctOption: 'C' },
+                        { questionText: '៤. ប៉ូលសេដ្ឋកិច្ច និងទេសចរណ៍ធំៗទាំង ៣ របស់កម្ពុជាគឺ៖', optionA: 'តាកែវ ព្រៃវែង ស្វាយរៀង', optionB: 'កែប ប៉ៃលិន ឧត្តរមានជ័យ', optionC: 'ស្ទឹងត្រែង មណ្ឌលគិរី ព្រះវិហារ', optionD: 'ភ្នំពេញ (សេដ្ឋកិច្ច), សៀមរាប (វប្បធម៌-ប្រវត្តិសាស្ត្រ), តំបន់ឆ្នេរព្រះសីហនុ (ពាណិជ្ជកម្ម-សមុទ្រ)', correctOption: 'D' },
+                        { questionText: '៥. ព្រែកជីកហ្វូណនតេជោ និងកំពង់ផែទឹកជ្រៅមានសារៈសំខាន់យុទ្ធសាស្ត្រអ្វី?', optionA: 'បង្កើនថ្លៃទំនិញ', optionB: 'កាត់បន្ថយថ្លៃដឹកជញ្ជូន បង្កើនភាពប្រកួតប្រជែងពាណិជ្ជកម្ម និងធារាសាស្ត្រ', optionC: 'បិទផ្លូវទឹក', optionD: 'កាត់បន្ថយកសិកម្ម', correctOption: 'B' }
+                    ],
+                    q2: [
+                        { questionText: '១. មហាអំណាចសេដ្ឋកិច្ចលេខ ១ និងលេខ ២ លើពិភពលោក (តាម GDP) គឺ៖', optionA: 'កាណាដា និងអូស្ត្រាលី', optionB: 'បារាំង និងអ៊ីតាលី', optionC: 'សហរដ្ឋអាមេរិក និងចិន', optionD: 'ប្រេស៊ីល និងម៉ិកស៊ិក', correctOption: 'C' },
+                        { questionText: '២. មូលដ្ឋានជោគជ័យសេដ្ឋកិច្ចរបស់ប្រទេសជប៉ុនគឺ៖', optionA: 'ធនធានមនុស្សមានវិន័យ ការអប់រំ វិទ្យាសាស្ត្រ-បច្ចេកវិទ្យា និងឧស្សាហកម្មកែច្នៃ', optionB: 'មានរ៉ែប្រេងកាតច្រើនបំផុត', optionC: 'ផ្ទៃដីកសិកម្មធំបំផុត', optionD: 'ប្រជាជនវ័យក្មេងច្រើន', correctOption: 'A' },
+                        { questionText: '៣. តំបន់បច្ចេកវិទ្យាព័ត៌មានល្បីល្បាញជាងគេរបស់អាមេរិកនៅរដ្ឋកាលីហ្វ័រញ៉ាគឺ៖', optionA: 'មហាសមុទ្រអាកទិក', optionB: 'វ៉លស្ត្រីត', optionC: 'ហូលីវូដ', optionD: 'ជ្រលងស៊ីលីកូន (Silicon Valley)', correctOption: 'D' },
+                        { questionText: '៤. ប្រាក់អឺរ៉ូ (€) ជារូបិយប័ណ្ណរួមរបស់តំបន់សេដ្ឋកិច្ចណា?', optionA: 'អាស៊ាន', optionB: 'តំបន់អឺរ៉ូនៃសហភាពអឺរ៉ុប (EU)', optionC: 'អាមេរិកខាងជើង', optionD: 'អាហ្វ្រិក', correctOption: 'B' },
+                        { questionText: '៥. កំណែទម្រង់បើកចំហសេដ្ឋកិច្ចចិនឆ្នាំ ១៩៧៨ ដឹកនាំដោយអ្នកណា?', optionA: 'ខុងជឺ', optionB: 'ម៉ៅ សេទុង', optionC: 'តេង សៀវភីង', optionD: 'ស៊ុន យ៉ាត់សេន', correctOption: 'C' }
+                    ],
+                    q3: [
+                        { questionText: '១. ប្រសិនបើតម្លៃនាំចេញធំជាងតម្លៃនាំចូល តុល្យភាពពាណិជ្ជកម្មមានលក្ខណៈដូចម្តេច?', optionA: 'អតិរេកពាណិជ្ជកម្ម (Surplus / វិជ្ជមាន)', optionB: 'ឱនភាពពាណិជ្ជកម្ម', optionC: 'ក្ស័យធន', optionD: 'ស្មើសូន្យ', correctOption: 'A' },
+                        { questionText: '២. វិស័យទី ៣ (Tertiary Sector) នៃសេដ្ឋកិច្ចរួមមានអ្វីខ្លះ?', optionA: 'ជីករ៉ែ', optionB: 'ដាំស្រូវ និងនេសាទ', optionC: 'រោងចក្រផលិតដែក', optionD: 'សេវាកម្ម ពាណិជ្ជកម្ម ធនាគារ ទេសចរណ៍ ដឹកជញ្ជូន និងអប់រំ', correctOption: 'D' },
+                        { questionText: '៣. សកលភាវូបនីយកម្មសេដ្ឋកិច្ចជំរុញឱ្យមានអ្វី?', optionA: 'ការបញ្ឈប់អ៊ីនធឺណិត', optionB: 'ការបិទព្រំដែន', optionC: 'ការតភ្ជាប់ពាណិជ្ជកម្ម វិនិយោគ និងបច្ចេកវិទ្យាឆ្លងដែនកាន់តែលឿន', optionD: 'ការកាត់ផ្តាច់ពាណិជ្ជកម្ម', correctOption: 'C' },
+                        { questionText: '៤. សូចនាករ ៣ នៃសន្ទស្សន៍អភិវឌ្ឍន៍មនុស្ស (HDI) គឺ៖', optionA: 'ចំនួនភ្នំ ទន្លេ និងសមុទ្រ', optionB: 'អាយុសង្ឃឹមរស់ (សុខភាព), ការអប់រំ និងប្រាក់ចំណូលជាតិ (GNI/នាក់)', optionC: 'ចំនួនទាហាន', optionD: 'តម្លៃមាស', correctOption: 'B' },
+                        { questionText: '៥. ការធ្វើ «ពិពិធកម្មសេដ្ឋកិច្ច» មានន័យដូចម្តេច?', optionA: 'ឈប់នាំចេញ', optionB: 'ផលិតតែអង្ករម្យ៉ាង', optionC: 'បិទរោងចក្រទាំងអស់', optionD: 'ពង្រីកប្រភពចំណូល និងផលិតផលច្រើនមុខ មិនពឹងផ្អែកតែវិស័យមួយ', correctOption: 'D' }
+                    ]
+                }
+            },
+            'សីលធម៌': {
+                sciLabel: '៥០ ពិន្ទុ / ៦០ នាទី',
+                socLabel: '៧៥ ពិន្ទុ / ៩០ នាទី',
+                g11_science: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    desc: 'សីលធម៌យុវជន-ឌីជីថល ១០ + ច្បាប់-សិទ្ធិពលរដ្ឋ ១០ + ស្ថាប័នរដ្ឋ ១០ + វិភាគសង្ខេប ២០',
+                    toastTitle: 'បានផ្ទុកគំរូ សីលធម៌-ពលរដ្ឋវិជ្ជា ថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: 'គោលការណ៍ថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (MoEYS)៖\n• ពលរដ្ឋឌីជីថលប្រកបដោយក្រមសីលធម៌  |  អំណាច ៣ (នីតិប្បញ្ញត្តិ នីតិប្រតិបត្តិ តុលាការ)  |  សិទ្ធិ និងកាតព្វកិច្ច',
+                    writingPrompt: '១. (១០ ពិន្ទុ) ក្នុងសម័យបច្ចេកវិទ្យាឌីជីថល តើយុវជនគួរប្រតិបត្តិក្រមសីលធម៌អ្វីខ្លះពេលប្រើប្រាស់បណ្តាញសង្គម និង AI?\n២. (១០ ពិន្ទុ) ហេតុអ្វីបានជាការគោរពច្បាប់ចរាចរណ៍ជាកាតព្វកិច្ចសីលធម៌ និងច្បាប់ដ៏សំខាន់របស់ពលរដ្ឋគ្រប់រូប?',
+                    q1: [
+                        { questionText: '១. លក្ខណៈសម្បត្តិសំខាន់នៃ «ពលរដ្ឋឌីជីថលល្អ» គឺ៖', optionA: 'គោរពសិទ្ធិឯកជន មិនផ្សាយព័ត៌មានក្លែងក្លាយ និងប្រើភាសាថ្លៃថ្នូរ', optionB: 'ចែករំលែកព័ត៌មានមិនច្បាស់លាស់', optionC: 'ជេរប្រមាថតាមអនឡាញ', optionD: 'លួចគណនីអ្នកដទៃ', correctOption: 'A' },
+                        { questionText: '២. កម្មសិទ្ធិបញ្ញា និងសីលធម៌សិក្សាហាមឃាត់ទង្វើអ្វី?', optionA: 'ការសួរគ្រូ', optionB: 'ការស្រាវជ្រាវដោយខ្លួនឯង', optionC: 'ការលួចចម្លងស្នាដៃអ្នកដទៃដោយមិនយោងប្រភព (Plagiarism)', optionD: 'ការអានសៀវភៅ', correctOption: 'C' },
+                        { questionText: '៣. ព្រហ្មវិហារធម៌ ៤ ដែលជាមូលដ្ឋាននៃការរួមរស់ដោយសុខដុមគឺ៖', optionA: 'ប្រជែង ឈ្នានីស', optionB: 'លោភៈ ទោសៈ មោហៈ', optionC: 'ទ្រព្យ យស សក្តិ', optionD: 'មេត្តា ករុណា មុទិតា ឧបេក្ខា', correctOption: 'D' },
+                        { questionText: '៤. ការស្ម័គ្រចិត្តជួយសហគមន៍បណ្តុះគុណតម្លៃអ្វីដល់យុវជន?', optionA: 'ភាពអាត្មានិយម', optionB: 'ទំនួលខុសត្រូវសង្គម សាមគ្គីភាព និងមនុស្សធម៌', optionC: 'ការរើសអើង', optionD: 'ការខាតពេល', correctOption: 'B' },
+                        { questionText: '៥. ការគោរពដឹងគុណមាតាបិតា និងលោកគ្រូ-អ្នកគ្រូហៅថាធម៌អ្វី?', optionA: 'ឥស្សា', optionB: 'មច្ឆរិយៈ', optionC: 'កតញ្ញូតាធម៌ និងកតវេទិតាធម៌', optionD: 'ទោសៈ', correctOption: 'C' }
+                    ],
+                    q2: [
+                        { questionText: '១. ពលរដ្ឋខ្មែរទាំងពីរភេទមានសិទ្ធិបោះឆ្នោតចាប់ពីអាយុប៉ុន្មាន?', optionA: '១៨ ឆ្នាំឡើងទៅ', optionB: '១៥ ឆ្នាំ', optionC: '២១ ឆ្នាំ', optionD: '២៥ ឆ្នាំ', correctOption: 'A' },
+                        { questionText: '២. ទង្វើណាជាការបំពានច្បាប់ចរាចរណ៍ផ្លូវគោកដ៏គ្រោះថ្នាក់?', optionA: 'បើកតាមល្បឿនកំណត់', optionB: 'ឈប់ពេលភ្លើងក្រហម', optionC: 'ពាក់ខ្សែក្រវាត់សុវត្ថិភាព', optionD: 'បើកបរក្នុងស្ថានភាពស្រវឹង និងមិនពាក់មួកសុវត្ថិភាព', correctOption: 'D' },
+                        { questionText: '៣. សិទ្ធិទទួលបានការអប់រំជាមូលដ្ឋាននៅកម្ពុជាត្រូវបានធានាដោយច្បាប់ណា?', optionA: 'ច្បាប់ចរាចរណ៍', optionB: 'រដ្ឋធម្មនុញ្ញ (អប់រំ ៩ ឆ្នាំដោយឥតគិតថ្លៃនៅសាលារដ្ឋ)', optionC: 'ច្បាប់ពន្ធដារ', optionD: 'កិច្ចសន្យាផ្ទាល់ខ្លួន', correctOption: 'B' },
+                        { questionText: '៤. សមភាពយេនឌ័រក្នុងការអប់រំ និងវិទ្យាសាស្ត្រមានន័យថា៖', optionA: 'ស្រីមិនអាចធ្វើវិស្វករ', optionB: 'តែប្រុសអាចរៀនវិទ្យាសាស្ត្រ', optionC: 'សិស្សស្រី និងសិស្សប្រុសមានឱកាសស្មើគ្នាក្នុងការសិក្សាគ្រប់មុខវិជ្ជា STEM', optionD: 'បែងចែកសាលា', correctOption: 'C' },
+                        { questionText: '៥. កាតព្វកិច្ចសំខាន់របស់ពលរដ្ឋចំពោះជាតិមាតុភូមិគឺ៖', optionA: 'គោរពច្បាប់ បង់ពន្ធ ការពារបរិស្ថាន និងការពារមាតុភូមិ', optionB: 'មិនអើពើច្បាប់', optionC: 'បំផ្លាញទ្រព្យសាធារណៈ', optionD: 'បំពុលបរិស្ថាន', correctOption: 'A' }
+                    ],
+                    q3: [
+                        { questionText: '១. ស្ថាប័នណាអនុវត្តអំណាច «នីតិប្រតិបត្តិ» នៅកម្ពុជា?', optionA: 'ព្រឹទ្ធសភា', optionB: 'តុលាការកំពូល', optionC: 'រដ្ឋសភា', optionD: 'រាជរដ្ឋាភិបាល', correctOption: 'D' },
+                        { questionText: '២. អំណាចតុលាការមានតួនាទីសំខាន់ធ្វើអ្វី?', optionA: 'ប្រមូលពន្ធ', optionB: 'តាក់តែងច្បាប់', optionC: 'ការពារសិទ្ធិសេរីភាពពលរដ្ឋ និងជំនុំជម្រះក្តីដោយឯករាជ្យ យុត្តិធម៌', optionD: 'គ្រប់គ្រងសាលារៀន', correctOption: 'C' },
+                        { questionText: '៣. ប្រព័ន្ធដឹកនាំរបស់ព្រះរាជាណាចក្រកម្ពុជាគឺ៖', optionA: 'សាធារណរដ្ឋប្រធានាធិបតី', optionB: 'រាជានិយមអាស្រ័យរដ្ឋធម្មនុញ្ញ និងប្រជាធិបតេយ្យសេរីពហុបក្ស', optionC: 'រដ្ឋឯកបក្ស', optionD: 'រដ្ឋយោធា', correctOption: 'B' },
+                        { questionText: '៤. ការដោះស្រាយទំនាស់ក្នុងក្រុមដោយ «ការសន្ទនា និងស្តាប់ហេតុផលគ្នា» ជាវិធីអ្វី?', optionA: 'ការផ្ដាច់ទំនាក់ទំនង', optionB: 'អំពើហិង្សា', optionC: 'ការគំរាមកំហែង', optionD: 'ដំណោះស្រាយដោយសន្តិវិធី (ឈ្នះ-ឈ្នះ)', correctOption: 'D' },
+                        { questionText: '៥. បាវចនាជាតិនៃព្រះរាជាណាចក្រកម្ពុជាគឺ៖', optionA: 'សេរីភាព ឯករាជ្យ', optionB: 'ជាតិ សាសនា ព្រះមហាក្សត្រ', optionC: 'សន្តិភាព យុត្តិធម៌', optionD: 'វប្បធម៌ អរិយធម៌', correctOption: 'B' }
+                    ]
+                },
+                g12_science: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    desc: 'ក្រមសីលធម៌វិជ្ជាជីវៈ ១០ + នីតិរដ្ឋ-ប្រឆាំងពុករលួយ ១០ + អភិបាលកិច្ចល្អ-សន្តិភាព ១០ + វិភាគសង្ខេប ២០',
+                    toastTitle: 'បានផ្ទុកគំរូ សីលធម៌-ពលរដ្ឋវិជ្ជា ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: 'គោលការណ៍ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (MoEYS)៖\n• ធាតុផ្សំអភិបាលកិច្ចល្អ ៤៖ តម្លាភាព, គណនេយ្យភាព, នីតិរដ្ឋ, ការចូលរួម  |  ក្រមសីលធម៌វិទ្យាសាស្ត្រ និងវិជ្ជាជីវៈ',
+                    writingPrompt: '១. (១០ ពិន្ទុ) តើអ្វីជា «ក្រមសីលធម៌វិជ្ជាជីវៈ» សម្រាប់អ្នកវិទ្យាសាស្ត្រ គ្រូពេទ្យ ឬវិស្វករ? ហេតុអ្វីក្រមសីលធម៌នេះសំខាន់ចំពោះសង្គម?\n២. (១០ ពិន្ទុ) ពន្យល់ពីតួនាទីនៃ «នីតិរដ្ឋ» និង «តម្លាភាព» ក្នុងការទប់ស្កាត់អំពើពុករលួយ និងជំរុញការអភិវឌ្ឍប្រទេស។',
+                    q1: [
+                        { questionText: '១. ក្រមសីលធម៌វិទ្យាសាស្ត្រ និងបច្ចេកវិទ្យាតម្រូវឱ្យអ្នកស្រាវជ្រាវប្រកាន់ខ្ជាប់អ្វី?', optionA: 'ផលិតអាវុធគ្រោះថ្នាក់', optionB: 'ក្លែងបន្លំលទ្ធផលពិសោធន៍', optionC: 'ភាពស្មោះត្រង់ទិន្នន័យ សុវត្ថិភាពមនុស្សជាតិ និងការពារបរិស្ថាន', optionD: 'លាក់បាំងហានិភ័យ', correctOption: 'C' },
+                        { questionText: '២. «ទំនួលខុសត្រូវវិជ្ជាជីវៈ» (Professional Accountability) មានន័យថា៖', optionA: 'គិតតែប្រាក់ផ្ទាល់ខ្លួន', optionB: 'បន្ទោសអ្នកដទៃពេលខុស', optionC: 'ធ្វេសប្រហែសការងារ', optionD: 'ទទួលខុសត្រូវលើលទ្ធផលការងារ និងបម្រើប្រយោជន៍សាធារណៈដោយសុចរិត', correctOption: 'D' },
+                        { questionText: '៣. ទិវាសិទ្ធិមនុស្សអន្តរជាតិប្រារព្ធឡើងនៅថ្ងៃណាជារៀងរាល់ឆ្នាំ?', optionA: '៨ មីនា', optionB: '១០ ធ្នូ', optionC: '១ មិថុនា', optionD: '៩ វិច្ឆិកា', correctOption: 'B' },
+                        { questionText: '៤. ការប្រឆាំងនឹងការរើសអើងពូជសាសន៍ សាសនា និងភេទ បង្ហាញពីគុណតម្លៃអ្វី?', optionA: 'ភាពជ្រុលនិយម', optionB: 'ការបែកបាក់', optionC: 'សមភាព សេចក្តីថ្លៃថ្នូរមនុស្ស និងសុខដុមនីយកម្មសង្គម', optionD: 'ការមិនអត់ឱន', correctOption: 'C' },
+                        { questionText: '៥. សុចរិតភាព (Integrity) ក្នុងការប្រឡងបាក់ឌុបបង្ហាញតាមទង្វើណា?', optionA: 'ខិតខំរៀន និងធ្វើវិញ្ញាសាដោយសមត្ថភាពខ្លួនឯងមិនលួចចម្លង', optionB: 'លួចមើលគ្នា', optionC: 'នាំឯកសារចូលបន្ទប់ប្រឡង', optionD: 'ទិញចម្លើយ', correctOption: 'A' }
+                    ],
+                    q2: [
+                        { questionText: '១. ក្នុងប្រទេសនីតិរដ្ឋ តើច្បាប់ណាមានអានុភាពខ្ពស់បំផុតលើច្បាប់ទាំងអស់?', optionA: 'ដីកាឃុំ', optionB: 'សេចក្តីជូនដំណឹង', optionC: 'ប្រកាសក្រសួង', optionD: 'រដ្ឋធម្មនុញ្ញ', correctOption: 'D' },
+                        { questionText: '២. អង្គភាពប្រឆាំងអំពើពុករលួយ (ACU) មានបេសកកម្មចម្បងអ្វី?', optionA: 'ប្រមូលពន្ធគយ', optionB: 'អប់រំ បង្ការ ទប់ស្កាត់ និងបង្ក្រាបអំពើពុករលួយ', optionC: 'បោះពុម្ពប្រាក់', optionD: 'គ្រប់គ្រងចរាចរណ៍', correctOption: 'B' },
+                        { questionText: '៣. ការផ្តល់ ឬទទួលសំណូកដើម្បីបានផលប្រយោជន៍ខុសច្បាប់ជាអំពើអ្វី?', optionA: 'ពាណិជ្ជកម្មសេរី', optionB: 'សប្បុរសធម៌', optionC: 'អំពើពុករលួយ (ខុសច្បាប់ និងសីលធម៌)', optionD: 'កាតព្វកិច្ចពលរដ្ឋ', correctOption: 'C' },
+                        { questionText: '៤. អាណត្តិនៃរដ្ឋសភាកម្ពុជាមានរយៈពេលប៉ុន្មានឆ្នាំ?', optionA: '៥ ឆ្នាំ', optionB: '៣ ឆ្នាំ', optionC: '៤ ឆ្នាំ', optionD: '៧ ឆ្នាំ', correctOption: 'A' },
+                        { questionText: '៥. តើស្ថាប័នណាធានាថាគ្រប់ច្បាប់អនុម័តដោយសភាស្របតាមរដ្ឋធម្មនុញ្ញ?', optionA: 'ក្រសួងពាណិជ្ជកម្ម', optionB: 'ធនាគារជាតិ', optionC: 'គណៈមេធាវី', optionD: 'ក្រុមប្រឹក្សាធម្មនុញ្ញ', correctOption: 'D' }
+                    ],
+                    q3: [
+                        { questionText: '១. គោលការណ៍ «គណនេយ្យភាព» (Accountability) ក្នុងអភិបាលកិច្ចល្អមានន័យថា៖', optionA: 'លាក់បាំងថវិកា', optionB: 'មិនបាច់ពន្យល់ប្រជាជន', optionC: 'អ្នកដឹកនាំ និងស្ថាប័នត្រូវទទួលខុសត្រូវ និងរាយការណ៍ចំពោះការសម្រេចចិត្តរបស់ខ្លួន', optionD: 'ធ្វើតាមអំពើចិត្ត', correctOption: 'C' },
+                        { questionText: '២. ការអភិវឌ្ឍប្រកបដោយចីរភាពរបស់ UN (SDGs) មានគោលដៅសរុបប៉ុន្មាន?', optionA: '៥ គោលដៅ', optionB: '១៧ គោលដៅ', optionC: '១០ គោលដៅ', optionD: '២៥ គោលដៅ', correctOption: 'B' },
+                        { questionText: '៣. ការចូលរួមរបស់ប្រជាពលរដ្ឋក្នុងកិច្ចការឃុំ-សង្កាត់ជាផ្នែកនៃគោលនយោបាយអ្វី?', optionA: 'អាណានិគម', optionB: 'មជ្ឈការផ្តាច់មុខ', optionC: 'ការបិទសិទ្ធិ', optionD: 'វិមជ្ឈការ និងវិសហមជ្ឈការ', correctOption: 'D' },
+                        { questionText: '៤. សន្តិភាពមានសារៈសំខាន់បំផុតសម្រាប់អ្វី?', optionA: 'បង្កើនជម្លោះ', optionB: 'ជាគ្រឹះនៃការអប់រំ សេដ្ឋកិច្ច សិទ្ធិមនុស្ស និងសុខដុមរមនាសង្គម', optionC: 'បង្អាក់វិទ្យាសាស្ត្រ', optionD: 'គ្មានសារៈសំខាន់', correctOption: 'B' },
+                        { questionText: '៥. តើយុវជនអាចរួមចំណែកកសាងវប្បធម៌សន្តិភាពដោយរបៀបណា?', optionA: 'អហិង្សា អត់ឱន គោរពច្បាប់ និងផ្សព្វផ្សាយការយោគយល់គ្នា', optionB: 'ញុះញង់ឱ្យឈ្លោះ', optionC: 'រើសអើងអ្នកដទៃ', optionD: 'ប្រើអំពើហិង្សា', correctOption: 'A' }
+                    ]
+                },
+                g11_social: {
+                    pts: [15, 15, 15, 30], duration: 90,
+                    desc: 'សីលធម៌-ទស្សនវិជ្ជាសង្គម ១៥ + ច្បាប់-សិទ្ធិមនុស្ស ១៥ + រដ្ឋ-ប្រជាធិបតេយ្យ ១៥ + វិភាគស៊ីជម្រៅ ៣០',
+                    toastTitle: 'បានផ្ទុកគំរូ សីលធម៌-ពលរដ្ឋវិជ្ជា ថ្នាក់ទី ១១ សង្គម (៧៥ ពិន្ទុ / ៩០ នាទី)!',
+                    formulas: 'ឯកសារថ្នាក់ទី ១១ សង្គម (MoEYS)៖\n• សីល ៥ និងព្រហ្មវិហារធម៌ ៤  |  សេចក្តីប្រកាសជាសកលស្តីពីសិទ្ធិមនុស្ស (១៩៤៨)  |  អនុសញ្ញាសិទ្ធិកុមារ (CRC ១៩៨៩)',
+                    writingPrompt: '១. (១៥ ពិន្ទុ) វិភាគពីតួនាទីនៃ «គ្រួសារ» និង «សាលារៀន» ក្នុងការបណ្តុះបណ្តាលសីលធម៌ ចរិយាធម៌ និងភាពជាពលរដ្ឋល្អដល់យុវជនកម្ពុជា។\n២. (១៥ ពិន្ទុ) ពន្យល់ពីទំនាក់ទំនងរវាង «សេរីភាពបញ្ចេញមតិ» និង «ការគោរពសិទ្ធិ និងកិត្តិយសអ្នកដទៃ» ក្នុងសង្គមប្រជាធិបតេយ្យនីតិរដ្ឋ ដោយលើកឧទាហរណ៍ជាក់ស្តែង។',
+                    q1: [
+                        { questionText: '១. សីល ៥ ក្នុងព្រះពុទ្ធសាសនារួមមានវៀរចាកអ្វីខ្លះ?', optionA: 'ការហាត់កីឡា', optionB: 'ការរៀនសូត្រ', optionC: 'ការធ្វើពាណិជ្ជកម្ម', optionD: 'សម្លាប់សត្វ លួចទ្រព្យ ប្រព្រឹត្តខុសក្នុងកាម ភូតកុហក និងគ្រឿងស្រវឹង', correctOption: 'D' },
+                        { questionText: '២. «មនសិការសីលធម៌» (Moral Conscience) មានតួនាទីអ្វីចំពោះបុគ្គលម្នាក់ៗ?', optionA: 'បង្ខំឱ្យធ្វើអាក្រក់', optionB: 'វិនិច្ឆ័យអំពើល្អ-អាក្រក់ និងដឹកនាំអាកប្បកិរិយាពីខាងក្នុងចិត្ត', optionC: 'ជំនួសច្បាប់រដ្ឋទាំងស្រុង', optionD: 'វាស់ទ្រព្យសម្បត្តិ', correctOption: 'B' },
+                        { questionText: '៣. ធម៌សង្គហវត្ថុ ៤ ដែលចងសាមគ្គីភាពសង្គមរួមមាន៖', optionA: 'អំណាច និងប្រាក់កាស', optionB: 'កំហឹង និងការសងសឹក', optionC: 'ទាន (ចែករំលែក), បិយវាចា (ពាក្យផ្អែមល្ហែម), អត្ថចរិយា (ប្រព្រឹត្តប្រយោជន៍), សមានត្តតា (តាំងខ្លួនស្មើ)', optionD: 'ភាពអាត្មានិយម', correctOption: 'C' },
+                        { questionText: '៤. ការរួមរស់ដោយសុខដុមរមនារវាងសាសនាផ្សេងៗនៅកម្ពុជាបង្ហាញពីគោលការណ៍អ្វី?', optionA: 'សេរីភាពខាងជំនឿសាសនា និងការអត់ឱនគ្នា', optionB: 'ការបង្ខំឱ្យកាន់សាសនាតែមួយ', optionC: 'ការរើសអើងសាសនា', optionD: 'ជម្លោះជំនឿ', correctOption: 'A' },
+                        { questionText: '៥. ករណីយកិច្ចកូនចំពោះមាតាបិតាក្នុងគិហិបដិបត្តិមានប៉ុន្មានប្រការ?', optionA: '១០ ប្រការ', optionB: '២ ប្រការ', optionC: '១ ប្រការ', optionD: '៥ ប្រការ (ចិញ្ចឹមបីបាច់ ជួយកិច្ចការ រក្សាវង្សត្រកូល ធ្វើខ្លួនសមទទួលមរតក ធ្វើបុណ្យឧទ្ទិស)', correctOption: 'D' }
+                    ],
+                    q2: [
+                        { questionText: '១. អនុសញ្ញាស្តីពីសិទ្ធិកុមារ (CRC ១៩៨៩) កំណត់អាយុកុមារត្រឹមអាយុប៉ុន្មាន?', optionA: 'ក្រោម ១២ ឆ្នាំ', optionB: 'ក្រោម ១៨ ឆ្នាំ', optionC: 'ក្រោម ១៥ ឆ្នាំ', optionD: 'ក្រោម ២១ ឆ្នាំ', correctOption: 'B' },
+                        { questionText: '២. អនុសញ្ញា CEDAW របស់អង្គការសហប្រជាជាតិសំដៅការពារសិទ្ធិក្រុមណា?', optionA: 'អាកាសចរណ៍', optionB: 'ពាណិជ្ជកម្មសមុទ្រ', optionC: 'លុបបំបាត់រាល់ទម្រង់នៃការរើសអើងប្រឆាំងនឹងនារីភេទ (ស្ត្រី)', optionD: 'កម្មសិទ្ធិដីធ្លីតែម្យ៉ាង', correctOption: 'C' },
+                        { questionText: '៣. លក្ខណៈសំខាន់ៗនៃសិទ្ធិមនុស្សគឺ៖', optionA: 'មានតាំងពីកំណើត សកល មិនអាចផ្ទេរ ឬបែងចែកបាន', optionB: 'អាចទិញលក់បាន', optionC: 'មានតែសម្រាប់អ្នកមាន', optionD: 'បង្កើតតាមចិត្តបុគ្គល', correctOption: 'A' },
+                        { questionText: '៤. ក្នុងក្រមរដ្ឋប្បវេណីកម្ពុជា អាយុអាពាហ៍ពិពាហ៍ស្របច្បាប់សម្រាប់បុរស និងស្ត្រីគឺ៖', optionA: '២៥ ឆ្នាំ', optionB: '១៤ ឆ្នាំ', optionC: '១៥ ឆ្នាំ', optionD: 'ចាប់ពី ១៨ ឆ្នាំពេញឡើងទៅ', correctOption: 'D' },
+                        { questionText: '៥. ការប្រើប្រាស់អំពើហិង្សាក្នុងគ្រួសារជាទង្វើដូចម្តេច?', optionA: 'វិធីអប់រំល្អ', optionB: 'រឿងផ្ទៃក្នុងមិនខុសច្បាប់', optionC: 'បំពានច្បាប់ បំផ្លាញសុភមង្គលគ្រួសារ និងប៉ះពាល់ផ្លូវចិត្តកុមារ', optionD: 'ប្រពៃណីល្អ', correctOption: 'C' }
+                    ],
+                    q3: [
+                        { questionText: '១. ធាតុផ្សំសំខាន់ទាំង ៤ ដើម្បីកកើតជា «រដ្ឋអធិបតេយ្យ» មួយគឺ៖', optionA: 'តែទឹកដី', optionB: 'ទឹកដី ប្រជាជន រដ្ឋាភិបាល និងអធិបតេយ្យភាព', optionC: 'តែប្រាក់កាស', optionD: 'តែកងទ័ព', correctOption: 'B' },
+                        { questionText: '២. ទ្រឹស្តី «ការបែងចែកអំណាច ៣» (នីតិប្បញ្ញត្តិ នីតិប្រតិបត្តិ តុលាការ) ផ្តួចផ្តើមដោយទស្សនវិទូណា?', optionA: 'អាល់ប៊ែរ អាញស្តាញ', optionB: 'អ៊ីសាក់ ញូតុន', optionC: 'ហ្សាល ដាវីន', optionD: 'ម៉ុងតេស្គីយើ (Montesquieu)', correctOption: 'D' },
+                        { questionText: '៣. គោលបំណងនៃការបែងចែកអំណាចទាំង ៣ ក្នុងរដ្ឋប្រជាធិបតេយ្យគឺ៖', optionA: 'បំបែកប្រទេសជា ៣', optionB: 'ទប់ស្កាត់ការប្រមូលផ្តុំអំណាចផ្តាច់ការ និងធានាតុល្យភាពត្រួតពិនិត្យគ្នា', optionC: 'បញ្ឈប់ការអនុវត្តច្បាប់', optionD: 'កាត់បន្ថយសិទ្ធិពលរដ្ឋ', correctOption: 'B' },
+                        { questionText: '៤. ការបោះឆ្នោតដោយសេរី និងយុត្តិធម៌ត្រូវមានគោលការណ៍ ៤ គឺ៖', optionA: 'ជាសកល ស្មើភាព ដោយផ្ទាល់ និងដោយសម្ងាត់', optionB: 'បើកចំហឈ្មោះអ្នកបោះ', optionC: 'បង្ខិតបង្ខំ', optionD: 'តែបុរសបោះបាន', correctOption: 'A' },
+                        { questionText: '៥. តួនាទីរបស់អង្គការសង្គមស៊ីវិលក្នុងសង្គមប្រជាធិបតេយ្យគឺ៖', optionA: 'បង្កើតច្បាប់', optionB: 'ជំនួសរដ្ឋាភិបាល', optionC: 'ដៃគូអភិវឌ្ឍន៍ អប់រំសហគមន៍ និងលើកកម្ពស់សុខុមាលភាពពលរដ្ឋ', optionD: 'កាត់ទោសជនល្មើស', correctOption: 'C' }
+                    ]
+                },
+                g12_social: {
+                    pts: [15, 15, 15, 30], duration: 90,
+                    desc: 'សីលធម៌-វិជ្ជាជីវៈ-អភិវឌ្ឍន៍ ១៥ + រដ្ឋធម្មនុញ្ញ-នីតិរដ្ឋ ១៥ + អភិបាលកិច្ចល្អ-សន្តិភាព ១៥ + វិភាគបាក់ឌុប ៣០',
+                    toastTitle: 'បានផ្ទុកគំរូ សីលធម៌-ពលរដ្ឋវិជ្ជា ថ្នាក់ទី ១២ សង្គម បាក់ឌុប (៧៥ ពិន្ទុ / ៩០ នាទី)!',
+                    formulas: 'គោលការណ៍បាក់ឌុប ថ្នាក់ទី ១២ សង្គម (MoEYS)៖\n• រដ្ឋធម្មនុញ្ញ ១៩៩៣ (១៦ ជំពូក) | អភិបាលកិច្ចល្អ ៤ ធាតុផ្សំ (តម្លាភាព គណនេយ្យភាព នីតិរដ្ឋ ការចូលរួម) | សន្តិភាព និង SDGs',
+                    writingPrompt: '១. (១៥ ពិន្ទុ) ពន្យល់ឱ្យបានក្បោះក្បាយពីធាតុផ្សំទាំង ៤ នៃ «អភិបាលកិច្ចល្អ (Good Governance)» និងវិភាគពីរបៀបដែលអភិបាលកិច្ចល្អជួយលើកកម្ពស់យុត្តិធម៌សង្គម និងការអភិវឌ្ឍសេដ្ឋកិច្ចកម្ពុជា។\n២. (១៥ ពិន្ទុ) ក្នុងនាមជាយុវជនបញ្ញវន្ត តើត្រូវប្រកាន់ខ្ជាប់គុណតម្លៃសីលធម៌ និងកាតព្វកិច្ចពលរដ្ឋដូចម្តេចខ្លះ ដើម្បីចូលរួមការពាររដ្ឋធម្មនុញ្ញ ប្រឆាំងអំពើពុករលួយ និងថែរក្សាសន្តិភាពជានិរន្តរ៍?',
+                    q1: [
+                        { questionText: '១. អរិយទ្រព្យ ៧ ប្រការដែលជាទ្រព្យប្រសើរសម្រាប់អភិវឌ្ឍខ្លួនគឺ៖', optionA: 'មាស ប្រាក់ ដីធ្លី', optionB: 'សទ្ធា សីល ហិរិ ឱត្តប្បៈ ពាហុសច្ចៈ ចាគៈ បញ្ញា', optionC: 'អំណាច និងបក្សពួក', optionD: 'ភាពក្រអឺតក្រទម', correctOption: 'B' },
+                        { questionText: '២. «ហិរិ» និង «ឱត្តប្បៈ» (លោកបាលធម៌) មានន័យដូចម្តេច?', optionA: 'ការស្វែងរកទ្រព្យ', optionB: 'កំហឹង និងការភ័យខ្លាច', optionC: 'សេចក្តីខ្មាសបាប និងសេចក្តីខ្លាចបាប (ការពារសង្គមពីអំពើទុច្ចរិត)', optionD: 'ភាពខ្ជិលច្រអូស', correctOption: 'C' },
+                        { questionText: '៣. ក្រមសីលធម៌គ្រូបង្រៀន និងអ្នកសារព័ត៌មានមានចំណុចរួមសំខាន់គឺ៖', optionA: 'សច្ចភាព សុចរិតភាព ការទទួលខុសត្រូវ និងគំរូល្អដល់សង្គម', optionB: 'ផ្សាយព័ត៌មានបំផ្លើស', optionC: 'រើសអើងសិស្ស', optionD: 'គិតតែផលប្រយោជន៍ផ្ទាល់ខ្លួន', correctOption: 'A' },
+                        { questionText: '៤. ការអភិវឌ្ឍធនធានមនុស្សប្រកបដោយគុណភាពត្រូវផ្សារភ្ជាប់ធាតុ ២ អ្វីខ្លះ?', optionA: 'តែទ្រព្យសម្បត្តិ', optionB: 'តែចំណេះដឹងគ្មានសីលធម៌', optionC: 'តែកម្លាំងកាយ', optionD: 'ចំណេះដឹង-ជំនាញ (វិជ្ជា) និងសីលធម៌-គុណធម៌ (ចរណៈ)', correctOption: 'D' },
+                        { questionText: '៥. ទ្រឹស្តីសីលធម៌ «កាតព្វកិច្ចនិយម» (Deontology) របស់ Immanuel Kant សង្កត់ធ្ងន់លើអ្វី?', optionA: 'ធ្វើអ្វីក៏បានឱ្យតែឈ្នះ', optionB: 'ធ្វើអំពើល្អដោយស្មារតីកាតព្វកិច្ច និងគោរពមនុស្សជាគោលដៅ មិនមែនជាឧបករណ៍', optionC: 'គិតតែប្រយោជន៍ផ្ទាល់ខ្លួន', optionD: 'បដិសេធច្បាប់', correctOption: 'B' }
+                    ],
+                    q2: [
+                        { questionText: '១. តាមរដ្ឋធម្មនុញ្ញកម្ពុជា មាត្រា ៧ ព្រះមហាក្សត្រកម្ពុជាទ្រង់គ្រងរាជសម្បត្តិ ប៉ុន្តែ៖', optionA: 'ទ្រង់ជាប្រធានរដ្ឋសភា', optionB: 'ទ្រង់ជានាយករដ្ឋមន្ត្រី', optionC: 'ទ្រង់មិនកាន់អំណាចនយោបាយឡើយ (ព្រះមហាក្សត្រជាព្រះប្រមុខរដ្ឋមួយជីវិត)', optionD: 'ទ្រង់ជាចៅក្រម', correctOption: 'C' },
+                        { questionText: '២. ពលរដ្ឋខ្មែរមានសិទ្ធិឈរឈ្មោះឱ្យគេបោះឆ្នោតជាតំណាងរាស្ត្រ (រដ្ឋសភា) ចាប់ពីអាយុ៖', optionA: '២៥ ឆ្នាំឡើងទៅ', optionB: '១៨ ឆ្នាំ', optionC: '២១ ឆ្នាំ', optionD: '៤០ ឆ្នាំ', correctOption: 'A' },
+                        { questionText: '៣. ពលរដ្ឋខ្មែរមានសិទ្ធិឈរឈ្មោះជាសមាជិកព្រឹទ្ធសភាចាប់ពីអាយុប៉ុន្មាន?', optionA: '៣០ ឆ្នាំ', optionB: '២៥ ឆ្នាំ', optionC: '១៨ ឆ្នាំ', optionD: '៤០ ឆ្នាំឡើងទៅ', correctOption: 'D' },
+                        { questionText: '៤. «នីតិរដ្ឋ» (Rule of Law) ផ្ទុយពីការដឹកនាំតាមអំពើចិត្ត ព្រោះ៖', optionA: 'គ្មានតុលាការ', optionB: 'អ្នកមានអំណាចនៅលើច្បាប់', optionC: 'បុគ្គល និងអាជ្ញាធរគ្រប់រូបស្ថិតនៅក្រោមច្បាប់ស្មើៗគ្នា', optionD: 'គ្មានរដ្ឋធម្មនុញ្ញ', correctOption: 'C' },
+                        { questionText: '៥. គោលការណ៍ «សន្មតថាគ្មានទោស» (Presumption of Innocence) ក្នុងច្បាប់ព្រហ្មទណ្ឌមានន័យថា៖', optionA: 'ចោទភ្លាមមានទោសភ្លាម', optionB: 'ជនសង្ស័យត្រូវចាត់ទុកថាគ្មានទោស ដរាបណាគ្មានសាលក្រមស្ថាពររបស់តុលាការ', optionC: 'ប៉ូលិសអាចកាត់ទោសបាន', optionD: 'មិនបាច់មានមេធាវី', correctOption: 'B' }
+                    ],
+                    q3: [
+                        { questionText: '១. ធាតុផ្សំសំខាន់ទាំង ៤ នៃអភិបាលកិច្ចល្អ (Good Governance) គឺ៖', optionA: 'ការផ្តាច់មុខ', optionB: 'អាថ៌កំបាំង បក្សពួកនិយម ពុករលួយ', optionC: 'កម្លាំងយោធា', optionD: 'តម្លាភាព គណនេយ្យភាព នីតិរដ្ឋ និងការចូលរួម', correctOption: 'D' },
+                        { questionText: '២. ការផ្ទេរអំណាច មុខងារ និងធនធានពីរដ្ឋាភិបាលកណ្តាលទៅក្រុមប្រឹក្សាឃុំ-សង្កាត់ហៅថា៖', optionA: 'មជ្ឈការ', optionB: 'វិមជ្ឈការ (Decentralization)', optionC: 'សកលភាវូបនីយកម្ម', optionD: 'អាណានិគមនិយម', correctOption: 'B' },
+                        { questionText: '៣. ការអភិវឌ្ឍសេដ្ឋកិច្ចដែលបង្កើតភាពយុត្តិធម៌ កាត់បន្ថយគម្លាតអ្នកមាន-អ្នកក្រ ហៅថា៖', optionA: 'ការអភិវឌ្ឍប្រកបដោយបរិយាបន្ន និងសមធម៌សង្គម', optionB: 'កំណើនផ្តាច់មុខ', optionC: 'វិបត្តិសេដ្ឋកិច្ច', optionD: 'អតិផរណា', correctOption: 'A' },
+                        { questionText: '៤. ប្រទេសកម្ពុជាបានបញ្ជូនកងកម្លាំងមួកខៀវចូលរួមបេសកកម្មរក្សាសន្តិភាពក្រោមឆ័ត្រអង្គការណា?', optionA: 'អង្គការ OPEC', optionB: 'អង្គការ NATO', optionC: 'អង្គការសហប្រជាជាតិ (UN Peacekeeping)', optionD: 'FIFA', correctOption: 'C' },
+                        { questionText: '៥. តើយុទ្ធសាស្ត្របង្ការ និងលុបបំបាត់អំពើពុករលួយប្រកបដោយប្រសិទ្ធភាពទាមទារអ្វី?', optionA: 'បិទប្រព័ន្ធផ្សព្វផ្សាយ', optionB: 'ការលាក់បាំង', optionC: 'ការអត់ឱនដល់អ្នកពុករលួយ', optionD: 'ច្បាប់តឹងរ៉ឹង តម្លាភាពឌីជីថល ការអប់រំសីលធម៌ និងការចូលរួមពីពលរដ្ឋ', correctOption: 'D' }
+                    ]
+                }
+            },
+            'ផែនដីវិទ្យា': {
+                sciLabel: '៥០ ពិន្ទុ / ៦០ នាទី',
+                socLabel: '៥០ ពិន្ទុ / ៦០ នាទី',
+                g11_science: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    desc: 'ភូគព្ភវិទ្យា-រ៉ែ-ផ្លាកតិចតូនិច ១០ + បរិយាកាស-មហាសមុទ្រ ១០ + តារាសាស្ត្រ ១០ + ពន្យល់បាតុភូមិ ២០',
+                    toastTitle: 'បានផ្ទុកគំរូ ផែនដីវិទ្យា ថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: 'ទិន្នន័យថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ (MoEYS)៖\n• កាំផែនដី ≈ 6,371 km  |  អ័ក្សផែនដីទេរ 23.5°  |  1 AU ≈ 150 លាន km  |  វដ្តថ្ម ៣ ប្រភេទ',
+                    writingPrompt: '១. (១០ ពិន្ទុ) ពន្យល់ពីប្រភេទព្រំប្រទល់ផ្លាកតិចតូនិចទាំង ៣ (ញែកចេញពីគ្នា បុកគ្នា និងរអិលបញ្ច្រាសគ្នា) និងបាតុភូមិភូគព្ភសាស្ត្រដែលកើតឡើង។\n២. (១០ ពិន្ទុ) ពន្យល់ពីរចនាសម្ព័ន្ធស្រទាប់បរិយាកាសទាំង ៤ និងតួនាទីសំខាន់នៃស្រទាប់អូហ្សូនក្នុងស្ត្រាតូស្វ៊ែរ។',
+                    q1: [
+                        { questionText: '១. សំបកផែនដី និងផ្នែករឹងខាងលើនៃម៉ង់តូផ្គុំបង្កើតជាស្រទាប់រឹងហៅថា៖', optionA: 'អាត្មូស្វ៊ែរ', optionB: 'ស្នូលក្នុង', optionC: 'លីតូស្វ៊ែរ (Lithosphere / ផ្លាកតិចតូនិច)', optionD: 'អ៊ីដ្រូស្វ៊ែរ', correctOption: 'C' },
+                        { questionText: '២. ថ្មក្រានីត និងបាសាល់ជាថ្មប្រភេទណា?', optionA: 'ថ្មម៉ាក់ម៉ា / ថ្មភ្នំភ្លើង (Igneous Rocks)', optionB: 'ថ្មកម្ទេចកំណ', optionC: 'ថ្មប្រែរូប', optionD: 'ថ្មកំបោរ', correctOption: 'A' },
+                        { questionText: '៣. ថ្មប្រែរូប (Metamorphic Rocks) កើតឡើងដោយសារកត្តា ២ អ្វីខ្លះ?', optionA: 'រុក្ខជាតិ', optionB: 'ខ្យល់ និងភ្លៀង', optionC: 'ទឹកកក', optionD: 'កម្តៅខ្ពស់ និងសម្ពាធខ្លាំងក្រោមដី', correctOption: 'D' },
+                        { questionText: '៤. ចំណុចលើផ្ទៃដីដែលស្ថិតនៅចំពីលើប្រភពរញ្ជួយដីហៅថាអ្វី?', optionA: 'ម៉ាក់ម៉ា', optionB: 'អេពីសង់ (Epicenter)', optionC: 'ក្រាទែ', optionD: 'អេក្វាទ័រ', correctOption: 'B' },
+                        { questionText: '៥. ជួរភ្នំហិមាល័យកើតឡើងពីការបុកគ្នានៃផ្លាកទ្វីបពីរណា?', optionA: 'ផ្លាកអង់តាក់ទិក', optionB: 'ផ្លាកអាហ្វ្រិក និងប៉ាស៊ីហ្វិក', optionC: 'ផ្លាកឥណ្ឌា និងផ្លាកអឺរ៉ាស៊ី', optionD: 'ផ្លាកណាស្កា', correctOption: 'C' }
+                    ],
+                    q2: [
+                        { questionText: '១. ក្នុងស្រទាប់ត្រូប៉ូស្វ៊ែរ នៅពេលកម្ពស់កើនឡើង តើសីតុណ្ហភាពប្រែប្រួលដូចម្តេច?', optionA: 'ថយចុះជាលំដាប់ (ប្រមាណ 6.5°C ក្នុង 1 km)', optionB: 'កើនឡើងខ្លាំង', optionC: 'ថេរជានិច្ច', optionD: 'ឡើងដល់ 1000°C', correctOption: 'A' },
+                        { questionText: '២. កម្លាំងកូរីយ៉ូលីស (Coriolis Effect) ដែលធ្វើឱ្យទិសដៅខ្យល់ និងចរន្តទឹកសមុទ្របែរ កើតពី៖', optionA: 'រលកសំឡេង', optionB: 'ទំនាញព្រះច័ន្ទ', optionC: 'ភ្នំភ្លើង', optionD: 'រង្វិលជុំវិញអ័ក្សរបស់ផែនដី', correctOption: 'D' },
+                        { questionText: '៣. កំហាប់អំបិលជាមធ្យមក្នុងទឹកមហាសមុទ្រស្មើប្រមាណប៉ុន្មាន?', optionA: '150‰', optionB: '1‰', optionC: '35‰ (35 g ក្នុង 1 kg ទឹកសមុទ្រ)', optionD: '500‰', correctOption: 'C' },
+                        { questionText: '៤. បាតុភូតរដូវទាំង ៤ នៅតំបន់មធ្យមកើតឡើងដោយសារកត្តាសំខាន់ណា?', optionA: 'ចម្ងាយពីព្រះច័ន្ទ', optionB: 'អ័ក្សផែនដីទេរ 23.5° ពេលវិលជុំវិញព្រះអាទិត្យ', optionC: 'ព្យុះសង្ឃរា', optionD: 'ដែនម៉ាញេទិក', correctOption: 'B' },
+                        { questionText: '៥. សម្ពាធបរិយាកាសស្តង់ដានៅនីវ៉ូទឹកសមុទ្រស្មើប្រមាណប៉ុន្មាន?', optionA: '0 hPa', optionB: '100 hPa', optionC: '5000 hPa', optionD: '1013.25 hPa (1 atm / 760 mmHg)', correctOption: 'D' }
+                    ],
+                    q3: [
+                        { questionText: '១. ភពថ្មខាងក្នុងទាំង ៤ នៃប្រព័ន្ធព្រះអាទិត្យរៀងពីជិតទៅឆ្ងាយគឺ៖', optionA: 'ព្រហស្បតិ៍ សៅរ៍ អ៊ុយរ៉ានុស ណិបទូន', optionB: 'ពុធ សុក្រ ផែនដី អង្គារ', optionC: 'ផែនដី សុក្រ ពុធ អង្គារ', optionD: 'សៅរ៍ ផែនដី អង្គារ ពុធ', correctOption: 'B' },
+                        { questionText: '២. ភពណាដែលមានសីតុណ្ហភាពផ្ទៃក្តៅជាងគេក្នុងប្រព័ន្ធព្រះអាទិត្យដោយសារផលផ្ទះកញ្ចក់ CO₂ ក្រាស់?', optionA: 'ភពសុក្រ (Venus)', optionB: 'ភពអង្គារ', optionC: 'ភពណិបទូន', optionD: 'ភពសៅរ៍', correctOption: 'A' },
+                        { questionText: '៣. ប្រភពថាមពលដ៏មហាសាលរបស់ព្រះអាទិត្យកើតចេញពីប្រតិកម្មអ្វី?', optionA: 'ភ្នំភ្លើង', optionB: 'ចំហេះធ្យូងថ្ម', optionC: 'ប្រតិកម្មរលាយណ្វៃយ៉ូអ៊ីដ្រូសែនទៅជាហេល្យូម (Nuclear Fusion)', optionD: 'ចរន្តអគ្គិសនី', correctOption: 'C' },
+                        { questionText: '៤. ជំនោរទឹកសមុទ្រធំបំផុត (Spring Tide) កើតឡើងនៅពេលណា?', optionA: 'រដូវប្រាំង', optionB: 'ថ្ងៃពាក់កណ្តាលខែតែម្យ៉ាង', optionC: 'ពេលភ្លៀងធ្លាក់', optionD: 'ថ្ងៃពេញបូណ៌មី និងថ្ងៃខែដាច់ (ព្រះអាទិត្យ ផែនដី ព្រះច័ន្ទនៅត្រង់ជួរគ្នា)', correctOption: 'D' },
+                        { questionText: '៥. ភពណាដែលល្បីល្បាញដោយសារប្រព័ន្ធរង្វង់ទឹកកក និងថ្មធំច្បាស់ជាងគេ?', optionA: 'ភពពុធ', optionB: 'ភពសៅរ៍ (Saturn)', optionC: 'ភពអង្គារ', optionD: 'ភពសុក្រ', correctOption: 'B' }
+                    ]
+                },
+                g12_science: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    desc: 'សំណឹកដី-ធនធានរ៉ែ ១០ + ការបំពុល-អូហ្សូន-ភ្លៀងអាស៊ីត ១០ + តារាសាស្ត្រ-ចក្រវាល ១០ + វិភាគបាក់ឌុប ២០',
+                    toastTitle: 'បានផ្ទុកគំរូ ផែនដីវិទ្យា ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ បាក់ឌុប (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: 'ទិន្នន័យបាក់ឌុប ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (MoEYS)៖\n• ១ ឆ្នាំពន្លឺ (1 ly) ≈ 9.46 × 10¹² km  |  ឧស្ម័នផ្ទះកញ្ចក់៖ CO₂, CH₄, N₂O, CFCs  |  ភ្លៀងអាស៊ីត៖ pH < 5.6',
+                    writingPrompt: '១. (១០ ពិន្ទុ) ពន្យល់ពីមូលហេតុគីមីនៃ «ការបាត់បង់ស្រទាប់អូហ្សូន (O₃)» និង «ភ្លៀងអាស៊ីត» ព្រមទាំងផលប៉ះពាល់លើសុខភាពមនុស្ស និងប្រព័ន្ធអេកូឡូស៊ី។\n២. (១០ ពិន្ទុ) ពន្យល់ពីទ្រឹស្តី «បន្ទុះធំ (Big Bang)» នៃកំណើតចក្រវាល និងភាពខុសគ្នារវាង «ឆ្នាំពន្លឺ (Light-year)» និង «អង្គរតារាសាស្ត្រ (AU)»។',
+                    q1: [
+                        { questionText: '១. សំណឹកដី (Soil Erosion) កើនឡើងធ្ងន់ធ្ងរដោយសារកត្តាណា?', optionA: 'ការកាប់ព្រៃឈើ ភ្លៀងធ្លាក់ខ្លាំងលើដីជម្រាល និងការដាំដុះមិនសមស្រប', optionB: 'ការដាំដើមឈើ', optionC: 'ការធ្វើស្រែកាំជណ្តើរ', optionD: 'ការគ្របដីដោយចំបើង', correctOption: 'A' },
+                        { questionText: '២. ធនធានរ៉ែដែលមិនអាចកកើតឡើងវិញក្នុងពេលខ្លីបានគឺ៖', optionA: 'ទឹកភ្លៀង', optionB: 'ពន្លឺព្រះអាទិត្យ', optionC: 'ខ្យល់', optionD: 'ប្រេងកាត ធ្យូងថ្ម និងរ៉ែលោហៈ', correctOption: 'D' },
+                        { questionText: '៣. ធនធានរ៉ែថ្មកំបោរសម្រាប់ផលិតស៊ីម៉ងត៍នៅកម្ពុជាមានច្រើននៅខេត្តណា?', optionA: 'កែប', optionB: 'កំពត និងបាត់ដំបង', optionC: 'ព្រៃវែង', optionD: 'ស្វាយរៀង', correctOption: 'B' },
+                        { questionText: '៤. ការជ្រៀតចូលទឹកប្រៃក្នុងដីកសិកម្មតាមឆ្នេរសមុទ្របង្កផលប៉ះពាល់អ្វី?', optionA: 'បង្កើនជីជាតិដី', optionB: 'បង្កើនទិន្នផលស្រូវ', optionC: 'ធ្វើឱ្យដីប្រៃខូចដំណាំ និងខ្វះទឹកសាបប្រើប្រាស់', optionD: 'កាត់បន្ថយកម្តៅ', correctOption: 'C' },
+                        { questionText: '៥. ដំណើរការបំបែកថ្មធំៗទៅជាដីដោយខ្យល់ ទឹក កម្តៅ និងប្រតិកម្មគីមីហៅថា៖', optionA: 'អាកាសធាតុកម្ម / ការពុកផុយថ្ម (Weathering)', optionB: 'ភ្នំភ្លើង', optionC: 'ចន្ទគ្រាស', optionD: 'ជំនោរ', correctOption: 'A' }
+                    ],
+                    q2: [
+                        { questionText: '១. សារធាតុគីមីចម្បងដែលបំផ្លាញស្រទាប់អូហ្សូន (O₃) គឺ៖', optionA: 'ចំហាយទឹក', optionB: 'អុកស៊ីសែន O₂', optionC: 'អាសូត N₂', optionD: 'ឧស្ម័ន CFCs (Chlorofluorocarbons)', correctOption: 'D' },
+                        { questionText: '២. ភ្លៀងអាស៊ីតកើតឡើងនៅពេលទឹកភ្លៀងមានប្រតិកម្មជាមួយឧស្ម័នណាក្នុងខ្យល់?', optionA: 'O₂ សុទ្ធ', optionB: 'He និង Ar', optionC: 'SO₂ និង NOₓ (បង្កើត H₂SO₄ និង HNO₃)', optionD: 'N₂ សុទ្ធ', correctOption: 'C' },
+                        { questionText: '៣. បាតុភូត «អឺត្រូហ្វីកាស្យុង» (Eutrophication) ក្នុងបឹង-ទន្លេកើតឡើងដោយសារ៖', optionA: 'ទឹកស្អាតពេក', optionB: 'សំណល់ជីគីមី N, P ហូរចូលទឹកធ្វើឱ្យសារាយដុះច្រើនហួស និងបាត់បង់ O₂ ក្នុងទឹក', optionC: 'ខ្យល់បក់ខ្លាំង', optionD: 'កង្វះពន្លឺថ្ងៃ', correctOption: 'B' },
+                        { questionText: '៤. ភាគល្អិតល្អិតបំពុលខ្យល់ដ៏គ្រោះថ្នាក់ដល់សួតដែលមានអង្កត់ផ្ចិតក្រោម 2.5 មីក្រូម៉ែត្រគឺ៖', optionA: 'H₂O', optionB: 'CO₂', optionC: 'O₃', optionD: 'PM2.5', correctOption: 'D' },
+                        { questionText: '៥. ការរលាយទឹកកកនៅតំបន់ប៉ូលដោយសារការឡើងកម្តៅផែនដីបង្កផលវិបាកអ្វី?', optionA: 'ទឹកសមុទ្ររីងស្ងួត', optionB: 'នីវ៉ូទឹកសមុទ្រកើនឡើង លិចតំបន់ឆ្នេរ និងកោះទាបៗ', optionC: 'បង្កើនផ្ទៃដីឆ្នេរ', optionD: 'គ្មានផលប៉ះពាល់', correctOption: 'B' }
+                    ],
+                    q3: [
+                        { questionText: '១. «១ ឆ្នាំពន្លឺ» (Light-year) ជាខ្នាតសម្រាប់វាស់អ្វីក្នុងតារាសាស្ត្រ?', optionA: 'ចម្ងាយដែលពន្លឺធ្វើដំណើរក្នុងរយៈពេល ១ ឆ្នាំ (~9.46 ទ្រីលាន km)', optionB: 'រយៈពេល ៣៦៥ ថ្ងៃ', optionC: 'ម៉ាសផ្កាយ', optionD: 'សីតុណ្ហភាពព្រះអាទិត្យ', correctOption: 'A' },
+                        { questionText: '២. កាឡាក់ស៊ីរាងគូទខ្យងដែលមានប្រព័ន្ធព្រះអាទិត្យយើងស្ថិតនៅឈ្មោះថា៖', optionA: 'ប្រព័ន្ធអូរីយ៉ុង', optionB: 'អាន់ដ្រូមេដា', optionC: 'កាឡាក់ស៊ីគន្លងដំរីស (Milky Way)', optionD: 'ណេប៊ុយឡាក្តាម', correctOption: 'C' },
+                        { questionText: '៣. ទ្រឹស្តីវិទ្យាសាស្ត្រដែលពន្យល់ពីការកកើត និងការពង្រីកខ្លួននៃចក្រវាលកាលពី ~13.8 ពាន់លានឆ្នាំមុនគឺ៖', optionA: 'ទ្រឹស្តីកោសិកា', optionB: 'ទ្រឹស្តីបន្សាត់ទ្វីប', optionC: 'ច្បាប់អូម', optionD: 'ទ្រឹស្តីបន្ទុះធំ (Big Bang Theory)', correctOption: 'D' },
+                        { questionText: '៤. ផ្កាយដែលមានសីតុណ្ហភាពផ្ទៃក្តៅជាងគេបំផុតបញ្ចេញពន្លឺពណ៌អ្វី?', optionA: 'ពណ៌ក្រហម', optionB: 'ពណ៌ខៀវ-ស', optionC: 'ពណ៌លឿង', optionD: 'ពណ៌ទឹកក្រូច', correctOption: 'B' },
+                        { questionText: '៥. ចន្ទគ្រាស (Lunar Eclipse) កើតឡើងនៅថ្ងៃណា?', optionA: 'ថ្ងៃ ១ កើត', optionB: 'ថ្ងៃខែដាច់', optionC: 'ថ្ងៃពេញបូណ៌មី (ផែនដីនៅចន្លោះព្រះអាទិត្យ និងព្រះច័ន្ទ)', optionD: 'ពេលថ្ងៃត្រង់', correctOption: 'C' }
+                    ]
+                },
+                g11_social: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    desc: 'ធនធានដី-ទឹក-ព្រៃឈើ ១០ + អាកាសធាតុ-គ្រោះមហន្តរាយ ១០ + ផែនដី-តារាសាស្ត្រ ១០ + វិភាគអនុវត្ត ២០',
+                    toastTitle: 'បានផ្ទុកគំរូ ផែនដីវិទ្យា ថ្នាក់ទី ១១ សង្គម (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: 'ចំណេះដឹងថ្នាក់ទី ១១ សង្គម (MoEYS)៖\n• ធនធានកកើតឡើងវិញ (ទឹក ព្រៃឈើ ពន្លឺ ខ្យល់)  |  ធនធានមិនកកើតឡើងវិញ (ប្រេង ធ្យូងថ្ម រ៉ែ)',
+                    writingPrompt: '១. (១០ ពិន្ទុ) ពន្យល់ពីមូលហេតុ និងវិធានការត្រៀមបង្ការគ្រោះមហន្តរាយធម្មជាតិ «ទឹកជំនន់» និង «គ្រោះរាំងស្ងួត» នៅកម្ពុជា។\n២. (១០ ពិន្ទុ) ចូរប្រៀបធៀប «ធនធានកកើតឡើងវិញ» និង «ធនធានមិនកកើតឡើងវិញ» ព្រមទាំងលើកវិធីសន្សំសំចៃទឹកស្អាត និងថាមពល ៣ យ៉ាងក្នុងគ្រួសារ។',
+                    q1: [
+                        { questionText: '១. ធនធានធម្មជាតិណាជា «ធនធានកកើតឡើងវិញ»?', optionA: 'រ៉ែមាស', optionB: 'ប្រេងកាត', optionC: 'ធ្យូងថ្ម', optionD: 'ពន្លឺព្រះអាទិត្យ ខ្យល់ ទឹក និងព្រៃឈើ', correctOption: 'D' },
+                        { questionText: '២. ទឹកសាបដែលមនុស្សអាចប្រើប្រាស់បានមានប្រមាណប៉ុន្មានភាគរយនៃទឹកសរុបលើផែនដី?', optionA: '50%', optionB: 'តិចជាង 1% (ទឹកប្រៃសមុទ្រប្រមាណ 97%)', optionC: '80%', optionD: '95%', correctOption: 'B' },
+                        { questionText: '៣. វិធីដាំដុះណាជួយការពារដីកសិកម្មមិនឱ្យបាត់បង់ជីជាតិ?', optionA: 'ជីកបំផ្លាញស្រទាប់ដីលើ', optionB: 'ដុតព្រៃ និងប្រើថ្នាំគីមីលើសកម្រិត', optionC: 'ដាំដំណាំឆ្លាស់ ប្រើជីកំប៉ុសធម្មជាតិ និងមិនដុតជញ្ជ្រាំង', optionD: 'ទុកដីទំនេរហូរច្រោះ', correctOption: 'C' },
+                        { questionText: '៤. ព្រៃឈើមានតួនាទីសំខាន់បំផុតក្នុងការរក្សាលំនឹងខ្យល់ដោយ៖', optionA: 'ស្រូបឧស្ម័ន CO₂ និងបញ្ចេញឧស្ម័ន O₂', optionB: 'បញ្ចេញ CO₂ ទាំងថ្ងៃ', optionC: 'បង្កើនកម្តៅ', optionD: 'បង្កគ្រោះរាំងស្ងួត', correctOption: 'A' },
+                        { questionText: '៥. ដីដែលសម្បូរល្បាប់ដីល្អបំផុតសម្រាប់កសិកម្មកម្ពុជាស្ថិតនៅតំបន់ណា?', optionA: 'បាតសមុទ្រជ្រៅ', optionB: 'កំពូលថ្មដា', optionC: 'វាលខ្សាច់', optionD: 'តាមដងទន្លេមេគង្គ និងជុំវិញបឹងទន្លេសាប', correctOption: 'D' }
+                    ],
+                    q2: [
+                        { questionText: '១. គ្រោះមហន្តរាយធម្មជាតិដែលកើតញឹកញាប់ជាងគេនៅកម្ពុជាគឺ៖', optionA: 'ព្យុះព្រិល', optionB: 'ភ្នំភ្លើងផ្ទុះ', optionC: 'ទឹកជំនន់ គ្រោះរាំងស្ងួត និងខ្យល់កន្ត្រាក់-រន្ទះ', optionD: 'រលកយក្សស៊ូណាមិ', correctOption: 'C' },
+                        { questionText: '២. ពេលមានផ្គររន្ទះខ្លាំង តើសកម្មភាពណាមានសុវត្ថិភាពបំផុត?', optionA: 'ឈរក្រោមដើមឈើខ្ពស់', optionB: 'ចូលជ្រកក្នុងផ្ទះបិទទ្វារ-បង្អួច និងចៀសវាងឈរក្រោមដើមឈើធំ ឬកណ្តាលវាល', optionC: 'កាន់ដងដែកនៅវាលស្រែ', optionD: 'ងូតទឹកភ្លៀងក្រៅផ្ទះ', correctOption: 'B' },
+                        { questionText: '៣. ប្រទេសកម្ពុជាមានរដូវចំនួនប៉ុន្មាន?', optionA: '៦ រដូវ', optionB: '៤ រដូវ', optionC: '១ រដូវ', optionD: '២ រដូវ (រដូវវស្សា និងរដូវប្រាំង)', correctOption: 'D' },
+                        { questionText: '៤. បាតុភូត El Niño ជាទូទៅធ្វើឱ្យអាកាសធាតុកម្ពុជាមានលក្ខណៈដូចម្តេច?', optionA: 'ធ្លាក់ព្រិល', optionB: 'ក្តៅហួតហែង និងភ្លៀងធ្លាក់តិចជាងធម្មតា', optionC: 'ត្រជាក់ក្រោមសូន្យ', optionD: 'ភ្លៀងពេញមួយឆ្នាំ', correctOption: 'B' },
+                        { questionText: '៥. តើប្រព័ន្ធព្យាករណ៍ឧតុនិយមជួយសហគមន៍ដូចម្តេច?', optionA: 'ជូនដំណឹងជាមុនពីព្យុះ ទឹកជំនន់ ដើម្បីត្រៀមបង្ការ និងរៀបចំកសិកម្ម', optionB: 'បញ្ឈប់ភ្លៀង', optionC: 'បញ្ឈប់រញ្ជួយដី', optionD: 'គ្មានប្រយោជន៍', correctOption: 'A' }
+                    ],
+                    q3: [
+                        { questionText: '១. ការវិលជុំវិញអ័ក្សខ្លួនឯងរបស់ផែនដី ២៤ ម៉ោងបង្កើតបាតុភូតអ្វី?', optionA: 'សូរ្យគ្រាស', optionB: '១ ឆ្នាំ', optionC: 'យប់ និងថ្ងៃ', optionD: 'ភ្នំភ្លើង', correctOption: 'C' },
+                        { questionText: '២. ព្រះអាទិត្យរះនៅទិសខាងកើត និងលិចនៅទិសខាងលិច ដោយសារផែនដីវិលពី៖', optionA: 'ត្បូង ទៅជើង', optionB: 'ខាងកើត ទៅខាងលិច', optionC: 'ជើង ទៅត្បូង', optionD: 'ទិសខាងលិច ទៅទិសខាងកើត', correctOption: 'D' },
+                        { questionText: '៣. ប្រតិទិនចន្ទគតិខ្មែរ (ខ្នើត-រនោច) ពឹងផ្អែកលើដំណើរវិលរបស់អ្វី?', optionA: 'ភពអង្គារ', optionB: 'ព្រះច័ន្ទវិលជុំវិញផែនដី (~29.5 ថ្ងៃ)', optionC: 'ភពព្រហស្បតិ៍', optionD: 'ផ្កាយដុះកន្ទុយ', correctOption: 'B' },
+                        { questionText: '៤. ផែនដីមានជីវិតរស់នៅបានដោយសារលក្ខខណ្ឌពិសេសអ្វីខ្លះ?', optionA: 'ជិតព្រះអាទិត្យបំផុត', optionB: 'គ្មានបរិយាកាស', optionC: 'មានទឹករាវ បរិយាកាសសម្បូរ O₂ សីតុណ្ហភាពសមស្រប និងដែនម៉ាញេទិកការពារ', optionD: 'ត្រជាក់កកទាំងស្រុង', correctOption: 'C' },
+                        { questionText: '៥. ភពដែលនៅជិតផែនដី និងគេកំពុងស្រាវជ្រាវរុករកជីវិតបំផុត (ភពក្រហម) គឺ៖', optionA: 'ភពអង្គារ (Mars)', optionB: 'ភពណិបទូន', optionC: 'ភពសៅរ៍', optionD: 'ភពពុធ', correctOption: 'A' }
+                    ]
+                },
+                g12_social: {
+                    pts: [10, 10, 10, 20], duration: 60,
+                    desc: 'គ្រប់គ្រងសំណល់-បរិស្ថាន ១០ + ការប្រែប្រួលអាកាសធាតុ ១០ + ជីវៈចម្រុះ-ចីរភាព ១០ + វិភាគបាក់ឌុប ២០',
+                    toastTitle: 'បានផ្ទុកគំរូ ផែនដីវិទ្យា ថ្នាក់ទី ១២ សង្គម បាក់ឌុប (៥០ ពិន្ទុ / ៦០ នាទី)!',
+                    formulas: 'ចំណេះដឹងបាក់ឌុប ថ្នាក់ទី ១២ សង្គម (MoEYS)៖\n• គោលការណ៍ 3R៖ Reduce (កាត់បន្ថយ), Reuse (ប្រើឡើងវិញ), Recycle (កែច្នៃឡើងវិញ) | កិច្ចព្រមព្រៀងអាកាសធាតុប៉ារីស ២០១៥',
+                    writingPrompt: '១. (១០ ពិន្ទុ) តើអ្វីជាមូលហេតុចម្បងបណ្តាលមកពីសកម្មភាពមនុស្សដែលធ្វើឱ្យផែនដីឡើងកម្តៅ? ចូរលើកវិធានការ ៤ យ៉ាងដែលសាលារៀន និងសហគមន៍អាចធ្វើបានដើម្បីចូលរួមការពារបរិស្ថាន។\n២. (១០ ពិន្ទុ) ពន្យល់ពីវិធីគ្រប់គ្រងសំណល់រឹង និងសំណល់ប្លាស្ទិកតាមគោលការណ៍ 3R ដើម្បីរក្សាសោភ័ណភាពទីក្រុង និងការពារប្រភពទឹក។',
+                    q1: [
+                        { questionText: '១. ការញែកសំរាមនៅតាមផ្ទះ និងសាលារៀនជាទូទៅគួរបែងចែកជាប៉ុន្មានប្រភេទធំៗ?', optionA: 'បោះលាយគ្នាទាំងអស់', optionB: 'សំណល់សរីរាង្គ (សើម), សំណល់កែច្នៃបាន (ប្លាស្ទិក-ក្រដាស-កំប៉ុង) និងសំណល់គ្រោះថ្នាក់', optionC: 'ដុតចោលទាំងអស់', optionD: 'បោះចូលទន្លេ', correctOption: 'B' },
+                        { questionText: '២. សំណល់អាហារ ស្លឹកឈើ និងបន្លែអាចយកទៅកែច្នៃជាអ្វីដ៏មានប្រយោជន៍?', optionA: 'ថ្មពិល', optionB: 'ថង់ប្លាស្ទិក', optionC: 'ជីកំប៉ុសធម្មជាតិសម្រាប់ដំណាំ', optionD: 'ប្រេងម៉ាស៊ូត', correctOption: 'C' },
+                        { questionText: '៣. ការដុតសំរាមប្លាស្ទិក និងសំបកកង់ឡាននៅទីវាលបង្កគ្រោះថ្នាក់អ្វី?', optionA: 'បញ្ចេញផ្សែងពុល (ឌីអុកស៊ីន) បំពុលខ្យល់ និងបង្កជំងឺផ្លូវដង្ហើម-មហារីក', optionB: 'បង្កើនអុកស៊ីសែន', optionC: 'ជួយឱ្យខ្យល់បរិសុទ្ធ', optionD: 'គ្មានគ្រោះថ្នាក់', correctOption: 'A' },
+                        { questionText: '៤. ប្រភពបំពុលទឹកទន្លេ និងបឹងដ៏សំខាន់នៅតំបន់ទីប្រជុំជនគឺ៖', optionA: 'ត្រីធម្មជាតិ', optionB: 'ការដាំដើមឈើតាមមាត់ទន្លេ', optionC: 'ភ្លៀងធម្មជាតិ', optionD: 'ទឹកកខ្វក់គ្មានការច្រោះសម្អាត និងការបោះសំរាមប្លាស្ទិកចូលប្រឡាយ', correctOption: 'D' },
+                        { questionText: '៥. គោលការណ៍ «Reduce» ក្នុង 3R មានន័យដូចម្តេច?', optionA: 'បោះចោលតាមផ្លូវ', optionB: 'បង្កើនការប្រើថង់ប្លាស្ទិក', optionC: 'កាត់បន្ថយការប្រើប្រាស់ប្លាស្ទិកប្រើម្តងបោះចោល (ដូចជាថង់-បំពង់បឺត)', optionD: 'ទិញលើសតម្រូវការ', correctOption: 'C' }
+                    ],
+                    q2: [
+                        { questionText: '១. កិច្ចព្រមព្រៀងអាកាសធាតុទីក្រុងប៉ារីស ឆ្នាំ ២០១៥ មានគោលដៅកម្រិតការឡើងកម្តៅផែនដីឱ្យនៅក្រោម៖', optionA: '10°C', optionB: '2°C (និងខិតខំឱ្យនៅត្រឹម 1.5°C ធៀបនឹងសម័យមុនឧស្សាហកម្ម)', optionC: '20°C', optionD: '50°C', correctOption: 'B' },
+                        { questionText: '២. ឧស្ម័នផ្ទះកញ្ចក់ចម្បងដែលកើតពីចំហេះប្រេងសាំង ធ្យូងថ្ម និងរោងចក្រគឺ៖', optionA: 'ហេល្យូម (He)', optionB: 'អុកស៊ីសែន (O₂)', optionC: 'អាសូត (N₂)', optionD: 'កាបូនឌីអុកស៊ីត (CO₂)', correctOption: 'D' },
+                        { questionText: '៣. ការប្រើប្រាស់យានយន្តអគ្គិសនី (EV) និងការដឹកជញ្ជូនសាធារណៈជួយបរិស្ថានដូចម្តេច?', optionA: 'បង្កើនការបំពុលខ្យល់', optionB: 'កាត់បន្ថយការបញ្ចេញផ្សែងពុល និងឧស្ម័នផ្ទះកញ្ចក់', optionC: 'បង្កើនសំឡេងរំខាន', optionD: 'បង្កើនការប្រើសាំង', correctOption: 'B' },
+                        { questionText: '៤. «ការបន្សាំនឹងការប្រែប្រួលអាកាសធាតុ» (Climate Adaptation) ឧទាហរណ៍ដូចជា៖', optionA: 'ប្រើពូជស្រូវធន់នឹងគ្រោះរាំងស្ងួត និងកសាងប្រព័ន្ធលូ-ទំនប់ការពារទឹកជំនន់', optionB: 'ដុតព្រៃបន្ថែម', optionC: 'បង្កើនរោងចក្រធ្យូងថ្ម', optionD: 'មិនធ្វើអ្វីទាំងអស់', correctOption: 'A' },
+                        { questionText: '៥. ទិវាបរិស្ថានពិភពលោក (World Environment Day) ប្រារព្ធឡើងនៅថ្ងៃណា?', optionA: '៩ វិច្ឆិកា', optionB: '១ មករា', optionC: '៥ មិថុនា', optionD: '២៥ ធ្នូ', correctOption: 'C' }
+                    ],
+                    q3: [
+                        { questionText: '១. តំបន់ការពារធម្មជាតិ និងឧទ្យានជាតិនៅកម្ពុជា (ឧ. បូកគោ, គិរីរម្យ, ភ្នំគូលែន) បង្កើតឡើងដើម្បី៖', optionA: 'បរបាញ់សត្វព្រៃ', optionB: 'សាងសង់រោងចក្រគីមី', optionC: 'កាប់ឈើលក់', optionD: 'អភិរក្សព្រៃឈើ សត្វព្រៃ ប្រភពទឹក និងអភិវឌ្ឍអេកូទេសចរណ៍', correctOption: 'D' },
+                        { questionText: '២. អេកូទេសចរណ៍សហគមន៍ផ្តល់ផលប្រយោជន៍ពីរយ៉ាងគឺ៖', optionA: 'បំផ្លាញព្រៃឈើ', optionB: 'បង្កើតប្រាក់ចំណូលដល់អ្នកភូមិ និងលើកទឹកចិត្តការការពារព្រៃ-សត្វព្រៃ', optionC: 'បង្កើនសំរាម', optionD: 'កាត់បន្ថយជីវៈចម្រុះ', correctOption: 'B' },
+                        { questionText: '៣. ការនេសាទដោយប្រើឧបករណ៍ឆក់ ឬស្បៃមុងញឹកខុសច្បាប់បង្កផលវិបាកអ្វី?', optionA: 'ជួយសម្អាតទឹក', optionB: 'បង្កើនចំនួនត្រី', optionC: 'បំផ្លាញកូនត្រី និងប្រព័ន្ធអេកូឡូស៊ីទឹក ធ្វើឱ្យផលត្រីថយចុះធ្ងន់ធ្ងរ', optionD: 'គ្មានផលប៉ះពាល់', correctOption: 'C' },
+                        { questionText: '៤. ការប្រើប្រាស់ថាមពលស្អាត (ពន្លឺព្រះអាទិត្យ ខ្យល់) ឆ្លើយតបនឹងគោលដៅអភិវឌ្ឍន៍ចីរភាពណា?', optionA: 'ថាមពលស្អាតតម្លៃសមរម្យ (SDG 7) និងសកម្មភាពអាកាសធាតុ (SDG 13)', optionB: 'បង្កើនការបំពុល', optionC: 'បំផ្លាញដី', optionD: 'បង្កើនកាកសំណល់', correctOption: 'A' },
+                        { questionText: '៥. សិស្សានុសិស្សអាចចូលរួមចលនា «សាលារៀនមេត្រីភាពបរិស្ថាន» តាមរយៈអ្វី?', optionA: 'កាច់ផ្កាក្នុងសួន', optionB: 'បោះសំរាមក្នុងទីធ្លា', optionC: 'បើកភ្លើង-កង្ហារចោលពេលគ្មានមនុស្ស', optionD: 'ដាំដើមឈើ មិនប្រើប្លាស្ទិក សន្សំទឹក-ភ្លើង និងទុកដាក់សំរាមត្រឹមត្រូវ', correctOption: 'D' }
+                    ]
+                }
+            }
+        };
+
         function loadStdSampleChooser() {
             const active = getActiveStdConfig();
             if (!active) return;
+            const trackCfg = STANDARD_SUBJECT_TRACK_PRESETS[active.subj];
+            const trackHtml = trackCfg ? `
+                        <div style="font-weight: 800; font-size: 0.85rem; color: #0f766e; background: #f0fdfa; border-left: 4px solid #0d9488; padding: 5px 10px; border-radius: 6px;">🔬 ថ្នាក់ទី ១១ និង ១២ វិទ្យាសាស្ត្រ (ស្តង់ដា MoEYS • ${trackCfg.sciLabel})</div>
+                        <button type="button" onclick="Swal.close(); applyStdSample('g11_science');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 2px solid #0d9488; background: #f0fdfa; color: #134e4a; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">🔬 គំរូទី ១៖ ថ្នាក់ទី ១១ វិទ្យាសាស្ត្រ — ${trackCfg.sciLabel}</div>
+                            <div style="font-size: 0.84rem; color: #475569;">${trackCfg.g11_science.desc}</div>
+                        </button>
+                        <button type="button" onclick="Swal.close(); applyStdSample('g12_science');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 2px solid #0284c7; background: #f0f9ff; color: #0c4a6e; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">🎓 គំរូទី ២៖ ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ (បាក់ឌុប MoEYS) — ${trackCfg.sciLabel}</div>
+                            <div style="font-size: 0.84rem; color: #475569;">${trackCfg.g12_science.desc}</div>
+                        </button>
+
+                        <div style="font-weight: 800; font-size: 0.85rem; color: #9f1239; background: #fff1f2; border-left: 4px solid #e11d48; padding: 5px 10px; border-radius: 6px; margin-top: 4px;">🏛️ ថ្នាក់ទី ១១ និង ១២ សង្គម (ស្តង់ដា MoEYS • ${trackCfg.socLabel})</div>
+                        <button type="button" onclick="Swal.close(); applyStdSample('g11_social');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 2px solid #e11d48; background: #fff1f2; color: #881337; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">🏛️ គំរូទី ៣៖ ថ្នាក់ទី ១១ សង្គម — ${trackCfg.socLabel}</div>
+                            <div style="font-size: 0.84rem; color: #475569;">${trackCfg.g11_social.desc}</div>
+                        </button>
+                        <button type="button" onclick="Swal.close(); applyStdSample('g12_social');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 2px solid #b45309; background: #fffbeb; color: #78350f; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 800; font-size: 0.97rem;">🎓 គំរូទី ៤៖ ថ្នាក់ទី ១២ សង្គម (បាក់ឌុប MoEYS) — ${trackCfg.socLabel}</div>
+                            <div style="font-size: 0.84rem; color: #475569;">${trackCfg.g12_social.desc}</div>
+                        </button>
+
+                        <div style="font-weight: 800; font-size: 0.85rem; color: #312e81; background: #eef2ff; border-left: 4px solid #4338ca; padding: 5px 10px; border-radius: 6px; margin-top: 4px;">📘 កម្រិតថ្នាក់ផ្សេងទៀត</div>
+            ` : '';
+            const lowerNum = trackCfg ? '៥' : '១';
+            const upperNum = trackCfg ? '៦' : '២';
             Swal.fire({
                 title: `📥 ជ្រើសរើសគម្រូវិញ្ញាសា${active.subj}ស្តង់ដា (MoEYS)`,
-                html: `<div style="text-align: left; font-size: 0.95rem; line-height: 1.6;">
-                    <p style="margin-top: 0; color: #475569;">សូមជ្រើសរើសកម្រិតថ្នាក់សម្រាប់គម្រូវិញ្ញាសា${active.subj} (អាច Upload រូបភាព និងកែសម្រួលលំហាត់តាមក្រោយបាន)៖</p>
-                    <div style="display: flex; flex-direction: column; gap: 10px;">
-                        <button type="button" onclick="Swal.close(); applyStdSample('lower');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #4338ca; background: #eef2ff; color: #1e1b4b; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 1rem;">📘 គំរូទី ១៖ អនុវិទ្យាល័យ (ថ្នាក់ទី ៧-៩)</div>
-                            <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុសរុប ៧០ ពិន្ទុ (ផ្នែក I: ១៥ + ផ្នែក II: ១៥ + ផ្នែក III: ១៥ + ផ្នែក IV: ២៥)</div>
+                html: `<div style="text-align: left; font-size: 0.94rem; line-height: 1.55;">
+                    <p style="margin-top: 0; color: #475569;">សូមជ្រើសរើសកម្រិតថ្នាក់ និងផ្នែកសិក្សាសម្រាប់គម្រូវិញ្ញាសា${active.subj} (អាច Upload រូបភាព កែសំណួរ ពិន្ទុ និងម៉ោងតាមក្រោយបាន)៖</p>
+                    <div style="display: flex; flex-direction: column; gap: 9px; max-height: 64vh; overflow-y: auto; padding-right: 4px;">
+                        ${trackHtml}
+                        <button type="button" onclick="Swal.close(); applyStdSample('lower');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #4338ca; background: #eef2ff; color: #1e1b4b; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.95rem;">📘 គំរូទី ${lowerNum}៖ អនុវិទ្យាល័យ (ថ្នាក់ទី ៧-៩ — ៧០ ពិន្ទុ / ៦០ នាទី)</div>
+                            <div style="font-size: 0.84rem; color: #334155;">ពិន្ទុសរុប ៧០ ពិន្ទុ (ផ្នែក I: ១៥ + ផ្នែក II: ១៥ + ផ្នែក III: ១៥ + ផ្នែក IV: ២៥)</div>
                         </button>
-                        <button type="button" onclick="Swal.close(); applyStdSample('upper');" style="text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
-                            <div style="font-weight: 700; font-size: 1rem;">📗 គំរូទី ២៖ វិទ្យាល័យ / បាក់ឌុប (ថ្នាក់ទី ១០-១២)</div>
-                            <div style="font-size: 0.85rem; color: #334155;">ពិន្ទុសរុប ១០០ ពិន្ទុ (ផ្នែក I: ២០ + ផ្នែក II: ២០ + ផ្នែក III: ២០ + ផ្នែក IV: ៤០)</div>
+                        <button type="button" onclick="Swal.close(); applyStdSample('upper');" style="text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; cursor: pointer; font-family: inherit;">
+                            <div style="font-weight: 700; font-size: 0.95rem;">📗 គំរូទី ${upperNum}៖ វិទ្យាល័យ ថ្នាក់ទី ១០ / ទូទៅ — ១០០ ពិន្ទុ / ៩០ នាទី</div>
+                            <div style="font-size: 0.84rem; color: #334155;">ពិន្ទុសរុប ១០០ ពិន្ទុ (ផ្នែក I: ២០ + ផ្នែក II: ២០ + ផ្នែក III: ២០ + ផ្នែក IV: ៤០)</div>
                         </button>
                     </div>
                 </div>`,
                 showConfirmButton: false,
                 showCancelButton: true,
                 cancelButtonText: 'បោះបង់',
-                width: '580px'
+                width: trackCfg ? '680px' : '580px'
             });
         }
 
@@ -4194,12 +5190,11 @@
             onSubjectChanged();
             if (getSelectedClasses().length === 0) toggleAllExamClasses(true);
 
+            const trackPreset = STANDARD_SUBJECT_TRACK_PRESETS[subj] && STANDARD_SUBJECT_TRACK_PRESETS[subj][level];
             const isUpper = (level === 'upper');
-            const p1 = isUpper ? 20 : 15;
-            const p2 = isUpper ? 20 : 15;
-            const p3 = isUpper ? 20 : 15;
-            const p4 = isUpper ? 40 : 25;
-            const sample = isUpper ? cfg.upper : cfg.lower;
+            const [p1, p2, p3, p4] = trackPreset ? trackPreset.pts : (isUpper ? [20, 20, 20, 40] : [15, 15, 15, 25]);
+            const presetDuration = trackPreset ? trackPreset.duration : (isUpper ? 90 : 60);
+            const sample = trackPreset || (isUpper ? cfg.upper : cfg.lower);
 
             document.getElementById('stdFormulaNote').value = sample.formulas || '';
             [1, 2, 3].forEach(num => {
@@ -4221,14 +5216,15 @@
             document.getElementById('stdWritingMaxPoints').value = p4;
 
             updateStdSummaryBadges();
+            setExamDurationMinutes(presetDuration, true);
             enableEditMode();
             document.getElementById('btnSave').textContent = '💾 រក្សាទុកវិញ្ញាសា';
 
             Swal.fire({
                 icon: 'success',
-                title: isUpper ? `បានផ្ទុកគំរូវិញ្ញាសា${subj} (ថ្នាក់ទី ១០-១២)!` : `បានផ្ទុកគំរូវិញ្ញាសា${subj} (ថ្នាក់ទី ៧-៩)!`,
-                text: 'លោកគ្រូ-អ្នកគ្រូអាច Upload រូបភាព កែសម្រួលសំណួរ ឬចុច «💾 រក្សាទុកវិញ្ញាសា» បានភ្លាមៗ។',
-                timer: 2400,
+                title: trackPreset ? trackPreset.toastTitle : (isUpper ? `បានផ្ទុកគំរូវិញ្ញាសា${subj} (ថ្នាក់ទី ១០ / ទូទៅ)!` : `បានផ្ទុកគំរូវិញ្ញាសា${subj} (ថ្នាក់ទី ៧-៩)!`),
+                text: 'លោកគ្រូ-អ្នកគ្រូអាច Upload រូបភាព កែសម្រួលសំណួរ ពិន្ទុ ឬម៉ោងប្រឡង រួចចុច «💾 រក្សាទុកវិញ្ញាសា» បានភ្លាមៗ។',
+                timer: 2600,
                 showConfirmButton: false
             });
             window.scrollTo({ top: 0, behavior: 'smooth' });

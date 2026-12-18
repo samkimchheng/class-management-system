@@ -275,7 +275,27 @@ class ExamDurationPersistenceTest {
                     .andExpect(content().string(containsString("g11_social_explain")))
                     .andExpect(content().string(containsString("g12_social_discuss")))
                     .andExpect(content().string(containsString("g12_social_compare")))
-                    .andExpect(content().string(containsString("តែងសេចក្តីសុទ្ធ")));
+                    .andExpect(content().string(containsString("តែងសេចក្តីសុទ្ធ")))
+                    // Verify Grade 11-12 Science & Social Track MoEYS presets for all 8 subjects
+                    .andExpect(content().string(containsString("applyMathStandardSample('g11_science')")))
+                    .andExpect(content().string(containsString("applyMathStandardSample('g12_science')")))
+                    .andExpect(content().string(containsString("applyMathStandardSample('g11_social')")))
+                    .andExpect(content().string(containsString("applyMathStandardSample('g12_social')")))
+                    .andExpect(content().string(containsString("applyPhysicsStandardSample('g11_science')")))
+                    .andExpect(content().string(containsString("applyPhysicsStandardSample('g12_science')")))
+                    .andExpect(content().string(containsString("applyPhysicsStandardSample('g11_social')")))
+                    .andExpect(content().string(containsString("applyPhysicsStandardSample('g12_social')")))
+                    .andExpect(content().string(containsString("STANDARD_SUBJECT_TRACK_PRESETS")))
+                    .andExpect(content().string(containsString("applyStdSample('g11_science')")))
+                    .andExpect(content().string(containsString("applyStdSample('g12_science')")))
+                    .andExpect(content().string(containsString("applyStdSample('g11_social')")))
+                    .andExpect(content().string(containsString("applyStdSample('g12_social')")))
+                    .andExpect(content().string(containsString("គីមីវិទ្យា ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ បាក់ឌុប (៧៥ ពិន្ទុ / ៩០ នាទី)")))
+                    .andExpect(content().string(containsString("ជីវវិទ្យា ថ្នាក់ទី ១២ វិទ្យាសាស្ត្រ បាក់ឌុប (៧៥ ពិន្ទុ / ៩០ នាទី)")))
+                    .andExpect(content().string(containsString("ប្រវត្តិវិទ្យា ថ្នាក់ទី ១២ សង្គម បាក់ឌុប (៧៥ ពិន្ទុ / ៩០ នាទី)")))
+                    .andExpect(content().string(containsString("ភូមិវិទ្យា ថ្នាក់ទី ១២ សង្គម បាក់ឌុប (៧៥ ពិន្ទុ / ៩០ នាទី)")))
+                    .andExpect(content().string(containsString("សីលធម៌-ពលរដ្ឋវិជ្ជា ថ្នាក់ទី ១២ សង្គម បាក់ឌុប (៧៥ ពិន្ទុ / ៩០ នាទី)")))
+                    .andExpect(content().string(containsString("ផែនដីវិទ្យា ថ្នាក់ទី ១២ សង្គម បាក់ឌុប (៥០ ពិន្ទុ / ៦០ នាទី)")));
 
             // Verify /profile renders Profile YouTube tutorial video guide button & embedded modal
             mockMvc.perform(get("/profile")
